@@ -40,7 +40,7 @@ const PREFABS = [
     'popups/Pause', 'popups/Settings', 'popups/SaveLoad', 'popups/ResearchTree', 'popups/HeroInfo', 'popups/PopupTemplate', 'items/ButtonTemplate',
     'popups/NewHero',
     'items/TopBar', 'items/DefTab', 'items/SaveSlot', 'items/BuildRow', 'items/HeroCard',
-    'items/LevelTag', 'items/ArcButton', 'items/Toast', 'items/SkillCard',
+    'items/LevelTag', 'items/ArcButton', 'items/Toast', 'items/SkillCard', 'items/Tower',
     'items/TutorialFrame', 'popups/Tutorials', 'items/GuideStage', 'items/GuideRow', 'items/GuideButton',
 ];
 const SAVE_KEY = 'castle_defense_save_';

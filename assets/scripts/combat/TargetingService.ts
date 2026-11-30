@@ -35,6 +35,7 @@ export class TargetingService {
     }
 
     selectTarget(tower: TowerUnit): Enemy | null {
+        if (tower.isBallista) return this.ballistaTarget(tower);
         const mode = tower.save.targetMode;
         if (mode === 'Smart') return this.cm.smartTarget(tower);
         let best: Enemy | null = null;
@@ -58,6 +59,23 @@ export class TargetingService {
      * Towers with "avoidOverkill" in tower.json (Crossbow, Crystal) then aim at another enemy
      * instead of wasting shots; the Catapult does not, its big explosion hits the enemies around it too.
      */
+    /**
+     * Ballista: only the enemy kinds of tower.json "targets" (mutant, boss), in that order of priority, the one
+     * closest to the wall first; none once its shots of the wave are spent.
+     */
+    ballistaTarget(tower: TowerUnit): Enemy | null {
+        if (tower.shotsLeft <= 0) return null;
+        const kinds: string[] = tower.def.targets || ['mutant', 'boss'];
+        let best: Enemy | null = null, bestRank = Infinity, bestX = Infinity;
+        for (const e of this.cm.enemies) {
+            if (!this.cm.isValidTarget(tower, e) || this.cm.isOverkill(tower, e)) continue;
+            const rank = kinds.findIndex(k => (k === 'mutant' && !!e.mutant) || (k === 'boss' && e.boss));
+            if (rank < 0) continue;
+            if (rank < bestRank || (rank === bestRank && e.x < bestX)) { best = e; bestRank = rank; bestX = e.x; }
+        }
+        return best;
+    }
+
     isOverkill(tower: TowerUnit, e: Enemy | null): boolean {
         return !!e && !!tower.def.avoidOverkill && this.cm.doomed(e);
     }
@@ -66,7 +84,7 @@ export class TargetingService {
 
     /** Smart targeting keeps a target unless another one is clearly better (saves weapon turning). */
     shouldRetarget(tower: TowerUnit): boolean {
-        if (tower.save.targetMode !== 'Smart') return false;
+        if (tower.save.targetMode !== 'Smart' || tower.isBallista) return false;
         tower.retargetTimer -= 1;
         if (tower.retargetTimer > 0) return false;
         tower.retargetTimer = 10; // re-evaluate every 10 frames
@@ -153,6 +171,7 @@ export class TargetingService {
 
     /** computeDamage without the random parts (no dodge, no crit). */
     expectedDamage(shot: ShotInfo, e: Enemy): number {
+        if (shot.maxHpPct) return this.cm.ballistaDamage(shot, e);
         const base = shot.damage * (1 + this.cm.buff('damage', shot.towerId) / 100);
         let normal = -Infinity;
         for (const type of shot.damageTypes) {

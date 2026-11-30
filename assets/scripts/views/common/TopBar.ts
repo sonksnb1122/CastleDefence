@@ -81,7 +81,7 @@ export class TopBar {
             if (group.active !== n > 0) { group.active = n > 0; this.layout(); return; }
         }
         v.wave!.string = 'Wave ' + rm.data.currentWave;
-        if (this.showTowers) v.towers!.string = `Towers ${rm.data.towers.length}/${rm.towerLimit}`;
+        if (this.showTowers) v.towers!.string = `Towers ${rm.towerCount}/${rm.towerLimit}`;
         v.state!.string = rm.isPreparation ? 'Preparation' : 'COMBAT';
         v.state!.color = hex(rm.isPreparation ? COLORS.good : COLORS.bad);
     }

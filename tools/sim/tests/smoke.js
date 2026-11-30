@@ -155,24 +155,24 @@ tapC(C.x, C.y); click('Info'); click('Close');
 click('Go Outside');
 const world = find('World'); assert(world);
 const wUI = (x, y) => [world.worldX + x, world.worldY + y];
-buildPick('Crossbow'); emit(world, 'mouse-move', ...wUI(154, 200));
-tapNode(world, ...wUI(700, 200)); assert.strictEqual(rm.data.towers.length, 0, 'outside area rejected');
-tapNode(world, ...wUI(324, 250)); assert.strictEqual(rm.data.towers.length, 1);
-buildPick('Crossbow'); tapNode(world, ...wUI(334, 260)); assert.strictEqual(rm.data.towers.length, 1, 'overlap rejected'); click('Cancel placement');
-buildPick('Crystal'); tapNode(world, ...wUI(324, 150));
-buildPick('Catapult'); tapNode(world, ...wUI(234, 330));
+buildPick('Crossbow'); emit(world, 'mouse-move', ...wUI(294, 200));
+tapNode(world, ...wUI(840, 200)); assert.strictEqual(rm.data.towers.length, 0, 'outside area rejected');
+tapNode(world, ...wUI(464, 250)); assert.strictEqual(rm.data.towers.length, 1);
+buildPick('Crossbow'); tapNode(world, ...wUI(474, 260)); assert.strictEqual(rm.data.towers.length, 1, 'overlap rejected'); click('Cancel placement');
+buildPick('Crystal'); tapNode(world, ...wUI(464, 150));
+buildPick('Catapult'); tapNode(world, ...wUI(374, 330));
 // Halo Spire: locked until its research
 click('Build Tower'); assert(has('Halo Spire  -  Research "Halo Spire" first'), 'halo locked in the build list'); click('Close');
-assert.strictEqual(rm.buildTower('halo', 234, 200), 'Research "Halo Spire" first');
+assert.strictEqual(rm.buildTower('halo', 374, 200), 'Research "Halo Spire" first');
 assert.deepStrictEqual(rm.data.towers.map(t => t.id), ['crossbow', 'crystal', 'catapult']);
 // select tower: info, target, upgrade, move
-tapNode(world, ...wUI(324, 290)); assert(find('ArcMenu'), 'tower menu');
+tapNode(world, ...wUI(464, 290)); assert(find('ArcMenu'), 'tower menu');
 click('Info'); assert(has('Attack range')); click('Close');
 click('Target'); assert.strictEqual(rm.data.towers[0].targetMode, 'LowestHP');
 click('Upgrade'); assert.strictEqual(rm.data.towers[0].level, 1, 'tower level limited by the base level');
-rm.data.buildings[0].level = 2; rm.notify(); tapNode(world, ...wUI(324, 290)); if (!find('ArcMenu')) tapNode(world, ...wUI(324, 290));
+rm.data.buildings[0].level = 2; rm.notify(); tapNode(world, ...wUI(464, 290)); if (!find('ArcMenu')) tapNode(world, ...wUI(464, 290));
 click('Upgrade'); click('Confirm'); assert.strictEqual(rm.data.towers[0].level, 2);
-tapNode(world, ...wUI(324, 290)); click('Move'); tapNode(world, ...wUI(284, 250)); assert.strictEqual(rm.data.towers[0].x, 284);
+tapNode(world, ...wUI(464, 290)); click('Move'); tapNode(world, ...wUI(424, 250)); assert.strictEqual(rm.data.towers[0].x, 424);
 // camera drag
 emit(world, 'touch-start', 500, 300); emit(world, 'touch-move', 400, 300, -300, 0); emit(world, 'touch-end', 400, 300);
 assert.strictEqual(world.position.x, -512 - 300);

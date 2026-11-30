@@ -396,6 +396,21 @@
       "unit": ""
     },
     {
+      "key": "towerUnlock:ballista",
+      "name": "Ballista unlocked",
+      "unit": ""
+    },
+    {
+      "key": "wallDefPlus",
+      "name": "Wall defense above the max",
+      "unit": ""
+    },
+    {
+      "key": "haloOverload",
+      "name": "Halo Overload (shield rises again after, s)",
+      "unit": "s"
+    },
+    {
       "key": "towerAwakening",
       "name": "Tower Awakening",
       "unit": ""
@@ -416,4 +431,4 @@
       "unit": ""
     }
   ]
-}
+}

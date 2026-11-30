@@ -1,16 +1,16 @@
 {
   "version": 2,
   "battlefield": {
-    "worldWidth": 2350,
+    "worldWidth": 2490,
     "worldHeight": 576,
     "constructionArea": {
-      "x": 115,
+      "x": 255,
       "y": 96,
       "width": 314,
       "height": 330
     },
     "wall": {
-      "x": 469,
+      "x": 609,
       "y": 0,
       "width": 39,
       "height": 576,
@@ -25,10 +25,10 @@
       110,
       420
     ],
-    "spawnX": 2390,
+    "spawnX": 2530,
     "towerMinSpacing": 46,
     "towerSelectRadius": 40,
-    "towerScale": 0.7,
+    "towerScale": 0.62,
     "ground": {
       "scale": 0.75,
       "grass": {
@@ -51,7 +51,18 @@
         "width": 200,
         "height": 84
       }
-    }
+    },
+    "ballistaSlots": [
+      {
+        "x": 110,
+        "y": 120
+      },
+      {
+        "x": 110,
+        "y": 300
+      }
+    ],
+    "_docBallista": "Ballista (kind 'ballista'): at most one per slot of 'ballistaSlots' (fixed spots behind the defense area, foot of the tower); it never counts against the tower limit. Saves older than version 8 had the field 140 px further left (SaveCodec moves their towers)."
   },
   "defaults": {
     "critRate": 5,
@@ -1001,9 +1012,237 @@
           }
         }
       ]
+    },
+    {
+      "id": "ballista",
+      "name": "Ballista",
+      "kind": "ballista",
+      "description": "Siege bolt thrower behind the wall, made to kill mutants. Its bolt deals true damage: 100% of the max HP of an enemy (10% for a boss), through defense and final reduction (Gift from Death still applies to late bosses). Global range, very slow, a few shots per wave. Aims at mutants first, then bosses; never at other enemies. Built on the 2 fixed slots behind the defense area (no tower slot used).",
+      "damageTypes": [],
+      "explosionBuffable": false,
+      "avoidOverkill": true,
+      "base": {
+        "path": "sprites/towers/base_t7",
+        "cellW": 64,
+        "cellH": 128
+      },
+      "baseScale": 1.5,
+      "weaponScale": 1.8,
+      "targets": [
+        "mutant",
+        "boss"
+      ],
+      "buildCost": {
+        "gold": 5000,
+        "material": 5000,
+        "food": 3000
+      },
+      "unlockKey": "towerUnlock:ballista",
+      "unlockTech": "r_ballista",
+      "levels": [
+        {
+          "level": 1,
+          "damage": 0,
+          "attackSpeed": 0.2,
+          "attackRange": 5000,
+          "explosionRange": 0,
+          "critRate": 0,
+          "critDamage": 0,
+          "shotsPerWave": 5,
+          "maxHpPct": 100,
+          "bossMaxHpPct": 10,
+          "upgradeCost": {
+            "gold": 3000,
+            "material": 3000,
+            "food": 2000
+          },
+          "effects": [],
+          "sprite": {
+            "baseFrame": 0,
+            "weaponY": 72,
+            "weapon": {
+              "path": "sprites/towers/t7_l1_weapon",
+              "cellW": 64,
+              "cellH": 64,
+              "idle": {
+                "row": 0,
+                "start": 0,
+                "count": 1
+              },
+              "attack": {
+                "row": 0,
+                "start": 0,
+                "count": 6
+              },
+              "idleFrameTime": 0.1,
+              "attackFrameTime": 0.08,
+              "fireFrame": 1,
+              "faceOffset": 90
+            },
+            "projectile": {
+              "path": "sprites/towers/t7_l1_proj",
+              "cellW": 6,
+              "cellH": 26,
+              "frameTime": 0.06,
+              "speed": 1300,
+              "muzzle": 19.2,
+              "tip": 11.700000000000001,
+              "faceOffset": 90,
+              "arc": 0
+            },
+            "impact": {
+              "path": "sprites/towers/t7_impact",
+              "cellW": 64,
+              "cellH": 64,
+              "frameTime": 0.06,
+              "anchorY": 0.5,
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            }
+          }
+        },
+        {
+          "level": 2,
+          "damage": 0,
+          "attackSpeed": 0.25,
+          "attackRange": 5000,
+          "explosionRange": 0,
+          "critRate": 0,
+          "critDamage": 0,
+          "shotsPerWave": 10,
+          "maxHpPct": 100,
+          "bossMaxHpPct": 10,
+          "upgradeCost": {
+            "gold": 6000,
+            "material": 6000,
+            "food": 4000
+          },
+          "effects": [],
+          "sprite": {
+            "baseFrame": 1,
+            "weaponY": 81,
+            "weapon": {
+              "path": "sprites/towers/t7_l2_weapon",
+              "cellW": 96,
+              "cellH": 96,
+              "idle": {
+                "row": 0,
+                "start": 0,
+                "count": 1
+              },
+              "attack": {
+                "row": 0,
+                "start": 0,
+                "count": 6
+              },
+              "idleFrameTime": 0.1,
+              "attackFrameTime": 0.08,
+              "fireFrame": 1,
+              "faceOffset": 90
+            },
+            "projectile": {
+              "path": "sprites/towers/t7_l2_proj",
+              "cellW": 8,
+              "cellH": 34,
+              "frameTime": 0.06,
+              "speed": 1300,
+              "muzzle": 28.799999999999997,
+              "tip": 15.3,
+              "faceOffset": 90,
+              "arc": 0
+            },
+            "impact": {
+              "path": "sprites/towers/t7_impact",
+              "cellW": 64,
+              "cellH": 64,
+              "frameTime": 0.06,
+              "anchorY": 0.5,
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            }
+          }
+        },
+        {
+          "level": 3,
+          "damage": 0,
+          "attackSpeed": 0.33,
+          "attackRange": 5000,
+          "explosionRange": 0,
+          "critRate": 0,
+          "critDamage": 0,
+          "shotsPerWave": 20,
+          "maxHpPct": 100,
+          "bossMaxHpPct": 10,
+          "upgradeCost": {
+            "gold": 12000,
+            "material": 12000,
+            "food": 8000
+          },
+          "effects": [],
+          "sprite": {
+            "baseFrame": 2,
+            "weaponY": 90,
+            "weapon": {
+              "path": "sprites/towers/t7_l3_weapon",
+              "cellW": 96,
+              "cellH": 96,
+              "idle": {
+                "row": 0,
+                "start": 0,
+                "count": 1
+              },
+              "attack": {
+                "row": 0,
+                "start": 0,
+                "count": 6
+              },
+              "idleFrameTime": 0.1,
+              "attackFrameTime": 0.08,
+              "fireFrame": 1,
+              "faceOffset": 90
+            },
+            "projectile": {
+              "path": "sprites/towers/t7_l3_proj",
+              "cellW": 24,
+              "cellH": 37,
+              "frameTime": 0.06,
+              "speed": 1300,
+              "muzzle": 28.799999999999997,
+              "tip": 16.650000000000002,
+              "faceOffset": 90,
+              "arc": 0
+            },
+            "impact": {
+              "path": "sprites/towers/t7_impact",
+              "cellW": 64,
+              "cellH": 64,
+              "frameTime": 0.06,
+              "anchorY": 0.5,
+              "frames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            }
+          }
+        }
+      ]
     }
   ],
   "_docFlying": "Towers with \"hitsFlying\": false (Catapult) never target flying enemies (enemy.json \"flying\") and their explosions do not hit them.",
   "_docHalo": "Halo Spire (kind 'halo'): attackSpeed = activations per second (only while enemies are on the field); its first activation of a wave raises its shield: one shield per spire per wave (a broken one stays down until the next wave); the buff of the nearby towers and the mending go on. attackRange = shield radius (fixed, range research never changes it). Shield HP = shieldHpPct % of the wall max HP, shield defense = shieldDefPct % of the wall defense (90 at most), both + 10 per Warding Halo level (research 'haloShield'). Only enemy projectiles are stopped (boss ones too). 'shield': loop / collapse sheets (played in real time, whatever the game speed); only the right part of the bubble is drawn and blocks (the side of the enemies): cells of cellW x cellH px, bubble center 'centerX' px from the left of a cell, the part right of center + 'keepFrom' x radius (bubble radius 'ringRadius' px in a cell). Needs research to be built (unlockKey), for its buff ('aura') and wall mending (mendEvery activations -> mendPct % of the missing wall HP).",
-  "_docImpact": "sprite.impact: the hit effect where a shot lands (none for the Crystal). Crossbow and Catapult use one effect for every level, and an enemy shows at most one at a time: a new one starts only when the last one on that enemy is over."
-}
+  "_docImpact": "sprite.impact: the hit effect where a shot lands (none for the Crystal). Crossbow and Catapult use one effect for every level, and an enemy shows at most one at a time: a new one starts only when the last one on that enemy is over.",
+  "_docBallistaTower": "Ballista (kind 'ballista'): no buff of research, heroes, Halo Spires or skills changes it. shotsPerWave: shots it can fire in one wave. Its hit deals maxHpPct % of the target's max HP (bossMaxHpPct for a boss) as true damage (DamagePipeline.trueDamage). 'targets': the enemy kinds it shoots, in order of priority (mutant, boss); in each kind the one closest to the wall. baseScale / weaponScale: size of the base / weapon compared with the other towers."
+}

@@ -70,7 +70,7 @@ function stageComplete() {
     if (rm.countBuildings(id) < rm.maxBuildingCount(id)) return false;
   }
   if (rm.data.buildings.some(b => b.id !== 'base' && b.level < lv)) return false;
-  if (rm.data.towers.length < rm.towerLimit) return false;
+  if (rm.towerCount < rm.towerLimit) return false;
   if (rm.data.towers.some(t => t.level < Math.min(lv, 3))) return false;
   if (variant !== 'lazy' && KEY.some(id => !rm.techLock(id) && rm.techLevel(id) < keyTarget(id))) return false;
   return true;
@@ -83,17 +83,23 @@ const stageKey = () => 'S' + rm.baseLevel;
 function tryDo(fn, cost, cat) { if (!cost || !rm.canAfford(cost)) return false; curCat = cat; const err = fn(); curCat = 'other'; if (!err) { spentOn[cat] += goldOf(cost); return true; } return false; }
 
 function buildTower(any) {
-  if (rm.data.towers.length >= (any ? rm.towerLimit : Math.min(towerTarget, rm.towerLimit))) return false;
-  const i = rm.data.towers.filter(t => t.id !== 'halo').length; const id = typeFor(i);
+  if (rm.towerCount >= (any ? rm.towerLimit : Math.min(towerTarget, rm.towerLimit))) return false;
+  const i = rm.data.towers.filter(t => t.id !== 'halo' && t.id !== 'ballista').length; const id = typeFor(i);
   const free = normalSpots.filter(([x, y]) => rm.canPlaceTower(x, y));
   const sp = MIX && id === 'catapult' ? free[free.length - 1] : free[0]; if (!sp) return false;
   return tryDo(() => rm.buildTower(id, sp[0], sp[1]), ConfigMgr.towerDef(id).buildCost, 'towers');
 }
 function buildHalo() {
-  if (NOHALO || rm.towerBuildLock('halo') || rm.data.towers.length >= rm.towerLimit) return false;
+  if (NOHALO || rm.towerBuildLock('halo') || rm.towerCount >= rm.towerLimit) return false;
   const sp = HALO_SPOTS.find(([x, y]) => rm.canPlaceTower(x, y));
   if (!sp) return false;
   return tryDo(() => rm.buildTower('halo', sp[0], sp[1]), ConfigMgr.towerDef('halo').buildCost, 'towers');
+}
+// Ballista (Crystal of Life research): on its 2 fixed slots, outside the tower limit (NOBALLISTA: never).
+function buildBallista() {
+  if (process.env.NOBALLISTA || !ConfigMgr.towerDef('ballista') || rm.towerBuildLock('ballista')) return false;
+  const sp = (ConfigMgr.tower.battlefield.ballistaSlots || []).find(s => !rm.data.towers.some(t => t.x === s.x && t.y === s.y));
+  return !!sp && tryDo(() => rm.buildTower('ballista', sp.x, sp.y), ConfigMgr.towerDef('ballista').buildCost, 'towers');
 }
 function buildProduction() {
   const opts = ['farm', 'material'].filter(id => rm.countBuildings(id) < rm.maxBuildingCount(id));
@@ -294,7 +300,7 @@ function wishes() {
 
 function prep() {
   repair(0.7);
-  if (lastLoss > 0 || rm.data.towers.length < 3) towerTarget = Math.min(rm.towerLimit, rm.data.towers.length + (lastLoss > 0.2 ? 2 : 1));
+  if (lastLoss > 0 || rm.towerCount < 3) towerTarget = Math.min(rm.towerLimit, rm.towerCount + (lastLoss > 0.2 ? 2 : 1));
   if (stageComplete() || towerTarget < 3) towerTarget = Math.max(towerTarget, 3);
   // When the economy part of the stage is done, fill the tower limit ("loop back").
   const ecoDone = ['farm', 'material', 'research'].every(id => rm.countBuildings(id) >= rm.maxBuildingCount(id)) && rm.data.buildings.every(b => b.id === 'base' || b.level >= rm.baseLevel);
@@ -302,7 +308,7 @@ function prep() {
   let guard = 0;
   while (guard++ < 400) {
     const saving = stageComplete() && rm.baseLevel < 3 && lastLoss === 0; // a finished stage saves up for the next Base level
-    if (buildHalo() || buildTower() || buildProduction() || lab() || (!saving && research(KEY)) || learnSkills() || (!saving && buyBooks()) || upgrades() || baseUp() || (!saving && buildTower(true)) || repair(0.85) || (!saving && recruit()) || (!saving && promote()) || (!saving && research(EXTRA))) continue;
+    if (buildBallista() || buildHalo() || buildTower() || buildProduction() || lab() || (!saving && research(KEY)) || learnSkills() || (!saving && buyBooks()) || upgrades() || baseUp() || (!saving && buildTower(true)) || repair(0.85) || (!saving && recruit()) || (!saving && promote()) || (!saving && research(EXTRA))) continue;
     if (FULL && !saving && rm.baseLevel >= 3 && wishes().some(c => tradeFor(c, rm.wallRepairCost()))) continue;
     break;
   }
@@ -353,6 +359,7 @@ for (let w = startWave; w <= maxWave; w++) {
     if (!log.allHeroes && rm.data.heroes.length >= 12) log.allHeroes = w;
     if (!log.smartAt && rm.techLevel('r_smart') > 0) log.smartAt = w;
     if (!log.haloAt && rm.data.towers.some(t => t.id === 'halo')) log.haloAt = w;
+    if (!log.ballistaAt && rm.data.towers.some(t => t.id === 'ballista')) log.ballistaAt = w;
     if (!log.awakenAt && rm.techLevel('r_awaken') > 0) log.awakenAt = w;
     if (!log.scholarAt && rm.techLevel('r_hero_skill') > 0) log.scholarAt = w;
     if (!log.awakenOpen && !rm.techBlock('r_awaken')) log.awakenOpen = w;
@@ -407,5 +414,5 @@ console.log('SKILLS', JSON.stringify({ scholarAt: log.scholarAt, bought: skillLo
 if (CALIB) console.log('CALIBK', JSON.stringify(Ks));
 console.log('SKILLSHARE', JSON.stringify({ total: dmgTot ? Math.round(skillTot / dmgTot * 1000) / 10 : 0 }));
 console.log('MILESTONES', JSON.stringify({ awaken: log.awakenAt, buildMax: log.buildMax, allHeroes: log.allHeroes, heroes5: log.heroes5, skills24: log.skills24, allFinite: log.allFinite, everything: log.everything, dead, lastWave: rows.length }));
-console.log('FULLLOG', JSON.stringify({ awakenOpen: log.awakenOpen, awakenAt: log.awakenAt, leftByWave: log.left, haloAt: log.haloAt, halos: rm.data.towers.filter(t => t.id === 'halo').map(t => t.level).join(','), allFinite: log.allFinite, allHeroes: log.allHeroes, smartAt: log.smartAt, dmgInf: rm.techLevel('r_damage_inf'), hpInf: rm.techLevel('r_wallhp_inf'), missing: ConfigMgr.research.techs.filter(t => t.maxLevel > 0 && rm.techLevel(t.id) < t.maxLevel).map(t => t.id + ':' + rm.techLevel(t.id)) }));
+console.log('FULLLOG', JSON.stringify({ ballistaAt: log.ballistaAt, ballistas: rm.data.towers.filter(t => t.id === 'ballista').map(t => t.level).join(','), crystal: rm.data.resources.crystal, tier4: ConfigMgr.research.techs.filter(t => t.tier === 5).map(t => t.id + ':' + rm.techLevel(t.id)).join(' '), awakenOpen: log.awakenOpen, awakenAt: log.awakenAt, leftByWave: log.left, haloAt: log.haloAt, halos: rm.data.towers.filter(t => t.id === 'halo').map(t => t.level).join(','), allFinite: log.allFinite, allHeroes: log.allHeroes, smartAt: log.smartAt, dmgInf: rm.techLevel('r_damage_inf'), hpInf: rm.techLevel('r_wallhp_inf'), missing: ConfigMgr.research.techs.filter(t => t.maxLevel > 0 && rm.techLevel(t.id) < t.maxLevel).map(t => t.id + ':' + rm.techLevel(t.id)) }));
 console.log('RESULT', JSON.stringify({ variant, seed, dead, lastWave: rows.length, stageDone: log.stage, baseReached: log.base, spentOn, recruits: log.recruits, research: rm.data.research }));

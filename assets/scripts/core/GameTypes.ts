@@ -8,7 +8,7 @@ export const RESOURCE_KEYS = ['food', 'material', 'gold', 'core', 'crystal'];
 /** Resources that the Market trades (Energy Core and Crystal of Life are not traded). */
 export const TRADE_KEYS = ['food', 'material', 'gold'];
 /** 5: research tree (old saves get their technologies moved into the tree, see SaveCodec). */
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 export interface BuffEntry { key: string; value: number; towerId?: string; }
 
@@ -81,4 +81,6 @@ export interface ShotInfo {
     effects: any[];
     /** True for towers whose explosion counts as area damage. */
     isAoe: boolean;
+    /** Ballista bolt: true damage, this % of the target's max HP (bossPct for a boss), only on its target. */
+    maxHpPct?: { pct: number; bossPct: number };
 }

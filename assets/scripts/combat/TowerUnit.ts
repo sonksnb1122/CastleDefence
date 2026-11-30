@@ -6,6 +6,8 @@ import { ConfigMgr } from '../core/ConfigMgr';
 import { ShotInfo, TowerSave } from '../core/GameTypes';
 import { ResourceMgr } from '../core/ResourceMgr';
 import { hex, mk, sprite, text } from '../views/common/UIKit';
+import { PrefabUi } from '../views/common/PrefabUi';
+import { TowerView } from '../views/items/TowerView';
 import { Enemy } from './Enemy';
 import { SpriteAnim } from './SpriteAnim';
 
@@ -67,24 +69,47 @@ export class TowerUnit {
     private spawned = false;
     private cooldown = 0;
     private placeholder: Node | null = null;
-    /** Visual scale of the whole tower (tower.json battlefield.towerScale). */
+    /**
+     * Visual scale of the tower body: tower.json battlefield.towerScale x the tower's "baseScale" (Ballista 1.5).
+     * The weapon gets "weaponScale" / "baseScale" more inside the body (Ballista: 1.8 x the other weapons).
+     */
     readonly scale: number;
+    /** Extra scale of the weapon inside the body (muzzle offsets use scale x weaponScale). */
+    readonly weaponScale: number;
     private body: Node;
+    /** Ballista: shots left in this wave (tower.json level "shotsPerWave", reset by CombatManager.startWave). */
+    shotsLeft = 0;
 
     /** `demo`: main menu background tower, ignores research / hero buffs. */
     constructor(parent: Node, public save: TowerSave, private demo = false) {
         this.def = ConfigMgr.towerDef(save.id);
-        this.node = mk('Tower_' + save.id, parent, save.x, save.y);
-        this.rangeNode = mk('Range', this.node);
-        this.rangeNode.addComponent(Graphics);
+        this.scale = (ConfigMgr.tower.battlefield.towerScale || 1) * (this.def.baseScale || 1);
+        this.weaponScale = (this.def.weaponScale || 1) / (this.def.baseScale || 1);
+        // prefabs/items/Tower (Range, Body > Base + Weapon); built in code when the prefab is not loaded (tests).
+        const v = Assets.prefab('items/Tower') ? PrefabUi.view('items/Tower', parent, TowerView) : null;
+        if (v && v.range && v.body && v.base && v.weapon) {
+            this.node = v.node;
+            this.node.setPosition(save.x, save.y, 0);
+            this.rangeNode = v.range;
+            this.body = v.body;
+            this.baseSprite = v.base;
+            this.weaponSprite = v.weapon;
+            for (const sp of [this.baseSprite, this.weaponSprite]) { sp.sizeMode = Sprite.SizeMode.CUSTOM; sp.trim = false; }
+            this.baseSprite.node.getComponent(UITransform)!.setContentSize(this.def.base.cellW, this.def.base.cellH);
+        } else {
+            this.node = mk('Tower', parent, save.x, save.y);
+            this.rangeNode = mk('Range', this.node);
+            this.body = mk('Body', this.node);
+            this.baseSprite = sprite(this.body, null, this.def.base.cellW, this.def.base.cellH, 0, 0, 0.5, 0);
+            this.weaponSprite = sprite(this.body, null, 8, 8);
+        }
+        this.node.name = 'Tower_' + save.id;
+        if (!this.rangeNode.getComponent(Graphics)) this.rangeNode.addComponent(Graphics);
         this.rangeNode.active = false;
-        this.scale = ConfigMgr.tower.battlefield.towerScale || 1;
         // Base and weapon live in a scaled body; range circle and label stay unscaled.
-        this.body = mk('Body', this.node);
         this.body.setScale(this.scale, this.scale, 1);
-        this.baseSprite = sprite(this.body, null, this.def.base.cellW, this.def.base.cellH, 0, 0, 0.5, 0);
-        this.weaponSprite = sprite(this.body, null, 8, 8);
         this.weaponNode = this.weaponSprite.node;
+        this.weaponNode.setScale(this.weaponScale, this.weaponScale, 1);
         this.anim = new SpriteAnim(this.weaponSprite);
         this.refresh();
     }
@@ -92,6 +117,11 @@ export class TowerUnit {
     get uid(): number { return this.save.uid; }
     /** Halo Spire (tower.json "kind": "halo"): a support tower without target or damage. */
     get isHalo(): boolean { return this.def.kind === 'halo'; }
+    /** Ballista (tower.json "kind": "ballista"): true damage on mutants / bosses, a few shots per wave, fixed slot. */
+    get isBallista(): boolean { return this.def.kind === 'ballista'; }
+
+    /** Ballista: refill its shots for a new wave. */
+    resetShots() { this.shotsLeft = this.lv.shotsPerWave || 0; }
     /** Center of the weapon in world coordinates (origin of range and shots). */
     get cx(): number { return this.save.x; }
     get cy(): number { return this.save.y + this.lv.sprite.weaponY * this.scale; }
@@ -154,6 +184,11 @@ export class TowerUnit {
 
     private computeStats(): TowerStats {
         const id = this.save.id;
+        if (this.isBallista) {
+            // No research, hero, Halo or skill buff changes the Ballista: its level values only.
+            const lv = this.lv;
+            return { damage: 0, attackSpeed: lv.attackSpeed, interval: 1 / lv.attackSpeed, range: lv.attackRange, explosion: 0, critRate: 0, critDamage: 0 };
+        }
         const rm = { buff: (k: string, t?: string) => (this.demo ? DemoBuffs.buff(k, t) : ResourceMgr.inst.buff(k, t)) };
         const sk = TowerUnit.skillMul;
         // Flat research bonuses (tier 1) are added to the level values, then the % buffs apply.
@@ -188,7 +223,7 @@ export class TowerUnit {
 
     /** True when (x,y) in world space is on the tower (for selection). */
     contains(x: number, y: number): boolean {
-        const top = (this.lv.sprite.weaponY + 44) * this.scale;
+        const top = (this.lv.sprite.weaponY + 44 * this.weaponScale) * this.scale;
         return Math.abs(x - this.save.x) <= 32 * this.scale && y >= this.save.y - 6 && y <= this.save.y + top;
     }
 
@@ -231,6 +266,13 @@ export class TowerUnit {
     /** Snapshot used by the damage pipeline. Raw level values; buffs are applied in CombatManager. */
     private makeShot(): ShotInfo {
         const s = this.stats();
+        if (this.isBallista) {
+            return {
+                towerUid: this.save.uid, towerId: this.save.id, level: this.save.level, damage: 0, damageTypes: this.def.damageTypes,
+                explosionRange: 0, critRate: 0, critDamage: 0, effects: [], isAoe: false,
+                maxHpPct: { pct: this.lv.maxHpPct || 100, bossPct: this.lv.bossMaxHpPct || 10 },
+            } as ShotInfo;
+        }
         const effects: any[] = [];
         for (const e of (this.lv.effects || [])) {
             // The "Unlock" technology turns an effect on; its chance comes from the rate technologies
@@ -334,8 +376,10 @@ export class TowerUnit {
         if (!this.target) return;
         const sp = this.lv.sprite;
         const facing = (this.weaponNode.angle + sp.weapon.faceOffset) * DEG2RAD;
-        const mx = this.cx + Math.cos(facing) * sp.projectile.muzzle * this.scale;
-        const my = this.cy + Math.sin(facing) * sp.projectile.muzzle * this.scale;
+        const k = this.scale * this.weaponScale;
+        const mx = this.cx + Math.cos(facing) * sp.projectile.muzzle * k;
+        const my = this.cy + Math.sin(facing) * sp.projectile.muzzle * k;
+        if (this.isBallista) this.shotsLeft--;
         host.spawnProjectile(this, this.makeShot(), this.target, mx, my, facing * RAD2DEG);
     }
 }

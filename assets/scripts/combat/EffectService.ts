@@ -18,10 +18,27 @@ export class EffectService {
     constructor(private cm: CombatManager) {}
 
     /**
+     * Ballista bolt: only its target, a share of the max HP as true damage (DamagePipeline.ballistaDamage):
+     * no defense, no final reduction, no effect, no crit.
+     */
+    ballistaHit(shot: ShotInfo, x: number, y: number, primary: Enemy | null) {
+        this.cm.impactFx(shot, x, y, primary);
+        const ok = !!primary && primary.alive;
+        if (!this.cm.demo) this.cm.stats.shot(shot.towerId, ok);
+        if (!ok) return;
+        this.cm.ctxTower = shot.towerId;
+        this.cm.ctxEffect = null;
+        this.cm.ctxTrue = true;
+        this.cm.applyDamage(primary!, { amount: this.cm.ballistaDamage(shot, primary!), crit: false, dodged: false });
+        this.cm.ctxTrue = false;
+    }
+
+    /**
      * Explosion at (x,y): every living enemy whose center is inside the radius
      * takes full damage exactly once. Damage and crits are rolled per enemy.
      */
     explode(shot: ShotInfo, x: number, y: number, primary: Enemy | null, projCfg: any) {
+        if (shot.maxHpPct) { this.ballistaHit(shot, x, y, primary); return; }
         const hit: Enemy[] = [];
         const r2 = shot.explosionRange * shot.explosionRange;
         const noFlying = !this.cm.hitsFlying(shot.towerId);

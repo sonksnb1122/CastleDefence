@@ -85,4 +85,28 @@ export class Placement {
         }
         return best;
     }
+
+    // ------------------------------------------------------------------ ballista slots
+    /** Fixed ballista spots (tower.json battlefield.ballistaSlots, foot of the tower). */
+    static ballistaSlots(): Array<{ x: number; y: number }> { return ConfigMgr.tower.battlefield.ballistaSlots || []; }
+
+    /** Index of the slot at (x,y) (a few px of tolerance), or -1. */
+    static ballistaSlotAt(x: number, y: number): number {
+        return Placement.ballistaSlots().findIndex(s => Math.abs(s.x - x) <= 4 && Math.abs(s.y - y) <= 4);
+    }
+
+    /** True when no tower stands on this slot. */
+    static ballistaSlotFree(list: TowerSave[], i: number, ignoreUid = 0): boolean {
+        const s = Placement.ballistaSlots()[i];
+        return !!s && !list.some(t => t.uid !== ignoreUid && Math.abs(t.x - s.x) <= 4 && Math.abs(t.y - s.y) <= 4);
+    }
+
+    /** The free slot at (x,y), else the first free slot, else null (loading a save). */
+    static ballistaSlot(list: TowerSave[], x: number, y: number): { x: number; y: number } | null {
+        const slots = Placement.ballistaSlots();
+        const at = Placement.ballistaSlotAt(x, y);
+        if (at >= 0 && Placement.ballistaSlotFree(list, at)) return { x: slots[at].x, y: slots[at].y };
+        const i = slots.findIndex((_s, k) => Placement.ballistaSlotFree(list, k));
+        return i >= 0 ? { x: slots[i].x, y: slots[i].y } : null;
+    }
 }

@@ -2,122 +2,122 @@
  "image": "sprites/atlas/combat",
  "regions": {
   "sprites/enemies/clampbeetle_dead": [
-   2762,
-   682,
+   0,
+   756,
    448,
    64
   ],
   "sprites/enemies/clampbeetle_move": [
-   1220,
+   2120,
    682,
    512,
    64
   ],
   "sprites/enemies/demon_attack": [
-   578,
+   1734,
    584,
    957,
    87
   ],
   "sprites/enemies/demon_dead": [
-   2496,
+   3652,
    584,
    348,
    87
   ],
   "sprites/enemies/demon_fireball": [
-   2133,
-   748,
+   205,
+   822,
    432,
    32
   ],
   "sprites/enemies/demon_fireimpact": [
-   322,
-   748,
+   2316,
+   756,
    704,
    56
   ],
   "sprites/enemies/demon_fly": [
-   1537,
+   2693,
    584,
    957,
    87
   ],
   "sprites/enemies/firebug_dead": [
-   3360,
-   584,
+   514,
+   682,
    384,
    72
   ],
   "sprites/enemies/firebug_move": [
-   2846,
-   584,
+   0,
+   682,
    512,
    72
   ],
   "sprites/enemies/magma_crab_dead": [
-   3212,
-   682,
+   450,
+   756,
    384,
    64
   ],
   "sprites/enemies/magma_crab_move": [
-   1734,
+   2634,
    682,
    512,
    64
   ],
   "sprites/enemies/scorpion_dead": [
-   0,
-   748,
+   1994,
+   756,
    320,
    64
   ],
   "sprites/enemies/scorpion_move": [
-   2248,
+   3148,
    682,
    512,
    64
   ],
   "sprites/status/status_armor": [
-   3053,
-   748,
+   1145,
+   822,
    16,
    16
   ],
   "sprites/status/status_bleed": [
-   3071,
-   748,
+   1163,
+   822,
    16,
    16
   ],
   "sprites/status/status_burn": [
-   3089,
-   748,
+   1181,
+   822,
    16,
    16
   ],
   "sprites/status/status_mark": [
-   3107,
-   748,
+   1199,
+   822,
    16,
    16
   ],
   "sprites/status/status_slow": [
-   3125,
-   748,
+   1217,
+   822,
    16,
    16
   ],
   "sprites/status/status_stun": [
-   3143,
-   748,
+   1235,
+   822,
    16,
    16
   ],
   "sprites/status/status_vuln": [
-   3161,
-   748,
+   1253,
+   822,
    16,
    16
   ],
@@ -145,39 +145,45 @@
    192,
    128
   ],
+  "sprites/towers/base_t7": [
+   1672,
+   454,
+   192,
+   128
+  ],
   "sprites/towers/t1_impact": [
-   3598,
-   682,
+   836,
+   756,
    384,
    64
   ],
   "sprites/towers/t1_l1_proj": [
-   2107,
-   748,
+   47,
+   822,
    24,
    40
   ],
   "sprites/towers/t1_l1_weapon": [
-   2442,
+   2636,
    454,
    576,
    96
   ],
   "sprites/towers/t1_l2_proj": [
-   2060,
-   748,
+   0,
+   822,
    45,
    40
   ],
   "sprites/towers/t1_l2_weapon": [
-   3020,
+   3214,
    454,
    576,
    96
   ],
   "sprites/towers/t1_l3_proj": [
-   1992,
-   748,
+   3986,
+   756,
    66,
    40
   ],
@@ -188,20 +194,20 @@
    96
   ],
   "sprites/towers/t2_l1_proj": [
-   2567,
-   748,
+   639,
+   822,
    160,
    32
   ],
   "sprites/towers/t2_l1_weapon": [
-   1672,
+   1866,
    454,
    768,
    96
   ],
   "sprites/towers/t2_l2_proj": [
-   2729,
-   748,
+   801,
+   822,
    160,
    32
   ],
@@ -212,8 +218,8 @@
    128
   ],
   "sprites/towers/t2_l3_proj": [
-   2891,
-   748,
+   963,
+   822,
    160,
    32
   ],
@@ -224,14 +230,14 @@
    128
   ],
   "sprites/towers/t4_l1_impact": [
-   642,
+   1542,
    682,
    576,
    64
   ],
   "sprites/towers/t4_l1_proj": [
-   3353,
-   748,
+   1445,
+   822,
    48,
    8
   ],
@@ -242,8 +248,8 @@
    128
   ],
   "sprites/towers/t4_l2_proj": [
-   3179,
-   748,
+   1271,
+   822,
    90,
    12
   ],
@@ -254,8 +260,8 @@
    128
   ],
   "sprites/towers/t4_l3_proj": [
-   3271,
-   748,
+   1363,
+   822,
    80,
    10
   ],
@@ -266,28 +272,70 @@
    128
   ],
   "sprites/towers/t6_l1_weapon": [
-   1028,
-   748,
+   3022,
+   756,
    480,
    48
   ],
   "sprites/towers/t6_l2_weapon": [
-   1510,
-   748,
+   3504,
+   756,
    480,
    48
   ],
   "sprites/towers/t6_l3_weapon": [
-   0,
+   900,
    682,
    640,
    64
   ],
+  "sprites/towers/t7_impact": [
+   1222,
+   756,
+   384,
+   64
+  ],
+  "sprites/towers/t7_l1_proj": [
+   1125,
+   822,
+   18,
+   26
+  ],
+  "sprites/towers/t7_l1_weapon": [
+   1608,
+   756,
+   384,
+   64
+  ],
+  "sprites/towers/t7_l2_proj": [
+   171,
+   822,
+   32,
+   34
+  ],
+  "sprites/towers/t7_l2_weapon": [
+   578,
+   584,
+   576,
+   96
+  ],
+  "sprites/towers/t7_l3_proj": [
+   73,
+   822,
+   96,
+   37
+  ],
+  "sprites/towers/t7_l3_weapon": [
+   1156,
+   584,
+   576,
+   96
+  ],
   "white": [
-   3403,
-   748,
+   1495,
+   822,
    8,
    8
   ]
  }
-}
+}

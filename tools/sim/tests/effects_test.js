@@ -36,6 +36,8 @@ press('New Game'); for (let i = 0; i < 5; i++) tick();
 press('Go Outside'); for (let i = 0; i < 5; i++) tick();
 const cm = main.screen.combat;
 assert(cm && !cm.demo, 'combat manager');
+// The tests place towers and enemies for the field before v135 (moved 140 px right for the Ballista slots).
+{ const bf = ConfigMgr.tower.battlefield; bf.constructionArea.x = 115; bf.wall.x = 469; cm.wallRightX = 508; }
 let passed = 0;
 const ok = (c, m) => { assert(c, m); passed++; };
 
@@ -676,5 +678,81 @@ const P = (...ids) => setPassives(...ids);
   rm.data.wallHp = max; cm.wallHit(1e6, 'physic', 300, 'mutant'); ok(max - rm.data.wallHp === Math.floor(max * WALLCAP.mutantPct / 100), 'mutant hit at most ' + WALLCAP.mutantPct + '%');
   rm.data.wallHp = max; cm.wallHit(1e6, 'physic', 300, 'boss'); ok(max - rm.data.wallHp === Math.floor(max * WALLCAP.bossPct / 100), 'boss hit at most ' + WALLCAP.bossPct + '%');
   rm.data.wallHp = max; cm.active = false;
+}
+// ---------------------------------------------------------------- 12. Crystal of Life tier, Ballista, Halo Overload, Runic Plating
+{
+  const { WaveMgr } = require(B + 'combat/WaveMgr.js');
+  const { TowerUnit } = require(B + 'combat/TowerUnit.js');
+  const keepT = rm.data.towers, keepR = Object.assign({}, rm.data.research), keepC = rm.data.resources.crystal;
+  setPassives(); setResearch({}); clearField();
+  const keepB = rm.data.buildings.slice(); if (rm.labLevel < 3) rm.data.buildings.push({ uid: 9003, id: 'research', level: 3, x: 0, y: 0 });
+  // hidden tier: only with a Crystal of Life (or one of its technologies researched); never needed by the Awakening
+  rm.data.resources.crystal = 0;
+  const t5 = ConfigMgr.techDef('r_ballista');
+  ok(rm.research.hidden(t5) && /Crystal of Life/.test(rm.techBlock('r_ballista') || ''), 'Tier 4 hidden without a crystal (' + rm.techBlock('r_ballista') + ')');
+  rm.data.resources.crystal = 3;
+  ok(!rm.research.hidden(t5), 'shown with a crystal');
+  ok(!rm.research.missingForAll('r_awaken').some(t => t.tier === 5), 'Awakening does not need the Crystal of Life tier');
+  const c = rm.techCost('r_pdef_4'); ok(c.crystal === 1 && c.core === 2 && !c.gold, 'costs crystals + cores (' + JSON.stringify(c) + ')');
+  // Runic Plating: wall def above 70, at most 80
+  setResearch({ r_walldef: 10, r_walldef_2: 5 });
+  ok(rm.wallDef('physic') === 80, 'Wall Plating 70 + Runic Plating 10 = 80 (' + rm.wallDef('physic') + ')');
+  // Ballista: unlock, slots only, outside the tower limit, 2 at most, no Move
+  rm.data.state = 'Preparation'; rm.data.towers = []; rm.add({ gold: 1e7, material: 1e7, food: 1e7 });
+  const slots = ConfigMgr.tower.battlefield.ballistaSlots;
+  ok(/Ballista/.test(rm.buildTower('ballista', slots[0].x, slots[0].y) || ''), 'Ballista locked before its research');
+  setResearch({ r_ballista: 1 });
+  ok(rm.buildTower('ballista', 300, 250) === 'Build it on a free Ballista slot', 'not in the defense area');
+  ok(rm.buildTower('ballista', slots[0].x, slots[0].y) === null && rm.buildTower('ballista', slots[1].x + 2, slots[1].y) === null, '2 Ballistas on the slots');
+  ok(rm.buildTower('ballista', slots[0].x, slots[0].y) === 'Build it on a free Ballista slot', 'no third one');
+  ok(rm.towerCount === 0 && rm.data.towers.length === 2, 'not counted in the tower limit');
+  ok(rm.moveTower(rm.data.towers[0].uid, slots[1].x, slots[1].y + 50) === 'A Ballista stays on its slot', 'cannot be moved');
+  // combat: mutant first, true damage 100% max HP (final reduction ignored), boss 10% less the Gift, shots per wave
+  const B1 = new TowerUnit(new cc.Node(), rm.data.towers[0]);
+  ok(Math.abs(B1.scale - ConfigMgr.tower.battlefield.towerScale * 1.5) < 1e-9 && Math.abs(B1.weaponScale - 1.2) < 1e-9, 'base x1.5, weapon x1.8 of the other towers');
+  cm.towers.push(B1); cm.wave = 120; cm.active = true; cm.startWave(120); cm.queue.length = 0;
+  ok(B1.shotsLeft === 5, 'Lv 1: 5 shots per wave');
+  const n1 = enemy(1500, 300, { hpMul: 1000 }); n1.finalReduce = 70;
+  ok(cm.selectTarget(B1) === null, 'no mutant / boss: the Ballista holds its shots');
+  const mu = enemy(1700, 300, { hpMul: 1000 }); mu.mutant = 'swift'; mu.finalReduce = 70; mu.physicDef = 90;
+  const bo = enemy(1200, 300, { hpMul: 50000, boss: true }); bo.gift = Math.round(WaveMgr.giftFromDeath(120, true)); bo.finalReduce = 70;
+  ok(cm.selectTarget(B1) === mu, 'mutant first (even behind the boss)');
+  const shotOf = (t) => ({ towerUid: t.uid, towerId: 'ballista', level: 1, damage: 0, damageTypes: [], explosionRange: 0, critRate: 0, critDamage: 0, effects: [], isAoe: false, maxHpPct: { pct: 100, bossPct: 10 } });
+  cm.explode(shotOf(B1), mu.x, mu.y, mu, null);
+  ok(!mu.alive, 'a bolt kills a mutant (100% max HP, through DEF 90 and 70% final reduction)');
+  const h0 = bo.hp; cm.explode(shotOf(B1), bo.x, bo.y, bo, null);
+  ok(h0 - bo.hp === Math.floor(bo.maxHp * 0.1 * (1 - bo.gift / 100)), 'boss: 10% max HP less the Gift ' + bo.gift + '% (' + (h0 - bo.hp) + ')');
+  ok(cm.selectTarget(B1) === bo, 'then the boss');
+  B1.shotsLeft = 0; ok(cm.selectTarget(B1) === null, 'no shot left: no target');
+  // Halo Overload: a broken shield rises again once per wave, 5 s later
+  setResearch({ r_repaircost: 5, r_halo: 1, r_halo_overload: 1 });
+  const H = new TowerUnit(new cc.Node(), { uid: 9950, id: 'halo', level: 1, x: 420, y: 250, targetMode: 'First' });
+  cm.towers.length = 0; cm.towers.push(H); cm.shields.length = 0; cm.startWave(120); cm.queue.length = 0;
+  rm.data.wallHp = rm.wallMaxHp(); clearField();
+  cm.spawnDemo('berserker', 1e9, 0); { const k = cm.enemies[cm.enemies.length - 1]; k.x = 1400; k.speed = 0; k.baseSpeed = 0; }   // keeps the wave going
+  cm.active = true;
+  cm.emitHalo(H); let s1 = cm.shieldOf(H);
+  const fire = (dmg) => { const f = cm.takeFx('impact'); cm.enemyShots.push({ f, x: H.cx + s1.r - 4, y: H.cy, tx: -1e9, tipX: 0, speed: 0, damage: dmg, type: 'magic', impact: null, boss: true }); };
+  fire(1e9); cm.update(1 / 30);
+  ok(!cm.shieldOf(H) && cm.overloadAt.has(H), 'shield broken: Overload counts down');
+  cm.emitHalo(H); ok(!cm.shieldOf(H), 'not before 5 s');
+  for (let t = 0; t < 5 + H.stats().interval + 0.1; t += 1 / 30) cm.update(1 / 30);   // next activation after 5 s
+  ok(!!cm.shieldOf(H) && cm.shieldOf(H).hp === cm.shieldOf(H).max, 'after 5 s the spire raises it again at full HP (next activation)');
+  s1 = cm.shieldOf(H); fire(1e9); cm.update(1 / 30);
+  for (let t = 0; t < 8; t += 1 / 30) cm.update(1 / 30);
+  ok(!cm.shieldOf(H) && !cm.overloadAt.has(H), 'only once per wave');
+  // Sharp Eye preview: counts without rolling the wave, boss row
+  const pv = WaveMgr.preview(100);
+  ok(pv.rows.some(r => r.entry.boss && r.count === 2 && r.exact) && pv.rows.some(r => r.entry.mutant), 'Sharp Eye preview: the 2 bosses of wave 100 and mutant rows');
+  cm.towers.length = 0; clearField(); cm.active = false; cm.shields.length = 0; cm.enemyShots.length = 0;
+  // saves before version 8: the towers move 140 px right with the field; a Ballista stays on its slot
+  { const bf = ConfigMgr.tower.battlefield; bf.constructionArea.x = 255; bf.wall.x = 609;
+    const raw = JSON.parse(JSON.stringify(rm.data)); raw.saveVersion = 7;
+    raw.towers = [{ uid: 501, id: 'crossbow', level: 1, x: 200, y: 250, targetMode: 'First' }];
+    const d7 = SaveCodec.parse(raw).data; ok(d7.towers[0].x === 340, 'v7 save: tower x 200 -> 340 (' + d7.towers[0].x + ')');
+    raw.saveVersion = 8; raw.towers = [{ uid: 502, id: 'ballista', level: 2, x: slots[1].x, y: slots[1].y }, { uid: 503, id: 'ballista', level: 1, x: 0, y: 0 }, { uid: 504, id: 'ballista', level: 1, x: 0, y: 0 }];
+    const d8 = SaveCodec.parse(raw).data.towers; ok(d8.length === 2 && d8[0].y === slots[1].y && d8[1].y === slots[0].y, 'Ballistas loaded on free slots, a third one dropped');
+    bf.constructionArea.x = 115; bf.wall.x = 469; }
+  rm.data.towers = keepT; rm.data.buildings = keepB; rm.data.research = keepR; rm.data.resources.crystal = keepC; rm.buffs.invalidate(); rm.data.wallHp = rm.wallMaxHp();
 }
 console.log('EFFECTS TEST PASSED (' + passed + ' checks)');

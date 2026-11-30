@@ -440,6 +440,22 @@ function skillCardItem() {
   save(w, 'items/SkillCard', root, 'SkillCardView', 'items', refs);
 }
 
+/**
+ * Defense tower on the battlefield (combat/TowerUnit.ts fills it from tower.json): "Range" (circle drawn in code),
+ * "Body" (scaled by battlefield.towerScale x the tower's baseScale) with the "Base" sprite (anchored at its
+ * bottom center = foot of the tower) and the rotating "Weapon" sprite. Pictures and sizes are set in code.
+ */
+function towerItem() {
+  const w = new PrefabWriter('Tower');
+  const root = w.node('Tower', null, { w: 0, h: 0 });
+  const refs = {};
+  refs.range = w.node('Range', root, { active: false });
+  refs.body = w.node('Body', root);
+  refs.base = w.sprite(w.node('Base', refs.body, { w: 64, h: 128, ay: 0 }), null);
+  refs.weapon = w.sprite(w.node('Weapon', refs.body, { y: 72, w: 96, h: 96 }), null);
+  save(w, 'items/Tower', root, 'TowerView', 'items', refs);
+}
+
 function levelTagItem() {
   const w = new PrefabWriter('LevelTag');
   const root = w.node('LevelTag', null, { w: 128, h: 30 });
@@ -730,7 +746,7 @@ function guideButtonItem() {
 // ------------------------------------------------------------------ run
 
 const ALL = [pausePopup, settingsPopup, saveLoadPopup, researchTreePopup, heroInfoPopup, popupTemplate, buttonTemplate, newHeroPopup,
-  topBarItem, defTabItem, saveSlotItem, buildRowItem, heroCardItem, skillCardItem, levelTagItem, arcButtonItem, toastItem,
+  topBarItem, defTabItem, saveSlotItem, buildRowItem, heroCardItem, skillCardItem, towerItem, levelTagItem, arcButtonItem, toastItem,
   loadingScreen, mainMenuScreen, inCastleScreen, outCastleScreen, heroRecruitScreen, tradeScreen,
   tutorialFrameItem, tutorialsPopup, guideStageItem, guideRowItem, guideButtonItem];
 // "--only=a,b": only these generator functions (e.g. new prefabs), so the prefabs tuned in the editor are not overwritten.

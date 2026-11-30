@@ -35,6 +35,29 @@ export class ResearchService {
         return d ? d.labLevel : (t.tier || 1);
     }
 
+    /** research.json "tiers" entry of a technology's tier, or null. */
+    static tierDef(t: any): any {
+        const tiers: any[] = (ConfigMgr.research && ConfigMgr.research.tiers) || [];
+        return tiers.find(x => x.tier === t.tier) || null;
+    }
+
+    /**
+     * Tier outside the Awakening rules (Crystal of Life tier): its technologies are not needed by the Tower Awakening
+     * and the Guide does not count them.
+     */
+    static outsideAwakening(t: any): boolean { const d = ResearchService.tierDef(t); return !!(d && d.outsideAwakening); }
+
+    /**
+     * Hidden technology (a tier with "hiddenUntil": "crystal"): not shown in the tree until the player owns
+     * that resource or has researched one technology of the tier.
+     */
+    hidden(t: any): boolean {
+        const d = ResearchService.tierDef(t);
+        if (!d || !d.hiddenUntil) return false;
+        if (((this.rm.data.resources as any)[d.hiddenUntil] || 0) > 0) return false;
+        return !ConfigMgr.research.techs.some((o: any) => o.tier === t.tier && this.level(o.id) > 0);
+    }
+
     /** True when a technology is at its max level (endless ones never are). */
     isMaxed(id: string): boolean {
         const t = ConfigMgr.techDef(id);
@@ -53,6 +76,7 @@ export class ResearchService {
         if (lab === 0) return 'Build a Research Lab first';
         const need = ResearchService.tierLab(t);
         if (lab < need) return `Needs Research Lab Lv ${need}`;
+        if (this.hidden(t)) return 'Needs a Crystal of Life (dropped by bosses with Gift from Death)';
         if (t.parent && !this.isMaxed(t.parent)) {
             const p = ConfigMgr.techDef(t.parent);
             return `Needs ${p ? p.name : t.parent} at max level`;
@@ -82,7 +106,7 @@ export class ResearchService {
             return false;
         };
         return ConfigMgr.research.techs.filter((t: any) =>
-            t.id !== id && !t.afterAwakening && !ResearchService.isEndless(t) && !below(t) && this.level(t.id) < t.maxLevel);
+            t.id !== id && !t.afterAwakening && !ResearchService.isEndless(t) && !ResearchService.outsideAwakening(t) && !below(t) && this.level(t.id) < t.maxLevel);
     }
 
     /**
@@ -97,8 +121,8 @@ export class ResearchService {
         const out: Cost = {};
         for (const k in t.baseCost) {
             const growth = !keys || keys.indexOf(k) >= 0 ? Math.pow(t.costGrowth, lv) : 1;
-            // Energy Cores (special research) are never discounted.
-            out[k] = Math.ceil(t.baseCost[k] * growth * (1 - (k === 'core' ? 0 : discount) / 100));
+            // Energy Cores and Crystals of Life (special research) are never discounted.
+            out[k] = Math.ceil(t.baseCost[k] * growth * (1 - (k === 'core' || k === 'crystal' ? 0 : discount) / 100));
         }
         return out;
     }

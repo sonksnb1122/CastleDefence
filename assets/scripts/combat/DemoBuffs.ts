@@ -1,3 +1,4 @@
+import { ResearchService } from '../core/services/ResearchService';
 import { ConfigMgr } from '../core/ConfigMgr';
 
 /**
@@ -22,7 +23,8 @@ export class DemoBuffs {
     static setFromResearch(keep: (key: string) => boolean, extra: { [key: string]: number } = {}) {
         const out: { [key: string]: number } = {};
         for (const t of ConfigMgr.research.techs as any[]) {
-            if (typeof t.buffKey !== 'string' || !(t.maxLevel > 0) || !keep(t.buffKey)) continue;
+            // The Crystal of Life tier stays out: the menu battle is tuned without it.
+            if (typeof t.buffKey !== 'string' || !(t.maxLevel > 0) || !keep(t.buffKey) || ResearchService.outsideAwakening(t)) continue;
             const k = t.towerId ? t.buffKey + '@' + t.towerId : t.buffKey;
             out[k] = (out[k] || 0) + (t.valuePerLevel || 0) * t.maxLevel;
             if (t.buffKey.indexOf('effect:') === 0) out['lvl:' + t.buffKey] = (out['lvl:' + t.buffKey] || 0) + t.maxLevel;

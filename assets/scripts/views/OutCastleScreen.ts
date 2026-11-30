@@ -23,6 +23,9 @@ import { openPopup } from './common/PopupTemplate';
 import { costButton, slotButton } from './common/ButtonTemplate';
 import { BuildRowView } from './items/BuildRowView';
 import { Assets } from '../core/Assets';
+import { Placement } from '../core/state/Placement';
+import { templateButton } from './common/ButtonTemplate';
+import { sharpEyeWindow } from './SharpEye';
 
 
 
@@ -115,6 +118,8 @@ export class OutCastleScreen implements CombatEvents {
         text(this.world, 'DEFENSE AREA', 14, bf.constructionArea.x + bf.constructionArea.width / 2, bf.constructionArea.y - 12, { color: '#1f3d14', bold: true });
         text(this.world, 'ENEMIES COME FROM HERE  >>>', 13, bf.worldWidth - 150, bf.enemyLaneY[1] + 60, { color: '#1f3d14', bold: true });
 
+        // Ballista slots (behind the defense area): drawn under the towers, only once the Ballista is researched.
+        this.slotLayer = mk('BallistaSlots', this.world);
         this.towerLayer = mk('Towers', this.world);
         const enemyLayer = mk('Enemies', this.world);
         const fxLayer = mk('Fx', this.world);
@@ -159,6 +164,12 @@ export class OutCastleScreen implements CombatEvents {
         this.buildBtn = bb.btn;
         this.buildCount = bb.cost;
 
+        // Sharp Eye: the enemies of the next wave with every number explained (under the Enter Castle button).
+        const eye = templateButton(this.root, 'Sharp Eye', { width: 156, height: 36, fontSize: 15, color: COLORS.button, onClick: () => sharpEyeWindow(this.root) });
+        const ent = v.enterButton!;
+        eye.node.setPosition(ent.position.x, ent.position.y - PrefabUi.size(ent).height / 2 - 24, 0);
+        this.eyeBtn = eye;
+
         // A touch anywhere but on a hero card hides the skill description (capture phase: buttons stop the event).
         this.root.on(Node.EventType.TOUCH_START, (e: EventTouch) => this.touchOutsideCards(e), this, true);
 
@@ -177,6 +188,8 @@ export class OutCastleScreen implements CombatEvents {
     }
 
     private tutorialTargets: TutorialTargets = {};
+    private slotLayer: Node;
+    private eyeBtn: PrefabButton | null = null;
 
     // ------------------------------------------------------------------ towers
     private rebuildTowers() {
@@ -186,7 +199,58 @@ export class OutCastleScreen implements CombatEvents {
         const saves = this.rm.data.towers.slice().sort((a, b) => b.y - a.y);
         for (const s of saves) this.combat.towers.push(new TowerUnit(this.towerLayer, s));
         if (this.selectedUid && !this.rm.tower(this.selectedUid)) this.selectedUid = 0;
+        this.drawBallistaSlots();
         this.showMenu();
+    }
+
+    /** The Ballista is researched (its slots are shown) or one is already built. */
+    private get ballistaOpen(): boolean {
+        return !this.rm.towerBuildLock('ballista') || this.rm.data.towers.some(t => ConfigMgr.towerDef(t.id).kind === 'ballista');
+    }
+
+    /** Empty Ballista slots: a stone pad with a dashed frame and its name (tap it to build). */
+    private drawBallistaSlots() {
+        this.slotLayer.destroyAllChildren();
+        if (!ConfigMgr.towerDef('ballista') || !this.ballistaOpen) return;
+        const s = (this.bf.towerScale || 1) * (ConfigMgr.towerDef('ballista').baseScale || 1);
+        const w = 64 * s, h = 128 * s * 0.8;
+        Placement.ballistaSlots().forEach((slot, i) => {
+            if (!Placement.ballistaSlotFree(this.rm.data.towers, i)) return;
+            const n = mk('Slot' + i, this.slotLayer, slot.x, slot.y);
+            const g = n.addComponent(Graphics);
+            g.fillColor = hex('#2a2834', 150);
+            g.rect(-w / 2, 0, w, h); g.fill();
+            g.lineWidth = 2; g.strokeColor = hex('#f4fbe8', 170);
+            const dash = 8;
+            for (let x = -w / 2; x < w / 2; x += dash * 2) { g.moveTo(x, 0); g.lineTo(Math.min(w / 2, x + dash), 0); g.moveTo(x, h); g.lineTo(Math.min(w / 2, x + dash), h); }
+            for (let y = 0; y < h; y += dash * 2) { g.moveTo(-w / 2, y); g.lineTo(-w / 2, Math.min(h, y + dash)); g.moveTo(w / 2, y); g.lineTo(w / 2, Math.min(h, y + dash)); }
+            g.stroke();
+            text(n, 'BALLISTA\n+', 12, 0, h / 2, { color: '#f4fbe8', bold: true });
+        });
+    }
+
+    /** Index of the empty Ballista slot under (x,y) in world space, or -1. */
+    private slotAt(x: number, y: number): number {
+        if (!this.ballistaOpen) return -1;
+        const s = (this.bf.towerScale || 1) * (ConfigMgr.towerDef('ballista').baseScale || 1);
+        const w = 64 * s, h = 128 * s * 0.8;
+        return Placement.ballistaSlots().findIndex((slot, i) => Placement.ballistaSlotFree(this.rm.data.towers, i)
+            && Math.abs(x - slot.x) <= w / 2 + 4 && y >= slot.y - 4 && y <= slot.y + h + 4);
+    }
+
+    /** Build a Ballista on a slot (confirm with its cost). */
+    private buildBallista(i: number) {
+        const rm = this.rm, def = ConfigMgr.towerDef('ballista');
+        if (!rm.isPreparation) { toast(this.root, 'Cannot build during combat'); return; }
+        const lock = rm.towerBuildLock('ballista');
+        if (lock) { toast(this.root, lock); return; }
+        const slot = Placement.ballistaSlots()[i];
+        const lv = def.levels[0];
+        confirm(this.root, 'Build Ballista', `Build a Ballista on this slot?\n${lv.shotsPerWave} shots per wave: ${lv.maxHpPct}% of a mutant's max HP (${lv.bossMaxHpPct}% for a boss) as true damage, any range. Does not use a tower slot.`, () => {
+            const err = rm.buildTower('ballista', slot.x, slot.y);
+            toast(this.root, err || 'Ballista built', !err);
+            if (!err) { G.main.playSfx('upgrade'); this.rebuildTowers(); }
+        }, 'Build', 'Cancel', { label: 'Cost:', cost: def.buildCost });
     }
 
     private towerUnit(uid: number): TowerUnit | null {
@@ -207,7 +271,7 @@ export class OutCastleScreen implements CombatEvents {
             { label: 'Target', icon: 'target', color: COLORS.button, onClick: () => { const m = this.rm.cycleTargetMode(uid); toast(this.root, 'Target mode: ' + m, true); unit.target = null; } },
             { label: 'Info', icon: 'info', onClick: () => this.towerInfoWindow(unit) },
             { label: 'Destroy', icon: 'destroy', color: COLORS.buttonDanger, onClick: () => this.destroyTower(uid), enabled: prep },
-        ].filter(it => !(unit.isHalo && it.label === 'Target'));   // the Halo Spire has no target
+        ].filter(it => !((unit.isHalo || unit.isBallista) && it.label === 'Target') && !(unit.isBallista && it.label === 'Move'));   // the Halo Spire has no target; the Ballista keeps its slot
         // No level label: the tower art already shows its level.
         const below = unit.save.y > 170;
         arcMenu(this.menuLayer, unit.save.x, below ? unit.save.y + 6 : unit.cy + 30, items, below, TOWER_MENU_RADIUS);
@@ -223,7 +287,9 @@ export class OutCastleScreen implements CombatEvents {
         const next = ConfigMgr.towerLevel(t.id, t.level + 1);
         const body = def.kind === 'halo'
             ? `Upgrade to level ${t.level + 1}?\nShield ${next.shieldHpPct + this.rm.buff('haloShield')}% of the wall HP and defense, buffs ${next.buffTargets} towers, mends every ${next.mendEvery}`
-            : `Upgrade to level ${t.level + 1}?\nDamage ${next.damage}, ${next.attackSpeed}/s, range ${next.attackRange}`;
+            : def.kind === 'ballista'
+                ? `Upgrade to level ${t.level + 1}?\n${next.shotsPerWave} shots per wave, ${next.attackSpeed}/s`
+                : `Upgrade to level ${t.level + 1}?\nDamage ${next.damage}, ${next.attackSpeed}/s, range ${next.attackRange}`;
         confirm(this.root, `Upgrade ${def.name}`, body, () => {
             const err = this.rm.upgradeTower(uid);
             toast(this.root, err || `${def.name} upgraded`, !err);
@@ -244,6 +310,7 @@ export class OutCastleScreen implements CombatEvents {
 
     private towerInfoWindow(unit: TowerUnit) {
         if (unit.isHalo) { this.haloInfoWindow(unit); return; }
+        if (unit.isBallista) { this.ballistaInfoWindow(unit); return; }
         const s = unit.stats();
         const def = unit.def;
         const r1 = (v: number) => Math.round(v * 100) / 100;
@@ -266,6 +333,29 @@ export class OutCastleScreen implements CombatEvents {
             for (const l of fx) lines.push(l);
         }
         const cost = this.rm.towerUpgradeCost(unit.save);
+        lines.push(cost ? { label: 'Upgrade cost:', cost } : 'Max level reached');
+        infoWindow(this.root, def.name, lines);
+    }
+
+    /** Info window of a Ballista: shots, damage rule, targets. */
+    private ballistaInfoWindow(unit: TowerUnit) {
+        const lv = unit.lv, def = unit.def;
+        const r1 = (v: number) => Math.round(v * 100) / 100;
+        const left = this.combat.active ? unit.shotsLeft : lv.shotsPerWave;
+        const lines: InfoLine[] = [
+            def.description, '',
+            `Level: ${unit.save.level} / ${def.levels.length}`,
+            `Shots per wave: ${lv.shotsPerWave}${this.combat.active ? `   (${left} left in this wave)` : ''}`,
+            `Attack speed: ${r1(lv.attackSpeed)} / s (no buff changes it)`,
+            `Range: the whole battlefield`,
+            `Damage: ${lv.maxHpPct}% of the target's max HP (${lv.bossMaxHpPct}% for a boss), true damage: no defense, no final reduction; Gift from Death of the late bosses still applies`,
+            `Targets: ${(def.targets || []).join(' first, then ')} (closest to the wall); it never shoots other enemies`,
+        ];
+        const cost = this.rm.towerUpgradeCost(unit.save);
+        if (cost) {
+            const n = ConfigMgr.towerLevel(unit.save.id, unit.save.level + 1);
+            lines.push('', `Next level: ${n.shotsPerWave} shots per wave, ${n.attackSpeed}/s`);
+        }
         lines.push(cost ? { label: 'Upgrade cost:', cost } : 'Max level reached');
         infoWindow(this.root, def.name, lines);
     }
@@ -317,9 +407,9 @@ export class OutCastleScreen implements CombatEvents {
         const rm = this.rm;
         const defs: any[] = ConfigMgr.tower.towers;
         const h = 150 + defs.length * 70;
-        const v = openPopup(this.root, { title: `Build Tower  (${rm.data.towers.length}/${rm.towerLimit})`, width: 540, height: h, buttons: [{ text: 'Close', width: 140 }] });
+        const v = openPopup(this.root, { title: `Build Tower  (${rm.towerCount}/${rm.towerLimit})`, width: 540, height: h, buttons: [{ text: 'Close', width: 140 }] });
         const top = h / 2 - 62;
-        const full = rm.data.towers.length >= rm.towerLimit;
+        const full = rm.towerCount >= rm.towerLimit;
         defs.forEach((def, i) => {
             const r = PrefabUi.view('items/BuildRow', v.content, BuildRowView);
             r.node.setPosition(0, top - 30 - i * 70, 0);
@@ -330,11 +420,17 @@ export class OutCastleScreen implements CombatEvents {
                 r.icon!.node.getComponent(UITransform)!.setContentSize(28, 56);
             }
             const lock = rm.towerBuildLock(def.id);
-            r.title!.string = lock ? `${def.name}  -  ${lock}` : def.name;
+            const ballista = def.kind === 'ballista';
+            // The Ballista goes on a free slot behind the defense area (no tower slot).
+            const slot = ballista ? Placement.ballistaSlots().findIndex((_s, k) => Placement.ballistaSlotFree(rm.data.towers, k)) : -1;
+            r.title!.string = lock ? `${def.name}  -  ${lock}` : ballista ? `${def.name}  -  ${slot >= 0 ? 'on a slot behind the area' : 'both slots used'}` : def.name;
             costRow(r.cost, def.buildCost, 0, 0, { size: 18, fontSize: 13 });
-            const btn = slotButton(r.buildButton, 'Build', { color: COLORS.buttonOk, fontSize: 16, onClick: () => { v.close(); this.selectedUid = 0; this.startPlacing(def.id, 0); } });
+            const btn = slotButton(r.buildButton, 'Build', { color: COLORS.buttonOk, fontSize: 16, onClick: () => {
+                v.close(); this.selectedUid = 0;
+                if (ballista) this.buildBallista(slot); else this.startPlacing(def.id, 0);
+            } });
             if (lock) btn.setText('Locked');
-            btn.setEnabled(!lock && !full && rm.canAfford(def.buildCost));
+            btn.setEnabled(!lock && (ballista ? slot >= 0 : !full) && rm.canAfford(def.buildCost));
         });
     }
 
@@ -342,7 +438,7 @@ export class OutCastleScreen implements CombatEvents {
     private startPlacing(id: string, uid: number) {
         if (!this.rm.isPreparation) return;
         if (!uid) {
-            if (this.rm.data.towers.length >= this.rm.towerLimit) { toast(this.root, `Tower limit reached (${this.rm.towerLimit}). Upgrade the Base`); return; }
+            if (this.rm.towerCount >= this.rm.towerLimit) { toast(this.root, `Tower limit reached (${this.rm.towerLimit}). Upgrade the Base`); return; }
             const lock = this.rm.towerBuildLock(id);
             if (lock) { toast(this.root, lock); return; }
             if (!this.rm.canAfford(ConfigMgr.towerDef(id).buildCost)) { toast(this.root, 'Not enough resources'); return; }
@@ -418,6 +514,9 @@ export class OutCastleScreen implements CombatEvents {
         const x = this.tmp.x, y = this.tmp.y;
         if (this.skillAiming) { this.castAimed(x, y); return; }
         if (this.placing) { this.tryPlace(x, y); return; }
+        // An empty Ballista slot (Preparation): build one there.
+        const slot = this.rm.isPreparation ? this.slotAt(x, y) : -1;
+        if (slot >= 0) { this.selectedUid = 0; this.showMenu(); this.buildBallista(slot); return; }
         let picked = 0;
         // Towers lower on the screen are in front, so test them first.
         const units = this.combat.towers.slice().sort((a, b) => a.save.y - b.save.y);
@@ -440,10 +539,10 @@ export class OutCastleScreen implements CombatEvents {
         this.startBtn.setText('Start Wave ' + rm.data.currentWave);
         const showBuild = prep && !this.placing;
         this.buildBar.active = showBuild;
-        if (this.buildBtn) this.buildBtn.setEnabled(rm.data.towers.length < rm.towerLimit);
+        if (this.buildBtn) this.buildBtn.setEnabled(rm.towerCount < rm.towerLimit);
         if (this.buildCount) {
             this.buildCount.destroyAllChildren();
-            text(this.buildCount, `${rm.data.towers.length} / ${rm.towerLimit} towers`, 12, 0, 0, { bold: true });
+            text(this.buildCount, `${rm.towerCount} / ${rm.towerLimit} towers`, 12, 0, 0, { bold: true });
         }
         this.topBar.refresh();
         if (prep) this.waveInfo.string = 'Next: ' + WaveMgr.summary(rm.data.currentWave);
@@ -777,7 +876,7 @@ export class OutCastleScreen implements CombatEvents {
 
     private startWave() {
         if (!this.rm.isPreparation || this.placing) return;
-        if (this.rm.data.towers.length === 0) {
+        if (this.rm.towerCount === 0) {
             confirm(this.root, 'No towers', 'You have no defense tower.\nStart the wave anyway?', () => this.beginCombat());
             return;
         }

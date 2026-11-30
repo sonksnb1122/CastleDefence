@@ -256,8 +256,10 @@ export class ConfigMgr {
             for (const t of tw.towers) {
                 str('tower.json', t, 'name', t.id);
                 cost('tower.json', t.buildCost, t.id);
+                // Halo Spire (no damage) and Ballista (true damage, % of the max HP) have no damage type.
                 const halo = t.kind === 'halo';
-                if (!Array.isArray(t.damageTypes) || (t.damageTypes.length === 0 && !halo)) E.push(`tower.json: "${t.id}" needs "damageTypes"`);
+                if (t.kind === 'ballista' && !(tw.battlefield.ballistaSlots || []).length) E.push(`tower.json: the Ballista needs battlefield.ballistaSlots`);
+                if (!Array.isArray(t.damageTypes) || (t.damageTypes.length === 0 && !halo && t.kind !== 'ballista')) E.push(`tower.json: "${t.id}" needs "damageTypes"`);
                 else for (const d of t.damageTypes) if (d !== 'physic' && d !== 'magic') E.push(`tower.json: "${t.id}" has invalid damage type "${d}"`);
                 if (!levels('tower.json', t.levels, t.id)) continue;
                 for (const lv of t.levels) {
@@ -350,12 +352,13 @@ export class ConfigMgr {
         }
         if (uniqueIds('research.json', ConfigMgr.research.techs, 'techs')) {
             for (const t of ConfigMgr.research.techs) {
-                // maxLevel 0 = endless technology. Research tree: branch, tier (1-3, 4 = endless row) and parent node.
+                // maxLevel 0 = endless technology. Research tree: branch, tier (1-3, 4 = endless row, 5 = Crystal of Life) and parent node.
                 num('research.json', t, 'valuePerLevel', t.id); num('research.json', t, 'maxLevel', t.id, 0); num('research.json', t, 'costGrowth', t.id, 1);
                 cost('research.json', t.baseCost, t.id);
                 const branches: any[] = ConfigMgr.research.branches || [];
                 if (!branches.some(b => b.id === t.branch)) E.push(`research.json: tech "${t.id}" has unknown branch "${t.branch}"`);
-                if (!(t.tier >= 1 && t.tier <= 4)) E.push(`research.json: tech "${t.id}" needs "tier" 1 to 4`);
+                const lastTier = ((ConfigMgr.research.tiers || []) as any[]).reduce((m: number, x: any) => Math.max(m, x.tier || 0), 4);
+                if (!(t.tier >= 1 && t.tier <= lastTier)) E.push(`research.json: tech "${t.id}" needs "tier" 1 to ${lastTier}`);
                 for (const r of (t.requires || [])) if (!ConfigMgr.techDef(r)) E.push(`research.json: tech "${t.id}" requires unknown tech "${r}"`);
                 if (t.column && (!ConfigMgr.techDef(t.column) || ConfigMgr.techDef(t.column).branch !== t.branch)) E.push(`research.json: tech "${t.id}" column "${t.column}" must be a tech of the same branch`);
                 if (t.parent) {

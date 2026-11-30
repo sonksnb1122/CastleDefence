@@ -1,5 +1,6 @@
 import { Node, Sprite } from 'cc';
 import { WaveMgr } from '../combat/WaveMgr';
+import { ResearchService } from '../core/services/ResearchService';
 import { ConfigMgr } from '../core/ConfigMgr';
 import { G } from '../core/Globals';
 import { ResourceMgr } from '../core/ResourceMgr';
@@ -89,10 +90,10 @@ export class Guide {
         const canResearch = (id: string) => !!ConfigMgr.techDef(id) && !rm.techBlock(id) && rm.canAfford(rm.techCost(id));
         const make = (title: string, detail: string, done: boolean, ready: boolean, warn = false): Goal => ({ title, detail, done, ready: !done && ready, warn: !done && warn });
         const baseMax = ConfigMgr.buildingDef('base').levels.length;
-        const towers = d.towers.length, limit = rm.towerLimit;
+        const towers = rm.towerCount, limit = rm.towerLimit;
         // Most heroes a player can own (hero limit of the highest Base level).
         const allHeroes = ConfigMgr.buildingDef('base').levels.reduce((m: number, l: any) => Math.max(m, l.heroLimit || 0), 0) || ConfigMgr.heroes.heroes.length;
-        const finite = () => ConfigMgr.research.techs.filter((t: any) => t.maxLevel > 0 && !t.afterAwakening && t.id !== 'r_awaken');
+        const finite = () => ConfigMgr.research.techs.filter((t: any) => t.maxLevel > 0 && !t.afterAwakening && t.id !== 'r_awaken' && !ResearchService.outsideAwakening(t));
         switch (g.id) {
             case 'armor': {
                 const wave = d.currentWave, def = WaveMgr.defense(wave);

@@ -7,7 +7,7 @@ import { Placement } from './Placement';
  * The battlefield has been moved (more castle ground on the left for the tower menus), so towers of
  * an older save move by the same amount as the area. Versions not listed used the current layout.
  */
-const AREA_X_OF_VERSION: { [version: number]: number } = { 1: 40, 2: 40, 3: 180 };
+const AREA_X_OF_VERSION: { [version: number]: number } = { 1: 40, 2: 40, 3: 180, 4: 115, 5: 115, 6: 115, 7: 115 };
 
 /**
  * Creating, validating and copying save data. Never touches the running game:
@@ -125,6 +125,13 @@ export class SaveCodec {
             if (!def) continue;
             const uid = Math.floor(n(t.uid, d.nextUid++));
             maxUid = Math.max(maxUid, uid);
+            // Ballista: on its fixed slot (the saved one when it is still a free slot, else the first free one).
+            if (def.kind === 'ballista') {
+                const slot = Placement.ballistaSlot(d.towers, n(t.x, 0), n(t.y, 0));
+                if (!slot) continue;
+                d.towers.push({ uid, id: t.id, level: Math.min(def.levels.length, Math.max(1, Math.floor(n(t.level, 1)))), x: slot.x, y: slot.y, targetMode: ConfigMgr.tower.defaults.targetMode });
+                continue;
+            }
             const oldX = AREA_X_OF_VERSION[raw.saveVersion];
             const shift = oldX === undefined ? 0 : ConfigMgr.tower.battlefield.constructionArea.x - oldX;
             let tx = n(t.x, 0) + shift, ty = n(t.y, 0);

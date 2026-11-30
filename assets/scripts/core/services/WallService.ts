@@ -13,7 +13,8 @@ export class WallService {
     def(type: DamageType): number {
         const w = ConfigMgr.building.wall;
         const base = type === 'physic' ? w.physicDef : w.magicDef;
-        return Math.min(w.maxDef, base + this.rm.buff('wallDef'));
+        // Runic Plating (Crystal of Life tier, "wallDefPlus") adds above the max of Wall Plating, up to maxDefPlus.
+        return Math.min(w.maxDefPlus || w.maxDef, Math.min(w.maxDef, base + this.rm.buff('wallDef')) + this.rm.buff('wallDefPlus'));
     }
 
     /** Apply damage to the wall. Returns true when the wall is destroyed. */

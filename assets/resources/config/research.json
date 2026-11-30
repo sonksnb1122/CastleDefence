@@ -53,6 +53,15 @@
       "labLevel": 3,
       "name": "Endless - Research Lab Lv 3",
       "short": "END"
+    },
+    {
+      "tier": 5,
+      "labLevel": 3,
+      "name": "Tier 4 - Crystal of Life (Research Lab Lv 3)",
+      "short": "T4",
+      "hiddenUntil": "crystal",
+      "outsideAwakening": true,
+      "_doc": "Hidden (with its row) until the player owns a Crystal of Life (bosses with Gift from Death drop them) or has researched one of its technologies. Its technologies cost Crystals of Life and Energy Cores (never discounted), are not needed by the Tower Awakening and are not counted by the Guide."
     }
   ],
   "techs": [
@@ -96,7 +105,7 @@
     {
       "id": "r_damage_inf",
       "name": "Masterwork Ammunition",
-      "label": "DMG\u221e",
+      "label": "DMG∞",
       "description": "+5 tower base damage per level (added before the % bonuses). Endless.",
       "branch": "offense",
       "tier": 4,
@@ -676,7 +685,7 @@
     {
       "id": "r_wallhp_inf",
       "name": "Living Stone",
-      "label": "HP\u221e",
+      "label": "HP∞",
       "description": "+5% wall HP per level. Endless.",
       "branch": "wall",
       "tier": 4,
@@ -1876,8 +1885,106 @@
       "costGrowth": 1.42,
       "halfCap": true,
       "icon": "sprites/research/curse_stun"
+    },
+    {
+      "id": "r_pdef_4",
+      "name": "Armor Piercing IV",
+      "label": "PHY-4",
+      "description": "-10 enemy physic def per level",
+      "branch": "offense",
+      "tier": 5,
+      "parent": "r_pdef_3",
+      "buffKey": "enemyPhysicDefReduce",
+      "valuePerLevel": 10,
+      "maxLevel": 3,
+      "baseCost": {
+        "crystal": 1,
+        "core": 2
+      },
+      "costGrowth": 1.5,
+      "growthKeys": [
+        "core"
+      ],
+      "icon": "sprites/research/off_pdef_4"
+    },
+    {
+      "id": "r_mdef_4",
+      "name": "Spell Piercing IV",
+      "label": "MAG-4",
+      "description": "-10 enemy magic def per level",
+      "branch": "offense",
+      "tier": 5,
+      "parent": "r_mdef_3",
+      "buffKey": "enemyMagicDefReduce",
+      "valuePerLevel": 10,
+      "maxLevel": 3,
+      "baseCost": {
+        "crystal": 1,
+        "core": 2
+      },
+      "costGrowth": 1.5,
+      "growthKeys": [
+        "core"
+      ],
+      "icon": "sprites/research/off_mdef_4"
+    },
+    {
+      "id": "r_ballista",
+      "name": "Ballista",
+      "label": "BALL",
+      "description": "Unlocks the Ballista: 2 fixed slots behind the defense area (no tower slot used). Its bolts deal 100% of a mutant's max HP (10% of a boss's) as true damage, at any range; 5 / 10 / 20 shots per wave by level.",
+      "branch": "offense",
+      "tier": 5,
+      "buffKey": "towerUnlock:ballista",
+      "valuePerLevel": 1,
+      "maxLevel": 1,
+      "baseCost": {
+        "crystal": 2,
+        "core": 4
+      },
+      "costGrowth": 1,
+      "icon": "sprites/research/ballista"
+    },
+    {
+      "id": "r_walldef_2",
+      "name": "Runic Plating",
+      "label": "DEF+",
+      "description": "+2 wall physic & magic def per level, above the max 70 of Wall Plating (max 80)",
+      "branch": "wall",
+      "tier": 5,
+      "parent": "r_walldef",
+      "buffKey": "wallDefPlus",
+      "valuePerLevel": 2,
+      "maxLevel": 5,
+      "baseCost": {
+        "crystal": 1,
+        "core": 2
+      },
+      "costGrowth": 1.3,
+      "growthKeys": [
+        "core"
+      ],
+      "icon": "sprites/research/wall_def_2"
+    },
+    {
+      "id": "r_halo_overload",
+      "name": "Halo Overload",
+      "label": "OVLD",
+      "description": "A Halo Spire shield broken by the enemies rises again once per wave, 5 s later (full HP).",
+      "branch": "wall",
+      "tier": 5,
+      "parent": "r_halo",
+      "buffKey": "haloOverload",
+      "valuePerLevel": 5,
+      "maxLevel": 1,
+      "baseCost": {
+        "crystal": 2,
+        "core": 4
+      },
+      "costGrowth": 1,
+      "icon": "sprites/research/halo_overload"
     }
   ],
   "iconSize": 96,
   "_docAwakening": "'requiresAll': the node needs every finite technology at max level, except itself, the nodes below it and the 'afterAwakening' ones. The tree draws it below a line of its own at the end of tier 3, the 'afterAwakening' nodes in the rows under it ('column': take the column of that technology)."
-}
+}

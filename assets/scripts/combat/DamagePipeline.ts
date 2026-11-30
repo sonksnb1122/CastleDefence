@@ -68,7 +68,7 @@ export class DamagePipeline {
         // Final damage reduction (late waves): every damage but the hero skills, which deal true damage.
         // The effect parts of the hit (Heavy Impact, Hunter's Instinct, mark bonus) shrink with it, so the wave
         // statistics still give them their share.
-        if (e.finalReduce > 0 && this.cm.ctxTower !== 'skill') {
+        if (e.finalReduce > 0 && this.cm.ctxTower !== 'skill' && !this.cm.ctxTrue) {
             const amount = this.cm.reduceFinal(e, res.amount), k = res.amount > 0 ? amount / res.amount : 1;
             res = { amount, crit: res.crit, dodged: false, flat: res.flat ? res.flat * k : res.flat, amp: res.amp ? res.amp * k : res.amp, ampType: res.ampType };
         }
@@ -108,6 +108,12 @@ export class DamagePipeline {
     trueDamage(e: Enemy, amount: number): number {
         const cap = e.maxHp * (ConfigMgr.skills.trueDamageMaxHpPct || 100) / 100;
         return Math.max(1, Math.floor(Math.min(amount, cap) * (1 - e.gift / 100)));
+    }
+
+    /** Ballista bolt: "maxHpPct" % of the max HP ("bossPct" for a boss) as true damage (cap and Gift from Death). */
+    ballistaDamage(shot: ShotInfo, e: Enemy): number {
+        const p = shot.maxHpPct!;
+        return this.trueDamage(e, e.maxHp * (e.boss ? p.bossPct : p.pct) / 100);
     }
 
     /** Wave statistics of one hit: HP really removed, split between the tower and its effects. */

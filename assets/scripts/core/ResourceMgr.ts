@@ -182,6 +182,8 @@ export class ResourceMgr {
     // defense towers
     tower(uid: number) { return this.towers.tower(uid); }
     get towerLimit(): number { return this.towers.limit; }
+    /** Towers counted against the limit (Ballistas aside). */
+    get towerCount(): number { return this.towers.count; }
     canPlaceTower(x: number, y: number, ignoreUid = 0) { return this.towers.canPlace(x, y, ignoreUid); }
     towerUpgradeCost(t: TowerSave) { return this.towers.upgradeCost(t); }
     towerUpgradeBlock(t: TowerSave) { return this.towers.upgradeBlock(t); }

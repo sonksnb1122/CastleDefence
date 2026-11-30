@@ -224,7 +224,12 @@ export class WaveMgr {
         return out;
     }
 
-    static build(wave: number): WavePlan {
+    /**
+     * The stats of the spawn entries of a wave: `entry(time, enemyId, statMul, scale, boss)` (growth, milestone,
+     * damage boost, defense), and `share`: the HP / gold share of a normal enemy when the crowd is bigger than the
+     * reference count (waves.json countScaleRef). Used by build() and preview().
+     */
+    static entryMaker(wave: number): { entry: (time: number, enemyId: string, mul: any, scale: number, boss: boolean) => SpawnEntry; share: number; ms: any } {
         const cfg = ConfigMgr.waves;
         const step = WaveMgr.growthStep(wave);
         const g = cfg.growth;
@@ -252,6 +257,12 @@ export class WaveMgr {
             defAdd: WaveMgr.defenseAdd(wave) + (boss ? (dg.bossAdd || 0) : 0),
             defMax: boss ? caps.boss : caps.normal,
         });
+        return { entry, share, ms };
+    }
+
+    static build(wave: number): WavePlan {
+        const cfg = ConfigMgr.waves;
+        const { entry, share, ms } = WaveMgr.entryMaker(wave);
         const entries: SpawnEntry[] = [];
         let name = `Wave ${wave}`;
 
@@ -291,6 +302,56 @@ export class WaveMgr {
         }
         entries.sort((a, b) => a.time - b.time);
         return { wave, name, entries };
+    }
+
+    /**
+     * What a wave will bring, without rolling it (Sharp Eye): one row per enemy kind with its spawn entry
+     * (multipliers) and its count. Random waves give the expected counts ("exact" false); mutants are listed
+     * as their own rows (expected count, on the walking enemy kinds that can mutate).
+     */
+    static preview(wave: number): { name: string; rows: Array<{ entry: SpawnEntry; count: number; exact: boolean }> } {
+        const cfg = ConfigMgr.waves;
+        const { entry, share, ms } = WaveMgr.entryMaker(wave);
+        const rows: Array<{ entry: SpawnEntry; count: number; exact: boolean }> = [];
+        let override: any = null;
+        for (const o of (cfg.overrides || [])) if (o.wave === wave) override = o;
+        if (override) {
+            for (const grp of override.groups) rows.push({ entry: entry(0, grp.enemyId, grp.statMul, grp.scale, !!grp.boss), count: grp.count, exact: true });
+            return { name: `Wave ${wave} - ${override.name || override.type || 'Special'}`, rows };
+        }
+        const br = WaveMgr.bossRule(wave);
+        const boss = br && wave % br.every === 0 ? br : null;
+        let name = ms && ms.name ? `Wave ${wave} - ${ms.name}` : boss ? `Wave ${wave} - Boss` : `Wave ${wave}`;
+        if (!boss || boss.keepNormalEnemies) {
+            const n = Math.round(WaveMgr.enemyCount(wave) * ((ms && ms.countMul) || 1));
+            const weights = WaveMgr.weightsFor(wave);
+            let total = 0;
+            for (const id in weights) total += weights[id];
+            const shared = share < 1 ? { hp: share, goldReward: share } : null;
+            const m = cfg.mutants;
+            const mutating = m && wave >= (m.fromWave || 1) ? (m.chancePct || 0) / 100 : 0;
+            const types = mutating > 0 ? (m.types || []).filter((t: any) => (t.weight || 0) > 0) : [];
+            const typeW = types.reduce((a: number, t: any) => a + t.weight, 0);
+            for (const id in weights) {
+                const def = ConfigMgr.enemyDef(id);
+                const count = n * weights[id] / Math.max(1, total);
+                const canMutate = types.length > 0 && def && !def.ranged && !def.flying;
+                rows.push({ entry: entry(0, id, shared, 1, false), count: count * (canMutate ? 1 - mutating : 1), exact: false });
+                if (!canMutate) continue;
+                for (const t of types) {
+                    const e = entry(0, id, shared, 1, false);
+                    e.mutant = t.id;
+                    e.hpMul *= t.hpMul || 1; e.damageMul *= t.damageMul || 1; e.speedMul *= t.speedMul || 1;
+                    e.goldMul *= t.goldMul || 1; e.scale *= t.scale || 1;
+                    rows.push({ entry: e, count: count * mutating * t.weight / typeW, exact: false });
+                }
+            }
+        }
+        if (boss) {
+            const bossCount = (ms && ms.bossCount) || boss.count || 1;
+            rows.push({ entry: entry(0, boss.enemyId, boss.statMul, boss.scale, true), count: bossCount, exact: true });
+        }
+        return { name, rows };
     }
 
     /** Spawn weights of the tier that contains this wave. */

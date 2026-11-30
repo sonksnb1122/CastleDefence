@@ -1,5 +1,6 @@
 import { Tutorial } from './Tutorial';
 import { Node, Label, Graphics, Mask, EventTouch, EventMouse, Vec3, Sprite, Color, isValid, UITransform } from 'cc';
+import { ResearchService } from '../core/services/ResearchService';
 import { ConfigMgr } from '../core/ConfigMgr';
 import { G } from '../core/Globals';
 import { ResourceMgr } from '../core/ResourceMgr';
@@ -143,7 +144,8 @@ export class ResearchOverlay implements IOverlay {
     // ------------------------------------------------------------------ layout
     private build(gutter: Node) {
         const cfg = ConfigMgr.research;
-        const techs: any[] = cfg.techs;
+        // A hidden tier (Crystal of Life, "hiddenUntil") is left out of the tree with its row until it shows.
+        const techs: any[] = cfg.techs.filter((t: any) => !this.rm.research.hidden(t));
         const childrenOf: { [id: string]: any[] } = {};
         for (const t of techs) if (t.parent) (childrenOf[t.parent] = childrenOf[t.parent] || []).push(t);
         // Awakening band (end of tier 3, below a line of its own): the "requiresAll" node (Tower Awakening) on
@@ -158,7 +160,7 @@ export class ResearchOverlay implements IOverlay {
             return (depth[t.id] = p && p.tier === t.tier && !band(p) ? depthOf(p) + 1 : 0);
         };
         // Tiers 1-3 (then the awakening band), then tier 4: the endless technologies, in a row of their own.
-        const lastTier = techs.reduce((m, t) => Math.max(m, t.tier), 3);
+        const lastTier = techs.reduce((m: number, t: any) => Math.max(m, t.tier), 3);
         const maxDepth: number[] = [], tierRow: number[] = [];
         for (let i = 0; i <= lastTier; i++) { maxDepth.push(0); tierRow.push(0); }
         let bandMax = -1;
@@ -229,7 +231,8 @@ export class ResearchOverlay implements IOverlay {
             this.awakenLineY = y;
             const low: { [x: number]: TreeNode } = {};
             for (const n of this.nodes) {
-                if (band(n.t) || !n.t.maxLevel) continue;
+                // Only the nodes above the line (the Crystal of Life tier is below it and outside the rule).
+                if (band(n.t) || !n.t.maxLevel || n.y < y || ResearchService.outsideAwakening(n.t)) continue;
                 if (!low[n.x] || n.y < low[n.x].y) low[n.x] = n;
             }
             this.feeders = Object.keys(low).map(k => low[+k]);
@@ -449,7 +452,7 @@ export class ResearchOverlay implements IOverlay {
         const branch = ((ConfigMgr.research.branches || []) as any[]).find(b => b.id === t.branch);
         const tierDef = ((ConfigMgr.research.tiers || []) as any[]).find(x => x.tier === t.tier);
         const lab = tierDef ? tierDef.labLevel : Math.min(3, t.tier);
-        const where = `${branch ? branch.name : t.branch} branch, ${t.tier > 3 ? 'endless row' : 'tier ' + t.tier} - needs Research Lab Lv ${lab}`;
+        const where = `${branch ? branch.name : t.branch} branch, ${tierDef && tierDef.name ? tierDef.name.replace(/ \(.*\)$/, '').replace(/ - Research Lab.*$/, '') : 'tier ' + t.tier} - needs Research Lab Lv ${lab}`;
         const cap = rm.techCap(id);
         const capText = !endless && cap < t.maxLevel && cap > 0 ? ` (your Research Lab allows Lv ${cap} for now)` : '';
         const maxed = !endless && lv >= t.maxLevel;

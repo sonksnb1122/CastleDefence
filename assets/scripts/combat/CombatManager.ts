@@ -68,6 +68,8 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
     ctxTower = '';
     /** The whole hit belongs to this effect (chain jump, Bleed burst, stun-immune hit). */
     ctxEffect: { key: string; name: string } | null = null;
+    /** The current hit is true damage (Ballista bolt): no final reduction. */
+    ctxTrue = false;
     /** Flat bonus parts of the current hit (Heavy Impact, Hunter's Mark x5). */
     ctxFlat: Array<{ key: string; name: string; amount: number }> = [];
 
@@ -144,6 +146,8 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
     // ------------------------------------------------------------------ wave control
     startWave(wave: number) {
         this.shieldRaised.clear();   // every Halo Spire raises one shield per wave
+        this.overloadAt.clear(); this.overloadUsed.clear();
+        for (const t of this.towers) if (t.isBallista) t.resetShots();
         this.wave = wave;
         this.plan = WaveMgr.build(wave);
         this.queue = this.plan.entries.slice();
@@ -165,25 +169,34 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         this.spawn({ time: 0, enemyId, hpMul, damageMul: 1, speedMul, goldMul: 1, scale: 1, boss: false, defAdd: 0 });
     }
 
-    spawn(entry: SpawnEntry, at?: { x: number; y: number }) {
+    /**
+     * Stats of an enemy of a spawn entry at a wave, research curses applied (`buff`); `demo`: the menu battle
+     * (no wave rules). Also used by the Sharp Eye window to show the next wave.
+     */
+    static spawnStats(entry: SpawnEntry, wave: number, buff: (k: string) => number, demo = false) {
         const def = ConfigMgr.enemyDef(entry.enemyId);
-        const bf = ConfigMgr.tower.battlefield;
         const defMax = entry.defMax || WaveMgr.defCaps().normal;
         // Consistent rounding: HP / damage / gold are rounded to integers, speed keeps decimals.
-        const stats = {
-            hp: Math.max(1, Math.round(def.hp * entry.hpMul * (1 - Math.min(90, this.buff('enemyHpReduce')) / 100))),
-            damage: Math.max(0, Math.round(def.damage * entry.damageMul * (1 - Math.min(90, this.buff('enemyDamageReduce')) / 100))),
-            moveSpeed: Math.max(0, def.moveSpeed * entry.speedMul * (1 - Math.min(90, this.buff('enemyMoveSpeedReduce')) / 100)),
+        return {
+            hp: Math.max(1, Math.round(def.hp * entry.hpMul * (1 - Math.min(90, buff('enemyHpReduce')) / 100))),
+            damage: Math.max(0, Math.round(def.damage * entry.damageMul * (1 - Math.min(90, buff('enemyDamageReduce')) / 100))),
+            moveSpeed: Math.max(0, def.moveSpeed * entry.speedMul * (1 - Math.min(90, buff('enemyMoveSpeedReduce')) / 100)),
             goldReward: Math.round(def.goldReward * entry.goldMul),
             scale: entry.scale,
             boss: entry.boss,
             physicDef: Math.min(defMax, def.physicDef + entry.defAdd),
             magicDef: Math.min(defMax, def.magicDef + entry.defAdd),
-            statusResist: this.demo ? undefined : WaveMgr.statusResist(this.wave, entry.boss),
-            finalReduce: this.demo ? 0 : WaveMgr.finalReduce(this.wave, entry.boss),
+            statusResist: demo ? undefined : WaveMgr.statusResist(wave, entry.boss),
+            finalReduce: demo ? 0 : WaveMgr.finalReduce(wave, entry.boss),
             mutant: entry.mutant,
-            gift: this.demo ? 0 : Math.round(WaveMgr.giftFromDeath(this.wave, !!entry.boss)),
+            gift: demo ? 0 : Math.round(WaveMgr.giftFromDeath(wave, !!entry.boss)),
         };
+    }
+
+    spawn(entry: SpawnEntry, at?: { x: number; y: number }) {
+        const def = ConfigMgr.enemyDef(entry.enemyId);
+        const bf = ConfigMgr.tower.battlefield;
+        const stats = CombatManager.spawnStats(entry, this.wave, k => this.buff(k), this.demo);
         const y = at ? at.y : bf.enemyLaneY[0] + Math.random() * (bf.enemyLaneY[1] - bf.enemyLaneY[0]);
         const e = this.enemyPool.take();
         e.spawn(def, stats, at ? at.x : bf.spawnX, y);
@@ -219,6 +232,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
             if (this.bulwarkTime > 0) this.bulwarkTime -= dt;
             this.elapsed += dt;
             this.stats.time += dt;
+            if (this.overloadAt.size) this.updateOverload();
             while (this.queue.length > 0 && this.queue[0].time <= this.elapsed) this.spawn(this.queue.shift()!);
         }
 
@@ -272,7 +286,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         for (const sh of this.enemyShots) all.push(sh.f.node);
         this.enemyShots.length = 0;
         for (const h of this.shields.map(x => x.f).concat(this.haloPool.drain())) all.push(h.node);
-        this.shields.length = 0; this.shieldRaised.clear();
+        this.shields.length = 0; this.shieldRaised.clear(); this.overloadAt.clear(); this.overloadUsed.clear();
         for (const sh of this.shapes) if (!sh.line) { if (sh.ring) all.push(sh.ring.node); if (sh.disc) all.push(sh.disc.node); }
         for (const sp of this.ringPool.drain().concat(this.discPool.drain())) all.push(sp.node);
         this.shapes.length = 0; this.shapesShown = false;
@@ -527,6 +541,8 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
 
     /** True damage (hero skills, Ballista): capped at the max HP, less Gift from Death (DamagePipeline). */
     trueDamage(e: Enemy, amount: number): number { return this.damage.trueDamage(e, amount); }
+    /** DamagePipeline.ballistaDamage */
+    ballistaDamage(shot: ShotInfo, e: Enemy): number { return this.damage.ballistaDamage(shot, e); }
 
     /** DamagePipeline.percentHpMul */
     percentHpMul(e: Enemy): number { return this.damage.percentHpMul(e); }
@@ -811,7 +827,32 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
             sh.t.flashHalo();
             this.float('-' + amount, tipX, s.y + 14, '#8fd8ff', 15, true);
             if (!this.demo) this.stats.trigger('halo_block', 'Halo shield: enemy projectiles stopped', 'halo');
-            if (sh.hp <= 0) { sh.hp = 0; sh.state = 'collapse'; this.playShield(sh, 'collapse'); }
+            if (sh.hp <= 0) { sh.hp = 0; sh.state = 'collapse'; this.playShield(sh, 'collapse'); this.startOverload(sh.t); }
+        }
+    }
+
+    /** Halo Overload (Crystal of Life research, "haloOverload" = delay in s): spires whose broken shield rises again. */
+    overloadAt = new Map<TowerUnit, number>();
+    /** Spires that already used their Overload this wave (once per wave). */
+    overloadUsed = new Set<TowerUnit>();
+
+    /** A shield was broken by the enemies: with Halo Overload it rises again once this wave, "haloOverload" s later. */
+    startOverload(t: TowerUnit) {
+        const delay = this.demo ? 0 : this.buff('haloOverload');
+        if (delay <= 0 || this.overloadUsed.has(t)) return;
+        this.overloadUsed.add(t);
+        this.overloadAt.set(t, this.elapsed + delay);
+        this.float(`Overload in ${delay} s`, t.cx, t.cy + 40, '#9fe8ff', 14, true);
+    }
+
+    /** Overload time reached: the spire may raise a shield again at its next activation (full HP). */
+    updateOverload() {
+        for (const [t, at] of Array.from(this.overloadAt)) {
+            if (this.elapsed < at) continue;
+            this.overloadAt.delete(t);
+            this.shieldRaised.delete(t);
+            this.float('OVERLOAD', t.cx, t.cy + 40, '#9fe8ff', 18, true);
+            if (!this.demo) this.stats.trigger('halo_overload', 'Halo Overload: shields raised again', 'halo');
         }
     }
 
@@ -842,7 +883,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         for (const t of this.towers) { t.halo.damagePct = 0; t.halo.attackSpeedPct = 0; t.halo.from = 0; }
         const level = this.buff('haloAura');
         if (level <= 0) return;
-        const others = this.towers.filter(t => !t.isHalo);
+        const others = this.towers.filter(t => !t.isHalo && !t.isBallista);
         for (const h of this.towers) {
             if (!h.isHalo) continue;
             const a = h.def.aura || {};

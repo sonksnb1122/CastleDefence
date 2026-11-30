@@ -113,10 +113,15 @@ Destroying a building refunds 50% of its build cost.
 
 ## Defense towers
 
-There are four towers, and each has 3 levels: three attack towers and the Halo Spire, a support tower.
+There are five towers, and each has 3 levels: three attack towers, the Halo Spire (a support tower) and the
+Ballista (Crystal of Life research, on its own 2 slots).
 - **Building:** outside, the *Build Tower* button (it also shows towers built / tower limit) opens the list of
   towers with their cost, like the Build button inside the castle; pick one, then tap a free spot.
-- **Placement:** towers stand in the defense area and keep a minimum distance from each other.
+- **Placement:** towers stand in the defense area and keep a minimum distance from each other. The field starts with
+  castle ground on the left: the 2 fixed Ballista slots, then the defense area, then the wall (all moved 140 px
+  right in v135; older saves move their towers with it, save version 8). Towers are drawn at `towerScale` 0.62.
+- **Prefab:** every tower is `prefabs/items/Tower` (`TowerView`: Range, Body > Base + Weapon), filled by
+  `combat/TowerUnit.ts` from tower.json.
 - **Aiming:** each tower has a rotating weapon that turns to face its target before it fires.
 - **Level cap:** a tower can never have a higher level than the Base.
 
@@ -133,6 +138,15 @@ There are four towers, and each has 3 levels: three attack towers and the Halo S
 
 From Lv 2 the Catapult throws its 2 loaded stones together: they fly side by side and land as one hit (same damage).
 The Crossbow is strong early on. The Catapult starts weak but becomes the main damage dealer late in the game.
+
+**Ballista** (tower.json `"ballista"`, kind `"ballista"`): unlocked by the research *Ballista* (Tier 4 - Crystal
+of Life). It is built only on the 2 fixed slots behind the defense area (`battlefield.ballistaSlots`; tap an empty
+slot, or pick it in the Build Tower list) and never counts against the tower limit; it cannot be moved. Its bolt
+deals **true damage**: 100% of the target's max HP (10% for a boss), through defense and final reduction (the
+Gift from Death of late bosses still applies). Global range, very slow (0.2 / 0.25 / 0.33 shots/s) and only
+**5 / 10 / 20 shots per wave** (Lv 1 / 2 / 3). It shoots only mutants (first) and bosses, the one closest to the
+wall, and no shot goes to an enemy the bolts in flight already kill. No research, hero, Halo or skill buff changes
+it. Its base is drawn 1.5x and its weapon 1.8x the size of the other towers (`baseScale`, `weaponScale`).
 
 **Halo Spire** (support, tower.json `"halo"`, kind `"halo"`): it has no target and deals no damage. It must be
 unlocked first (research *Halo Spire*, Fortification tier 3, needs Self-Mending Stone and Masonry Guild at max
@@ -151,7 +165,8 @@ level). While enemies are on the field it activates regularly; without a shield,
 
 - **Shield** (always): an enemy projectile (Flying Demon fireball, Lich Soul Bolt: boss ones too) that reaches the
   bubble is stopped there. Its damage, minus the shield defense, comes off the shield HP (blue number). At 0 HP
-  the shield breaks ("collapse" animation; that projectile is still stopped) and stays down until the next wave;
+  the shield breaks ("collapse" animation; that projectile is still stopped) and stays down until the next wave
+  (with *Halo Overload*: it rises again once, at full HP, at the first activation 5 s later);
   the spire still buffs the nearby towers and mends the wall. Enemies on foot are not stopped. The shields go down when a wave ends; the Info
   window of the spire shows its shield HP now.
 - **Warding Halo** (research under *Halo Spire*, 4 levels): +10% of the wall HP and +10% of the wall defense for
@@ -242,6 +257,12 @@ Three effects have one more technology under their Mastery (5 levels, `effects.j
 ---
 
 ## Enemies and waves
+
+**Sharp Eye** (button under *Enter Castle*, outside): a window with every enemy kind of the next wave (the running
+one during a battle) and its numbers against your research: count (exact, or the average "~" of a random wave),
+HP, speed, gold, defense and the share of damage your towers deal through it, final reduction, wall hit (after the
+wall defense and the hit cap), ranged attack, status resistance, spells, mutant multipliers, Gift from Death and a
+Ballista bolt; then what each number means (`views/SharpEye.ts`, `WaveMgr.preview`: no random roll).
 
 | Enemy | Role | HP | Wall damage | Speed | Phys / Magic def | Gold |
 |---|---|---|---|---|---|---|
@@ -431,7 +452,8 @@ Enemy defense grows by +5 every 6 waves from wave 10 (70 at most, bosses +10 and
 
 - **HP:** 1000, + *Stone Blocks* (+100 per level), then × (1 + wall HP %) (*Reinforced Wall*, *Living Stone*,
   heroes). Raising the max HP also gives the new HP.
-- **Defense:** physical and magic, from *Wall Plating* and heroes, 70 at most (Bulwark passive: ×3, 90 at most).
+- **Defense:** physical and magic, from *Wall Plating* and heroes, 70 at most, + *Runic Plating* (Crystal of Life
+  research) up to 80 (Bulwark passive: ×3, 90 at most).
 - **Damage taken** = enemy damage × (1 − wall defense / 100), rounded down.
   - An enemy that touches the wall hits it once (its damage, + abilities like more damage at low HP or vs walls)
     and dies.
@@ -521,6 +543,15 @@ Research is a **tree** (`research.json`): 6 branches side by side, 3 tiers from 
 | Tower Effects | - | Unlock each of the 9 effects, then its first 5 rate levels | 5 more rate levels per effect; Arcane Mastery; Crossbow / Crystal / Catapult Attunement under it (+5% effect chance per level for that tower, 5 levels); Tower Awakening, then the 9 effect Masteries (3 levels each) |
 | Heroes | - | Hero Scholarship (heroes can learn skills) | Ascension (hero promotion), Battle Tactics, Twin Cast, Arcane Amplifier |
 | Curses | - | Weakening Hex, Withering Curse, Slow / Stun duration (half levels) | (full levels) |
+
+**Tier 4 - Crystal of Life** (Research Lab Lv 3, the last row; research.json tier 5, `"hiddenUntil": "crystal"`):
+hidden with its row until the player owns a Crystal of Life (or has researched one of its nodes). Its nodes cost
+Crystals of Life + Energy Cores (never discounted), are not needed by Tower Awakening and the Guide does not
+count them (`"outsideAwakening"`):
+*Armor Piercing IV* / *Spell Piercing IV* (-10 enemy def per level, 3 levels), *Ballista* (unlocks the tower),
+*Runic Plating* (+2 wall def per level above the max 70 of Wall Plating, 5 levels, 80 at most: building.json
+`wall.maxDefPlus`) and *Halo Overload* (a Halo Spire shield broken by the enemies rises again once per wave, 5 s
+later, at full HP). Their icons are the parent icons with a crystal badge (`tools/research/badge_icon.py`).
 
 **Endless row** (Research Lab Lv 3, at the bottom of the tree): *Masterwork Ammunition* (+5 base damage per level,
 added before the % bonuses, under the Damage % node) and *Living Stone* (+5% wall HP per level, under the Wall HP % node) have no max level.
@@ -795,7 +826,19 @@ art/                          picture sources that are not shipped as they are (
   connects buttons, so layouts are edited in the editor. HUD elements use Widgets to stay on
   the screen edges.
 - **Services.** `ResourceMgr` is a small facade over one service per game system. Screens
-  listen to its change event instead of polling
+  listen to its change event instead of polling. The battle is split the same way: `CombatManager` keeps the
+  battle state (enemies, towers, projectiles, statistics, buffs) and the update loop, and every public combat
+  method is a one-line delegation to `TargetingService`, `DamagePipeline` or `EffectService` (they call each other
+  through the CombatManager, so a test or a tool can replace one method on `CombatManager.prototype`). A new tower
+  or enemy behaviour goes into the service of its kind; `ObjectPool<T>` is the one pool class.
+- **Cached tower stats.** `TowerUnit.stats()` is asked for every enemy in range every frame; it is cached until the
+  buffs change (`BuffService.revision`), the level, the Halo Spire buff or a skill buff. This made the bot
+  simulation about 4 times faster (and the game lighter on phones).
+- **Free placement.** Buildings and towers are placed at any position inside their area,
+  with overlap and spacing checks, and their exact position is saved.
+- **Saves.** Saves are JSON in local storage, with a version number and validation, so a
+  broken or outdated save never crashes the game.
+
 ---
 
 ## Tools
@@ -812,7 +855,7 @@ The `tools/` folder is outside the game assets.
     `--env LOAD=assets/resources/presets/wave_90.json` starts from a save, `--tag name` names the output files.
   - `node tools/sim/bot.js <maxWave> [variant] [seed]`: one game (variants: `good` the normal bot, `full` buys every
     technology and promotes the heroes, `lazy`, `slow`, `heroes`); its environment options are listed in the file.
-  - `tools/sim/tests/effects_test.js` (every tower effect and hero passive, 182 checks) and `tests/smoke.js` (a quick
+  - `tools/sim/tests/effects_test.js` (every tower effect, hero passive, Ballista, Halo Overload and the Crystal of Life tier, 208 checks) and `tests/smoke.js` (a quick
     game): run them after a combat change.
   - `fakecc.js` is a small fake of the Cocos `cc` module (nodes, sprites, labels, prefabs, bundles from the asset
     folders): enough to run the game logic and the UI code with no window. A full 132-wave game takes about 2.5
@@ -824,6 +867,8 @@ The `tools/` folder is outside the game assets.
   (`sprites/towers/base_t1`, `sprites/research/off_damage`), which are looked up in the atlas manifests.
   Run it again after changing a sheet or an icon: `python tools/atlas/pack_atlas.py assets/resources
   [combat|halo|boss|research|all]`. Needs Python + Pillow.
+- `tools/research/badge_icon.py <src> <dst>`: a research icon with the Crystal of Life badge in its corner (Tier 4
+  icons); `--crop x,y,w,h --pixel` for a frame of a pixel-art sheet.
 - `tools/towers/prepare_shield.py`: makes the Halo Spire shield sheets of `art/halo` (loop 10, collapse 8 frames,
   2 rows each; cells 108 x 256 px: the right 2/5 of the bubble, cut edge faded) from the two "Shield Round Magic" 512 px sheets and prints the bubble radius for tower.json.
   The halo atlas uses linear filtering, so the shield (drawn bigger than its cells) stays smooth instead of blocky.
@@ -873,7 +918,7 @@ Thanks to the artists whose free assets are used in this game. All packs were do
 
 | Asset | Author | Used for | License |
 |---|---|---|---|
-| [Spire Tower Pack 1](https://foozlecc.itch.io/spire-tower-pack-1), [Spire Tower Pack 2](https://foozlecc.itch.io/spire-tower-pack-2) and Spire Tower Pack 3 | Baldur / [Foozle](https://foozlecc.itch.io) | Defense tower sprites (pack 3: Halo Spire base and crystal) | CC0 |
+| [Spire Tower Pack 1](https://foozlecc.itch.io/spire-tower-pack-1), [Spire Tower Pack 2](https://foozlecc.itch.io/spire-tower-pack-2) and Spire Tower Pack 3 | Baldur / [Foozle](https://foozlecc.itch.io) | Defense tower sprites (pack 3: Halo Spire base and crystal, Ballista = Tower 06) | CC0 |
 | Monster sprites | Baldur / [Foozle](https://foozlecc.itch.io) (same source as the towers) | Monsters | CC0 |
 | Flying Demon | [luizmelo](https://luizmelo.itch.io) | Flying Demon (fly, attack, death) | CC0 |
 | AW - Lich King 1.0 | [artistworld](https://artistworld.itch.io) | Lich King boss (Frost palette): body animations, Soul Bolt, impact, summoning circle | artistworld license (games and edits allowed, credit appreciated; no resale or redistribution as assets) |
