@@ -1,4 +1,5 @@
 import { Node, Graphics, UIOpacity, UITransform, isValid, Color, Sprite } from 'cc';
+import { DemoBuffs } from './DemoBuffs';
 import { Assets } from '../core/Assets';
 import { ConfigMgr } from '../core/ConfigMgr';
 import { Display } from '../core/Display';
@@ -36,6 +37,9 @@ const SPLASH_RESERVE = 0.7;
 
 /** Damage a flying shot has reserved on one enemy (see reserve / unreserve). */
 interface Reservation { e: Enemy; serial: number; amount: number; }
+
+/** Wall of the menu battle (it never takes damage): HP and defense the Halo shields are made from. */
+const DEMO_WALL = { hp: 4000, def: 50 };
 
 /**
  * Runs one battle: spawning, targeting, projectiles, explosions and the single
@@ -108,8 +112,8 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
      */
     demo = false;
 
-    /** Research + hero buff; always 0 in demo mode so the menu never reads player data. */
-    private buff(key: string, towerId?: string): number { return this.demo ? 0 : this.rm.buff(key, towerId); }
+    /** Research + hero buff; in demo mode the menu battle's own buffs (DemoBuffs), never the player data. */
+    private buff(key: string, towerId?: string): number { return this.demo ? DemoBuffs.buff(key, towerId) : this.rm.buff(key, towerId); }
     /** A hero owns this passive skill (never in demo mode). */
     private hasPassive(id: string): boolean { return this.buff('passive:' + id) > 0; }
     /** Owned and not recharging (passives with "cooldownWaves"). */
@@ -748,8 +752,11 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
             const arcTargets = arc && ready(arc) ? arc.chainTargets || 0 : 0;
             const jumpMul = 1 + (arc ? arc.chainDmgPct || 0 : 0) / 100;
             let fromX = x, fromY = y;
+            // First jump of Chain Lightning: from the impact, past the explosion (its enemies are already hit):
+            // "firstJumpRange" + "firstJumpExplosionPct" % of the explosion radius; the next jumps: "range".
+            const firstRange = ef.firstJumpRange ? ef.firstJumpRange + shot.explosionRange * (ef.firstJumpExplosionPct || 0) / 100 : ef.range;
             for (let n = 0; n < (ef.maxTargets || 1); n++) {
-                const next = this.nextJump(hit, fromX, fromY, ef.range, conductor);
+                const next = this.nextJump(hit, fromX, fromY, n === 0 ? firstRange : ef.range, conductor);
                 if (!next) break;
                 hit.push(next);
                 this.lineFx(fromX, fromY, next.x, next.y, shot.damageTypes[0] === 'magic' ? '#9fe8ff' : '#ffffff');
@@ -1164,11 +1171,16 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
 
     /** Shield HP and defense of a spire, in % of the wall max HP / defense: level value + Warding Halo. */
     shieldPct(t: TowerUnit): { hp: number; def: number } {
-        const ward = this.demo ? 0 : this.buff('haloShield');
+        const ward = this.buff('haloShield');
         return { hp: (t.lv.shieldHpPct || 0) + ward, def: (t.lv.shieldDefPct || 0) + ward };
     }
 
     /** True when a standing Halo shield lies on the way of a projectile thrown at the wall at this height. */
+    /** Menu battle: the spires whose shield is gone raise a new one (there are no waves in the demo). */
+    demoRaiseShields() {
+        for (const t of Array.from(this.shieldRaised)) if (!this.shieldOf(t)) this.shieldRaised.delete(t);
+    }
+
     shieldCovers(y: number): boolean {
         return this.shields.some(h => h.state !== 'collapse' && Math.abs(y - h.y) < h.r * 0.9);
     }
@@ -1194,7 +1206,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         if (cfg && !this.shieldRaised.has(t)) {
             this.shieldRaised.add(t);
             const pct = this.shieldPct(t);
-            const max = Math.max(1, Math.floor(this.rm.wallMaxHp() * pct.hp / 100));
+            const max = Math.max(1, Math.floor((this.demo ? DEMO_WALL.hp : this.rm.wallMaxHp()) * pct.hp / 100));
             const f = this.takeHalo();
             const r = t.stats().range;
             // Only the right part of the bubble is drawn (cells cut at "keepFrom" x radius right of the center):
@@ -1244,7 +1256,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
             s.f.node.active = false;
             this.fxPool.impact.push(s.f);
             const type: DamageType = s.type === 'magic' ? 'magic' : 'physic';
-            const def = Math.min(90, this.rm.wallDef(type) * sh.defPct / 100);
+            const def = Math.min(90, (this.demo ? DEMO_WALL.def : this.rm.wallDef(type)) * sh.defPct / 100);
             const amount = Math.max(0, Math.floor(s.damage * (1 - def / 100)));
             sh.hp -= amount;
             sh.t.flashHalo();

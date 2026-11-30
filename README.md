@@ -221,6 +221,12 @@ The tower's *Info* window lists its three effects with their current chance and 
 
 Where a Mastery level gives a share of the hit, the effect uses that share or the flat damage, whichever is bigger.
 
+Chain Lightning jumps only to enemies the shot has not hit yet. Its first jump reaches past the explosion (the
+enemies inside it are already hit): `firstJumpRange` 200 px + `firstJumpExplosionPct` 50% of the explosion radius
+from the impact; the next jumps go up to `range` 150 px from enemy to enemy (`effects.json`). With a 140 px range
+from the impact, a Crystal with a 120 px explosion found almost no enemy to jump to (0.8% of the damage at wave 100
+of the seed 1 bot, 3.4% now).
+
 Three effects have one more technology under their Mastery (5 levels, `effects.json` scaling `"plus"`, buff
 `effectPlus:<effect>`):
 
@@ -518,7 +524,7 @@ added before the % bonuses, under the Damage % node) and *Living Stone* (+5% wal
 
 **Tower Awakening** (Tower Effects, tier 3, 1 level, `"requiresAll"`): the last step of the tree, below a line of
 its own at the end of tier 3. It needs every technology above that line at max level (endless ones aside): the
-lowest node of every column is linked to it. Below it: the 9 effect Masteries (each under its effect's column) and,
+Masteries with a second step are evenly spaced) and,
 in the Fortification branch, Warding Halo, then Empowering Halo and Mending Halo (`"afterAwakening"`: not needed for
 Tower Awakening, and they do not need it either). Its info window counts the technologies still missing.
 
@@ -661,7 +667,11 @@ The research cost discount never applies to Energy Cores.
   slow, magic vulnerability, armor break, stun; `visual.icon` in `effects.json`, packed in the combat atlas).
 - **Damage numbers:** critical hits are bigger, red and thickly outlined.
 - **Catapult explosions:** the blast art grows with the explosion radius (a third of the explosion circle) and is drawn under the enemies.
-- **Live main menu:** the menu plays an endless battle in the background behind a dark veil.
+- **Live main menu:** the menu plays an endless battle in the background behind a dark veil
+  (`views/MainMenuScreen.ts`, `DEMO`): level 3 Crossbows, Crystals, Catapults and a column of Halo Spires with every
+  combat technology at its max level (`combat/DemoBuffs.ts`, never the player's research; no range bonus and no
+  Frost Explosion / Shockwave so the fight stays on screen), a random hero skill every ~6 s, and an endless horde
+  tuned so only about 3-5% of the enemies reach the (immortal) wall.
 
 ### Sound
 - **Music:**
@@ -788,6 +798,12 @@ The `tools/` folder is outside the game assets.
   (also used by the explosion rings; `--ring <art/halo>` draws only these two). Needs Python + Pillow + NumPy.
 - `tools/research/make_tree_parts.py`: draws the research tree pictures (`art/research/tree_*.png`: node square,
   frame, line, dashed line), packed into the research atlas with the icons.
+- `tools/research/cut_icon.py`: turns research icons drawn on a flat background (a light / grey checkerboard baked
+  into the picture, or black) into 96 x 96 transparent PNGs for `art/research` (soft glow kept, cropped to the
+  icon): `python tools/research/cut_icon.py <source.png> art/research/<name>.png`, or a whole sheet:
+  `python tools/research/cut_icon.py <sheet.png> art/research --grid 3x3 --names a,b,-,c` (cells left to right,
+  top to bottom, "-" skips one). Then pack the research atlas again. Every technology now has an icon. The Armor / Spell Piercing tiers use
+  `off_pdef`, `off_pdef_2`, `off_pdef_3` and `off_mdef`, `off_mdef_2`, `off_mdef_3` (1 to 3 chevrons).
 - `tools/ui/make_info_button.py`: makes `sprites/ui/btn_info.png` (castle Guide button) from `btn_pause.png`: the bars
   are painted over and a pixel "i" is drawn: `python tools/ui/make_info_button.py <btn_pause.png> <btn_info.png>`.
 - `tools/enemies/thin_frames.py`: keeps only some frames of a sheet (`every2`: every 2nd frame + the last one).

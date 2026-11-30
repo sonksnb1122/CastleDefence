@@ -315,7 +315,7 @@
         "food": 55
       },
       "costGrowth": 1.42,
-      "icon": "sprites/research/off_pdef",
+      "icon": "sprites/research/off_pdef_2",
       "parent": "r_pdef"
     },
     {
@@ -334,7 +334,7 @@
         "food": 150
       },
       "costGrowth": 1.42,
-      "icon": "sprites/research/off_pdef",
+      "icon": "sprites/research/off_pdef_3",
       "parent": "r_pdef_2"
     },
     {
@@ -371,7 +371,7 @@
         "food": 55
       },
       "costGrowth": 1.42,
-      "icon": "sprites/research/off_mdef",
+      "icon": "sprites/research/off_mdef_2",
       "parent": "r_mdef"
     },
     {
@@ -390,7 +390,7 @@
         "food": 150
       },
       "costGrowth": 1.42,
-      "icon": "sprites/research/off_mdef",
+      "icon": "sprites/research/off_mdef_3",
       "parent": "r_mdef_2"
     },
     {
@@ -752,6 +752,7 @@
     },
     {
       "id": "r_halo",
+      "icon": "sprites/research/halo",
       "name": "Halo Spire",
       "label": "HALO",
       "description": "Unlocks the Halo Spire, a support tower whose shield stops the enemy projectiles. Also needs Masonry Guild at max level.",
@@ -773,6 +774,7 @@
     },
     {
       "id": "r_halo_block",
+      "icon": "sprites/research/halo_block",
       "name": "Warding Halo",
       "label": "WARD",
       "description": "Halo Spire shields: +10% of the wall max HP as shield HP and +10% of the wall defense as shield defense per level. At max level the shields have 60% / 80% / 100% of the wall HP and defense (Halo Spire level 1 / 2 / 3).",
@@ -792,6 +794,7 @@
     },
     {
       "id": "r_halo_aura",
+      "icon": "sprites/research/halo_aura",
       "name": "Empowering Halo",
       "label": "AURA",
       "description": "Halo Spires add +6% of the base damage and +4% of the base attack speed per level to the closest towers (2 / 4 / 8 by Halo Spire level), before the % buffs. No stacking between halos.",
@@ -811,6 +814,7 @@
     },
     {
       "id": "r_halo_mend",
+      "icon": "sprites/research/halo_mend",
       "name": "Mending Halo",
       "label": "MEND",
       "description": "Every 30 / 20 / 10 activations (Halo Spire level 1 / 2 / 3) a Halo Spire restores 0.5% / 1% / 2% of the missing wall HP. Time between two mends = activations needed / activations per second (the spire's attack speed): about 46 / 25 / 10 s at the base speed 0.65 / 0.8 / 1 per s, shorter with attack speed research. Several Halo Spires mend one after the other. Out of combat, after each wave, every Halo Spire also restores 5% / 10% / 15% of the wall max HP.",
@@ -886,6 +890,7 @@
     },
     {
       "id": "r_fxm_piercing_bolt",
+      "icon": "sprites/research/fxm_piercing_bolt",
       "name": "Piercing Bolt Mastery",
       "label": "PIERCE M",
       "description": "Crossbow: Piercing Bolt gets stronger. Lv 1: 3 enemies, 50% of the hit. Lv 2: 4 enemies, 75%. Lv 3: 100% of the hit.",
@@ -962,6 +967,7 @@
     },
     {
       "id": "r_fxm_bleeding_bolt",
+      "icon": "sprites/research/fxm_bleeding_bolt",
       "name": "Bleeding Bolt Mastery",
       "label": "BLEED M",
       "description": "Crossbow: Bleeding Bolt gets stronger. Lv 1: 5 stacks, 4 s. Lv 2: +20% of the hit per second. Lv 3: bursts at 5 stacks for 4% max HP.",
@@ -1038,6 +1044,7 @@
     },
     {
       "id": "r_fxm_hunters_mark",
+      "icon": "sprites/research/fxm_hunters_mark",
       "name": "Hunter's Mark Mastery",
       "label": "MARK M",
       "description": "Crossbow: Hunter's Mark gets stronger. Lv 1: 2 stacks, 3 s, +20% damage per stack. Lv 2: 4 stacks, 4 s, +35%. Lv 3: 6 stacks, 5 s, +50%.",
@@ -1058,6 +1065,7 @@
     },
     {
       "id": "r_fxp_hunters_mark",
+      "icon": "sprites/research/fxp_hunters_mark",
       "name": "Hunter's Instinct",
       "label": "MARK+",
       "description": "Crossbow: at full Hunter's Mark stacks every Crossbow hit also deals a share of the current HP (1/3 on bosses, at most 10 hits). Lv 1: 0.3%, Lv 2: 0.6%, Lv 3: 0.9%, Lv 4: 1.2%, Lv 5: 1.5%.",
@@ -1134,6 +1142,7 @@
     },
     {
       "id": "r_fxm_frost_explosion",
+      "icon": "sprites/research/fxm_frost_explosion",
       "name": "Frost Explosion Mastery",
       "label": "FROST M",
       "description": "Crystal: Frost Explosion gets stronger. Lv 1: slow lasts 2 s. Lv 2: 2.5 s. Lv 3: slow 35%.",
@@ -1210,6 +1219,7 @@
     },
     {
       "id": "r_fxm_chain_lightning",
+      "icon": "sprites/research/fxm_chain_lightning",
       "name": "Chain Lightning Mastery",
       "label": "CHAIN M",
       "description": "Crystal: Chain Lightning gets stronger. Lv 1: 3 jumps, 40% of the hit. Lv 2: 4 jumps, 60%. Lv 3: 5 jumps, 80%.",
@@ -1286,6 +1296,7 @@
     },
     {
       "id": "r_fxm_arcane_vulnerability",
+      "icon": "sprites/research/fxm_arcane_vulnerability",
       "name": "Arcane Vulnerability Mastery",
       "label": "ARCANE M",
       "description": "Crystal: Arcane Vulnerability gets stronger (on the enemies hit, not the Chain Lightning targets). Lv 1: 2 stacks, 3 s, +10% damage taken per stack. Lv 2: 3 stacks, 4 s, +20%. Lv 3: 4 stacks, 4 s, +30%.",
@@ -1306,6 +1317,7 @@
     },
     {
       "id": "r_fxp_arcane_vulnerability",
+      "icon": "sprites/research/fxp_arcane_vulnerability",
       "name": "Arcane Conduit",
       "label": "ARCANE+",
       "description": "Crystal: Arcane Vulnerability also lands on the first Chain Lightning targets, and the lightning jumps deal more. Lv 1: 1 target, +10% jump damage. Lv 2: 2, +15%. Lv 3: 3, +25%. Lv 4: 4, +30%. Lv 5: 5, +40%.",
@@ -1382,6 +1394,7 @@
     },
     {
       "id": "r_fxm_shockwave",
+      "icon": "sprites/research/fxm_shockwave",
       "name": "Shockwave Mastery",
       "label": "SHOCK M",
       "description": "Catapult: Shockwave gets stronger. Lv 1: stun 0.3 s. Lv 2: an enemy immune to stun loses 2% max HP. Lv 3: 4% max HP.",
@@ -1399,6 +1412,24 @@
         "food": 4500
       },
       "costGrowth": 2
+    },
+    {
+      "id": "r_fxu_armor_break",
+      "name": "Armor Break: Unlock",
+      "label": "BREAK",
+      "description": "Catapult towers gain the Armor Break effect (its chance comes from the next technologies)",
+      "branch": "effects",
+      "tier": 2,
+      "buffKey": "effectUnlock:armor_break",
+      "valuePerLevel": 1,
+      "maxLevel": 1,
+      "baseCost": {
+        "gold": 140,
+        "material": 70,
+        "food": 70
+      },
+      "costGrowth": 1,
+      "icon": "sprites/research/fx_armor_break_1"
     },
     {
       "id": "r_fxu_heavy_impact",
@@ -1458,6 +1489,7 @@
     },
     {
       "id": "r_fxm_heavy_impact",
+      "icon": "sprites/research/fxm_heavy_impact",
       "name": "Heavy Impact Mastery",
       "label": "HEAVY M",
       "description": "Catapult: Heavy Impact gets stronger: +flat damage or a share of the max HP, whichever is more (at most 3 normal hits, 30% on bosses). Lv 1: +100 or 1% max HP. Lv 2: +200 or 2%. Lv 3: +300 or 3%.",
@@ -1478,6 +1510,7 @@
     },
     {
       "id": "r_fxp_heavy_impact",
+      "icon": "sprites/research/fxp_heavy_impact",
       "name": "Crushing Weight",
       "label": "HEAVY+",
       "description": "Catapult: the max HP share of Heavy Impact can reach more normal hits and hits bosses harder. Lv 1: 4 hits, 40% on bosses. Lv 2: 5, 55%. Lv 3: 6, 70%. Lv 4: 7, 85%. Lv 5: 8, 100%.",
@@ -1495,24 +1528,6 @@
         "food": 1750
       },
       "costGrowth": 1.5
-    },
-    {
-      "id": "r_fxu_armor_break",
-      "name": "Armor Break: Unlock",
-      "label": "BREAK",
-      "description": "Catapult towers gain the Armor Break effect (its chance comes from the next technologies)",
-      "branch": "effects",
-      "tier": 2,
-      "buffKey": "effectUnlock:armor_break",
-      "valuePerLevel": 1,
-      "maxLevel": 1,
-      "baseCost": {
-        "gold": 140,
-        "material": 70,
-        "food": 70
-      },
-      "costGrowth": 1,
-      "icon": "sprites/research/fx_armor_break_1"
     },
     {
       "id": "r_fx_armor_break",
@@ -1554,6 +1569,7 @@
     },
     {
       "id": "r_fxm_armor_break",
+      "icon": "sprites/research/fxm_armor_break",
       "name": "Armor Break Mastery",
       "label": "BREAK M",
       "description": "Catapult: Armor Break gets stronger. Lv 1: lasts 3 s. Lv 2: 4 s. Lv 3: -20 defense.",
@@ -1592,6 +1608,7 @@
     },
     {
       "id": "r_chance_crossbow",
+      "icon": "sprites/research/chance_crossbow",
       "name": "Crossbow Attunement",
       "label": "XBOW%",
       "description": "+5% special effect chance for Crossbow towers per level (+25% at max level), added above the 50% effect cap.",
@@ -1611,6 +1628,7 @@
     },
     {
       "id": "r_chance_crystal",
+      "icon": "sprites/research/chance_crystal",
       "name": "Crystal Attunement",
       "label": "CRYS%",
       "description": "+5% special effect chance for Crystal towers per level (+25% at max level), added above the 50% effect cap.",
@@ -1630,6 +1648,7 @@
     },
     {
       "id": "r_chance_catapult",
+      "icon": "sprites/research/chance_catapult",
       "name": "Catapult Attunement",
       "label": "CATA%",
       "description": "+5% special effect chance for Catapult towers per level (+25% at max level), added above the 50% effect cap.",
@@ -1649,6 +1668,7 @@
     },
     {
       "id": "r_awaken",
+      "icon": "sprites/research/awaken",
       "name": "Tower Awakening",
       "label": "AWAKE",
       "description": "The last step of the research tree: needs every technology above the awakening line at max level (endless ones aside). Opens the effect Masteries.",

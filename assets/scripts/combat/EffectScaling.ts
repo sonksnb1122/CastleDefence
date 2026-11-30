@@ -141,7 +141,7 @@ export class EffectScaling {
                 return `the bolt flies on to ${r.maxTargets} more enemies nearby (${r.range} px) and deals ${f} damage to each` +
                     (r.hitPct > 0 ? `, or ${r.hitPct}% of the shot's damage when that is more` : '') + '.';
             case 'chain_lightning':
-                return `lightning jumps to ${r.maxTargets} more enemies nearby (${r.range} px), ${f} damage each` +
+                return `lightning jumps to ${r.maxTargets} more enemies (the first one up to ${r.firstJumpRange || r.range} px + half the explosion radius from the impact, then ${r.range} px from enemy to enemy), ${f} damage each` +
                     (r.hitPct > 0 ? `, or ${r.hitPct}% of the shot's damage when that is more` : '') + '; it also starts when the shot misses.';
             case 'bleeding_bolt':
                 return `the target bleeds: ${r.hitPct > 0 ? '(' + f + ' + ' + r.hitPct + '% of the shot\'s damage)' : f} physical damage per second for each stack, ${sec(st.duration)}${stacks(st.maxStacks)}` +

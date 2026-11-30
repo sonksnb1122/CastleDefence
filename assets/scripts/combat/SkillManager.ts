@@ -1,4 +1,5 @@
 import { Node, UITransform, Graphics, UIOpacity, isValid } from 'cc';
+import { DemoBuffs } from './DemoBuffs';
 import { Assets } from '../core/Assets';
 import { ConfigMgr } from '../core/ConfigMgr';
 import { Display } from '../core/Display';
@@ -223,7 +224,7 @@ export class SkillManager {
         if (!e.alive || !(pct > 0)) return;
         const bossMul = e.boss ? (ConfigMgr.skills.bossDamageMul || 0.5) : 1;
         // Research "Arcane Amplifier": +skillDamage %.
-        const power = 1 + (this.host.demo ? 0 : ResourceMgr.inst.buff('skillDamage')) / 100;
+        const power = 1 + (this.host.demo ? DemoBuffs.buff('skillDamage') : ResourceMgr.inst.buff('skillDamage')) / 100;
         this.host.skillHit(e, Math.max(1, Math.floor(e.maxHp * pct / 100 * bossMul * power)), def);
     }
 
