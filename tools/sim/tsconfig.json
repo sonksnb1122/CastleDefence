@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "es2017", "module": "commonjs", "moduleResolution": "bundler",
+    "strict": true, "noImplicitAny": true, "experimentalDecorators": true, "skipLibCheck": true,
+    "outDir": "../../sim_build", "rootDir": "../..", "types": []
+  },
+  "files": ["./cc.d.ts", "../../assets/scripts/Main.ts"]
+}

@@ -133,8 +133,26 @@ export class TowerUnit {
 
     effectUnlocked(id: string): boolean { return (this.demo ? DemoBuffs.buff('effectUnlock:' + id) : ResourceMgr.inst.buff('effectUnlock:' + id)) > 0; }
 
-    /** Stats with research and hero buffs applied. */
+    /** Last stats() result and what it was computed from (buff revision, level, Halo buff, skill buffs). */
+    private statCache: TowerStats | null = null;
+    private statKey: any[] = [];
+
+    /**
+     * Stats with research and hero buffs applied. Cached: targeting asks for them for every enemy every frame,
+     * and they only change with the buffs (research, heroes), the level, the Halo Spire buff or a skill buff.
+     */
     stats(): TowerStats {
+        const sk0 = TowerUnit.skillMul;
+        const rev = this.demo ? -1 - DemoBuffs.revision : ResourceMgr.inst.buffs.revision;
+        const key = this.statKey;
+        if (this.statCache && key[0] === rev && key[1] === this.lv && key[2] === this.halo.damagePct && key[3] === this.halo.attackSpeedPct
+            && key[4] === sk0.damage && key[5] === sk0.attackSpeed) return this.statCache;
+        this.statKey = [rev, this.lv, this.halo.damagePct, this.halo.attackSpeedPct, sk0.damage, sk0.attackSpeed];
+        this.statCache = this.computeStats();
+        return this.statCache;
+    }
+
+    private computeStats(): TowerStats {
         const id = this.save.id;
         const rm = { buff: (k: string, t?: string) => (this.demo ? DemoBuffs.buff(k, t) : ResourceMgr.inst.buff(k, t)) };
         const sk = TowerUnit.skillMul;

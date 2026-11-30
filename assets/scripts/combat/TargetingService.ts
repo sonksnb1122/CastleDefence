@@ -1,0 +1,251 @@
+import { DamageType, ShotInfo } from '../core/GameTypes';
+import { ConfigMgr } from '../core/ConfigMgr';
+import type { Enemy } from './Enemy';
+import type { Projectile } from './Projectile';
+import type { TowerUnit } from './TowerUnit';
+import type { CombatManager } from './CombatManager';
+
+/** A shot whose enemy died on the way flies on to a living enemy this close to it. */
+const REDIRECT_RANGE = 80;
+/** Area shots also reserve their damage on the enemies this close to the target (part of the explosion radius). */
+const SPLASH_RESERVE = 0.7;
+
+/** Damage a flying shot has reserved on one enemy (see reserve / unreserve). */
+interface Reservation { e: Enemy; serial: number; amount: number; }
+
+/**
+ * Which enemy a tower aims at (target modes, Smart scores), the damage reserved by the shots in flight
+ * (no overkill), shot redirection and the next enemy of a chain / piercing bolt.
+ *
+ * Part of the battle (CombatManager): the battle state (enemies, towers, statistics, buffs) stays on the
+ * CombatManager, which keeps every public method as a one-line delegation, so the towers, enemies and skills
+ * (and the tests patching CombatManager.prototype) keep calling it. A new tower or enemy behaviour goes here,
+ * in the service of its kind; the services call each other through `cm`.
+ */
+export class TargetingService {
+    constructor(private cm: CombatManager) {}
+
+    isValidTarget(tower: TowerUnit, e: Enemy | null): boolean {
+        if (!e || !e.alive) return false;
+        if (e.flying && tower.def.hitsFlying === false) return false;   // the Catapult cannot hit flying enemies
+        if (e.x > ConfigMgr.tower.battlefield.worldWidth) return false; // not on the field yet
+        const r = tower.stats().range + e.radius;
+        const dx = e.x - tower.cx, dy = e.y - tower.cy;
+        return dx * dx + dy * dy <= r * r;
+    }
+
+    selectTarget(tower: TowerUnit): Enemy | null {
+        const mode = tower.save.targetMode;
+        if (mode === 'Smart') return this.cm.smartTarget(tower);
+        let best: Enemy | null = null;
+        let bestScore = Infinity;
+        for (const e of this.cm.enemies) {
+            if (!this.cm.isValidTarget(tower, e) || this.cm.isOverkill(tower, e)) continue;
+            let score: number;
+            switch (mode) {
+                case 'LowestHP': score = e.hp; break;
+                case 'HighestHP': score = -e.hp; break;
+                case 'Nearest': score = Math.hypot(e.x - tower.cx, e.y - tower.cy); break;
+                default: score = e.x; // First: closest to the wall
+            }
+            if (score < bestScore) { bestScore = score; best = e; }
+        }
+        return best;
+    }
+
+    /**
+     * True when the shots already flying at this enemy are enough to kill it.
+     * Towers with "avoidOverkill" in tower.json (Crossbow, Crystal) then aim at another enemy
+     * instead of wasting shots; the Catapult does not, its big explosion hits the enemies around it too.
+     */
+    isOverkill(tower: TowerUnit, e: Enemy | null): boolean {
+        return !!e && !!tower.def.avoidOverkill && this.cm.doomed(e);
+    }
+
+    doomed(e: Enemy): boolean { return e.pendingDamage > 0 && e.hp - e.pendingDamage <= 0; }
+
+    /** Smart targeting keeps a target unless another one is clearly better (saves weapon turning). */
+    shouldRetarget(tower: TowerUnit): boolean {
+        if (tower.save.targetMode !== 'Smart') return false;
+        tower.retargetTimer -= 1;
+        if (tower.retargetTimer > 0) return false;
+        tower.retargetTimer = 10; // re-evaluate every 10 frames
+        const cur = tower.target;
+        if (!cur || !this.cm.isValidTarget(tower, cur)) return true;
+        const best = this.cm.smartTarget(tower);
+        return !!best && best !== cur && this.cm.smartScore(tower, best) > this.cm.smartScore(tower, cur) * 1.25;
+    }
+
+    /**
+     * Smart targeting (Research Lab Lv 3):
+     *  - every tower: ignores enemies that the shots already in flight will kill (no overkill),
+     *    prefers enemies close to the wall (danger) and finishing blows;
+     *  - Crossbow (smartRole "closestToWall"): the enemy closest to the wall;
+     *  - Crystal: highest damage after defense (lowest def) and the nearest enemies;
+     *    marks are used (Hunter's Mark for Crossbow, Arcane Vulnerability for magic);
+     *  - Catapult: the enemy at the center of the biggest group inside its explosion.
+     */
+    smartTarget(tower: TowerUnit): Enemy | null {
+        let best: Enemy | null = null, bestScore = -Infinity;
+        for (const e of this.cm.enemies) {
+            if (!this.cm.isValidTarget(tower, e) || this.cm.isOverkill(tower, e)) continue;
+            const sc = this.cm.smartScore(tower, e);
+            if (sc > bestScore) { bestScore = sc; best = e; }
+        }
+        return best;
+    }
+
+    smartScore(tower: TowerUnit, e: Enemy): number {
+        const s = tower.stats();
+        const types = tower.def.damageTypes as DamageType[];
+        const hpLeft = e.hp - e.pendingDamage;
+        if (hpLeft <= 0) return -1e9 + e.hp;               // already dead once the shots land
+        // Damage of one shot against this enemy (defense, marks).
+        const hit = (en: Enemy) => {
+            let m = -Infinity;
+            for (const t of types) m = Math.max(m, this.cm.defenseMultiplier(en, t) * (1 + en.markBonus(tower.save.id, t) / 100));
+            return Math.max(0.01, m) * tower.baseDamage() * (1 + this.cm.buff('damage', tower.save.id) / 100);
+        };
+        // Length of the field between the spawn and the wall (used for the "close to the wall" weights).
+        const fieldW = ConfigMgr.tower.battlefield.worldWidth - this.cm.wallRightX;
+        // Useful damage: never more than what is left (no overkill); a kill is worth a bonus.
+        const useful = (en: Enemy) => {
+            const left = en.hp - en.pendingDamage;
+            if (left <= 0) return 0;
+            const d = hit(en);
+            return Math.min(d, left) / en.maxHp + (d >= left ? 0.5 : 0);
+        };
+        if (s.explosion > 40 && tower.def.explosionBuffable) {
+            // Area towers: total useful damage of the explosion centred on this enemy.
+            const r2 = s.explosion * s.explosion;
+            let total = 0;
+            const bossBonus = tower.def.smartBossBonus || 0;
+            for (const o of this.cm.enemies) {
+                if (!o.alive || (o.flying && tower.def.hitsFlying === false)) continue;
+                const dx = o.x - e.x, dy = o.y - e.y;
+                if (dx * dx + dy * dy <= r2) {
+                    const c = Math.max(0, Math.min(1, 1 - (o.x - this.cm.wallRightX) / fieldW));
+                    const od = 1 + 2 * c;
+                    if (o.boss && bossBonus > 0 && o.hp - o.pendingDamage > 0) {
+                        // A boss has so much HP that one hit is a small share of it: count a hit as a whole
+                        // enemy, weighted more and more as the boss gets close to the wall ("smartBossBonus").
+                        total += od * (1 + bossBonus * c);
+                    } else total += useful(o) * od;
+                }
+            }
+            return total;
+        }
+        // Crossbow: its job is the enemy closest to the wall (skipping the ones the shots in flight will kill).
+        if (tower.def.smartRole === 'closestToWall') {
+            // Flying casters (Bats) first when no standing Halo shield covers their lane: their fireballs would hit the wall.
+            if (e.def.ranged && !e.boss && !this.cm.shieldCovers(e.y)) return 20 - (e.x - this.cm.wallRightX) / fieldW;
+            return 10 - (e.x - this.cm.wallRightX) / fieldW;
+        }
+        // Single target (Crystal): enemies close to the wall get a much higher priority
+        // (x1 at the spawn, x5 at a quarter of the field, up to x9 at the wall), then damage dealt and distance.
+        const c = Math.max(0, Math.min(1, 1 - (e.x - this.cm.wallRightX) / fieldW));
+        const nearWall = 1 + 4 * c + (c > 0.75 ? 16 * (c - 0.75) : 0);
+        const dist = Math.hypot(e.x - tower.cx, e.y - tower.cy);
+        return useful(e) * nearWall * (1 + e.wallDamage() / 100) * (1.1 - 0.2 * dist / Math.max(1, s.range));
+    }
+
+    avoidsOverkill(towerId: string): boolean { const d = ConfigMgr.towerDef(towerId); return !!(d && d.avoidOverkill); }
+
+    /** computeDamage without the random parts (no dodge, no crit). */
+    expectedDamage(shot: ShotInfo, e: Enemy): number {
+        const base = shot.damage * (1 + this.cm.buff('damage', shot.towerId) / 100);
+        let normal = -Infinity;
+        for (const type of shot.damageTypes) {
+            let d = base * this.cm.defenseMultiplier(e, type);
+            d *= 1 + e.markBonus(shot.towerId, type) / 100;
+            if (type === 'physic') d *= 1 - e.abilityValue('physicDamageReduction') / 100;
+            if (d > normal) normal = d;
+        }
+        if (shot.isAoe) normal *= 1 - e.abilityValue('aoeReduction') / 100;
+        return Math.max(1, Math.floor(normal * (1 - e.finalReduce / 100)));
+    }
+
+    /**
+     * The enemy of a shot died before the shot landed: send the shot to the nearest living enemy
+     * (within REDIRECT_RANGE) that is not already doomed, so the shot is not wasted.
+     */
+    redirect(p: Projectile) {
+        // When every enemy around is already doomed, the shot still goes to the nearest one: the reserved shots
+        // may miss or be dodged, and an area shot still hits the enemies around it.
+        let best: Enemy | null = null, bestD = REDIRECT_RANGE * REDIRECT_RANGE;
+        let fallback: Enemy | null = null, fallbackD = REDIRECT_RANGE * REDIRECT_RANGE;
+        for (const e of this.cm.enemies) {
+            if (!e.alive || e.x > ConfigMgr.tower.battlefield.worldWidth) continue;
+            const dx = e.x - p.tx, dy = e.y - p.ty, d = dx * dx + dy * dy;
+            if (this.cm.doomed(e)) { if (d < fallbackD) { fallbackD = d; fallback = e; } continue; }
+            if (d < bestD) { bestD = d; best = e; }
+        }
+        best = best || fallback;
+        if (!best) return;
+        p.target = best;
+        this.cm.unreserve(p.shot);
+        this.cm.reserve(p.shot, best);
+    }
+
+    /**
+     * Reserve the expected damage of a flying shot: on its target and, for an area shot, on the
+     * enemies close around it (they are very likely inside the explosion when it lands).
+     * Other towers then skip the enemies these reservations already kill.
+     */
+    reserve(shot: ShotInfo, target: Enemy) {
+        const list: Reservation[] = [];
+        const add = (e: Enemy) => {
+            const amount = this.cm.expectedDamage(shot, e);
+            e.pendingDamage += amount;
+            list.push({ e, serial: e.serial, amount });
+        };
+        add(target);
+        if (shot.isAoe && shot.explosionRange > 0) {
+            const r = shot.explosionRange * SPLASH_RESERVE, r2 = r * r;
+            for (const o of this.cm.enemies) {
+                if (o === target || !o.alive) continue;
+                const dx = o.x - target.x, dy = o.y - target.y;
+                if (dx * dx + dy * dy <= r2) add(o);
+            }
+        }
+        (shot as any).reserved = list;
+    }
+
+    /** Give back the reservations of a shot (it landed or changed target). */
+    unreserve(shot: ShotInfo) {
+        const list: Reservation[] | undefined = (shot as any).reserved;
+        if (!list) return;
+        for (const r of list) if (r.e.serial === r.serial) r.e.pendingDamage = Math.max(0, r.e.pendingDamage - r.amount);
+        (shot as any).reserved = null;
+    }
+
+    /** False for towers that cannot hit flying enemies (tower.json "hitsFlying": false, the Catapult). */
+    hitsFlying(towerId: string): boolean {
+        const t = ConfigMgr.towerDef(towerId);
+        return !t || t.hitsFlying !== false;
+    }
+
+    /**
+     * Nearest living enemy not hit yet within `range` (slowed ones first with Conductor). With `exploded` (Chain
+     * Lightning from its 2nd jump): the explosion's enemies count as not hit yet when they are between `bandMin`
+     * and `bandMax` px away (they were hit by the explosion, not by the lightning).
+     */
+    nextJump(hit: Enemy[], fromX: number, fromY: number, range: number, preferSlowed: boolean,
+        exploded: Enemy[] | null = null, bandMin = 0, bandMax = 0): Enemy | null {
+        let next: Enemy | null = null, slowed: Enemy | null = null;
+        const far = Math.max(range, exploded ? bandMax : 0);
+        let best = far * far, bestSlow = far * far;
+        const min2 = bandMin * bandMin, max2 = bandMax * bandMax, r2 = range * range;
+        for (const e of this.cm.enemies) {
+            if (!e.alive) continue;
+            const d = (e.x - fromX) * (e.x - fromX) + (e.y - fromY) * (e.y - fromY);
+            if (hit.indexOf(e) >= 0) {
+                // Only an explosion target the lightning has not struck (it is in `hit` once, from the explosion).
+                if (!exploded || exploded.indexOf(e) < 0 || hit.lastIndexOf(e) !== hit.indexOf(e) || d < min2 || d > max2) continue;
+            } else if (d > r2) continue;
+            if (d <= best) { best = d; next = e; }
+            if (preferSlowed && d <= bestSlow && e.slowed) { bestSlow = d; slowed = e; }
+        }
+        return slowed || next;
+    }
+}

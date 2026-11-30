@@ -8,11 +8,13 @@ import type { ResourceMgr } from '../ResourceMgr';
  */
 export class BuffService {
     private cache: { [key: string]: number } | null = null;
+    /** Goes up every time the totals are forgotten (towers cache their stats until it changes). */
+    revision = 0;
 
     constructor(private rm: ResourceMgr) {}
 
     /** Forget the totals (research / heroes changed). */
-    invalidate() { this.cache = null; }
+    invalidate() { this.cache = null; this.revision++; }
 
     /** Total buff for a key. `towerId` adds tower specific buffs (e.g. hero passives). */
     buff(key: string, towerId?: string): number {

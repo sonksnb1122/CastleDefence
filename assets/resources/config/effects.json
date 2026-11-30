@@ -354,6 +354,8 @@
       "range": 150,
       "firstJumpRange": 200,
       "firstJumpExplosionPct": 50,
+      "explodedJumpMin": 100,
+      "explodedJumpMax": 200,
       "maxTargets": 5,
       "cooldown": 0,
       "targetType": "enemy",
@@ -611,4 +613,4 @@
       2
     ]
   }
-}
+}

@@ -223,9 +223,10 @@ Where a Mastery level gives a share of the hit, the effect uses that share or th
 
 Chain Lightning jumps only to enemies the shot has not hit yet. Its first jump reaches past the explosion (the
 enemies inside it are already hit): `firstJumpRange` 200 px + `firstJumpExplosionPct` 50% of the explosion radius
-from the impact; the next jumps go up to `range` 150 px from enemy to enemy (`effects.json`). With a 140 px range
-from the impact, a Crystal with a 120 px explosion found almost no enemy to jump to (0.8% of the damage at wave 100
-of the seed 1 bot, 3.4% now).
+from the impact; the next jumps go up to `range` 150 px from enemy to enemy, or back to an enemy of the explosion
+(not one the lightning already struck) between `explodedJumpMin` 100 and `explodedJumpMax` 200 px (`effects.json`).
+With a 140 px range from the impact, a Crystal with a 120 px explosion found almost no enemy to jump to (0.8% of the
+damage at wave 100 of the seed 1 bot; 3.6% now, 11.7k jumps instead of 2.7k).
 
 Three effects have one more technology under their Mastery (5 levels, `effects.json` scaling `"plus"`, buff
 `effectPlus:<effect>`):
@@ -354,7 +355,7 @@ Flat bonuses are added to the value of the tower level first, then the % bonuses
 
 ### Damage of a hit
 
-Every tower hit goes through one pipeline (`CombatManager.computeDamage`):
+Every tower hit goes through one pipeline (`DamagePipeline.computeDamage`):
 
 1. **Dodge:** enemies with the dodge ability may avoid the hit ("MISS").
 2. **Base damage** = tower damage (above) × the hit share (100% for a normal hit; less for a chain jump).
@@ -524,6 +525,7 @@ added before the % bonuses, under the Damage % node) and *Living Stone* (+5% wal
 
 **Tower Awakening** (Tower Effects, tier 3, 1 level, `"requiresAll"`): the last step of the tree, below a line of
 its own at the end of tier 3. It needs every technology above that line at max level (endless ones aside): the
+lowest node of every column is linked to it. Below it: the 9 effect Masteries (each under its effect's column; Armor Break comes before Heavy Impact so the three
 Masteries with a second step are evenly spaced) and,
 in the Fortification branch, Warding Halo, then Empowering Halo and Mending Halo (`"afterAwakening"`: not needed for
 Tower Awakening, and they do not need it either). Its info window counts the technologies still missing.
@@ -738,7 +740,11 @@ assets/
       services/               game rules: Building, Tower, Wall, Research, Hero, Buff
       state/                  SaveCodec (save data + validation), Placement (free placement geometry)
     combat/
-      CombatManager.ts        targeting, damage pipeline, effects, object pools
+      CombatManager.ts        one battle: waves, update loop, wall, Halo shields, visual effects; facade of:
+      TargetingService.ts     target modes, Smart scores, reserved damage (no overkill), redirection, chain jumps
+      DamagePipeline.ts       tower hits, flat effect damage, damage over time, skill hits, wave statistics
+      EffectService.ts        explosions and the tower special effects (effects.json) with their passives
+      ObjectPool.ts           reuse of enemies, projectiles, texts and effect sprites
       Enemy.ts, TowerUnit.ts, Projectile.ts, WaveMgr.ts, HpBar.ts, CombatText.ts, SpriteAnim.ts
     views/                    screen controllers: MainMenu, InCastle, OutCastle, HeroRecruit, Loading, Overlays
       screens/ popups/ items/ view components of the prefabs (references to their nodes)
@@ -783,6 +789,22 @@ art/                          picture sources that are not shipped as they are (
 ## Tools
 
 The `tools/` folder is outside the game assets.
+- `tools/sim/`: the **headless simulator**. A bot plays the real game code (economy, research, heroes, combat)
+  without the editor, many games at once, for balancing:
+  - `node tools/sim/build.js`: compiles the game scripts into `sim_build/` (again after every script change; needs
+    Node.js 18+, TypeScript is downloaded by npx the first time). `sim_build/` and `sim_out/` are not copied to git.
+  - `node tools/sim/batch.js --waves 140 --variant full --seeds 1-8 --jobs 4`: one game per seed, several at once;
+    prints the wave where each game fell, the average milestones (Awakening, every tower built, every hero at
+    5 stars...), and writes `sim_out/<time>.csv` (one row per game) and `.log` (the whole bot output).
+    `--env STATS=1` adds the damage tables of every wave (share of each tower, effect and skill),
+    `--env LOAD=assets/resources/presets/wave_90.json` starts from a save, `--tag name` names the output files.
+  - `node tools/sim/bot.js <maxWave> [variant] [seed]`: one game (variants: `good` the normal bot, `full` buys every
+    technology and promotes the heroes, `lazy`, `slow`, `heroes`); its environment options are listed in the file.
+  - `tools/sim/tests/effects_test.js` (every tower effect and hero passive, 182 checks) and `tests/smoke.js` (a quick
+    game): run them after a combat change.
+  - `fakecc.js` is a small fake of the Cocos `cc` module (nodes, sprites, labels, prefabs, bundles from the asset
+    folders): enough to run the game logic and the UI code with no window. A full 132-wave game takes about 2.5
+    minutes on one core.
 - `tools/atlas/pack_atlas.py`: packs the enemy, tower and status sheets of `art/combat/` into
   `sprites/atlas/combat`, the Halo Spire ring of `art/halo/` into `sprites/atlas/halo`, the boss sheets of `art/boss/`
   into `sprites/atlas/boss` (full color), and the research icons of `art/research/` into `sprites/atlas/research` (2048 x 512,

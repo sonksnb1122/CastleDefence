@@ -6,6 +6,8 @@ import { ConfigMgr } from '../core/ConfigMgr';
  */
 export class DemoBuffs {
     private static values: { [key: string]: number } = {};
+    /** Goes up when the values change (towers cache their stats until it changes). */
+    static revision = 0;
 
     static buff(key: string, towerId?: string): number {
         let v = DemoBuffs.values[key] || 0;
@@ -27,7 +29,8 @@ export class DemoBuffs {
         }
         for (const k in extra) out[k] = (out[k] || 0) + extra[k];
         DemoBuffs.values = out;
+        DemoBuffs.revision++;
     }
 
-    static clear() { DemoBuffs.values = {}; }
+    static clear() { DemoBuffs.values = {}; DemoBuffs.revision++; }
 }
