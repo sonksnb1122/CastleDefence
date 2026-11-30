@@ -2,6 +2,7 @@
   "version": 1,
   "_doc": "Active skills. The skill circle has the diameter of the enemy lane (tower.json battlefield.enemyLaneY); \"areaScale\" is the zone diameter as a share of it. Damage is a share of the max HP of each enemy, \"bossDamageMul\" on bosses. vfx: sheet of cellW x cellH frames (8 per row), \"hitFrame\" = frame when the effect lands; placement: wall | path | area | towers | towerFront | contact; anchorX / anchorY: point of the sheet placed on the target (default 0.5); size: px width of one sprite (area: share of the zone diameter); extra: more sprites at [dx, dy] x zone diameter from the center. Passives (\"passives\"): work while a hero has learned them. \"buffs\": {key, value} like hero buffs; \"params\": numbers of the passive's own rule (see CombatManager / PassiveRules); \"requiresEffect\": the book is only sold once that tower effect is unlocked; \"cooldownWaves\": a passive that triggers, then recharges for that many waves.",
   "bossDamageMul": 0.5,
+  "trueDamageMaxHpPct": 100,
   "skills": [
     {
       "id": "air_burst",
@@ -882,4 +883,4 @@
       ]
     }
   ]
-}
+}

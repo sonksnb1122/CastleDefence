@@ -38,7 +38,9 @@ export interface EnemyStats { hp: number; damage: number; moveSpeed: number; gol
     /** Final damage taken reduction (%) (see WaveMgr.finalReduce); hero skills ignore it. */
     finalReduce?: number;
     /** Mutant type (waves.json "mutants"): bigger, tinted, with its own multipliers. */
-    mutant?: string; }
+    mutant?: string;
+    /** Gift from Death (%): less true damage taken (hero skills, Ballista); bosses from wave 100. */
+    gift?: number; }
 
 /**
  * A monster walking from right to left toward the castle wall.
@@ -75,6 +77,8 @@ export class Enemy {
     finalReduce = 0;
     /** Mutant type id ('' for a normal enemy) and the sprite color when no status tints it. */
     mutant = '';
+    /** Gift from Death (%): this boss takes that much less true damage and drops Crystals of Life. */
+    gift = 0;
     private baseColor: Color = Color.WHITE;
     /** Seconds left during which a status type cannot be applied again (status "immunityAfter"). */
     private immune: { [type: string]: number } = {};
@@ -161,6 +165,7 @@ export class Enemy {
         this.waveResist = stats.statusResist || { types: [], value: 0 };
         this.finalReduce = stats.finalReduce || 0;
         this.mutant = stats.mutant || '';
+        this.gift = stats.gift || 0;
         const mt = this.mutant ? WaveMgr.mutantDef(this.mutant) : null;
         this.baseColor = mt && mt.tint ? hex(mt.tint) : Color.WHITE;
         this.immune = {};

@@ -4,8 +4,8 @@ export type Cost = { [resource: string]: number };
 export type DamageType = 'physic' | 'magic';
 export type GameState = 'Preparation' | 'Combat';
 
-export const RESOURCE_KEYS = ['food', 'material', 'gold', 'core'];
-/** Resources that the Market trades (Energy Core is not traded). */
+export const RESOURCE_KEYS = ['food', 'material', 'gold', 'core', 'crystal'];
+/** Resources that the Market trades (Energy Core and Crystal of Life are not traded). */
 export const TRADE_KEYS = ['food', 'material', 'gold'];
 /** 5: research tree (old saves get their technologies moved into the tree, see SaveCodec). */
 export const SAVE_VERSION = 7;
@@ -22,8 +22,11 @@ export interface SaveData {
     configVersion: number;
     savedAt: number;
     state: GameState;
-    /** core = Energy Core, dropped by bosses (special research, hero skills). */
-    resources: { food: number; material: number; gold: number; core: number };
+    /**
+     * core = Energy Core, dropped by bosses (special research, hero skills); crystal = Crystal of Life, dropped by
+     * the bosses with Gift from Death (tier 4 research).
+     */
+    resources: { food: number; material: number; gold: number; core: number; crystal: number };
     /** Wave number that will be played next (1-based). */
     currentWave: number;
     highestWave: number;

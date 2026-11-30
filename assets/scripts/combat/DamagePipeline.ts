@@ -91,6 +91,7 @@ export class DamagePipeline {
     skillHit(e: Enemy, amount: number, skill: any) {
         // Spell Weave: Arcane Vulnerability stacks raise skill damage by a share of their value.
         if (this.cm.hasPassive('p_spell_weave')) amount = Math.floor(amount * (1 + e.markBonus('', 'magic') * (passiveParams('p_spell_weave').share || 0.5) / 100));
+        amount = this.trueDamage(e, amount);
         const prevTower = this.cm.ctxTower, prevEffect = this.cm.ctxEffect;
         this.cm.ctxTower = 'skill';
         this.cm.ctxEffect = { key: 'skill_' + skill.id, name: skill.name };
@@ -98,6 +99,15 @@ export class DamagePipeline {
         this.cm.applyDamage(e, { amount, crit: false, dodged: false });
         this.cm.ctxTower = prevTower;
         this.cm.ctxEffect = prevEffect;
+    }
+
+    /**
+     * True damage (hero skills, Ballista): through defense and the final reduction, at most the enemy's max HP
+     * ("trueDamageMaxHpPct" of skills.json, 100), less the Gift from Death of a late boss.
+     */
+    trueDamage(e: Enemy, amount: number): number {
+        const cap = e.maxHp * (ConfigMgr.skills.trueDamageMaxHpPct || 100) / 100;
+        return Math.max(1, Math.floor(Math.min(amount, cap) * (1 - e.gift / 100)));
     }
 
     /** Wave statistics of one hit: HP really removed, split between the tower and its effects. */

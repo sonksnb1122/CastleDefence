@@ -332,7 +332,8 @@
     "food": "sprites/ui/icon_food",
     "material": "sprites/ui/icon_material",
     "gold": "sprites/ui/icon_gold",
-    "core": "sprites/ui/icon_core"
+    "core": "sprites/ui/icon_core",
+    "crystal": "sprites/ui/icon_crystal"
   },
   "uiIcons": {
     "size": 96,
@@ -414,4 +415,4 @@
     ],
     "fluctuation": 20
   }
-}
+}

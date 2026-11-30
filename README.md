@@ -48,6 +48,8 @@ If the wall's HP reaches 0, the game is over.
 
 **Starting resources:** 600 food, 700 material, 700 gold.
 
+**Crystal of Life:** a fifth resource, dropped by the late bosses (see [Active skills](#active-skills)); shown only once you have one.
+
 **Energy Core:** a fourth resource: the Base makes 1 per wave and bosses drop more (see [Hero skills and Energy Cores](#hero-skills-and-energy-cores)). It is shown in the top bar and cannot be traded in the Market.
 
 **Saving:** one autosave slot (written after every wave and when the app goes to the background)
@@ -548,8 +550,16 @@ effect whose two rate technologies are at max level, so those effects keep their
 Skills are defined in `config/skills.json` (`combat/SkillManager.ts`). The **skill circle** has the
 diameter of the enemy lane (top to bottom of the path, `battlefield.enemyLaneY`); targeted skills use a
 zone that is a share of it (`areaScale`). Skill damage is a share of each enemy's max HP, ignores
-defense, and bosses take only 50% of it (`bossDamageMul`). Cooldowns are counted in waves and kept in
-the save.
+defense, and bosses take only 50% of it (`bossDamageMul`). It is **true damage**: no defense, no final damage
+reduction, but one hit never deals more than the enemy's max HP (`trueDamageMaxHpPct` 100). Cooldowns are counted
+in waves and kept in the save.
+
+**Gift from Death** (`waves.json` "giftFromDeath"): because the hero skills killed the late bosses too easily,
+from wave 100 every boss takes less true damage: 20% at wave 100, up to 70% at wave 125 and after (linear). Its
+value floats over the boss when it comes. A boss with Gift from Death drops **3 Crystals of Life** (`crystalDrop`).
+
+**Crystal of Life:** the fifth resource, only dropped by bosses with Gift from Death; it pays the tier 4 research.
+It cannot be traded, and the top bar shows it only once the player has one (icon `sprites/ui/icon_crystal`).
 
 **Testing (temporary):** during a wave, the green button at the bottom left casts the skills one after
 another, ignoring cooldowns. Targeted skills wait for a tap on the enemy path (tap the button again to
@@ -602,9 +612,11 @@ uses up the book. 5-star heroes learn 1 active + 1 passive skill, the other hero
 passive). Learned skills are listed on the hero card.
 
 **In battle:** when a wave starts, the Build Tower button is replaced by small cards of the heroes that
-learned an active skill. Tap a card to highlight it and read its skill on the right side of the screen;
-drag it up out of the card bar to cast the skill. For an area skill the card goes back to its place and the
-player taps the enemy path to choose where it lands (tap the card again to cancel).
+learned an active skill. The card bar is centred, 80% of its prefab width; when the cards do not fit, drag
+sideways to scroll them. The skill name stays on one line: a long one slides back and forth. Tap a card to
+highlight it and read its skill on the right side of the screen; drag it up out of the card bar to cast the
+skill (the description hides as soon as the card is lifted). For an area skill the card goes back to its place
+and the player taps the enemy path to choose where it lands (tap the card again to cancel).
 An active hero skill can be used **once every 5 waves**.
 
 **Passive skills** (`skills.json` "passives", 24) work while a hero has learned them. Each skill can only be bought

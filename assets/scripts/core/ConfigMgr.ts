@@ -1,4 +1,5 @@
 import { Assets } from './Assets';
+import { RESOURCE_KEYS } from './GameTypes';
 
 /**
  * Loads and validates every gameplay JSON file in assets/resources/config.
@@ -158,7 +159,7 @@ export class ConfigMgr {
 
     static resourceIconPaths(): string[] {
         const cfg = ConfigMgr.building.resourceIcons || {};
-        return ['food', 'material', 'gold', 'core'].filter(k => !!cfg[k]).map(k => cfg[k]);
+        return RESOURCE_KEYS.filter(k => !!cfg[k]).map(k => cfg[k]);
     }
 
     /** 9-slice frame config from heroes.json "ui" (cardFrame, popupBg, popupHeader), or null. */

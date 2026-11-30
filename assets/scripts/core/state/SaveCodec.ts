@@ -23,7 +23,7 @@ export class SaveCodec {
             configVersion: ConfigMgr.version,
             savedAt: 0,
             state: 'Preparation',
-            resources: { food: cfg.startResources.food || 0, material: cfg.startResources.material || 0, gold: cfg.startResources.gold || 0, core: cfg.startResources.core || 0 },
+            resources: { food: cfg.startResources.food || 0, material: cfg.startResources.material || 0, gold: cfg.startResources.gold || 0, core: cfg.startResources.core || 0, crystal: 0 },
             currentWave: 1,
             highestWave: 0,
             lastRewardedWave: 0,
@@ -62,7 +62,7 @@ export class SaveCodec {
             configVersion: n(raw.configVersion, 0),
             savedAt: n(raw.savedAt, 0),
             state: 'Preparation', // saves are only written between waves
-            resources: { food: n(res.food, start.food || 0), material: n(res.material, start.material || 0), gold: n(res.gold, start.gold || 0), core: Math.floor(n(res.core, start.core || 0)) },
+            resources: { food: n(res.food, start.food || 0), material: n(res.material, start.material || 0), gold: n(res.gold, start.gold || 0), core: Math.floor(n(res.core, start.core || 0)), crystal: Math.floor(n(res.crystal, 0)) },
             currentWave: Math.floor(n(raw.currentWave, 1, 1)),
             highestWave: Math.floor(n(raw.highestWave, 0)),
             lastRewardedWave: Math.floor(n(raw.lastRewardedWave, 0)),

@@ -75,6 +75,27 @@ export class WaveMgr {
      * between its "points" [wave, %] (0 before the first one, the last value after the last one), bosses +bossBonus.
      * Hero skills ignore it.
      */
+    /**
+     * Gift from Death (waves.json "giftFromDeath"): from "fromWave" the bosses take this much less true damage (%)
+     * (hero skills, Ballista), linear between the "points" [wave, %]. 0 for other enemies and earlier waves.
+     */
+    static giftFromDeath(wave: number, boss: boolean): number {
+        const g = ConfigMgr.waves.giftFromDeath;
+        if (!boss || !g || wave < (g.fromWave || 0)) return 0;
+        return WaveMgr.lerpPoints(g.points || [], wave);
+    }
+
+    /** Value of [wave, value] points at a wave: linear between them, the first / last value outside. */
+    static lerpPoints(pts: number[][], wave: number): number {
+        if (!pts.length) return 0;
+        if (wave <= pts[0][0]) return pts[0][1];
+        for (let i = 0; i + 1 < pts.length; i++) {
+            const [w0, v0] = pts[i], [w1, v1] = pts[i + 1];
+            if (wave >= w0 && wave <= w1) return v0 + (v1 - v0) * (wave - w0) / Math.max(1, w1 - w0);
+        }
+        return pts[pts.length - 1][1];
+    }
+
     static finalReduce(wave: number, boss: boolean): number {
         const r = ConfigMgr.waves.finalDamageReduction;
         const pts: number[][] = (r && r.points) || [];

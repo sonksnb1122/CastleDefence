@@ -431,7 +431,10 @@ function skillCardItem() {
   refs.frame = spr(w, sliced(w, root, 'Frame', UI.cardFrame, 0, 0, W, H));
   refs.art = panel(w, root, 'Art', 0, 8, W - 16, H - 36, '#1c1826');
   refs.placeholder = lab(w, label(w, refs.art, 'Placeholder', 'Hero', 0, 0, 11, { color: C.textDim }));
-  refs.skillName = lab(w, label(w, root, 'SkillName', 'Skill', 0, -H / 2 + 13, 10, { bold: true, width: W - 8 }));
+  // Skill name on one line; a long one scrolls sideways inside NameMask (the Mask is added at runtime, OutCastleScreen).
+  const nameMask = w.node('NameMask', root, { y: -H / 2 + 13, w: W - 10, h: 14 });
+  refs.nameMask = nameMask;
+  refs.skillName = lab(w, label(w, nameMask, 'SkillName', 'Skill', 0, 0, 10, { bold: true }));
   refs.shade = box(w, root, 'Shade', 0, 0, W - 6, H - 6, hex('#000000', 150), { active: false });
   refs.status = lab(w, label(w, root, 'Status', '', 0, 6, 13, { bold: true, width: W - 8, color: '#ffe27a' }));
   save(w, 'items/SkillCard', root, 'SkillCardView', 'items', refs);

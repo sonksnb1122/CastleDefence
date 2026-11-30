@@ -1,4 +1,4 @@
-import { Node, Label, Sprite, SpriteFrame } from 'cc';
+import { Node, Label, Sprite, SpriteFrame, instantiate } from 'cc';
 import { Assets } from '../../core/Assets';
 import { ConfigMgr } from '../../core/ConfigMgr';
 import { G } from '../../core/Globals';
@@ -12,6 +12,8 @@ export class TopBar {
     node: Node;
     private view: TopBarView;
     private labels: { [k: string]: Label } = {};
+    /** Crystal of Life: a copy of the Energy Core group, shown only once the player has some. */
+    private crystal: Label | null = null;
     private unsubscribe: () => void;
 
     /**
@@ -27,6 +29,17 @@ export class TopBar {
         if (v.core) {
             this.labels.core = v.core;
             if (v.coreIcon) resIcon(v.coreIcon, 'core', 28);
+            if (demoValue === null) {
+                const group = instantiate(v.core.node.parent!);
+                group.name = 'Crystal';
+                v.core.node.parent!.parent!.addChild(group);
+                const icon = group.getChildByName('Icon');
+                if (icon) { icon.destroyAllChildren(); resIcon(icon, 'crystal', 28); }
+                const amount = group.getChildByName(v.core.node.name);
+                this.crystal = amount ? amount.getComponent(Label) : null;
+                if (this.crystal) this.crystal.color = hex('#7dffb0');
+                group.active = false;
+            }
         }
         if (v.background) PrefabUi.blockTaps(v.background);   // the bar blocks taps on the map below
         if (v.towers) v.towers.node.active = showTowers && demoValue === null;
@@ -45,9 +58,10 @@ export class TopBar {
         if (v.frame) { const k = v.frame.scale.x || 1; PrefabUi.setSize(v.frame, W / k, PrefabUi.size(v.frame).height); }
         // Resources share the left part (narrow screens get a smaller spacing), wave + state sit on the right edge.
         const keys = Object.keys(this.labels);
+        if (this.crystal && this.crystal.node.parent!.active) keys.push('crystal');
         const spacing = Math.max(105, Math.min(170, (W - 420) / keys.length));
         keys.forEach((k, i) => {
-            const group = this.labels[k].node.parent!;
+            const group = (k === 'crystal' ? this.crystal! : this.labels[k]).node.parent!;
             group.setPosition(16 + spacing * i, group.position.y, 0);
         });
         if (this.demoValue !== null) {
@@ -61,6 +75,11 @@ export class TopBar {
         if (this.demoValue !== null) return;
         const rm = ResourceMgr.inst, v = this.view;
         for (const k in this.labels) this.labels[k].string = String(Math.floor(rm.get(k)));
+        if (this.crystal) {
+            const n = Math.floor(rm.get('crystal')), group = this.crystal.node.parent!;
+            this.crystal.string = String(n);
+            if (group.active !== n > 0) { group.active = n > 0; this.layout(); return; }
+        }
         v.wave!.string = 'Wave ' + rm.data.currentWave;
         if (this.showTowers) v.towers!.string = `Towers ${rm.data.towers.length}/${rm.towerLimit}`;
         v.state!.string = rm.isPreparation ? 'Preparation' : 'COMBAT';

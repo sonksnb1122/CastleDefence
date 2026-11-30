@@ -1,6 +1,6 @@
 import { towerEffectLines } from './EffectInfo';
 import { waveStatsWindow } from './WaveStatsWindow';
-import { Node, Graphics, EventTouch, EventMouse, Vec3, Label, UITransform } from 'cc';
+import { Node, Graphics, EventTouch, EventMouse, Vec3, Label, UITransform, Mask, isValid } from 'cc';
 import { CombatEvents, CombatManager } from '../combat/CombatManager';
 import { TowerUnit } from '../combat/TowerUnit';
 import { SkillManager } from '../combat/SkillManager';
@@ -35,6 +35,13 @@ const TOWER_MENU_RADIUS = 66;
 /** Game speeds of the speed button. */
 const SPEEDS = [1, 2, 3, 5, 10];
 /** Longest simulation step at x5 / x10 (seconds). */
+/** A hero skill card of the battle; `marquee`: a long skill name slides inside its window. */
+interface HeroCard { heroId: string; skillId: string; v: SkillCardView; art: CardArt; x: number; y: number; marquee: number; t: number; }
+
+/** The hero card bar: centred, 80% of the prefab width; cards that do not fit scroll sideways. */
+const CARD_BAR_WIDTH = 0.8;
+const CARD_STEP = 84;
+
 const MAX_STEP = 1 / 60;
 /**
  * Outside the castle: the defense construction area, the wall and the field
@@ -85,7 +92,12 @@ export class OutCastleScreen implements CombatEvents {
     private skillAiming: any = null;
     // Hero skill cards of the battle (prefabs/items/SkillCard in the HeroSkillBar).
     private view: OutCastleView;
-    private heroCards: Array<{ heroId: string; skillId: string; v: SkillCardView; art: CardArt; x: number; y: number }> = [];
+    private heroCards: HeroCard[] = [];
+    /** Inside the HeroSkillBar: masked window (cardView) and the row of cards that scrolls sideways (cardRow). */
+    private cardView: Node | null = null;
+    private cardRow: Node | null = null;
+    private cardScroll = 0;
+    private cardScrollMax = 0;
     private selectedHero = '';
     /** Hero whose area skill is being aimed (card dragged out of the bar, waiting for a tap on the field). */
     private heroAim = '';
@@ -535,10 +547,17 @@ export class OutCastleScreen implements CombatEvents {
         const bar = this.view.heroSkillBar!;
         const list = this.rm.skills.castable();
         bar.active = list.length > 0;
-        const step = 84;
+        const row = this.cardBar(bar);
+        const viewW = PrefabUi.size(this.cardView!).width;
+        const total = list.length * CARD_STEP;
+        // Centred when the cards fit, else from the left edge (drag sideways to see the others).
+        const left = total <= viewW ? -total / 2 : -viewW / 2;
+        this.cardScroll = 0;
+        this.cardScrollMax = Math.max(0, total - viewW + 8);
+        row.setPosition(0, 0, 0);
         list.forEach((c, i) => {
-            const v = PrefabUi.view('items/SkillCard', bar, SkillCardView);
-            const x = (i - (list.length - 1) / 2) * step, y = 0;
+            const v = PrefabUi.view('items/SkillCard', row, SkillCardView);
+            const x = left + CARD_STEP * (i + 0.5), y = 0;
             v.node.setPosition(x, y, 0);
             const hero = ConfigMgr.heroDef(c.heroId);
             if (v.placeholder) v.placeholder.string = hero.name.split(' ')[0];
@@ -547,12 +566,47 @@ export class OutCastleScreen implements CombatEvents {
             const stars = this.rm.heroes.stars(c.heroId);
             if (stars !== hero.stars) art.stars = stars;   // promoted: the new star bar covers the printed one
             art.setWanted(true);
-            v.skillName!.string = skillName(c.skillId);
-            const card = { heroId: c.heroId, skillId: c.skillId, v, art, x, y };
+            const card: HeroCard = { heroId: c.heroId, skillId: c.skillId, v, art, x, y, marquee: 0, t: 0 };
+            this.setCardName(card, skillName(c.skillId));
             this.heroCards.push(card);
             this.bindCard(card);
         });
         this.refreshHeroCards();
+    }
+
+    /** Centres and narrows the card bar once, and makes its masked window + scrolling row. */
+    private cardBar(bar: Node): Node {
+        if (this.cardRow && isValid(this.cardRow)) { this.cardRow.destroyAllChildren(); return this.cardRow; }
+        const size = PrefabUi.size(bar);
+        const w = Math.round(size.width * CARD_BAR_WIDTH);
+        PrefabUi.setSize(bar, w, size.height);
+        bar.setPosition(0, bar.position.y, 0);
+        this.cardView = mk('CardView', bar, 0, 0, w, size.height + 40);
+        this.cardView.addComponent(Mask);
+        this.cardRow = mk('CardRow', this.cardView, 0, 0);
+        // Dragging sideways between the cards scrolls the row too.
+        this.cardView.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => this.scrollCards(e.getUIDelta().x), this);
+        return this.cardRow;
+    }
+
+    private scrollCards(dx: number) {
+        if (this.cardScrollMax <= 0 || !this.cardRow) return;
+        this.cardScroll = Math.max(0, Math.min(this.cardScrollMax, this.cardScroll - dx));
+        this.cardRow.setPosition(-this.cardScroll, 0, 0);
+    }
+
+    /** One line; a name longer than its window slides back and forth (see update). */
+    private setCardName(card: HeroCard, name: string) {
+        const l = card.v.skillName!, mask = card.v.nameMask;
+        l.string = name;
+        l.node.setPosition(0, 0, 0);
+        card.marquee = 0;
+        if (!mask) return;
+        if (!mask.getComponent(Mask)) mask.addComponent(Mask);
+        const r = l as any;
+        if (typeof r.updateRenderData === 'function') r.updateRenderData(true);
+        const over = PrefabUi.size(l.node).width - PrefabUi.size(mask).width;
+        if (over > 2) card.marquee = over / 2 + 3;
     }
 
     private hideHeroCards() {
@@ -604,16 +658,27 @@ export class OutCastleScreen implements CombatEvents {
         this.deselectHeroCard();
     }
 
-    private bindCard(card: { heroId: string; skillId: string; v: SkillCardView; x: number; y: number }) {
+    /**
+     * Touches of a card: a tap selects it (its skill is described on the right; tap again to hide it); a drag
+     * sideways scrolls the card row; a drag up lifts the card out of the bar (it is moved above the bar's mask
+     * and the description hides): released high enough, a skill without target is cast; an area skill goes back
+     * at once and waits for a tap on the enemy path.
+     */
+    private bindCard(card: HeroCard) {
         const n = card.v.node;
-        let startY = 0, lifted = false, done = false, wasSelected = false;
+        let startX = 0, startY = 0, mode: '' | 'scroll' | 'lift' = '', lifted = false, done = false, wasSelected = false;
+        let liftX = 0, liftY = 0;
         const canCast = () => this.combat.active && !this.finished && this.rm.skills.usesLeft(card.heroId) > 0;
-        const back = () => { n.setPosition(card.x, card.y, 0); n.setScale(1, 1, 1); };
+        const back = () => {
+            if (n.parent !== this.cardRow && this.cardRow) n.parent = this.cardRow;
+            n.setPosition(card.x, card.y, 0);
+            n.setScale(1, 1, 1);
+        };
         n.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
             e.propagationStopped = true;
-            startY = e.getUILocation().y;
-            lifted = false;
-            done = false;
+            const p = e.getUILocation();
+            startX = p.x; startY = p.y;
+            mode = ''; lifted = false; done = false;
             // Tapping the card being aimed cancels the aim and hides the description.
             if (this.heroAim === card.heroId) { this.stopAiming(); this.deselectHeroCard(); done = true; return; }
             // Tapping the selected card again hides its description (on release, if it was not dragged out).
@@ -622,11 +687,23 @@ export class OutCastleScreen implements CombatEvents {
         }, this);
         n.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => {
             e.propagationStopped = true;
-            if (done || !canCast()) return;
+            if (done) return;
             const p = e.getUILocation();
-            const dy = p.y - startY;
+            const dx = p.x - startX, dy = p.y - startY;
+            if (mode === '') {
+                if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) mode = 'scroll';
+                else if (dy > 8 && canCast()) {
+                    mode = 'lift';
+                    // Above the bar's mask while it is dragged.
+                    const at = this.posInRoot(n);
+                    n.parent = this.root;
+                    liftX = at.x; liftY = at.y;
+                    this.hideSkillInfo();
+                } else return;
+            }
+            if (mode === 'scroll') { this.scrollCards(e.getUIDelta().x); return; }
             // The card follows the finger; past its own height it is "out of the bar".
-            n.setPosition(n.position.x + e.getUIDelta().x, card.y + Math.max(0, dy), 0);
+            n.setPosition(liftX + dx, liftY + Math.max(0, dy), 0);
             lifted = dy > 110;
             n.setScale(lifted ? 1.12 : 1, lifted ? 1.12 : 1, 1);
             const def = ConfigMgr.skillDef(card.skillId);
@@ -641,14 +718,30 @@ export class OutCastleScreen implements CombatEvents {
             e.propagationStopped = true;
             back();
             if (done) return;
-            if (!lifted && wasSelected) { this.deselectHeroCard(); return; }
+            if (mode === 'scroll') return;
+            if (!lifted && wasSelected && mode === '') { this.deselectHeroCard(); return; }
             const def = ConfigMgr.skillDef(card.skillId);
-            if (!lifted || !canCast() || !def) return;
+            if (!lifted || !canCast() || !def) { if (mode === 'lift') this.deselectHeroCard(); return; }
             lifted = false;
             this.castHeroSkill(card.heroId, def, 0, 0);
         };
         n.on(Node.EventType.TOUCH_END, release, this);
         n.on(Node.EventType.TOUCH_CANCEL, release, this);
+    }
+
+    /** Position of a node in the screen root's space (sum of the local positions and scales up the parents). */
+    private posInRoot(n: Node): { x: number; y: number } {
+        let x = n.position.x, y = n.position.y;
+        for (let p = n.parent; p && p !== this.root; p = p.parent) {
+            x = p.position.x + (p.scale.x || 1) * x;
+            y = p.position.y + (p.scale.y || 1) * y;
+        }
+        return { x, y };
+    }
+
+    /** Hides the skill description (the selected card keeps its light). */
+    private hideSkillInfo() {
+        if (this.view.skillInfo) this.view.skillInfo.active = false;
     }
 
     /** An area hero skill waits for a tap on the enemy path. */
@@ -657,7 +750,10 @@ export class OutCastleScreen implements CombatEvents {
         this.heroAim = heroId;
         this.ghostG.clear();
         this.ghost.active = false;
-        this.selectHeroCard(heroId);
+        // The card stays lit; its description stays hidden while the player aims.
+        this.selectedHero = heroId;
+        this.hideSkillInfo();
+        this.refreshHeroCards();
         this.refreshSkillButton();
         toast(this.root, `Tap the enemy path to cast ${def.name}`, true);
     }
@@ -675,8 +771,8 @@ export class OutCastleScreen implements CombatEvents {
         this.rm.skills.use(heroId);
         if (this.heroAim) this.stopAiming();
         toast(this.root, `${ConfigMgr.heroDef(heroId).name}: ${def.name}!`, true);
-        // An area skill was cast by a tap on the field (outside the cards): the description closes.
-        if (def.target === 'area') this.deselectHeroCard(); else this.selectHeroCard(heroId);
+        // The card was dragged up (or the area was tapped): the description stays closed.
+        this.deselectHeroCard();
     }
 
     private startWave() {
@@ -717,6 +813,7 @@ export class OutCastleScreen implements CombatEvents {
         // Rewards and the statistics of the wave (damage per tower, hit rate, effects).
         const rewards: InfoLine[] = [{ label: 'Gold from kills:', cost: { gold: goldFromKills } }];
         if (this.combat.coresFromKills > 0) rewards.push({ label: 'Energy Cores from bosses:', cost: { core: this.combat.coresFromKills } });
+        if (this.combat.crystalsFromKills > 0) rewards.push({ label: 'Crystals of Life (Gift from Death):', cost: { crystal: this.combat.crystalsFromKills } });
         rewards.push(Object.keys(gained).length > 0 ? { label: 'Production:', cost: gained } : 'Production: nothing');
         rewards.push('Progress saved automatically.');
         waveStatsWindow(this.root, `Wave ${wave} cleared!`, rewards, this.combat.stats);
@@ -761,7 +858,16 @@ export class OutCastleScreen implements CombatEvents {
         // Shield animations follow the real time, not the game speed (no fast flicker at x2..x10).
         this.combat.updateShieldVisuals(frame);
         if (this.combat.active) this.waveInfo.string = `Enemies left: ${this.combat.enemiesLeft}`;
-        for (const c of this.heroCards) c.art.update(dt);
+        for (const c of this.heroCards) {
+            c.art.update(dt);
+            if (c.marquee > 0) {
+                // Slides from one end of the name to the other (about 25 px/s), pausing a little at each end.
+                c.t += dt;
+                const period = Math.max(3, c.marquee * 4 / 25 + 2);
+                const k = Math.max(-1, Math.min(1, 1.25 * Math.cos(c.t * Math.PI * 2 / period)));
+                c.v.skillName!.node.setPosition(k * c.marquee, 0, 0);
+            }
+        }
     }
 
     destroy() {

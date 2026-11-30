@@ -52,6 +52,8 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
     goldFromKills = 0;
     /** Energy Cores dropped by the bosses of this wave (waves.json "bossCoreDrop"). */
     coresFromKills = 0;
+    /** Crystals of Life dropped by the bosses with Gift from Death this wave (waves.json "giftFromDeath.crystalDrop"). */
+    crystalsFromKills = 0;
     /** Statistics of the running (or last) wave, see WaveStats. */
     stats = new WaveStats();
     /** Active skills (skills.json). */
@@ -148,6 +150,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         this.elapsed = 0;
         this.goldFromKills = 0;
         this.coresFromKills = 0;
+        this.crystalsFromKills = 0;
         this.gameOver = false;
         this.active = true;
         this.barrierCharges = 0;
@@ -179,6 +182,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
             statusResist: this.demo ? undefined : WaveMgr.statusResist(this.wave, entry.boss),
             finalReduce: this.demo ? 0 : WaveMgr.finalReduce(this.wave, entry.boss),
             mutant: entry.mutant,
+            gift: this.demo ? 0 : Math.round(WaveMgr.giftFromDeath(this.wave, !!entry.boss)),
         };
         const y = at ? at.y : bf.enemyLaneY[0] + Math.random() * (bf.enemyLaneY[1] - bf.enemyLaneY[0]);
         const e = this.enemyPool.take();
@@ -186,6 +190,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         e.serial = ++this.serialSeq;
         this.enemies.push(e);
         if (entry.boss && !this.demo) G.main.playSfx('boss');
+        if (e.gift > 0) this.float(`Gift from Death: -${e.gift}% true damage`, e.x - 140, e.y + 90, '#7dffb0', 16, true);
     }
 
     // ------------------------------------------------------------------ update
@@ -414,6 +419,13 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
                 this.rm.add({ core: cores });
                 this.float('+' + cores, e.x + 8, e.y + 18, '#7fd8ff', 18, true, 'core');
             }
+            // Bosses with Gift from Death also drop Crystals of Life (tier 4 research).
+            const crystals = e.gift > 0 ? (ConfigMgr.waves.giftFromDeath.crystalDrop || 0) : 0;
+            if (crystals > 0) {
+                this.crystalsFromKills += crystals;
+                this.rm.add({ crystal: crystals });
+                this.float('+' + crystals, e.x + 8, e.y + 44, '#7dffb0', 20, true, 'crystal');
+            }
         }
         G.main.playSfx('die_' + e.def.id, e.def.sfx && e.def.sfx.die);
         G.main.playSfx('coin');
@@ -512,6 +524,9 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
      * the hit that caused it ("percentHpCapByTower" overrides it per tower) (before defense), so enemy HP keeps mattering in the late waves.
      */
     capPercentHp(amount: number, hitDamage: number, towerId = ''): number { return this.damage.capPercentHp(amount, hitDamage, towerId); }
+
+    /** True damage (hero skills, Ballista): capped at the max HP, less Gift from Death (DamagePipeline). */
+    trueDamage(e: Enemy, amount: number): number { return this.damage.trueDamage(e, amount); }
 
     /** DamagePipeline.percentHpMul */
     percentHpMul(e: Enemy): number { return this.damage.percentHpMul(e); }
