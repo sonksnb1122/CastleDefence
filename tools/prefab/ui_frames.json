@@ -207,5 +207,148 @@
    0,
    0
   ]
+ },
+ "sprites/ui/info_tile": {
+  "uuid": "ec8c7842-1965-4c54-87f1-898922ad0a46",
+  "w": 48,
+  "h": 48,
+  "border": [
+   10,
+   10,
+   10,
+   10
+  ]
+ },
+ "sprites/ui/info_tag": {
+  "uuid": "c48cf1c1-a44f-4260-a63a-dd5358137389",
+  "w": 48,
+  "h": 48,
+  "border": [
+   8,
+   8,
+   8,
+   8
+  ]
+ },
+ "sprites/ui/info_badge": {
+  "uuid": "329f592d-efdc-4990-a4b0-9722cc7f4ec1",
+  "w": 96,
+  "h": 32,
+  "border": [
+   0,
+   0,
+   16,
+   16
+  ]
+ },
+ "sprites/ui/stat_damage": {
+  "uuid": "526aa622-b221-46a4-876a-8b1fc98fa79c",
+  "w": 16,
+  "h": 16,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/stat_speed": {
+  "uuid": "aff4c077-f0be-454d-b123-85be263ecee0",
+  "w": 16,
+  "h": 16,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/stat_range": {
+  "uuid": "251dff86-cb9d-4023-b503-933d933a652c",
+  "w": 16,
+  "h": 16,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/stat_explosion": {
+  "uuid": "3f4c61a6-82a1-4619-83a0-63a126b7c36d",
+  "w": 16,
+  "h": 16,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/stat_crit": {
+  "uuid": "0c6faf5b-c050-4227-bf05-0d5a0ce4fdf5",
+  "w": 16,
+  "h": 16,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/stat_critdmg": {
+  "uuid": "e6253734-dea9-4630-92ff-f8779bd79117",
+  "w": 16,
+  "h": 16,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/stat_shield": {
+  "uuid": "a0c1a8ba-ddf1-45d2-8397-2db60796f42a",
+  "w": 16,
+  "h": 16,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/stat_heal": {
+  "uuid": "b4972581-5cff-47eb-9469-35e85a8aa4f2",
+  "w": 16,
+  "h": 16,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/stat_aura": {
+  "uuid": "a68ed846-aca0-46a4-a1b1-5ef5afe0a2b8",
+  "w": 16,
+  "h": 16,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/stat_target": {
+  "uuid": "375c47aa-607d-48d5-a7e4-57c8dae4b3a9",
+  "w": 16,
+  "h": 16,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
  }
 }

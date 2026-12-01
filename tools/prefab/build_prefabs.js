@@ -317,6 +317,88 @@ function newHeroPopup() {
   save(w, 'popups/NewHero', p.root, 'NewHeroView', 'popups', refs);
 }
 
+
+/**
+ * Tower window (Info button of a tower, popups/TowerInfo): portrait, subtitle, tags and description on the left,
+ * the combat stat tiles and the special effect list on the right (rows cloned in code from EffectRow), the
+ * Halo Spire bonus box and the upgrade cost at the bottom left. Pictures: Dragon Regalia GUI (CC0) recolored
+ * (info_tile / info_tag / info_badge) and the stat_* icons (kept in the inactive "Icons" node, copied by code).
+ */
+function towerInfoPopup() {
+  const W = 800, H = 540;
+  const w = new PrefabWriter('TowerInfo');
+  const p = popup(w, 'TowerInfo', 'Tower', W, H);
+  const refs = p.refs, b = p.box;
+  refs.veil = w.objs[p.root]._children.map(r => r.__id__).find(i => w.objs[i]._name === 'Veil');
+  const tile = { path: 'sprites/ui/info_tile', scale: 2 };
+  const tag = { path: 'sprites/ui/info_tag', scale: 1 };
+  const GOLD = '#f2c14e', DIM = '#b5adc4';
+  // Level badge (top right): "Lv 2/3" or "MAX LEVEL".
+  refs.levelBadge = sliced(w, b, 'LevelBadge', { path: 'sprites/ui/info_badge', scale: 1.5 }, W / 2 - 96, H / 2 - 34, 138, 30, hex('#9fc3d6'));
+  refs.levelText = lab(w, label(w, b, 'LevelText', 'MAX LEVEL', W / 2 - 96, H / 2 - 34, 14, { bold: true, color: '#131549' }));
+  // Left column: portrait, subtitle, tags, description.
+  const L0 = -W / 2 + 30, LW = 300;
+  refs.portrait = w.node('Portrait', b, { x: L0 + 48, y: 168, w: 96, h: 108 });
+  sliced(w, refs.portrait, 'Bg', { path: 'sprites/ui/hero_list_bg', scale: 2 }, 0, 0, 96, 108);
+  const icon = w.node('Icon', refs.portrait, { w: 36, h: 72 });
+  refs.icon = w.sprite(icon, null);
+  refs.subtitle = lab(w, label(w, b, 'Subtitle', 'Physical tower', L0 + 108, 206, 17, { ax: 0, bold: true, color: GOLD }));
+  refs.tags = w.node('Tags', b, { x: L0 + 108, y: 174, w: LW - 108, h: 24, ax: 0 });
+  refs.tagTemplate = w.node('Tag', refs.tags, { x: 36, w: 72, h: 22 });
+  sliced(w, refs.tagTemplate, 'Bg', tag, 0, 0, 72, 22, hex('#4a6fa5'));
+  label(w, refs.tagTemplate, 'Label', 'Physical', 0, 0, 12, { bold: true });
+  refs.mode = lab(w, label(w, b, 'Mode', 'Target: Nearest', L0 + 108, 140, 13, { ax: 0, color: DIM }));
+  const desc = label(w, b, 'Description', 'Description of the tower.', L0, 100, 13, { ax: 0, ay: 1, width: LW, align: 0, color: '#d8d2e4', lineHeight: 17 });
+  refs.description = lab(w, desc);
+  // Halo Spire bonus (hidden when the tower has none).
+  refs.bonus = w.node('Bonus', b, { x: L0 + LW / 2, y: -124, w: LW, h: 76 });
+  sliced(w, refs.bonus, 'Bg', tile, 0, 0, LW, 76, hex('#c8d4ff'));
+  refs.bonusTitle = lab(w, label(w, refs.bonus, 'Title', 'HALO SPIRE BONUS', -LW / 2 + 14, 24, 12, { ax: 0, bold: true, color: GOLD }));
+  refs.bonusNames = lab(w, label(w, refs.bonus, 'Names', 'Base damage\nBase attack speed', -LW / 2 + 14, 12, 13, { ax: 0, ay: 1, align: 0, lineHeight: 19 }));
+  refs.bonusValues = lab(w, label(w, refs.bonus, 'Values', '+30%\n+20%', LW / 2 - 14, 12, 14, { ax: 1, ay: 1, align: 2, bold: true, color: '#7bd66a', lineHeight: 19 }));
+  // Upgrade cost line (code draws the cost with icons in it).
+  refs.cost = w.node('Cost', b, { x: L0, y: -190, w: LW, h: 28, ax: 0 });
+  // Right column: stat tiles, then the special effects.
+  const R0 = -W / 2 + 350, RW = W / 2 - 30 - R0;
+  const section = (name, text, y) => {
+    const t = label(w, b, name, text, R0, y, 15, { ax: 0, bold: true, color: GOLD });
+    box(w, b, name + 'Line', R0 + RW / 2, y - 13, RW, 2, hex(GOLD, 110));
+    return lab(w, t);
+  };
+  refs.statsTitle = section('StatsTitle', 'COMBAT STATS', 210);
+  refs.stats = w.node('Stats', b, { x: R0 + RW / 2, y: 136, w: RW, h: 120 });
+  const TW = Math.floor((RW - 16) / 3), TH = 56;
+  for (let i = 0; i < 6; i++) {
+    const x = -RW / 2 + TW / 2 + (i % 3) * (TW + 8), y = i < 3 ? 31 : -31;
+    const t = w.node('Tile' + i, refs.stats, { x, y, w: TW, h: TH });
+    sliced(w, t, 'Bg', tile, 0, 0, TW, TH);
+    const ic = w.node('Icon', t, { x: -TW / 2 + 22, y: 0, w: 16, h: 16, sx: 2 });
+    w.sprite(ic, frameUuid('sprites/ui/stat_damage'));
+    label(w, t, 'Name', 'Damage', -TW / 2 + 40, 11, 12, { ax: 0, color: DIM });
+    label(w, t, 'Value', '1450.8', -TW / 2 + 40, -9, 19, { ax: 0, bold: true });
+  }
+  refs.effectsTitle = section('EffectsTitle', 'SPECIAL EFFECTS', 58);
+  refs.effectsArea = w.node('EffectsArea', b, { x: R0 + RW / 2, y: -74, w: RW, h: 236 });
+  const row = w.node('EffectRow', refs.effectsArea, { y: 80, w: RW - 10, h: 70, active: false });
+  refs.effectRow = row;
+  sliced(w, row, 'Bg', tile, 0, 0, RW - 10, 70);
+  const tg = w.node('Tag', row, { x: -(RW - 10) / 2 + 12 + 30, y: 35 - 18, w: 60, h: 20 });
+  sliced(w, tg, 'Bg', tag, 0, 0, 60, 20, hex('#b0413e'));
+  label(w, tg, 'Label', 'MARK', 0, 0, 11, { bold: true });
+  label(w, row, 'Name', "Hunter's Mark", -(RW - 10) / 2 + 82, 35 - 18, 15, { ax: 0, bold: true });
+  label(w, row, 'Chance', '20%', (RW - 10) / 2 - 12, 35 - 18, 13, { ax: 1, bold: true, color: GOLD });
+  label(w, row, 'Body', 'Effect text.', -(RW - 10) / 2 + 12, 35 - 32, 12, { ax: 0, ay: 1, width: RW - 34, align: 0, color: '#d8d2e4', lineHeight: 16 });
+  // Pictures used by code (stat icons), not shown.
+  const icons = w.node('Icons', b, { active: false });
+  for (const k of ['damage', 'speed', 'range', 'explosion', 'crit', 'critdmg', 'shield', 'heal', 'aura', 'target']) {
+    w.sprite(w.node(k, icons, { w: 16, h: 16 }), frameUuid('sprites/ui/stat_' + k));
+  }
+  refs.icons = icons;
+  refs.buttonBar = w.node('ButtonBar', b, { y: -H / 2 + 36, w: W - 40, h: 44 });
+  w.widget(refs.buttonBar, { left: 20, right: 20, bottom: 14 });
+  save(w, 'popups/TowerInfo', p.root, 'TowerInfoView', 'popups', refs);
+}
+
 // ------------------------------------------------------------------ items
 
 function topBarItem() {
@@ -748,7 +830,7 @@ function guideButtonItem() {
 const ALL = [pausePopup, settingsPopup, saveLoadPopup, researchTreePopup, heroInfoPopup, popupTemplate, buttonTemplate, newHeroPopup,
   topBarItem, defTabItem, saveSlotItem, buildRowItem, heroCardItem, skillCardItem, towerItem, levelTagItem, arcButtonItem, toastItem,
   loadingScreen, mainMenuScreen, inCastleScreen, outCastleScreen, heroRecruitScreen, tradeScreen,
-  tutorialFrameItem, tutorialsPopup, guideStageItem, guideRowItem, guideButtonItem];
+  tutorialFrameItem, tutorialsPopup, guideStageItem, guideRowItem, guideButtonItem, towerInfoPopup];
 // "--only=a,b": only these generator functions (e.g. new prefabs), so the prefabs tuned in the editor are not overwritten.
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 (only.length ? ALL.filter(f => only.indexOf(f.name) >= 0) : ALL).forEach(f => f());

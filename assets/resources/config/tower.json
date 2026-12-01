@@ -807,7 +807,7 @@
       "id": "halo",
       "name": "Halo Spire",
       "kind": "halo",
-      "description": "Support tower (no damage). It raises a magic shield around itself: enemy projectiles (boss ones too) that reach it hit the shield instead of the wall. Research makes the shield stronger, strengthens the base stats of the closest towers and mends the wall.",
+      "description": "Support tower (no damage). It raises a magic shield around itself: enemy projectiles (boss ones too) that reach it hit the shield instead of the wall. Research makes the shield stronger, strengthens the base stats of every tower in the defense area and mends the wall.",
       "damageTypes": [],
       "explosionBuffable": false,
       "base": {
@@ -823,7 +823,7 @@
       "unlockKey": "towerUnlock:halo",
       "unlockTech": "r_halo",
       "aura": {
-        "_doc": "Research 'Empowering Halo' (haloAura, 5 levels): each buffed tower gets these % of its level's base damage / attack speed added to the base (before the % buffs). A tower buffed by several halos keeps the strongest (no stacking). buffTargets per level: the closest other towers (not Halo Spires).",
+        "_doc": "Research 'Empowering Halo' (haloAura, 5 levels): each buffed tower gets these % of its level's base damage / attack speed added to the base (before the % buffs). A tower buffed by several halos keeps the strongest (no stacking). Every tower of the defense area gets it (not the Halo Spires, not the Ballistas).",
         "damagePctPerLevel": 6,
         "attackSpeedPctPerLevel": 4
       },
@@ -836,7 +836,6 @@
           "explosionRange": 0,
           "critRate": 0,
           "critDamage": 0,
-          "buffTargets": 2,
           "shieldHpPct": 20,
           "shieldDefPct": 20,
           "mendEvery": 30,
@@ -900,7 +899,6 @@
           "explosionRange": 0,
           "critRate": 0,
           "critDamage": 0,
-          "buffTargets": 4,
           "shieldHpPct": 40,
           "shieldDefPct": 40,
           "mendEvery": 20,
@@ -964,7 +962,6 @@
           "explosionRange": 0,
           "critRate": 0,
           "critDamage": 0,
-          "buffTargets": 8,
           "shieldHpPct": 60,
           "shieldDefPct": 60,
           "mendEvery": 10,

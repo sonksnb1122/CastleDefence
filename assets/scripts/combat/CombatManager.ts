@@ -912,9 +912,9 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
     }
 
     /**
-     * Halo Spire buffs (research "Empowering Halo", "haloAura" levels): each spire buffs its "buffTargets"
-     * closest other towers (not spires) with "aura" % of their base damage / attack speed per level.
-     * A tower buffed by several spires keeps the strongest.
+     * Halo Spire buffs (research "Empowering Halo", "haloAura" levels): with at least one spire, every tower of the
+     * defense area (not the spires, not the Ballistas behind the area) gets "aura" % of its base damage / attack
+     * speed per level. Several spires do not stack (the strongest counts; "from" = that spire).
      */
     assignHalos() {
         for (const t of this.towers) { t.halo.damagePct = 0; t.halo.attackSpeedPct = 0; t.halo.from = 0; }
@@ -925,9 +925,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
             if (!h.isHalo) continue;
             const a = h.def.aura || {};
             const dmg = (a.damagePctPerLevel || 0) * level, spd = (a.attackSpeedPctPerLevel || 0) * level;
-            const near = others.slice().sort((p, q) =>
-                ((p.save.x - h.save.x) ** 2 + (p.save.y - h.save.y) ** 2) - ((q.save.x - h.save.x) ** 2 + (q.save.y - h.save.y) ** 2));
-            for (const t of near.slice(0, h.lv.buffTargets || 0)) {
+            for (const t of others) {
                 if (dmg + spd <= t.halo.damagePct + t.halo.attackSpeedPct) continue;
                 t.halo.damagePct = dmg; t.halo.attackSpeedPct = spd; t.halo.from = h.uid;
             }

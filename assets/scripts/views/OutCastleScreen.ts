@@ -1,4 +1,5 @@
-import { towerEffectLines } from './EffectInfo';
+import { flatDamageNote, towerEffectInfos } from './EffectInfo';
+import { InfoTag, TowerInfoData, towerInfoPopup } from './TowerInfoWindow';
 import { waveStatsWindow } from './WaveStatsWindow';
 import { Node, Graphics, EventTouch, EventMouse, Vec3, Label, UITransform, Mask, isValid } from 'cc';
 import { CombatEvents, CombatManager } from '../combat/CombatManager';
@@ -27,6 +28,12 @@ import { Placement } from '../core/state/Placement';
 import { templateButton } from './common/ButtonTemplate';
 import { sharpEyeWindow } from './SharpEye';
 import { L } from '../core/Loc';
+
+/** Tag colors of the tower special effects in the tower window. */
+const EFFECT_TAG_COLORS: { [id: string]: string } = {
+    piercing_bolt: '#3f6fb0', bleeding_bolt: '#b0413e', hunters_mark: '#c0562a', frost_explosion: '#2f8fb0',
+    chain_lightning: '#7a5bc2', arcane_vulnerability: '#9a4fc0', shockwave: '#b08a1e', heavy_impact: '#a0522d', armor_break: '#8a6a3a',
+};
 
 
 
@@ -352,7 +359,7 @@ export class OutCastleScreen implements CombatEvents {
         const cost = this.rm.towerUpgradeCost(t)!;
         const next = ConfigMgr.towerLevel(t.id, t.level + 1);
         const body = def.kind === 'halo'
-            ? L('STR_UPGRADE_HALO_ASK', { lv: t.level + 1, hp: next.shieldHpPct + this.rm.buff('haloShield') + this.rm.buff('haloShieldHp'), def: next.shieldDefPct + this.rm.buff('haloShield'), n: next.buffTargets, mend: next.mendEvery })
+            ? L('STR_UPGRADE_HALO_ASK', { lv: t.level + 1, hp: next.shieldHpPct + this.rm.buff('haloShield') + this.rm.buff('haloShieldHp'), def: next.shieldDefPct + this.rm.buff('haloShield'), mend: next.mendEvery })
             : def.kind === 'ballista'
                 ? L('STR_UPGRADE_BALLISTA_ASK', { lv: t.level + 1, speed: next.attackSpeed })
                 : L('STR_UPGRADE_TOWER_ASK', { lv: t.level + 1, dmg: next.damage, speed: next.attackSpeed, range: next.attackRange });
@@ -374,54 +381,87 @@ export class OutCastleScreen implements CombatEvents {
         }, L('STR_DESTROY'), L('STR_CANCEL'), { label: L('STR_REFUND'), cost: this.rm.refund(def.buildCost) });
     }
 
+    /** Portrait picture, subtitle and common parts of the tower window (views/TowerInfoWindow.ts). */
+    private towerInfoBase(unit: TowerUnit): TowerInfoData {
+        const def = unit.def;
+        const b = def.base, sp = unit.lv.sprite || {}, wp = sp.weapon;
+        const frames = Assets.frames(b.path, b.cellW, b.cellH);
+        // Picture: base (bottom) and the weapon at weaponY (its idle frame), like the tower on the field.
+        const layers = [{ frame: frames[sp.baseFrame || 0] || frames[0] || null, x: 0, y: b.cellH / 2, w: b.cellW, h: b.cellH }];
+        let pw = b.cellW, ph = b.cellH;
+        if (wp) {
+            const ws = unit.weaponScale, ww = wp.cellW * ws, wh = wp.cellH * ws;
+            layers.push({ frame: Assets.range(wp.path, wp.cellW, wp.cellH, wp.idle)[0] || null, x: 0, y: sp.weaponY, w: ww, h: wh });
+            pw = Math.max(pw, ww); ph = Math.max(ph, sp.weaponY + wh / 2);
+        }
+        const types: string[] = def.damageTypes || [];
+        const sub = unit.isHalo ? 'SUPPORT' : unit.isBallista ? 'SIEGE' : types.length > 1 ? 'MIXED' : types[0] === 'magic' ? 'MAGIC' : 'PHYSIC';
+        const tags: InfoTag[] = types.map(t => ({ text: L('STR_TI_TAG_' + t.toUpperCase()), color: t === 'magic' ? '#7a5bc2' : '#3f6fb0' }));
+        return {
+            title: def.name, level: unit.save.level, maxLevel: def.levels.length,
+            picture: { w: pw, h: ph, layers },
+            subtitle: L('STR_TI_SUB_' + sub), tags, description: def.description,
+            stats: [], rows: [], cost: this.rm.towerUpgradeCost(unit.save),
+        };
+    }
+
     private towerInfoWindow(unit: TowerUnit) {
         if (unit.isHalo) { this.haloInfoWindow(unit); return; }
         if (unit.isBallista) { this.ballistaInfoWindow(unit); return; }
         const s = unit.stats();
         const def = unit.def;
         const r1 = (v: number) => Math.round(v * 100) / 100;
-        const lines: InfoLine[] = [
-            def.description, '',
-            L('STR_INFO_LEVEL', { lv: unit.save.level, max: def.levels.length }),
-            L('STR_INFO_DMG_TYPE', { types: def.damageTypes.map((d: string) => L('STR_DMG_' + d.toUpperCase())).join(' + ') }),
-            L('STR_INFO_DAMAGE', { n: r1(s.damage), base: unit.lv.damage }),
-            L('STR_INFO_ASPD', { n: r1(s.attackSpeed) }),
-            L('STR_INFO_RANGE', { n: Math.round(s.range) }),
-            L(def.explosionBuffable ? 'STR_INFO_EXPLOSION' : 'STR_INFO_EXPLOSION_FIXED', { n: Math.round(s.explosion) }),
-            L('STR_INFO_CRIT', { rate: r1(s.critRate), dmg: r1(s.critDamage) }),
-            L('STR_TARGET_MODE', { mode: L('STR_MODE_' + unit.save.targetMode.toUpperCase()) }),
+        const d = this.towerInfoBase(unit);
+        d.tags.push(def.statusArea || !(s.explosion > 0) ? { text: L('STR_TI_TAG_SINGLE'), color: '#b0413e' } : { text: L('STR_TI_TAG_AREA'), color: '#c07a2a' });
+        d.mode = L('STR_TI_MODE', { mode: L('STR_MODE_' + unit.save.targetMode.toUpperCase()) }) + '\n' + L('STR_TI_BASE_DMG_N', { n: unit.lv.damage });
+        d.stats = [
+            { icon: 'damage', name: L('STR_TI_DAMAGE'), value: String(Math.round(s.damage * 10) / 10) },
+            { icon: 'speed', name: L('STR_TI_ASPD'), value: L('STR_TI_PER_S', { n: r1(s.attackSpeed) }) },
+            { icon: 'range', name: L('STR_TI_RANGE'), value: L('STR_TI_PX', { n: Math.round(s.range) }) },
+            { icon: 'explosion', name: L(def.explosionBuffable ? 'STR_TI_EXPLOSION' : 'STR_TI_EXPLOSION_FIXED'), value: L('STR_TI_PX', { n: Math.round(s.explosion) }) },
+            { icon: 'crit', name: L('STR_TI_CRIT'), value: L('STR_TI_PCT', { n: r1(s.critRate) }) },
+            { icon: 'critdmg', name: L('STR_TI_CRITDMG'), value: L('STR_TI_PCT', { n: r1(s.critDamage) }) },
         ];
-        if (unit.halo.from) lines.push(L('STR_INFO_HALO_BUFF', { dmg: r1(unit.halo.damagePct), aspd: r1(unit.halo.attackSpeedPct) }));
-        // Special effects: unlocked and powered by the Tower Effects branch of the research tree.
-        const fx = towerEffectLines(unit.save.id, unit.save.level, id => unit.effectUnlocked(id));
-        if (fx.length) {
-            lines.push('', L('STR_SPECIAL_EFFECTS'));
-            for (const l of fx) lines.push(l);
+        if (unit.halo.from) {
+            const halo = ConfigMgr.towerDef('halo');
+            d.bonus = { title: L('STR_TI_BONUS', { name: (halo ? halo.name : 'Halo Spire').toUpperCase() }), rows: [
+                [L('STR_TI_BASE_DMG'), '+' + r1(unit.halo.damagePct) + '%'],
+                [L('STR_TI_BASE_ASPD'), '+' + r1(unit.halo.attackSpeedPct) + '%'],
+            ] };
         }
-        const cost = this.rm.towerUpgradeCost(unit.save);
-        lines.push(cost ? { label: L('STR_UPGRADE_COST'), cost } : L('STR_MAX_LEVEL'));
-        infoWindow(this.root, def.name, lines);
+        // Special effects: unlocked and powered by the Tower Effects branch of the research tree.
+        const fx = towerEffectInfos(unit.save.id, unit.save.level, id => unit.effectUnlocked(id));
+        d.rows = fx.map(e => ({
+            tag: L('STR_TAG_' + e.id.toUpperCase()), tagColor: EFFECT_TAG_COLORS[e.id], name: e.name, lines: e.lines, dim: e.locked,
+            chance: e.locked ? L('STR_TI_LOCKED') : L('STR_TI_CHANCE', { n: e.chance }), chanceColor: e.locked ? '#ff8a80' : undefined,
+        }));
+        if (fx.length) d.note = flatDamageNote();
+        towerInfoPopup(this.root, d);
     }
 
     /** Info window of a Ballista: shots, damage rule, targets. */
     private ballistaInfoWindow(unit: TowerUnit) {
         const lv = unit.lv, def = unit.def;
         const r1 = (v: number) => Math.round(v * 100) / 100;
-        const lines: InfoLine[] = [
-            def.description, '',
-            L('STR_INFO_LEVEL', { lv: unit.save.level, max: def.levels.length }),
-            L('STR_BALLISTA_ASPD', { n: r1(unit.stats().attackSpeed), base: lv.attackSpeed }),
-            L('STR_BALLISTA_RANGE'),
-            L('STR_BALLISTA_DAMAGE', { pct: lv.maxHpPct, boss: lv.bossMaxHpPct }),
-            L('STR_BALLISTA_TARGETS', { list: (def.targets || []).map((k: string) => L('STR_BALLISTA_KIND_' + k.toUpperCase())).join(L('STR_FIRST_THEN')) }),
+        const d = this.towerInfoBase(unit);
+        d.tags.push({ text: L('STR_TI_TAG_TRUE'), color: '#b0413e' }, { text: L('STR_TI_TAG_GLOBAL'), color: '#3f8f5b' });
+        d.mode = L('STR_TI_BASE_ASPD_N', { n: lv.attackSpeed });
+        d.stats = [
+            { icon: 'speed', name: L('STR_TI_ASPD'), value: L('STR_TI_PER_S', { n: r1(unit.stats().attackSpeed) }) },
+            { icon: 'range', name: L('STR_TI_RANGE'), value: L('STR_TI_GLOBAL') },
+            { icon: 'damage', name: L('STR_TI_MAXHP_DMG'), value: L('STR_TI_MAXHP', { n: lv.maxHpPct }) },
+            { icon: 'critdmg', name: L('STR_TI_BOSS_DMG'), value: L('STR_TI_MAXHP', { n: lv.bossMaxHpPct }) },
         ];
-        const cost = this.rm.towerUpgradeCost(unit.save);
-        if (cost) {
+        d.rowsTitle = L('STR_TI_DETAILS');
+        d.rows = [
+            { tag: L('STR_TAG_TRUE'), tagColor: '#b0413e', name: L('STR_TI_ROW_DAMAGE'), lines: [L('STR_BALLISTA_DAMAGE', { pct: lv.maxHpPct, boss: lv.bossMaxHpPct })] },
+            { tag: L('STR_TAG_TARGETS'), tagColor: '#7a5bc2', name: L('STR_TI_ROW_TARGETS'), lines: [L('STR_BALLISTA_TARGETS', { list: (def.targets || []).map((k: string) => L('STR_BALLISTA_KIND_' + k.toUpperCase())).join(L('STR_FIRST_THEN')) })] },
+        ];
+        if (d.cost) {
             const n = ConfigMgr.towerLevel(unit.save.id, unit.save.level + 1);
-            lines.push('', L('STR_BALLISTA_NEXT', { n: n.attackSpeed }));
+            d.rows.push({ tag: L('STR_TAG_NEXT'), tagColor: '#3f8f5b', name: L('STR_TI_ROW_NEXT'), lines: [L('STR_BALLISTA_NEXT', { n: n.attackSpeed })] });
         }
-        lines.push(cost ? { label: L('STR_UPGRADE_COST'), cost } : L('STR_MAX_LEVEL'));
-        infoWindow(this.root, def.name, lines);
+        towerInfoPopup(this.root, d);
     }
 
     /** Info window of a Halo Spire: what its halo does now and what the research adds. */
@@ -444,27 +484,32 @@ export class OutCastleScreen implements CombatEvents {
         const r1 = (v: number) => Math.round(v * 100) / 100;
         const aura = rm.buff('haloAura'), a = unit.def.aura || {};
         const buffed = this.combat.towers.filter(t => t.halo.from === unit.uid).length;
-        const lines: InfoLine[] = [
-            unit.def.description, '',
-            L('STR_INFO_LEVEL', { lv: unit.save.level, max: unit.def.levels.length }),
-            L('STR_HALO_ACTIVATIONS', { n: r1(s.attackSpeed) }),
-            L('STR_HALO_RADIUS', { n: Math.round(s.range) }),
-            '', L('STR_SHIELD'),
-            this.shieldLine(unit),
-            aura > 0
-                ? L('STR_HALO_AURA', { lv: aura, n: lv.buffTargets, dmg: r1((a.damagePctPerLevel || 0) * aura), aspd: r1((a.attackSpeedPctPerLevel || 0) * aura), now: buffed })
-                : L('STR_HALO_AURA_NONE', { n: lv.buffTargets }),
-            rm.buff('haloMend') > 0
-                ? L('STR_HALO_MEND', { every: lv.mendEvery, sec: r1(lv.mendEvery / s.attackSpeed), aps: r1(s.attackSpeed), pct: lv.mendPct, count: unit.haloCount % lv.mendEvery, after: lv.mendAfterWavePct || 0 })
-                : L('STR_HALO_MEND_NONE', { every: lv.mendEvery, sec: r1(lv.mendEvery / s.attackSpeed), aps: r1(s.attackSpeed), pct: lv.mendPct, after: lv.mendAfterWavePct || 0 }),
+        const pct = this.combat.shieldPct(unit);
+        const d = this.towerInfoBase(unit);
+        d.tags.push({ text: L('STR_TI_TAG_SHIELD'), color: '#3f6fb0' }, { text: L('STR_TI_TAG_NO_DAMAGE'), color: '#6b6680' });
+        d.stats = [
+            { icon: 'speed', name: L('STR_TI_ACTIVATIONS'), value: L('STR_TI_PER_S', { n: r1(s.attackSpeed) }) },
+            { icon: 'range', name: L('STR_TI_RADIUS'), value: L('STR_TI_PX', { n: Math.round(s.range) }) },
+            { icon: 'aura', name: L('STR_TI_BUFFED'), value: buffed + ' / ' + this.combat.towers.filter(t => !t.isHalo && !t.isBallista).length, color: aura > 0 ? undefined : '#a8a2b8' },
+            { icon: 'shield', name: L('STR_TI_SHIELD_HP'), value: L('STR_TI_PCT', { n: pct.hp }) },
+            { icon: 'shield', name: L('STR_TI_SHIELD_DEF'), value: L('STR_TI_PCT', { n: pct.def }) },
+            { icon: 'heal', name: L('STR_TI_MEND'), value: '+' + lv.mendPct + '%', color: rm.buff('haloMend') > 0 ? '#7bd66a' : '#a8a2b8' },
         ];
-        const cost = rm.towerUpgradeCost(unit.save);
-        if (cost) {
+        d.rowsTitle = L('STR_TI_DETAILS');
+        d.rows = [
+            { tag: L('STR_TAG_SHIELD'), tagColor: '#3f6fb0', name: L('STR_TI_ROW_SHIELD'), lines: [this.shieldLine(unit)] },
+            { tag: L('STR_TAG_AURA'), tagColor: '#c08a1e', name: L('STR_TI_ROW_AURA'), dim: aura <= 0, lines: [aura > 0
+                ? L('STR_HALO_AURA', { lv: aura, dmg: r1((a.damagePctPerLevel || 0) * aura), aspd: r1((a.attackSpeedPctPerLevel || 0) * aura), now: buffed })
+                : L('STR_HALO_AURA_NONE')] },
+            { tag: L('STR_TAG_MEND'), tagColor: '#3f8f5b', name: L('STR_TI_ROW_MEND'), dim: rm.buff('haloMend') <= 0, lines: [rm.buff('haloMend') > 0
+                ? L('STR_HALO_MEND', { every: lv.mendEvery, sec: r1(lv.mendEvery / s.attackSpeed), aps: r1(s.attackSpeed), pct: lv.mendPct, count: unit.haloCount % lv.mendEvery, after: lv.mendAfterWavePct || 0 })
+                : L('STR_HALO_MEND_NONE', { every: lv.mendEvery, sec: r1(lv.mendEvery / s.attackSpeed), aps: r1(s.attackSpeed), pct: lv.mendPct, after: lv.mendAfterWavePct || 0 })] },
+        ];
+        if (d.cost) {
             const n = ConfigMgr.towerLevel(unit.save.id, unit.save.level + 1);
-            lines.push('', L('STR_HALO_NEXT', { aps: n.attackSpeed, hp: n.shieldHpPct + rm.buff('haloShield') + rm.buff('haloShieldHp'), def: n.shieldDefPct + rm.buff('haloShield'), n: n.buffTargets, mend: n.mendEvery, pct: n.mendPct }));
+            d.rows.push({ tag: L('STR_TAG_NEXT'), tagColor: '#3f8f5b', name: L('STR_TI_ROW_NEXT'), lines: [L('STR_HALO_NEXT', { aps: n.attackSpeed, hp: n.shieldHpPct + rm.buff('haloShield') + rm.buff('haloShieldHp'), def: n.shieldDefPct + rm.buff('haloShield'), mend: n.mendEvery, pct: n.mendPct })] });
         }
-        lines.push(cost ? { label: L('STR_UPGRADE_COST'), cost } : L('STR_MAX_LEVEL'));
-        infoWindow(this.root, unit.def.name, lines);
+        towerInfoPopup(this.root, d);
     }
 
     /** Build popup (PopupTemplate): one row (prefabs/items/BuildRow) per tower of tower.json. */

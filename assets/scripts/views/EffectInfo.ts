@@ -118,41 +118,53 @@ function masterySummary(id: string): string {
     return i >= 0 ? d.substring(i) : d;
 }
 
-/**
- * Lines of the tower Info window for its special effects: chance (and where it comes from), effect level
- * and Mastery, what the effect does on this tower, how to make it stronger, and the hero passives on it.
- */
-export function towerEffectLines(towerId: string, towerLevel: number, unlockedFn: (id: string) => boolean): string[] {
+/** One special effect of a tower for its Info window (views/TowerInfoWindow.ts). */
+export interface TowerEffectInfo {
+    id: string;
+    name: string;
+    locked: boolean;
+    /** Chance per hit (%), null when locked. */
+    chance: number | null;
+    /** What it does now, where its chance comes from, what to research next. */
+    lines: string[];
+}
+
+/** The special effects of a tower level: unlocked or not, chance, effect level and what they do on this tower. */
+export function towerEffectInfos(towerId: string, towerLevel: number, unlockedFn: (id: string) => boolean): TowerEffectInfo[] {
     const tower = ConfigMgr.towerDef(towerId);
     if (!tower) return [];
     const lv = tower.levels[Math.max(0, Math.min(tower.levels.length - 1, towerLevel - 1))];
-    const out: string[] = [];
+    const out: TowerEffectInfo[] = [];
     for (const e of (lv.effects || [])) {
         const def = ConfigMgr.towerEffectDef(e.id);
         if (!def) continue;
-        out.push('');
         const techs = (ConfigMgr.research.techs as any[]).filter(t => { const f = effectOfTech(t); return f && f.id === e.id; });
         const unlockTech = techs.find(t => effectOfTech(t)!.kind === 'unlock');
         if (!unlockedFn(e.id)) {
-            out.push(L('STR_EI_LOCKED', { name: def.name }));
-            out.push('  ' + def.description);
-            out.push(L('STR_EI_UNLOCK_WITH', { name: unlockTech ? unlockTech.name : def.name }));
-            out.push(L('STR_EI_AT_LV1_TOWER', { text: EffectScaling.describe(resolve(e.id, 1, 0, towerLevel)) }));
+            out.push({ id: e.id, name: def.name, locked: true, chance: null, lines: [
+                def.description,
+                L('STR_EI_UNLOCK_WITH', { name: unlockTech ? unlockTech.name : def.name }).trim(),
+                L('STR_EI_AT_LV1_TOWER', { text: EffectScaling.describe(resolve(e.id, 1, 0, towerLevel)) }).trim(),
+            ] });
             continue;
         }
         const level = Math.min(EffectScaling.maxLevel, rm().buff('lvl:effect:' + e.id));
         const mastery = rm().buff('effectMastery:' + e.id);
         const ch = effectChance(e.id, rm().buff('effect:' + e.id), tower, towerLevel);
-        out.push(L('STR_EI_CHANCE_LINE', { name: def.name, n: ch.total, text: ch.text }));
-        out.push('  ' + L('STR_EI_LEVEL', { lv: level, max: EffectScaling.maxLevel, m: mastery }));
-        out.push(level > 0 ? `  ${EffectScaling.describe(resolve(e.id, level, mastery, towerLevel))}` : L('STR_EI_LEVEL0'));
+        const lines = [
+            level > 0 ? EffectScaling.describe(resolve(e.id, level, mastery, towerLevel)) : L('STR_EI_LEVEL0').trim(),
+            L('STR_EI_LEVEL', { lv: level, max: EffectScaling.maxLevel, m: mastery }),
+            L('STR_TI_CHANCE_FROM', { text: ch.text }),
+        ];
         // What to research next for this effect.
         const next = techs.filter(t => effectOfTech(t)!.kind !== 'unlock').find(t => rm().techLevel(t.id) < t.maxLevel);
-        if (next) out.push(L('STR_EI_NEXT_TECH', { name: next.name, lv: rm().techLevel(next.id), max: next.maxLevel }));
-        else out.push(L('STR_EI_FULL'));
+        lines.push((next ? L('STR_EI_NEXT_TECH', { name: next.name, lv: rm().techLevel(next.id), max: next.maxLevel }) : L('STR_EI_FULL')).trim());
         const ps = passivesOf(e.id);
-        if (ps.length) out.push(L('STR_EI_HERO_PASSIVES', { list: ps.join(', ') }));
+        if (ps.length) lines.push(L('STR_EI_HERO_PASSIVES', { list: ps.join(', ') }).trim());
+        out.push({ id: e.id, name: def.name, locked: false, chance: ch.total, lines });
     }
-    if (out.length) out.push('', FLAT_NOTE());
     return out;
 }
+
+/** Note under the effect list of a tower window (what flat damage means). */
+export function flatDamageNote(): string { return FLAT_NOTE(); }

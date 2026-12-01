@@ -172,14 +172,14 @@ level). While enemies are on the field it activates regularly; without a shield,
   the shield breaks ("collapse" animation; that projectile is still stopped) and stays down until the next wave
   (with *Halo Overload*: it rises again once, at full HP, at the first activation 5 s later; *Halo Awakening*: +40% of
   the wall max HP per level on its HP);
-  the spire still buffs the nearby towers and mends the wall. Enemies on foot are not stopped. The shields go down when a wave ends; the Info
+  the spire still buffs the towers and mends the wall. Enemies on foot are not stopped. The shields go down when a wave ends; the Info
   window of the spire shows its shield HP now.
 - **Warding Halo** (research under *Halo Spire*, 4 levels): +10% of the wall HP and +10% of the wall defense for
   every shield per level. *Empowering Halo* and *Mending Halo* are under it.
-- **Empowering Halo** (research under *Warding Halo*, 5 levels): the closest other towers (not Halo Spires) get
-  +6% base damage and +4% base attack speed per level. The base is the tower level value plus the flat research
-  and hero bonuses; the % buffs come after. A tower near several spires keeps the strongest buff (no stacking). Their Info window shows it.
-  Four Lv 3 spires are enough for a full field: each sits in the middle of 8 towers (4 + 4 × 8 = 36).
+- **Empowering Halo** (research under *Warding Halo*, 5 levels): with at least one Halo Spire, every tower of the
+  defense area (not the Halo Spires, not the Ballistas behind it) gets +6% base damage and +4% base attack speed per
+  level, wherever it stands. The base is the tower level value plus the flat research and hero bonuses; the % buffs
+  come after. Several spires do not stack. Their Info window shows it.
 - **Mending Halo** (research under *Warding Halo*): every N activations the spire restores a share of the missing
   wall HP. Time between two mends = activations needed / activations per second (the spire's attack speed, flat
   and % research included): at the base speed Lv 1 30 / 0.65 = 46 s, Lv 2 20 / 0.8 = 25 s, Lv 3 10 / 1 = 10 s.
@@ -1010,6 +1010,7 @@ Thanks to the artists whose free assets are used in this game. All packs were do
 | Shield Round Magic (Blue) | (pack sent by the owner) | Halo Spire shield: loop and collapse | to be confirmed |
 | PVFX Foundry 1.0.0 | Pixel VFX Studio (made with the [pixelfx](https://github.com/patch-gg/pixelfx) toolkit, MIT) | Active skill effects (`sprites/skills`), Flying Demon fireball and fire impact | CC0 |
 | Hero cards | AI generated | Hero pictures | AI generated |
+| [Tiny RPG - Dragon Regalia GUI](https://tiopalada.itch.io) | Gabriel 'tiopalada' Lima | Tower Info window frames, tags and level badge (`sprites/ui/info_*`, recolored by `tools/ui/make_info_ui.py`), hero list frame | CC0 |
 | Castle buildings, maps, UI | Project author | Everything else | Project-owned |
 
 ### Music

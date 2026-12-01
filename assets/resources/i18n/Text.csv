@@ -86,8 +86,8 @@ STR_DESTROY,Destroy,Phá hủy
 STR_ERR_UPGRADE_BASE,Upgrade the Base first,Hãy nâng cấp Căn cứ trước
 STR_TOWER_LEVEL_LIMIT,Tower level is limited by the Base level ({n}),Cấp tháp bị giới hạn bởi cấp Căn cứ ({n})
 STR_UPGRADE_HALO_ASK,"Upgrade to level {lv}?
-Shield {hp}% of the wall HP, {def}% of its defense, buffs {n} towers, mends every {mend}","Nâng lên cấp {lv}?
-Khiên {hp}% HP tường, {def}% phòng thủ của tường, tăng sức cho {n} tháp, hồi tường mỗi {mend} lần"
+Shield {hp}% of the wall HP, {def}% of its defense, mends every {mend}","Nâng lên cấp {lv}?
+Khiên {hp}% HP tường, {def}% phòng thủ của tường, hồi tường mỗi {mend} lần"
 STR_UPGRADE_BALLISTA_ASK,"Upgrade to level {lv}?
 Attack speed {speed}/s (base)","Nâng lên cấp {lv}?
 Tốc độ bắn {speed}/giây (gốc)"
@@ -102,21 +102,10 @@ STR_DESTROY_ASK,"Destroy this tower?
 (chi phí nâng cấp không được hoàn lại)"
 STR_REFUND,Refund:,Hoàn lại:
 STR_INFO_LEVEL,Level: {lv} / {max},Cấp: {lv} / {max}
-STR_INFO_DMG_TYPE,Damage type: {types},Loại sát thương: {types}
 STR_DMG_PHYSIC,physic,vật lý
 STR_DMG_MAGIC,magic,phép
-STR_INFO_DAMAGE,Damage: {n}   (base {base}),Sát thương: {n}   (gốc {base})
-STR_INFO_ASPD,Attack speed: {n} / s,Tốc độ bắn: {n} / giây
-STR_INFO_RANGE,Attack range: {n} px,Tầm bắn: {n} px
-STR_INFO_EXPLOSION,Explosion range: {n} px,Bán kính nổ: {n} px
-STR_INFO_EXPLOSION_FIXED,Explosion range: {n} px (fixed),Bán kính nổ: {n} px (cố định)
-STR_INFO_CRIT,Crit: {rate}%  x{dmg}%,Chí mạng: {rate}%  x{dmg}%
-STR_INFO_HALO_BUFF,"Halo Spire buff: +{dmg}% base damage, +{aspd}% base attack speed (included above)","Hào quang Tháp Halo: +{dmg}% sát thương gốc, +{aspd}% tốc độ bắn gốc (đã tính ở trên)"
-STR_SPECIAL_EFFECTS,SPECIAL EFFECTS,HIỆU ỨNG ĐẶC BIỆT
 STR_UPGRADE_COST,Upgrade cost:,Giá nâng cấp:
 STR_MAX_LEVEL,Max level reached,Đã đạt cấp tối đa
-STR_BALLISTA_ASPD,Attack speed: {n} / s (base {base}; attack speed % buffs apply),Tốc độ bắn: {n} / giây (gốc {base}; được cộng các buff % tốc độ bắn)
-STR_BALLISTA_RANGE,Range: the whole battlefield,Tầm bắn: toàn chiến trường
 STR_BALLISTA_DAMAGE,"Damage: {pct}% of the target's max HP ({boss}% for a boss), true damage: no defense, no final reduction; Gift from Death of the late bosses still applies","Sát thương: {pct}% HP tối đa của mục tiêu ({boss}% với boss), sát thương chuẩn: bỏ qua phòng thủ và giảm sát thương cuối; Món quà Tử thần của boss cuối game vẫn áp dụng"
 STR_BALLISTA_TARGETS,Targets: {list} (closest to the wall); it never shoots other enemies,Mục tiêu: {list} (gần tường nhất); không bao giờ bắn quái khác
 STR_BALLISTA_KIND_EMPOWERED,enemies an Undead Mage made mutants,quái bị Pháp sư Bất tử biến thành đột biến
@@ -130,14 +119,11 @@ STR_SHIELD_PER_WAVE, One shield per wave: raised at the first activation of the 
 STR_SHIELD_WARD, Warding Halo Lv {lv}: +{n}%., Hào quang Che chắn cấp {lv}: +{n}%.
 STR_SHIELD_WARD_NONE, Warding Halo (research): +10% per level (4 levels)., Hào quang Che chắn (nghiên cứu): +10% mỗi cấp (4 cấp).
 STR_SHIELD_AWAKENING, Halo Awakening: +{n}% of the wall max HP., Thức tỉnh Halo: +{n}% HP tối đa của tường.
-STR_HALO_ACTIVATIONS,Activations: {n} / s (only while enemies are on the field),Kích hoạt: {n} / giây (chỉ khi có quái trên chiến trường)
-STR_HALO_RADIUS,Shield radius: {n} px (fixed),Bán kính khiên: {n} px (cố định)
-STR_SHIELD,SHIELD,KHIÊN
-STR_HALO_AURA,Empowering Halo Lv {lv}: the {n} closest towers get +{dmg}% base damage and +{aspd}% base attack speed (before the % buffs; the strongest halo counts). Buffing {now} tower(s) now.,Hào quang Tiếp sức cấp {lv}: {n} tháp gần nhất được +{dmg}% sát thương gốc và +{aspd}% tốc độ bắn gốc (trước các buff %; chỉ tính hào quang mạnh nhất). Đang tăng sức cho {now} tháp.
-STR_HALO_AURA_NONE,"Empowering Halo (research, Fortification): would buff the {n} closest towers.","Hào quang Tiếp sức (nghiên cứu, Phòng thủ): sẽ tăng sức cho {n} tháp gần nhất."
+STR_HALO_AURA,Empowering Halo Lv {lv}: every tower in the defense area gets +{dmg}% base damage and +{aspd}% base attack speed (before the % buffs; several spires do not stack). Buffing {now} tower(s) now.,Hào quang Tiếp sức cấp {lv}: mọi tháp trong khu vực phòng thủ được +{dmg}% sát thương gốc và +{aspd}% tốc độ bắn gốc (trước các buff %; nhiều Tháp Halo không cộng dồn). Đang tăng sức cho {now} tháp.
+STR_HALO_AURA_NONE,"Empowering Halo (research, Fortification): would buff every tower in the defense area.","Hào quang Tiếp sức (nghiên cứu, Phòng thủ): sẽ tăng sức cho mọi tháp trong khu vực phòng thủ."
 STR_HALO_MEND,"Mending Halo: every {every} activations = every {sec} s ({every} / {aps} activations per s), +{pct}% of the missing wall HP ({count}/{every}); after each wave +{after}% of the max HP.","Hào quang Hồi phục: mỗi {every} lần kích hoạt = mỗi {sec} giây ({every} / {aps} lần mỗi giây), +{pct}% HP tường đã mất ({count}/{every}); sau mỗi đợt +{after}% HP tối đa."
 STR_HALO_MEND_NONE,"Mending Halo (research, Fortification): every {every} activations = every {sec} s at {aps} activations per s, +{pct}% of the missing wall HP; after each wave +{after}% of the max HP.","Hào quang Hồi phục (nghiên cứu, Phòng thủ): mỗi {every} lần kích hoạt = mỗi {sec} giây với {aps} lần mỗi giây, +{pct}% HP tường đã mất; sau mỗi đợt +{after}% HP tối đa."
-STR_HALO_NEXT,"Next level: {aps}/s, shield {hp}% of the wall HP, {def}% of its defense, buffs {n} towers, mends every {mend} (+{pct}%)","Cấp sau: {aps}/giây, khiên {hp}% HP tường, {def}% phòng thủ của tường, tăng sức {n} tháp, hồi mỗi {mend} lần (+{pct}%)"
+STR_HALO_NEXT,"Next level: {aps}/s, shield {hp}% of the wall HP, {def}% of its defense, mends every {mend} (+{pct}%)","Cấp sau: {aps}/giây, khiên {hp}% HP tường, {def}% phòng thủ của tường, hồi mỗi {mend} lần (+{pct}%)"
 STR_BUILD_TOWER_TITLE,Build Tower  ({n}/{max}),Xây tháp  ({n}/{max})
 STR_BALLISTA_ON_SLOT,on a slot behind the area,ở ô phía sau khu vực
 STR_BALLISTA_SLOTS_USED,both slots used,đã dùng hết ô
@@ -457,10 +443,8 @@ STR_EI_WITH_MASTERY,With Mastery {n},Với Tinh thông {n}
 STR_EI_PASSIVES,Hero passives on this effect: {list} (included above).,Kỹ năng bị động của anh hùng cho hiệu ứng này: {list} (đã tính ở trên).
 STR_EI_NUMBERS_FOR,Numbers for a level 1 {name}.,Số liệu cho {name} cấp 1.
 STR_EI_CHANCE_NOTE,"Arcane Mastery, the tower Attunement and hero effect-chance buffs add their chance on top of the 50% from these technologies (100% at most).","Tinh thông Bí thuật, Hòa hợp tháp và buff tỷ lệ hiệu ứng của anh hùng cộng thêm tỷ lệ trên 50% từ các công nghệ này (tối đa 100%)."
-STR_EI_LOCKED,{name}: LOCKED,{name}: CHƯA MỞ
 STR_EI_UNLOCK_WITH,"  Unlock it with ""{name}"" in the research tree (Tower Effects branch, Research Lab Lv 2).","  Mở khóa bằng ""{name}"" trong cây nghiên cứu (nhánh Hiệu ứng Tháp, Phòng nghiên cứu Cấp 2)."
 STR_EI_AT_LV1_TOWER,  At effect level 1 on this tower: {text},  Ở cấp hiệu ứng 1 trên tháp này: {text}
-STR_EI_CHANCE_LINE,{name}: {n}% chance per hit ({text}),{name}: tỷ lệ {n}% mỗi đòn ({text})
 STR_EI_LEVEL0,  Effect level 0: research its chance technology to make it work.,  Cấp hiệu ứng 0: hãy nghiên cứu công nghệ tỷ lệ của nó để kích hoạt.
 STR_EI_NEXT_TECH,"  Next: ""{name}"" (Lv {lv}/{max}) in the research tree.","  Tiếp theo: ""{name}"" (Cấp {lv}/{max}) trong cây nghiên cứu."
 STR_EI_FULL,  Fully researched.,  Đã nghiên cứu đầy đủ.
@@ -599,6 +583,75 @@ PF_TUTORIALS,Tutorials,Hướng dẫn
 PF_WALL,Wall,Tường
 PF_PASSIVE_TAG,[Passive],[Bị động]
 PF_BASE,Base,Căn cứ
+STR_TI_STATS,COMBAT STATS,CHỈ SỐ CHIẾN ĐẤU
+STR_TI_EFFECTS,SPECIAL EFFECTS,HIỆU ỨNG ĐẶC BIỆT
+STR_TI_DETAILS,DETAILS,CHI TIẾT
+STR_TI_LEVEL,LEVEL {lv} / {max},CẤP {lv} / {max}
+STR_TI_MAX,MAX LEVEL,CẤP TỐI ĐA
+STR_TI_SUB_PHYSIC,Physical tower,Tháp vật lý
+STR_TI_SUB_MAGIC,Magic tower,Tháp phép
+STR_TI_SUB_MIXED,Physical / magic tower,Tháp vật lý / phép
+STR_TI_SUB_SUPPORT,Support tower,Tháp hỗ trợ
+STR_TI_SUB_SIEGE,Siege tower,Tháp công thành
+STR_TI_TAG_PHYSIC,Physical,Vật lý
+STR_TI_TAG_MAGIC,Magic,Phép
+STR_TI_TAG_SINGLE,Single target,Đơn mục tiêu
+STR_TI_TAG_AREA,Area,Diện rộng
+STR_TI_TAG_TRUE,True damage,Sát thương chuẩn
+STR_TI_TAG_GLOBAL,Global range,Tầm toàn bản đồ
+STR_TI_TAG_SHIELD,Shield,Khiên
+STR_TI_TAG_NO_DAMAGE,No damage,Không sát thương
+STR_TI_MODE,Target: {mode},Mục tiêu: {mode}
+STR_TI_DAMAGE,Damage,Sát thương
+STR_TI_ASPD,Attack speed,Tốc độ bắn
+STR_TI_RANGE,Attack range,Tầm bắn
+STR_TI_EXPLOSION,Explosion,Bán kính nổ
+STR_TI_EXPLOSION_FIXED,Explosion (fixed),Nổ (cố định)
+STR_TI_CRIT,Crit chance,Tỷ lệ chí mạng
+STR_TI_CRITDMG,Crit damage,Sát thương chí mạng
+STR_TI_PER_S,{n} /s,{n} /giây
+STR_TI_PX,{n} px,{n} px
+STR_TI_PCT,{n}%,{n}%
+STR_TI_GLOBAL,Whole map,Toàn bản đồ
+STR_TI_MAXHP_DMG,Damage,Sát thương
+STR_TI_MAXHP,{n}% max HP,{n}% HP tối đa
+STR_TI_BOSS_DMG,On a boss,Lên boss
+STR_TI_ACTIVATIONS,Activations,Kích hoạt
+STR_TI_RADIUS,Shield radius,Bán kính khiên
+STR_TI_BUFFED,Towers buffed,Tháp được buff
+STR_TI_SHIELD_HP,Shield HP,HP khiên
+STR_TI_SHIELD_DEF,Shield defense,Thủ của khiên
+STR_TI_MEND,Wall mend,Hồi tường
+STR_TI_BONUS,{name} BONUS,BUFF TỪ {name}
+STR_TI_BASE_DMG,Base damage,Sát thương gốc
+STR_TI_BASE_ASPD,Base attack speed,Tốc độ bắn gốc
+STR_TI_LOCKED,LOCKED,CHƯA MỞ
+STR_TI_CHANCE,{n}%,{n}%
+STR_TI_CHANCE_FROM,Chance: {text},Tỷ lệ: {text}
+STR_TI_NO_EFFECTS,No special effect.,Không có hiệu ứng đặc biệt.
+STR_TI_ROW_SHIELD,Magic shield,Khiên phép
+STR_TI_ROW_AURA,Empowering Halo,Hào quang Tiếp sức
+STR_TI_ROW_MEND,Mending Halo,Hào quang Hồi phục
+STR_TI_ROW_TARGETS,Targets,Mục tiêu
+STR_TI_ROW_NEXT,Next level,Cấp sau
+STR_TI_ROW_DAMAGE,True damage,Sát thương chuẩn
+STR_TAG_PIERCING_BOLT,PIERCE,XUYÊN
+STR_TAG_BLEEDING_BOLT,BLEED,CHẢY MÁU
+STR_TAG_HUNTERS_MARK,MARK,DẤU ẤN
+STR_TAG_FROST_EXPLOSION,SLOW,LÀM CHẬM
+STR_TAG_CHAIN_LIGHTNING,CHAIN,LAN
+STR_TAG_ARCANE_VULNERABILITY,ARCANE,BÍ THUẬT
+STR_TAG_SHOCKWAVE,STUN,CHOÁNG
+STR_TAG_HEAVY_IMPACT,% HP,% HP
+STR_TAG_ARMOR_BREAK,BREAK,PHÁ GIÁP
+STR_TAG_SHIELD,SHIELD,KHIÊN
+STR_TAG_AURA,AURA,HÀO QUANG
+STR_TAG_MEND,MEND,HỒI
+STR_TAG_TARGETS,TARGETS,MỤC TIÊU
+STR_TAG_NEXT,NEXT,CẤP SAU
+STR_TAG_TRUE,TRUE,CHUẨN
+STR_TI_BASE_DMG_N,Base damage: {n},Sát thương gốc: {n}
+STR_TI_BASE_ASPD_N,Base attack speed: {n} /s,Tốc độ bắn gốc: {n} /giây
 building.buildings.base.name,Base,Căn cứ
 building.buildings.base.description,Heart of the castle. Produces gold and 1 Energy Core after each wave and limits other buildings.,"Trái tim của lâu đài. Sản xuất vàng và 1 Lõi Năng lượng sau mỗi đợt, đồng thời giới hạn cấp các công trình khác."
 building.buildings.farm.name,Farm,Nông trại
@@ -614,7 +667,7 @@ tower.towers.crystal.description,Magic tower with a medium area of effect.,Tháp
 tower.towers.catapult.name,Catapult,Máy bắn đá
 tower.towers.catapult.description,Slow long-range siege tower. Uses the better of physical or magic damage.,"Tháp công thành tầm xa, bắn chậm. Dùng loại sát thương tốt hơn giữa vật lý và phép."
 tower.towers.halo.name,Halo Spire,Tháp Halo
-tower.towers.halo.description,"Support tower (no damage). It raises a magic shield around itself: enemy projectiles (boss ones too) that reach it hit the shield instead of the wall. Research makes the shield stronger, strengthens the base stats of the closest towers and mends the wall.","Tháp hỗ trợ (không gây sát thương). Dựng một khiên phép quanh mình: đạn của địch (cả của boss) bay tới sẽ trúng khiên thay vì tường. Nghiên cứu giúp khiên mạnh hơn, tăng chỉ số gốc của các tháp gần nhất và hồi phục tường."
+tower.towers.halo.description,"Support tower (no damage). It raises a magic shield around itself: enemy projectiles (boss ones too) that reach it hit the shield instead of the wall. Research makes the shield stronger, strengthens the base stats of every tower in the defense area and mends the wall.","Tháp hỗ trợ (không gây sát thương). Dựng một khiên phép quanh mình: đạn của địch (cả của boss) bay tới sẽ trúng khiên thay vì tường. Nghiên cứu giúp khiên mạnh hơn, tăng chỉ số gốc của mọi tháp trong khu vực phòng thủ và hồi phục tường."
 tower.towers.ballista.name,Ballista,Nỏ Lớn
 tower.towers.ballista.description,"Siege bolt thrower behind the wall, made to kill mutants. Its bolt deals true damage: 100% of the max HP of an enemy (6% for a boss), through defense and final reduction (Gift from Death still applies to late bosses). Global range, slow (0.1 / 0.2 / 0.3 shots per s by level; attack speed buffs apply, Quick Hands at 10%: +0.005 per level; no Halo Spire buff). Aims at a boss that has done 2/3 of the way to the wall first, then the enemies an Undead Mage turned into mutants, then mutants, then bosses; never at other enemies, and two Ballistas never aim at the same enemy (except a boss). Built on the 3 fixed slots behind the defense area (no tower slot used); upgrades cost Crystals of Life and Energy Cores.","Máy bắn tên công thành sau tường, sinh ra để diệt quái đột biến. Mũi tên gây sát thương chuẩn: 100% HP tối đa của quái (6% với boss), xuyên phòng thủ và giảm sát thương cuối (Món quà Tử thần vẫn áp dụng cho boss cuối game). Tầm bắn toàn bản đồ, chậm (0.1 / 0.2 / 0.3 phát mỗi giây theo cấp; được cộng buff tốc độ bắn, Tay Nhanh ở 10%: +0.005 mỗi cấp; không nhận buff Tháp Halo). Nhắm trước boss đã đi được 2/3 đường tới tường, rồi quái bị Pháp sư Bất tử biến thành đột biến, rồi quái đột biến, rồi boss; không bao giờ bắn quái khác, và hai Nỏ Lớn không bao giờ nhắm cùng một quái (trừ boss). Xây trên 3 ô cố định sau khu vực phòng thủ (không tính vào số tháp); nâng cấp tốn Pha lê Sự sống và Lõi Năng lượng."
 enemy.enemies.tank.name,Clampbeetle (Tank),Bọ Kìm (Đỡ đòn)
@@ -857,7 +910,7 @@ research.techs.r_halo.description,"Unlocks the Halo Spire, a support tower whose
 research.techs.r_halo_block.name,Warding Halo,Hào quang Che chắn
 research.techs.r_halo_block.description,Halo Spire shields: +10% of the wall max HP as shield HP and +10% of the wall defense as shield defense per level. At max level the shields have 60% / 80% / 100% of the wall HP and defense (Halo Spire level 1 / 2 / 3).,Khiên Tháp Halo: +10% HP tối đa của tường thành HP khiên và +10% phòng thủ tường thành phòng thủ khiên mỗi cấp. Ở cấp tối đa khiên có 60% / 80% / 100% HP và phòng thủ của tường (Tháp Halo cấp 1 / 2 / 3).
 research.techs.r_halo_aura.name,Empowering Halo,Hào quang Tiếp sức
-research.techs.r_halo_aura.description,"Halo Spires add +6% of the base damage and +4% of the base attack speed per level to the closest towers (2 / 4 / 8 by Halo Spire level), before the % buffs. No stacking between halos.","Tháp Halo cộng +6% sát thương gốc và +4% tốc độ bắn gốc mỗi cấp cho các tháp gần nhất (2 / 4 / 8 theo cấp Tháp Halo), trước các buff %. Các hào quang không cộng dồn."
+research.techs.r_halo_aura.description,"Halo Spires add +6% of the base damage and +4% of the base attack speed per level to every tower in the defense area, before the % buffs. No stacking between halos.","Tháp Halo cộng +6% sát thương gốc và +4% tốc độ bắn gốc mỗi cấp cho mọi tháp trong khu vực phòng thủ, trước các buff %. Các hào quang không cộng dồn."
 research.techs.r_halo_mend.name,Mending Halo,Hào quang Hồi phục
 research.techs.r_halo_mend.description,"Every 30 / 20 / 10 activations (Halo Spire level 1 / 2 / 3) a Halo Spire restores 0.5% / 1% / 2% of the missing wall HP. Time between two mends = activations needed / activations per second (the spire's attack speed): about 46 / 25 / 10 s at the base speed 0.65 / 0.8 / 1 per s, shorter with attack speed research. Several Halo Spires mend one after the other. Out of combat, after each wave, every Halo Spire also restores 5% / 10% / 15% of the wall max HP.","Cứ 30 / 20 / 10 lần kích hoạt (Tháp Halo cấp 1 / 2 / 3) một Tháp Halo hồi 0.5% / 1% / 2% HP tường đã mất. Thời gian giữa hai lần hồi = số lần kích hoạt cần / số lần kích hoạt mỗi giây (tốc độ bắn của tháp): khoảng 46 / 25 / 10 giây ở tốc độ gốc 0.65 / 0.8 / 1 mỗi giây, ngắn hơn với nghiên cứu tốc độ bắn. Nhiều Tháp Halo hồi lần lượt. Ngoài trận, sau mỗi đợt, mỗi Tháp Halo còn hồi 5% / 10% / 15% HP tối đa của tường."
 research.techs.r_fxu_piercing_bolt.name,Piercing Bolt: Unlock,Tên Xuyên: Mở khóa
