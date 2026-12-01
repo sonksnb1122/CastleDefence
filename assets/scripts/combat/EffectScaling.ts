@@ -1,3 +1,4 @@
+import { L } from '../core/Loc';
 import { ConfigMgr } from '../core/ConfigMgr';
 
 /**
@@ -126,40 +127,42 @@ export class EffectScaling {
     /** One line for the tower info window: what the effect does at its current level. */
     static describe(r: any, withLevel = false): string {
         const b = EffectScaling.body(r);
-        if (withLevel) return `Lv ${r.level}${r.mastery > 0 ? ', Mastery ' + r.mastery : ''}: ` + b;
+        if (withLevel) return L(r.mastery > 0 ? 'STR_FX_LV_M' : 'STR_FX_LV', { lv: r.level, m: r.mastery }) + b;
         return b.charAt(0).toUpperCase() + b.substring(1);
     }
 
+    /** Text of a resolved effect (Text.csv STR_FX_*: one sentence per effect, optional parts as their own ids). */
     private static body(r: any): string {
         const f = Math.round(r.flat);
         const st = r.status || {};
         const n = (v: number) => String(Math.round(v * 10) / 10);
-        const sec = (v: number) => n(v) + ' s';
-        const stacks = (m: number) => m > 1 ? ` (stacks up to ${m} times)` : '';
+        const sec = (v: number) => L('STR_FX_SEC', { n: n(v) });
+        const stacks = (m: number) => m > 1 ? L('STR_FX_STACKS', { n: m }) : '';
+        const hit = r.hitPct > 0 ? L('STR_FX_HITPCT', { n: r.hitPct }) : '';
+        const hp = r.hpPct > 0 ? L('STR_FX_HPPCT', { n: n(r.hpPct) }) : '';
         switch (r.id) {
             case 'piercing_bolt':
-                return `the bolt goes through up to ${r.maxTargets} more enemies on its path (to the end of the tower range, ${r.pathWidth || 24} px on each side) and deals ${f} damage to each, which can get the Crossbow's other effects too` +
-                    (r.hitPct > 0 ? `, or ${r.hitPct}% of the shot's damage when that is more` : '') + (r.hpPct > 0 ? `, plus ${n(r.hpPct)}% of its max HP (1/3 on bosses)` : '') + '.';
+                return L('STR_FX_PIERCE', { n: r.maxTargets, w: r.pathWidth || 24, f, hit, hp });
             case 'chain_lightning':
-                return `lightning jumps to ${r.maxTargets} more enemies (the first one up to ${r.firstJumpRange || r.range} px + half the explosion radius from the impact, then ${r.range} px from enemy to enemy, or ${r.explodedJumpMin || 0}-${r.explodedJumpMax} px back to an enemy of the explosion), ${f} damage each` +
-                    (r.hitPct > 0 ? `, or ${r.hitPct}% of the shot's damage when that is more` : '') + (r.hpPct > 0 ? `, plus ${n(r.hpPct)}% of its max HP (1/3 on bosses)` : '') + '; it also starts when the shot misses.';
+                return L('STR_FX_CHAIN', { n: r.maxTargets, first: r.firstJumpRange || r.range, range: r.range, min: r.explodedJumpMin || 0, max: r.explodedJumpMax, f, hit, hp });
             case 'bleeding_bolt':
-                return `the target gets a Grievous Wound: ${r.hitPct > 0 ? '(' + f + ' + ' + r.hitPct + '% of the shot\'s damage)' : f} physical damage per second and +${n(st.physicTakenPct || 0)}% physical damage taken for each stack, ${sec(st.duration)}${stacks(st.maxStacks)} (only the first stack can be resisted).`;
+                return L('STR_FX_WOUND', { dmg: r.hitPct > 0 ? '(' + f + ' + ' + L('STR_FX_SHOT_PCT', { n: r.hitPct }) + ')' : f, taken: n(st.physicTakenPct || 0), time: sec(st.duration), stacks: stacks(st.maxStacks) });
             case 'hunters_mark':
-                return `the target takes +${n(st.value)}% damage from every Crossbow per stack for ${sec(st.duration)}${stacks(st.maxStacks)} (only the first stack can be resisted)` +
-                    (st.atMaxStacks ? `; at ${st.maxStacks} stacks each Crossbow hit also deals ${n(st.atMaxStacks.currentHpPct)}% of the current HP (1/3 on bosses, at most 10 hits)` : '') + '.';
+                return L('STR_FX_MARK', { n: n(st.value), time: sec(st.duration), stacks: stacks(st.maxStacks),
+                    max: st.atMaxStacks ? L('STR_FX_MARK_MAX', { n: st.maxStacks, pct: n(st.atMaxStacks.currentHpPct) }) : '' });
             case 'frost_explosion':
-                return `every enemy in the explosion moves ${n(st.value)}% slower for ${sec(st.duration)}.`;
+                return L('STR_FX_FROST', { n: n(st.value), time: sec(st.duration) });
             case 'arcane_vulnerability':
-                return `enemies hit take +${n(st.value)}% magic damage per stack for ${sec(st.duration)}${stacks(st.maxStacks)}` +
-                    (r.chainTargets > 0 ? `; it also lands on the first ${r.chainTargets} enemies of a Chain Lightning, whose jumps deal +${n(r.chainDmgPct || 0)}%` : ' (not on Chain Lightning targets)') + '.';
+                return L('STR_FX_ARCANE', { n: n(st.value), time: sec(st.duration), stacks: stacks(st.maxStacks),
+                    chain: r.chainTargets > 0 ? L('STR_FX_ARCANE_CHAIN', { n: r.chainTargets, pct: n(r.chainDmgPct || 0) }) : L('STR_FX_ARCANE_NO_CHAIN') });
             case 'shockwave':
-                return `enemies hit take ${f} damage and are stunned for ${sec(st.duration)} (then immune to stun for ${sec(st.immunityAfter || 0)})` +
-                    (st.immuneHit ? `; an enemy immune to stun loses ${n(st.immuneHit.maxHpPct)}% of its max HP instead (1/3 on bosses)` : '') + '.';
+                return L('STR_FX_SHOCK', { f, time: sec(st.duration), imm: sec(st.immunityAfter || 0),
+                    immune: st.immuneHit ? L('STR_FX_SHOCK_IMMUNE', { n: n(st.immuneHit.maxHpPct) }) : '' });
             case 'heavy_impact':
-                return `+${f} damage on every hit (through defense)` + (r.value > 0 ? `, or ${n(r.value)}% of the target's max HP when that is more (${Math.round((r.bossMul !== undefined ? r.bossMul : 1 / 3) * 100)}% on bosses${r.capHitMul ? `, at most ${r.capHitMul} normal hits` : ''}${r.hpHitsPerEnemy > 0 ? `; only the first ${r.hpHitsPerEnemy} such hits on each enemy` : ''})` : '') + '.';
+                return L('STR_FX_HEAVY', { f, hp: r.value > 0 ? L('STR_FX_HEAVY_HP', { n: n(r.value), boss: Math.round((r.bossMul !== undefined ? r.bossMul : 1 / 3) * 100),
+                    cap: r.capHitMul ? L('STR_FX_HEAVY_CAP', { n: r.capHitMul }) : '', per: r.hpHitsPerEnemy > 0 ? L('STR_FX_HEAVY_PER', { n: r.hpHitsPerEnemy }) : '' }) : '' });
             case 'armor_break':
-                return `enemies hit lose ${n(st.value)} defense for ${sec(st.duration)}${st.stacking === 'StackValue' ? stacks(st.maxStacks) : ''} (each point removed = about +1% damage taken).`;
+                return L('STR_FX_ARMOR', { n: n(st.value), time: sec(st.duration), stacks: st.stacking === 'StackValue' ? stacks(st.maxStacks) : '' });
         }
         return r.description || '';
     }

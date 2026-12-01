@@ -1,4 +1,5 @@
 import { Node } from 'cc';
+import { L } from '../core/Loc';
 import { CombatEvents, CombatManager } from '../combat/CombatManager';
 import { DemoBuffs } from '../combat/DemoBuffs';
 import { SkillManager } from '../combat/SkillManager';
@@ -75,7 +76,7 @@ export class MainMenuScreen implements CombatEvents {
             const s = v.settingsButton.position, q = v.quitButton.position;
             const t = PrefabUi.cloneButton(v.settingsButton, s.x, q.y);
             v.quitButton.setPosition(q.x, q.y - (s.y - q.y), 0);
-            new PrefabButton(t, () => G.main.openOverlay('tutorials')).setText('Tutorials');
+            new PrefabButton(t, () => G.main.openOverlay('tutorials')).setText(L('STR_TUTORIALS'));
         }
         if (v.warnings) v.warnings.string = ConfigMgr.warnings.slice(0, 4).join('\n');
     }

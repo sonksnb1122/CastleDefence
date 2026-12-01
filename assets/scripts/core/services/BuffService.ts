@@ -75,7 +75,7 @@ export class BuffService {
         for (const k in totals) {
             const parts = k.split('@');
             const info = ConfigMgr.buffInfo(parts[0]);
-            lines.push(`${info.name}${parts[1] ? ' (' + parts[1] + ')' : ''}: +${totals[k]}${info.unit}`);
+            lines.push(`${info.name}${parts[1] ? ' (' + (ConfigMgr.towerDef(parts[1]) ? ConfigMgr.towerDef(parts[1]).name : parts[1]) + ')' : ''}: +${totals[k]}${info.unit}`);
         }
         return lines;
     }

@@ -1,4 +1,6 @@
 import { Tutorial } from './Tutorial';
+import { L } from '../core/Loc';
+import { towerName } from './SkillCards';
 import { Node, Texture2D, Sprite, SpriteFrame, Label, Color, isValid, EventTouch, BlockInputEvents } from 'cc';
 import { SpriteAnim } from '../combat/SpriteAnim';
 import { Assets } from '../core/Assets';
@@ -156,15 +158,15 @@ export class HeroRecruitScreen {
         const mine = heroes.filter(h => this.rm.ownsHero(h.id));
         const others = heroes.filter(h => !this.rm.ownsHero(h.id));
         const limit = this.rm.heroLimit;
-        this.ownedTitle.string = `Owned heroes (${mine.length}/${limit})`;
-        this.lockedTitle.string = `Not recruited (${others.length})`;
+        this.ownedTitle.string = L('STR_OWNED_HEROES', { n: mine.length, max: limit });
+        this.lockedTitle.string = L('STR_NOT_RECRUITED_N', { n: others.length });
         this.fill(this.owned, mine, true);
         this.fill(this.locked, others, false);
         // The price grows with every hero owned; the Base level limits how many heroes can be owned.
         this.costNode.destroyAllChildren();
         const full = mine.length >= limit;
         if (others.length > 0 && !full) costRow(this.costNode, this.rm.recruitCost(), 0, 0, { align: 'center', size: 24, fontSize: 17, bold: true });
-        else text(this.costNode, others.length === 0 ? 'All recruited' : 'Upgrade the Base', 15, 0, 0, { bold: true });
+        else text(this.costNode, others.length === 0 ? L('STR_ALL_RECRUITED') : L('STR_UPGRADE_THE_BASE'), 15, 0, 0, { bold: true });
         this.recruitBtn.setEnabled(others.length > 0 && !full);
     }
 
@@ -182,10 +184,10 @@ export class HeroRecruitScreen {
 
     private buffLines(heroId: string): string[] {
         // Learned skills first, then the buffs (passive skill buffs are part of them).
-        const skills = this.rm.skills.learned(heroId).map(id => `Skill: ${skillName(id)} (${HeroSkillService.isPassive(id) ? 'passive' : 'active'})`);
+        const skills = this.rm.skills.learned(heroId).map(id => L('STR_SKILL_LINE', { name: skillName(id), kind: HeroSkillService.isPassive(id) ? L('STR_PASSIVE') : L('STR_ACTIVE') }));
         return skills.concat(this.rm.heroBuffs(heroId).map(b => {
             const info = ConfigMgr.buffInfo(b.key);
-            return `${info.name}${b.towerId ? ' (' + b.towerId + ')' : ''} +${b.value}${info.unit}`;
+            return `${info.name}${b.towerId ? ' (' + towerName(b.towerId) + ')' : ''} +${b.value}${info.unit}`;
         }));
     }
 
@@ -262,16 +264,16 @@ export class HeroRecruitScreen {
             y -= PrefabUi.labelHeight(l) + gap;
             return l;
         };
-        put(owned ? 'Recruited' : 'Not recruited yet', 13, owned ? COLORS.good : COLORS.textDim, false, 8);
+        put(owned ? L('STR_RECRUITED') : L('STR_NOT_RECRUITED_YET'), 13, owned ? COLORS.good : COLORS.textDim, false, 8);
         if (hero.passive) put(`[${hero.passive.name}]`, 15, COLORS.accent, true, 4);
         // Rolled buffs (one per star) and the card passive; passive skills are listed with the skills.
         const buffs = (this.rm.data.heroRolls[heroId] || []).concat(hero.passive ? hero.passive.buffs : []);
-        put(buffs.map(b => { const i = ConfigMgr.buffInfo(b.key); return `${i.name}${b.towerId ? ' (' + b.towerId + ')' : ''} +${b.value}${i.unit}`; }).join('\n') || 'No buff', 14, '#bfe8b0', false, 14);
+        put(buffs.map(b => { const i = ConfigMgr.buffInfo(b.key); return `${i.name}${b.towerId ? ' (' + towerName(b.towerId) + ')' : ''} +${b.value}${i.unit}`; }).join('\n') || L('STR_NO_BUFF'), 14, '#bfe8b0', false, 14);
         const learned = this.rm.skills.learned(heroId);
-        put('Skills', 16, COLORS.text, true, 6);
-        if (learned.length === 0) put('No skill learned yet.', 13, COLORS.textDim);
+        put(L('STR_SKILLS'), 16, COLORS.text, true, 6);
+        if (learned.length === 0) put(L('STR_NO_SKILL_LEARNED'), 13, COLORS.textDim);
         for (const id of learned) {
-            put(`${skillName(id)}  (${HeroSkillService.isPassive(id) ? 'passive' : 'active'})`, 14, HeroSkillService.isPassive(id) ? '#9fe8ff' : COLORS.accent, true, 2);
+            put(`${skillName(id)}  (${HeroSkillService.isPassive(id) ? L('STR_PASSIVE') : L('STR_ACTIVE')})`, 14, HeroSkillService.isPassive(id) ? '#9fe8ff' : COLORS.accent, true, 2);
             put(skillDescription(id), 13, '#e6e0f0', false, 10);
         }
         list.setContentHeight(-y + 4);
@@ -280,12 +282,12 @@ export class HeroRecruitScreen {
         const sk = this.rm.skills, hs = this.rm.heroes;
         v.learnButton!.active = v.promoteButton!.active = owned;
         if (owned) {
-            const learnWhy = !sk.learnUnlocked ? 'Research "Hero Scholarship" first (Research Lab Lv 2)'
-                : !sk.canLearnMore(heroId) ? 'No free skill slot' : !this.rm.isPreparation ? 'Cannot learn skills during combat' : null;
+            const learnWhy = !sk.learnUnlocked ? L('STR_LEARN_NEED_RESEARCH')
+                : !sk.canLearnMore(heroId) ? L('STR_NO_FREE_SLOT') : !this.rm.isPreparation ? L('STR_NO_LEARN_IN_COMBAT') : null;
             this.iconButton(v.learnButton!, 'learn_skill', learnWhy, () => this.openLearn(heroId));
-            const promoteWhy = hs.promoteBlock(heroId) || (!this.rm.isPreparation ? 'Cannot promote during combat' : null);
+            const promoteWhy = hs.promoteBlock(heroId) || (!this.rm.isPreparation ? L('STR_NO_PROMOTE_IN_COMBAT') : null);
             this.iconButton(v.promoteButton!, 'star_up', promoteWhy, () => this.promote(heroId));
-            if (hs.stars(heroId) >= 5) v.promoteButtonCaption!.string = 'Max stars';
+            if (hs.stars(heroId) >= 5) v.promoteButtonCaption!.string = L('STR_MAX_STARS');
             if (learnWhy) v.learnButtonCaption!.color = hex(COLORS.textDim);
             if (promoteWhy) v.promoteButtonCaption!.color = hex(COLORS.textDim);
         }
@@ -319,15 +321,15 @@ export class HeroRecruitScreen {
         const hero = ConfigMgr.heroDef(heroId);
         const s = hs.stars(heroId);
         const gain = 5 - s;
-        confirm(this.root, 'Promote Hero', `Promote ${hero.name} from ${s} to 5 stars?\nThe hero gets ${gain} more random buff${gain > 1 ? 's' : ''}.`, () => {
+        confirm(this.root, L('STR_PROMOTE_HERO'), L('STR_PROMOTE_ASK', { name: hero.name, s, n: gain }), () => {
             const res = hs.promote(heroId);
             if (res.error) { toast(this.root, res.error); return; }
             const names = res.buffs!.map(b => { const i = ConfigMgr.buffInfo(b.key); return `${i.name} +${b.value}${i.unit}`; });
             G.main.playSfx('upgrade');
-            toast(this.root, `${hero.name}: 5 stars! New buff${names.length > 1 ? 's' : ''}: ${names.join(', ')}`, true);
+            toast(this.root, L('STR_PROMOTED', { name: hero.name, list: names.join(', ') }), true);
             this.rebuild();
             this.openHero(heroId);
-        }, 'Promote', 'Cancel', { label: 'Cost:', cost: hs.promoteCost(heroId)! });
+        }, L('STR_PROMOTE'), L('STR_CANCEL'), { label: L('STR_COST'), cost: hs.promoteCost(heroId)! });
     }
 
     private closeHero() {
@@ -342,14 +344,14 @@ export class HeroRecruitScreen {
         const hero = ConfigMgr.heroDef(heroId);
         const sk = this.rm.skills;
         const W = Math.min(760, G.main.W - 60), H = G.main.H - 50;
-        const v = openPopup(this.root, { title: 'Learn a skill', width: W, height: H, buttons: [{ text: 'Close' }] });
+        const v = openPopup(this.root, { title: L('STR_LEARN_SKILL'), width: W, height: H, buttons: [{ text: L('STR_CLOSE') }] });
         const list = new ScrollList(v.content, 0, 4, W - 40, H - 128, false);
         const host = list.content;
         const slots = sk.freeSlots(heroId);
-        const rule = this.rm.heroes.stars(heroId) >= 5 ? '5-star hero: 1 active + 1 passive skill.' : 'Can learn 1 skill (active or passive).';
-        const open = slots.length === 2 ? 'active or passive' : slots[0] || '-';
-        text(host, `${hero.name} - ${rule} Free slot: ${open}.`, 15, 0, -14, { width: W - 70 });
-        costRow(host, sk.learnCost, -(W - 70) / 2, -40, { label: 'Learning cost:', size: 18, fontSize: 14 });
+        const rule = this.rm.heroes.stars(heroId) >= 5 ? L('STR_RULE_5STAR') : L('STR_RULE_1SKILL');
+        const open = slots.length === 2 ? L('STR_ACTIVE_OR_PASSIVE') : (slots[0] ? L(slots[0] === 'passive' ? 'STR_PASSIVE' : 'STR_ACTIVE') : '-');
+        text(host, L('STR_LEARN_HEADER', { name: hero.name, rule, slot: open }), 15, 0, -14, { width: W - 70 });
+        costRow(host, sk.learnCost, -(W - 70) / 2, -40, { label: L('STR_LEARN_COST'), size: 18, fontSize: 14 });
         const books = sk.learnableBooks(heroId);
         const cw = W - 70, ch = 162, top = 60;
         books.forEach((id, i) => bookCard(host, id, 0, -top - i * (ch + 8) - ch / 2, cw, ch, {
@@ -358,13 +360,13 @@ export class HeroRecruitScreen {
                 const err = sk.learn(heroId, id);
                 if (err) { toast(this.root, err); return; }
                 G.main.playSfx('upgrade');
-                toast(this.root, `${hero.name} learned ${skillName(id)}`, true);
+                toast(this.root, L('STR_LEARNED', { name: hero.name, skill: skillName(id) }), true);
                 v.close();
                 this.rebuild();
                 if (this.heroWin && this.heroWin.heroId === heroId) this.openHero(heroId);
             },
         }));
-        if (books.length === 0) text(host, 'No skill book this hero can learn.\nBuy skill books in the Market of the Base (Skill Books tab).', 15, 0, -top - 40, { color: COLORS.textDim });
+        if (books.length === 0) text(host, L('STR_NO_BOOK_FOR_HERO'), 15, 0, -top - 40, { color: COLORS.textDim });
         list.setContentHeight(top + Math.max(1, books.length) * (ch + 8) + 10);
     }
 

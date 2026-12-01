@@ -1,3 +1,4 @@
+import { L } from '../core/Loc';
 import { ConfigMgr } from '../core/ConfigMgr';
 
 /** One enemy scheduled to appear during a wave. */
@@ -342,13 +343,13 @@ export class WaveMgr {
         const cfg = ConfigMgr.waves;
         const { entry, share, ms } = WaveMgr.entryMaker(wave);
         const entries: SpawnEntry[] = [];
-        let name = `Wave ${wave}`;
+        let name = L('STR_WAVE_N', { n: wave });
 
         let override: any = null;
         for (const o of (cfg.overrides || [])) if (o.wave === wave) override = o;
 
         if (override) {
-            name = `Wave ${wave} - ${override.name || override.type || 'Special'}`;
+            name = L('STR_WAVE_NAMED', { n: wave, name: override.name || override.type || L('STR_SPECIAL') });
             for (const grp of override.groups) {
                 const interval = grp.interval === undefined ? cfg.spawnInterval : grp.interval;
                 for (let i = 0; i < grp.count; i++) {
@@ -362,7 +363,7 @@ export class WaveMgr {
             const iMul = WaveMgr.stepValue(cfg.spawnIntervalMul || [], wave) || 1;
             const interval = iMul * Math.max(cfg.minSpawnInterval, cfg.spawnInterval - (cfg.spawnIntervalDecayPerWave || 0) * (wave - 1));
             let normalCount = 0;
-            if (ms && ms.name) name = `Wave ${wave} - ${ms.name}`;
+            if (ms && ms.name) name = L('STR_WAVE_NAMED', { n: wave, name: ms.name });
             if (!boss || boss.keepNormalEnemies) {
                 normalCount = Math.round(WaveMgr.enemyCount(wave) * ((ms && ms.countMul) || 1));
                 const weights = WaveMgr.weightsFor(wave);
@@ -380,7 +381,7 @@ export class WaveMgr {
                 for (let i = 0; i < extra; i++) entries.push(entry(normalCount * interval * (i + 0.5) / extra, cfg.undeadMage.enemyId, shared, 1, false));
             }
             if (boss) {
-                if (!ms || !ms.name) name = `Wave ${wave} - Boss`;
+                if (!ms || !ms.name) name = L('STR_WAVE_NAMED', { n: wave, name: L('STR_BOSS') });
                 const at = normalCount * interval * 0.5;
                 const bossCount = WaveMgr.bossCount(wave, ms);
                 // More than "late.spreadFrom - 1" bosses: spread evenly over the stream, else together in its middle.
@@ -408,11 +409,11 @@ export class WaveMgr {
         for (const o of (cfg.overrides || [])) if (o.wave === wave) override = o;
         if (override) {
             for (const grp of override.groups) rows.push({ entry: entry(0, grp.enemyId, grp.statMul, grp.scale, !!grp.boss), count: grp.count, exact: true });
-            return { name: `Wave ${wave} - ${override.name || override.type || 'Special'}`, rows };
+            return { name: L('STR_WAVE_NAMED', { n: wave, name: override.name || override.type || L('STR_SPECIAL') }), rows };
         }
         const br = WaveMgr.bossRule(wave);
         const boss = br && WaveMgr.isBossWave(wave) ? br : null;
-        let name = ms && ms.name ? `Wave ${wave} - ${ms.name}` : boss ? `Wave ${wave} - Boss` : `Wave ${wave}`;
+        let name = ms && ms.name ? L('STR_WAVE_NAMED', { n: wave, name: ms.name }) : boss ? L('STR_WAVE_NAMED', { n: wave, name: L('STR_BOSS') }) : L('STR_WAVE_N', { n: wave });
         if (!boss || boss.keepNormalEnemies) {
             const n = Math.round(WaveMgr.enemyCount(wave) * ((ms && ms.countMul) || 1));
             const weights = WaveMgr.weightsFor(wave);
@@ -480,7 +481,7 @@ export class WaveMgr {
         const cfg = ConfigMgr.waves;
         let fixed = false;
         for (const o of (cfg.overrides || [])) if (o.wave === wave) fixed = true;
-        if (!fixed) return `${plan.entries.length} enemies`;
+        if (!fixed) return L('STR_N_ENEMIES', { n: plan.entries.length });
         return Object.keys(counts).map(id => `${counts[id]}x ${ConfigMgr.enemyDef(id).name}`).join(', ');
     }
 }

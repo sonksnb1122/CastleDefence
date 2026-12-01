@@ -6,6 +6,7 @@ import { Assets } from '../../core/Assets';
 import { ConfigMgr } from '../../core/ConfigMgr';
 import { Cost, RESOURCE_KEYS } from '../../core/GameTypes';
 import { G } from '../../core/Globals';
+import { L } from '../../core/Loc';
 
 /**
  * Helpers for the UI parts that are made in code: list contents, cost rows with
@@ -165,7 +166,7 @@ export function costRow(parent: Node | null, cost: Cost | null, x: number, y: nu
             parts.push({ w: s.length * charW + 12, make: px => { text(root, s, fs, px, 0, { ax: 0, color, bold: opts.bold }); } });
         }
     }
-    if (!any) parts.push({ w: 4 * charW, make: px => { text(root, 'free', fs, px, 0, { ax: 0, color }); } });
+    if (!any) parts.push({ w: 4 * charW, make: px => { text(root, L('STR_FREE'), fs, px, 0, { ax: 0, color }); } });
     let total = 0;
     for (const p of parts) total += p.w;
     let px = opts.align === 'center' ? -total / 2 : opts.align === 'right' ? -total : 0;

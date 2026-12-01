@@ -3,6 +3,7 @@ import {
     resources, AudioClip, AudioSource,
 } from 'cc';
 import { Assets } from './core/Assets';
+import { L, Loc } from './core/Loc';
 import { ConfigMgr } from './core/ConfigMgr';
 import { G, IMain } from './core/Globals';
 import { ResourceMgr } from './core/ResourceMgr';
@@ -162,7 +163,9 @@ export class Main extends Component implements IMain {
     private boot() {
         const loading = this.loading!;
         loading.set(0.05, 'Loading configuration...');
-        ConfigMgr.load(() => {
+        // Text.csv first: the config names / descriptions are taken from it (ConfigMgr.localize).
+        Loc.load(err => { if (err) ConfigMgr.errors.push(err); ConfigMgr.load(() => {
+            if (ConfigMgr.errors.length === 0) ConfigMgr.localize();
             if (ConfigMgr.errors.length > 0) {
                 console.error('[Main] configuration errors:\n' + ConfigMgr.errors.join('\n'));
                 loading.showError(ConfigMgr.errors);
@@ -171,14 +174,14 @@ export class Main extends Component implements IMain {
             // Hero cards are huge and are loaded on demand by the recruit screen, not here.
             const paths = ConfigMgr.texturePaths();
             for (const p of ConfigMgr.linearTexturePaths()) Assets.linear.add(p);
-            loading.set(0.1, 'Loading sprites...');
+            loading.set(0.1, L('STR_LOADING_SPRITES'));
             // Combat sheets, boss sheets and research icons come from packed atlases (one file each, fewer draw calls);
             // everything else is loaded one by one.
             Assets.loadAtlas('sprites/atlas/combat', () => Assets.loadAtlas('sprites/atlas/halo', () => Assets.loadAtlas('sprites/atlas/boss', () => Assets.loadAtlas('sprites/atlas/research', () => Assets.loadPrefabs(PREFABS, () => Assets.loadTextures(paths, () => {
                 ConfigMgr.checkAssets();
-                loading.set(0.9, 'Loading audio...');
+                loading.set(0.9, L('STR_LOADING_AUDIO'));
                 this.loadTestSaves(() => this.loadAudio(() => {
-                    loading.set(1, 'Ready');
+                    loading.set(1, L('STR_LOADING_READY'));
                     // Leave the full bar visible for a moment, then open the main menu.
                     this.after(0.15, () => {
                         loading.destroy();
@@ -186,8 +189,8 @@ export class Main extends Component implements IMain {
                         this.goto('menu');
                     });
                 }));
-            }, (loaded, total) => loading.set(0.1 + 0.8 * loaded / total, `Loading sprites... ${loaded}/${total}`)))))));
-        });
+            }, (loaded, total) => loading.set(0.1 + 0.8 * loaded / total, L('STR_LOADING_SPRITES_N', { loaded, total }))))))));
+        }); });
     }
 
     // ------------------------------------------------------------------ screens & overlays
@@ -226,6 +229,23 @@ export class Main extends Component implements IMain {
         const o = this.overlays.pop();
         if (o) o.destroy();
         if (this.overlays.length === 0 && this.resizePending) this.onResize();
+        // A new language: the screen is built again when the last overlay closes (a running battle keeps its
+        // texts until the player leaves the battlefield).
+        if (this.overlays.length === 0 && this.languagePending && this.screen && (!this.inGame || ResourceMgr.inst.isPreparation)) {
+            this.languagePending = false;
+            this.goto(this.screenName);
+        }
+    }
+
+    private languagePending = false;
+
+    /** Settings popup: Text.csv column (ENGLISH, VN...). */
+    setLanguage(lang: string) {
+        if (lang === Loc.lang) return;
+        Loc.setLanguage(lang);
+        ConfigMgr.localize();
+        this.languagePending = true;
+        this.saveSettings();
     }
 
     /** The game is paused while any overlay (pause menu, settings, ...) is open. */
@@ -261,9 +281,9 @@ export class Main extends Component implements IMain {
 
     private readSlot(slot: number): { raw: any; error: string | null } {
         let str: string | null = null;
-        try { str = sys.localStorage.getItem(SAVE_KEY + slot); } catch (e) { return { raw: null, error: 'Storage is not available' }; }
-        if (!str) return { raw: null, error: 'Empty slot' };
-        try { return { raw: JSON.parse(str), error: null }; } catch (e) { return { raw: null, error: 'Save file is corrupted' }; }
+        try { str = sys.localStorage.getItem(SAVE_KEY + slot); } catch (e) { return { raw: null, error: L('STR_SAVE_NO_STORAGE') }; }
+        if (!str) return { raw: null, error: L('STR_SAVE_EMPTY_SLOT') };
+        try { return { raw: JSON.parse(str), error: null }; } catch (e) { return { raw: null, error: L('STR_SAVE_CORRUPTED') }; }
     }
 
     /**
@@ -274,7 +294,7 @@ export class Main extends Component implements IMain {
         const r = this.readSlot(slot);
         if (r.error) return r.error;
         const parsed = ResourceMgr.parse(r.raw);
-        if (parsed.error || !parsed.data) return parsed.error || 'Invalid save file';
+        if (parsed.error || !parsed.data) return parsed.error || L('STR_SAVE_INVALID');
         ResourceMgr.inst.apply(parsed.data);
         this.goto('inCastle');
         return null;
@@ -311,9 +331,9 @@ export class Main extends Component implements IMain {
     /** Start from a test save. The file itself is never changed. */
     loadTestSave(index: number): string | null {
         const t = this.testSaves[index];
-        if (!t) return 'Test save not found';
+        if (!t) return L('STR_SAVE_TEST_NOT_FOUND');
         const parsed = ResourceMgr.parse(JSON.parse(JSON.stringify(t.data)));
-        if (parsed.error || !parsed.data) return parsed.error || 'Invalid save file';
+        if (parsed.error || !parsed.data) return parsed.error || L('STR_SAVE_INVALID');
         ResourceMgr.inst.apply(parsed.data);
         this.goto('inCastle');
         return null;
@@ -338,6 +358,7 @@ export class Main extends Component implements IMain {
             const s = JSON.parse(sys.localStorage.getItem(SETTINGS_KEY) || '{}');
             if (typeof s.musicVolume === 'number') this.musicVolume = Math.max(0, Math.min(1, s.musicVolume));
             if (typeof s.sfxVolume === 'number') this.sfxVolume = Math.max(0, Math.min(1, s.sfxVolume));
+            if (typeof s.language === 'string') Loc.lang = s.language;   // checked against Text.csv when it loads
             const d = s.display || {};
             for (const k of Object.keys(Display) as DisplayKey[]) if (typeof d[k] === 'boolean') Display[k] = d[k];
         } catch (e) { /* keep defaults */ }
@@ -359,7 +380,7 @@ export class Main extends Component implements IMain {
 
     private saveSettings() {
         try {
-            sys.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ musicVolume: this.musicVolume, sfxVolume: this.sfxVolume, display: Display }));
+            sys.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ musicVolume: this.musicVolume, sfxVolume: this.sfxVolume, display: Display, language: Loc.lang }));
         } catch (e) { /* ignore */ }
     }
 

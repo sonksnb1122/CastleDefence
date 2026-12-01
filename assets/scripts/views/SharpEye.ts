@@ -1,4 +1,5 @@
 import { Node } from 'cc';
+import { L } from '../core/Loc';
 import { CombatManager } from '../combat/CombatManager';
 import { WaveMgr } from '../combat/WaveMgr';
 import { ConfigMgr } from '../core/ConfigMgr';
@@ -31,7 +32,7 @@ export function sharpEyeWindow(parent: Node) {
     const rm = ResourceMgr.inst;
     const wave = rm.data.currentWave;
     const H = G.main.H - 40;
-    const v = openPopup(parent, { title: 'Sharp Eye', width: W, height: H, buttons: [{ text: 'Close', width: 140 }] });
+    const v = openPopup(parent, { title: L('STR_SHARP_EYE'), width: W, height: H, buttons: [{ text: L('STR_CLOSE'), width: 140 }] });
     const list = new ScrollList(v.content, 0, 6, W - 40, H - 120);
     const left = -(W - 80) / 2;
     let y = -6;
@@ -45,14 +46,14 @@ export function sharpEyeWindow(parent: Node) {
     const plan = WaveMgr.preview(wave);
     const total = plan.rows.reduce((a, r) => a + r.count, 0);
     const random = plan.rows.some(r => !r.exact);
-    add(`${plan.name}${rm.isPreparation ? ' (next wave)' : ' (in progress)'}   -   ${random ? 'about ' : ''}${Math.round(total)} enemies`, 18, COLORS.accent, true);
+    add(L(random ? 'STR_SE_HEAD_ABOUT' : 'STR_SE_HEAD', { name: plan.name, when: rm.isPreparation ? L('STR_SE_NEXT_WAVE') : L('STR_SE_IN_PROGRESS'), n: Math.round(total) }), 18, COLORS.accent, true);
     const fr = WaveMgr.finalReduce(wave, false), frBoss = WaveMgr.finalReduce(wave, true);
     const sr = WaveMgr.statusResist(wave, false);
     const guardian = rm.buff('wallGuardian') > 0;
     const wallP = rm.wallDef('physic'), wallM = rm.wallDef('magic');
     add([
-        `Final damage reduction: ${pct(fr)}${frBoss !== fr ? `  (boss ${pct(frBoss)})` : ''}    Enemy damage added by the waves: +${WaveMgr.damageAdd(wave)}`,
-        `Status resistance: ${sr.value > 0 ? `+${sr.value}% to ${sr.types.join(', ')}` : 'none yet'}    Your armor piercing: physic ${buff('enemyPhysicDefReduce')}, magic ${buff('enemyMagicDefReduce')}    Your wall DEF: ${wallP} / ${wallM} (${guardian ? '% of each hit, Spirit of Guardian' : 'points off each hit'})`,
+        L('STR_SE_FINAL', { fr: pct(fr), boss: frBoss !== fr ? L('STR_SE_FINAL_BOSS', { n: pct(frBoss) }) : '', add: WaveMgr.damageAdd(wave) }),
+        L('STR_SE_RESIST', { res: sr.value > 0 ? L('STR_SE_RESIST_TO', { n: sr.value, list: sr.types.map((t: string) => L('STR_STATUS_' + t.toUpperCase())).join(', ') }) : L('STR_SE_NONE_YET'), phy: buff('enemyPhysicDefReduce'), mag: buff('enemyMagicDefReduce'), wp: wallP, wm: wallM, how: guardian ? L('STR_SE_GUARDIAN') : L('STR_SE_POINTS') }),
     ].join('\n'), 14, '#cfc6e0');
     y -= 6;
 
@@ -63,30 +64,31 @@ export function sharpEyeWindow(parent: Node) {
         if (!def) continue;
         const s = CombatManager.spawnStats(e, wave, buff);
         const mt = e.mutant ? WaveMgr.mutantDef(e.mutant) : null;
-        const name = (e.boss ? 'BOSS  ' : '') + (mt ? `${mt.name} (${def.name})` : def.name);
-        const count = r.exact ? `x${r.count}` : r.count >= 1 ? `~${Math.round(r.count)}` : `${Math.round(r.count * 100)}% chance`;
+        const name = (e.boss ? L('STR_SE_BOSS') : '') + (mt ? `${mt.name} (${def.name})` : def.name);
+        const count = r.exact ? `x${r.count}` : r.count >= 1 ? `~${Math.round(r.count)}` : L('STR_SE_CHANCE', { n: Math.round(r.count * 100) });
         // Damage the player's towers deal through its defense (1 - (def x 2 - piercing) / 100), then the final reduction.
         const through = (d: number, k: string) => Math.round((1 - (d * 2 - buff(k)) / 100) * 100);
         const kind = e.boss ? (def.ranged ? 'bossRanged' : 'boss') : e.mutant ? 'mutant' : def.ranged ? 'ranged' : '';
         const capPct = kind === 'boss' ? cap.bossPct : kind === 'bossRanged' ? (cap.bossRangedPct || cap.bossPct) : kind === 'mutant' ? cap.mutantPct : kind === 'ranged' ? (cap.rangedPct || cap.pct) : cap.pct;
         const type = def.damageType === 'magic' ? 'magic' : 'physic';
+        const boltPct = (ConfigMgr.towerLevel('ballista', 1) || {}).bossMaxHpPct || 0;
         const hit = rm.wall.afterDef(s.damage, type);
         const capped = capPct > 0 ? Math.min(hit, Math.floor(wallMax * capPct / 100)) : hit;
         const lines: string[] = [];
-        lines.push(`HP ${short(s.hp)}    Speed ${Math.round(s.moveSpeed)} px/s    Gold ${short(s.goldReward)} each    ${def.flying ? 'Flying (Catapult cannot hit it)' : 'Walking'}`);
-        lines.push(`DEF physic ${s.physicDef} / magic ${s.magicDef}  ->  your towers deal ${through(s.physicDef, 'enemyPhysicDefReduce')}% (physic) / ${through(s.magicDef, 'enemyMagicDefReduce')}% (magic), then -${pct(s.finalReduce || 0)} final reduction`);
+        lines.push(L('STR_SE_STATS', { hp: short(s.hp), speed: Math.round(s.moveSpeed), gold: short(s.goldReward), move: def.flying ? L('STR_SE_FLYING') : L('STR_SE_WALKING') }));
+        lines.push(L('STR_SE_DEF', { p: s.physicDef, m: s.magicDef, tp: through(s.physicDef, 'enemyPhysicDefReduce'), tm: through(s.magicDef, 'enemyMagicDefReduce'), fr: pct(s.finalReduce || 0) }));
         lines.push(def.ranged
-            ? `Ranged ${type} attack: ${short(s.damage)} per shot every ${def.ranged.attackInterval || 2} s from ${def.ranged.anyRange ? 'anywhere' : `${def.ranged.range || 200} px`} -> ${short(capped)} on your wall${capped < hit ? ` (capped at ${capPct}% of its max HP)` : ''}; a Halo shield stops the shots`
-            : `Reaches the wall: ${short(s.damage)} ${type} damage once -> ${short(capped)} after your wall DEF${capped < hit ? ` (capped at ${capPct}% of its max HP)` : ''}`);
+            ? L('STR_SE_RANGED', { type: L('STR_DMG_' + type.toUpperCase()), dmg: short(s.damage), every: def.ranged.attackInterval || 2, from: def.ranged.anyRange ? L('STR_SE_ANYWHERE') : `${def.ranged.range || 200} px`, wall: short(capped), cap: capped < hit ? L('STR_SE_CAPPED', { n: capPct }) : '' })
+            : L('STR_SE_MELEE', { dmg: short(s.damage), type: L('STR_DMG_' + type.toUpperCase()), wall: short(capped), cap: capped < hit ? L('STR_SE_CAPPED', { n: capPct }) : '' }));
         const extra: string[] = [];
         const res = def.statusEffectResistance || {};
-        const resTxt = Object.keys(res).map(k => `${k} ${res[k]}%`);
-        if (resTxt.length) extra.push(`Own status resistance: ${resTxt.join(', ')}`);
+        const resTxt = Object.keys(res).map(k => `${L('STR_STATUS_' + k.toUpperCase())} ${res[k]}%`);
+        if (resTxt.length) extra.push(L('STR_SE_OWN_RESIST', { list: resTxt.join(', ') }));
         for (const a of (def.specialAbilities || []).filter((x: any) => x.enabled)) extra.push(`${a.type} ${a.value}`);
-        for (const sp of (def.spells || [])) extra.push(`Spell: ${sp.type}`);
-        if (e.boss && s.gift > 0) extra.push(`Gift from Death: takes ${s.gift}% less true damage (skills, Ballista); drops Crystals of Life`);
-        if (mt) extra.push(`Mutant: HP x${mt.hpMul}, speed x${mt.speedMul}, damage x${mt.damageMul}, gold x${mt.goldMul}. One Ballista bolt kills it`);
-        if (e.boss && !mt) extra.push(`Ballista bolt: ${short(Math.floor(s.hp * 0.1 * (1 - (s.gift || 0) / 100)))} (10% of its max HP${s.gift ? ', less the Gift' : ''})`);
+        for (const sp of (def.spells || [])) extra.push(L('STR_SE_SPELL', { name: L('STR_SPELL_' + String(sp.type).toUpperCase()) }));
+        if (e.boss && s.gift > 0) extra.push(L('STR_SE_GIFT', { n: s.gift }));
+        if (mt) extra.push(L('STR_SE_MUTANT', { hp: mt.hpMul, sp: mt.speedMul, dmg: mt.damageMul, gold: mt.goldMul }));
+        if (e.boss && !mt) extra.push(L(s.gift ? 'STR_SE_BOLT_GIFT' : 'STR_SE_BOLT', { n: short(Math.floor(s.hp * boltPct / 100 * (1 - (s.gift || 0) / 100))), pct: boltPct }));
         if (extra.length) lines.push(extra.join('.  '));
         const body = lines.join('\n');
         const rows = body.split('\n').reduce((a, l) => a + Math.max(1, Math.ceil(l.length / CHARS)), 0);
@@ -98,19 +100,19 @@ export function sharpEyeWindow(parent: Node) {
     }
 
     y -= 8;
-    add('WHAT THE NUMBERS MEAN', 16, COLORS.accent, true);
+    add(L('STR_SE_MEANING'), 16, COLORS.accent, true);
     add([
-        'HP: life of one enemy of this kind (after your curses that lower enemy HP). Late waves split the HP of a big crowd between more enemies.',
-        'Speed: pixels per second on the way to the wall (curses slow them down).',
-        'DEF: physic / magic defense. Each point of DEF removes 2% of the damage of that type; your Armor / Spell Piercing removes 1% per point. "Your towers deal" is what is left (100% = no defense left; above 100% the piercing is more than the defense).',
-        'Final reduction: from wave 10 every enemy takes this % less damage from the towers, after defense. Hero skills and the Ballista deal true damage and ignore it (and defense).',
-        'Damage: base damage of the enemy kind + a flat add that grows every wave (+6 per wave until wave 50, +200 at wave 50, +20 until 100, +90 until 150, then +160); bosses x4 and mutants x1 to x2 (waves 20-40), up to x4 at wave 130, add included.',
-        'Undead Mage (from wave 50): slow (2x the Lich King) but teleports forward, summons hasted minions immune to every status (every 50 s and when it dies, 2 to 4 times) and turns the nearest enemies into mutants; kill it before it reaches the others.',
-        'Wall damage: a walking enemy hits the wall once when it reaches it, then it is gone; ranged ones (Flying Demon, Lich) keep shooting from where they stop. Your wall DEF takes its points off each hit (damage - DEF); with Spirit of Guardian (research) it takes its % instead (damage x (1 - DEF / 100)).',
-        'Status resistance: chance to ignore a status (stun, slow, bleed, mark, armor break) of the tower effects; it grows from wave 60.',
-        'Mutant: a walking enemy that mutated (chance per enemy): much faster, tougher and stronger, but worth more gold. The Ballista is made to kill them.',
-        'Gift from Death: from wave 100 the bosses take less true damage (hero skills, Ballista); each one drops Crystals of Life (Tier 4 research).',
-        random ? 'Counts with "~" are averages: the wave picks its enemies at random when it starts.' : '',
+        L('STR_SE_HELP_HP'),
+        L('STR_SE_HELP_SPEED'),
+        L('STR_SE_HELP_DEF'),
+        L('STR_SE_HELP_FINAL'),
+        L('STR_SE_HELP_DAMAGE'),
+        L('STR_SE_HELP_MAGE'),
+        L('STR_SE_HELP_WALL'),
+        L('STR_SE_HELP_RESIST'),
+        L('STR_SE_HELP_MUTANT'),
+        L('STR_SE_HELP_GIFT'),
+        random ? L('STR_SE_HELP_RANDOM') : '',
     ].filter(Boolean).join('\n'), 14, '#cfc6e0');
     list.setContentHeight(-y + 10);
 }

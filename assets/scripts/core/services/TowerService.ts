@@ -1,3 +1,4 @@
+import { L } from '../Loc';
 import { ConfigMgr } from '../ConfigMgr';
 import { Cost, TowerSave } from '../GameTypes';
 import type { ResourceMgr } from '../ResourceMgr';
@@ -40,8 +41,8 @@ export class TowerService {
 
     /** Why the next upgrade of a tower is not possible yet (cost aside), or null. */
     upgradeBlock(t: TowerSave): string | null {
-        if (!this.upgradeCost(t)) return 'Already at max level';
-        if (t.level >= this.rm.baseLevel) return 'Upgrade the Base first';
+        if (!this.upgradeCost(t)) return L('STR_ALREADY_MAX');
+        if (t.level >= this.rm.baseLevel) return L('STR_ERR_UPGRADE_BASE');
         return null;
     }
 
@@ -50,26 +51,26 @@ export class TowerService {
         const def = ConfigMgr.towerDef(id);
         if (!def || !def.unlockKey || this.rm.buff(def.unlockKey) > 0) return null;
         const t = def.unlockTech ? ConfigMgr.techDef(def.unlockTech) : null;
-        return `Research "${t ? t.name : def.name}" first`;
+        return L('STR_ERR_RESEARCH_FIRST', { name: t ? t.name : def.name });
     }
 
     build(id: string, x: number, y: number): string | null {
         const rm = this.rm;
         const def = ConfigMgr.towerDef(id);
-        if (!rm.isPreparation) return 'Cannot build during combat';
-        if (!def) return 'Unknown tower';
+        if (!rm.isPreparation) return L('STR_NO_BUILD_IN_COMBAT');
+        if (!def) return L('STR_ERR_UNKNOWN_TOWER');
         const lock = this.buildLock(id);
         if (lock) return lock;
         if (def.kind === 'ballista') {
             const i = this.freeBallistaSlot(x, y);
-            if (i < 0) return 'Build it on a free Ballista slot';
+            if (i < 0) return L('STR_ERR_BALLISTA_SLOT');
             const slot = Placement.ballistaSlots()[i];
             x = slot.x; y = slot.y;
         } else {
-            if (this.count >= this.limit) return `Tower limit reached (${this.limit}). Upgrade the Base`;
-            if (!this.canPlace(x, y)) return 'Invalid position';
+            if (this.count >= this.limit) return L('STR_TOWER_LIMIT', { n: this.limit });
+            if (!this.canPlace(x, y)) return L('STR_ERR_INVALID_POS');
         }
-        if (!rm.canAfford(def.buildCost)) return 'Not enough resources';
+        if (!rm.canAfford(def.buildCost)) return L('STR_NOT_ENOUGH');
         this.list.push({ uid: rm.nextUid(), id, level: 1, x: Math.round(x), y: Math.round(y), targetMode: this.hasSmartTarget ? 'Smart' : ConfigMgr.tower.defaults.targetMode });
         rm.spend(def.buildCost);
         return null;
@@ -78,12 +79,12 @@ export class TowerService {
     upgrade(uid: number): string | null {
         const rm = this.rm;
         const t = this.tower(uid);
-        if (!rm.isPreparation) return 'Cannot upgrade during combat';
-        if (!t) return 'Tower not found';
+        if (!rm.isPreparation) return L('STR_ERR_UPGRADE_COMBAT');
+        if (!t) return L('STR_ERR_TOWER_NOT_FOUND');
         const block = this.upgradeBlock(t);
         if (block) return block;
         const cost = this.upgradeCost(t)!;
-        if (!rm.canAfford(cost)) return 'Not enough resources';
+        if (!rm.canAfford(cost)) return L('STR_NOT_ENOUGH');
         t.level++;
         rm.spend(cost);
         return null;
@@ -91,10 +92,10 @@ export class TowerService {
 
     move(uid: number, x: number, y: number): string | null {
         const t = this.tower(uid);
-        if (!this.rm.isPreparation) return 'Cannot move during combat';
-        if (!t) return 'Tower not found';
-        if (TowerService.isBallista(t.id)) return 'A Ballista stays on its slot';
-        if (!this.canPlace(x, y, uid)) return 'Invalid position';
+        if (!this.rm.isPreparation) return L('STR_ERR_MOVE_COMBAT');
+        if (!t) return L('STR_ERR_TOWER_NOT_FOUND');
+        if (TowerService.isBallista(t.id)) return L('STR_ERR_BALLISTA_FIXED');
+        if (!this.canPlace(x, y, uid)) return L('STR_ERR_INVALID_POS');
         t.x = Math.round(x); t.y = Math.round(y);
         this.rm.notify();
         return null;
@@ -102,8 +103,8 @@ export class TowerService {
 
     destroy(uid: number): string | null {
         const t = this.tower(uid);
-        if (!this.rm.isPreparation) return 'Cannot destroy during combat';
-        if (!t) return 'Tower not found';
+        if (!this.rm.isPreparation) return L('STR_ERR_DESTROY_COMBAT');
+        if (!t) return L('STR_ERR_TOWER_NOT_FOUND');
         this.list.splice(this.list.indexOf(t), 1);
         this.rm.add(this.rm.refund(ConfigMgr.towerDef(t.id).buildCost));
         return null;

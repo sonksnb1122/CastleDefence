@@ -1,3 +1,4 @@
+import { Loc } from '../../core/Loc';
 import { Node, Button, Sprite, Label, Color, Widget, UITransform, Component, EventTouch, instantiate } from 'cc';
 import { Assets } from '../../core/Assets';
 import { G } from '../../core/Globals';
@@ -16,9 +17,20 @@ export class PrefabUi {
         const p = Assets.prefab(name);
         if (!p) throw new Error('[PrefabUi] prefab not loaded: ' + name + ' (add it to PREFABS in Main.ts)');
         const n = instantiate(p);
+        PrefabUi.localize(n);
         parent.addChild(n);
         PrefabUi.align(n);
         return n;
+    }
+
+    /** Fixed texts written in the prefabs: a Label whose text is the ENGLISH cell of a PF_ row of Text.csv gets its translation. */
+    static localize(root: Node) {
+        const walk = (n: Node) => {
+            const l = n.getComponent(Label);
+            if (l && l.string) { const t = Loc.prefabText(l.string); if (t !== null) l.string = t; }
+            for (const c of n.children) walk(c);
+        };
+        walk(root);
     }
 
     /** Instantiate a prefab and return its view component. */

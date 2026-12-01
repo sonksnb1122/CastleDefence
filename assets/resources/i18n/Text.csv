@@ -1,0 +1,1196 @@
+﻿ID_TEXT,ENGLISH,VN
+STR_LOADING_SPRITES,Loading sprites...,Đang tải hình ảnh...
+STR_LOADING_AUDIO,Loading audio...,Đang tải âm thanh...
+STR_LOADING_READY,Ready,Sẵn sàng
+STR_LOADING_SPRITES_N,Loading sprites... {loaded}/{total},Đang tải hình ảnh... {loaded}/{total}
+STR_SAVE_NO_STORAGE,Storage is not available,Không truy cập được bộ nhớ lưu
+STR_SAVE_EMPTY_SLOT,Empty slot,Ô trống
+STR_SAVE_CORRUPTED,Save file is corrupted,File lưu bị hỏng
+STR_SAVE_INVALID,Invalid save file,File lưu không hợp lệ
+STR_SAVE_TEST_NOT_FOUND,Test save not found,Không tìm thấy save test
+STR_TUTORIALS,Tutorials,Hướng dẫn
+STR_MAIN_MENU,Main Menu,Menu chính
+STR_MAIN_MENU_ASK,"Return to the main menu?
+Unsaved progress of the current wave is lost.","Quay về menu chính?
+Tiến độ chưa lưu của đợt hiện tại sẽ mất."
+STR_QUIT_GAME,Quit Game,Thoát game
+STR_QUIT_ASK,Quit the game?,Thoát game?
+STR_ON,On,Bật
+STR_OFF,Off,Tắt
+STR_LOAD_GAME,Load Game,Tải game
+STR_SAVE_GAME,Save Game,Lưu game
+STR_AUTOSAVE,Autosave,Tự động lưu
+STR_SLOT_N,Slot {n},Ô {n}
+STR_EMPTY,Empty,Trống
+STR_SLOT_DESC,Wave {wave}  -  {date},Đợt {wave}  -  {date}
+STR_LOAD,Load,Tải
+STR_OVERWRITE,Overwrite,Ghi đè
+STR_SAVE,Save,Lưu
+STR_DELETE_SAVE,Delete Save,Xóa bản lưu
+STR_DELETE_ASK,Delete {name}?,Xóa {name}?
+STR_TEST_SAVES,Test saves (bot),Save test (bot)
+STR_TEST_SAVE_NAME,Test - Wave {wave} ({label}),Test - Đợt {wave} ({label})
+STR_TEST_SAVE_DESC,"Bot seed {seed}, start of wave {wave} (falls at {falls})  -  read only","Bot seed {seed}, đầu đợt {wave} (thua ở đợt {falls})  -  chỉ đọc"
+STR_GAME_SAVED,Game saved,Đã lưu game
+STR_SAVE_FAILED,Saving failed,Lưu thất bại
+STR_OVERWRITE_ASK,Overwrite Slot {n}?,Ghi đè Ô {n}?
+STR_LANGUAGE,Language,Ngôn ngữ
+STR_CONFIRM,Confirm,Xác nhận
+STR_CANCEL,Cancel,Hủy
+STR_CLOSE,Close,Đóng
+STR_WAVE_N,Wave {n},Đợt {n}
+STR_TOWERS_N,Towers {n}/{max},Tháp {n}/{max}
+STR_PREPARATION,Preparation,Chuẩn bị
+STR_COMBAT,COMBAT,CHIẾN ĐẤU
+STR_DEF_TITLE,Enemy armor - Wave {wave},Giáp địch - Đợt {wave}
+STR_DEF_TITLE_BOSS,  (Boss DEF {def}),  (DEF boss {def})
+STR_DEF_SMALL,Armor W{wave}   Phy {phy}/{phyNeed}   Mag {mag}/{magNeed},Giáp Đ{wave}   Vật lý {phy}/{phyNeed}   Phép {mag}/{magNeed}
+STR_DEF_LAB_LIMIT,Research Lab limit reached: upgrade the Lab,Đã chạm giới hạn Phòng nghiên cứu: nâng cấp Phòng
+STR_DEF_RESEARCH,Research Armor / Spell Piercing!,Nghiên cứu Xuyên giáp / Xuyên phép!
+STR_DEF_DMG_TAKEN,Dmg taken -{n}%,Sát thương nhận -{n}%
+STR_DEF_STATUS_RESIST,Status resist {n}%,Kháng hiệu ứng {n}%
+STR_DEF_UP_AT,DEF up at wave {n},DEF tăng ở đợt {n}
+STR_DEF_MAX,DEF at max,DEF tối đa
+STR_BLESSING,Blessing of Goddess: wall hit max {pct}% HP (until wave {wave}),Phước lành: đòn vào tường tối đa {pct}% HP (đến đợt {wave})
+STR_FREE,free,miễn phí
+STR_DEFENSE_AREA,DEFENSE AREA,KHU VỰC PHÒNG THỦ
+STR_ENEMIES_COME,ENEMIES COME FROM HERE  >>>,QUÂN ĐỊCH ĐẾN TỪ ĐÂY  >>>
+STR_BUILD_TOWER,Build Tower,Xây tháp
+STR_SHARP_EYE,Sharp Eye,Mắt Tinh Tường
+STR_FOCUS_FIRE,Focus Fire,Tập trung hỏa lực
+STR_FOCUS_ON,Focus: ON,Tập trung: BẬT
+STR_FOCUS_TAP,Tap the field,Chạm vào chiến trường
+STR_FOCUS_HINT,Tap the battlefield: every tower shoots there first,Chạm vào chiến trường: mọi tháp ưu tiên bắn vào đó
+STR_BALLISTA_SLOT,"BALLISTA
++","NỎ LỚN
++"
+STR_NO_BUILD_IN_COMBAT,Cannot build during combat,Không thể xây khi đang chiến đấu
+STR_BUILD_BALLISTA,Build Ballista,Xây Nỏ Lớn
+STR_BUILD_BALLISTA_ASK,"Build a Ballista on this slot?
+{speed} shots / s: {pct}% of a mutant's max HP ({boss}% for a boss) as true damage, any range. Does not use a tower slot.","Xây Nỏ Lớn ở ô này?
+{speed} phát / giây: {pct}% HP tối đa của quái đột biến ({boss}% với boss) sát thương chuẩn, tầm bắn toàn bản đồ. Không tính vào số tháp."
+STR_BALLISTA_BUILT,Ballista built,Đã xây Nỏ Lớn
+STR_BUILD,Build,Xây
+STR_COST,Cost:,Giá:
+STR_UPGRADE,Upgrade,Nâng cấp
+STR_MOVE,Move,Di chuyển
+STR_TARGET,Target,Mục tiêu
+STR_TARGET_MODE,Target mode: {mode},Chế độ mục tiêu: {mode}
+STR_MODE_FIRST,First,Gần tường nhất
+STR_MODE_LOWESTHP,Lowest HP,HP thấp nhất
+STR_MODE_HIGHESTHP,Highest HP,HP cao nhất
+STR_MODE_NEAREST,Nearest,Gần tháp nhất
+STR_MODE_SMART,Smart,Thông minh
+STR_INFO,Info,Thông tin
+STR_DESTROY,Destroy,Phá hủy
+STR_ERR_UPGRADE_BASE,Upgrade the Base first,Hãy nâng cấp Căn cứ trước
+STR_TOWER_LEVEL_LIMIT,Tower level is limited by the Base level ({n}),Cấp tháp bị giới hạn bởi cấp Căn cứ ({n})
+STR_UPGRADE_HALO_ASK,"Upgrade to level {lv}?
+Shield {hp}% of the wall HP, {def}% of its defense, buffs {n} towers, mends every {mend}","Nâng lên cấp {lv}?
+Khiên {hp}% HP tường, {def}% phòng thủ của tường, tăng sức cho {n} tháp, hồi tường mỗi {mend} lần"
+STR_UPGRADE_BALLISTA_ASK,"Upgrade to level {lv}?
+Attack speed {speed}/s (base)","Nâng lên cấp {lv}?
+Tốc độ bắn {speed}/giây (gốc)"
+STR_UPGRADE_TOWER_ASK,"Upgrade to level {lv}?
+Damage {dmg}, {speed}/s, range {range}","Nâng lên cấp {lv}?
+Sát thương {dmg}, {speed}/giây, tầm {range}"
+STR_UPGRADE_X,Upgrade {name},Nâng cấp {name}
+STR_X_UPGRADED,{name} upgraded,Đã nâng cấp {name}
+STR_DESTROY_X,Destroy {name},Phá hủy {name}
+STR_DESTROY_ASK,"Destroy this tower?
+(upgrade costs are not refunded)","Phá hủy tháp này?
+(chi phí nâng cấp không được hoàn lại)"
+STR_REFUND,Refund:,Hoàn lại:
+STR_INFO_LEVEL,Level: {lv} / {max},Cấp: {lv} / {max}
+STR_INFO_DMG_TYPE,Damage type: {types},Loại sát thương: {types}
+STR_DMG_PHYSIC,physic,vật lý
+STR_DMG_MAGIC,magic,phép
+STR_INFO_DAMAGE,Damage: {n}   (base {base}),Sát thương: {n}   (gốc {base})
+STR_INFO_ASPD,Attack speed: {n} / s,Tốc độ bắn: {n} / giây
+STR_INFO_RANGE,Attack range: {n} px,Tầm bắn: {n} px
+STR_INFO_EXPLOSION,Explosion range: {n} px,Bán kính nổ: {n} px
+STR_INFO_EXPLOSION_FIXED,Explosion range: {n} px (fixed),Bán kính nổ: {n} px (cố định)
+STR_INFO_CRIT,Crit: {rate}%  x{dmg}%,Chí mạng: {rate}%  x{dmg}%
+STR_INFO_HALO_BUFF,"Halo Spire buff: +{dmg}% base damage, +{aspd}% base attack speed (included above)","Hào quang Tháp Halo: +{dmg}% sát thương gốc, +{aspd}% tốc độ bắn gốc (đã tính ở trên)"
+STR_SPECIAL_EFFECTS,SPECIAL EFFECTS,HIỆU ỨNG ĐẶC BIỆT
+STR_UPGRADE_COST,Upgrade cost:,Giá nâng cấp:
+STR_MAX_LEVEL,Max level reached,Đã đạt cấp tối đa
+STR_BALLISTA_ASPD,Attack speed: {n} / s (base {base}; attack speed % buffs apply),Tốc độ bắn: {n} / giây (gốc {base}; được cộng các buff % tốc độ bắn)
+STR_BALLISTA_RANGE,Range: the whole battlefield,Tầm bắn: toàn chiến trường
+STR_BALLISTA_DAMAGE,"Damage: {pct}% of the target's max HP ({boss}% for a boss), true damage: no defense, no final reduction; Gift from Death of the late bosses still applies","Sát thương: {pct}% HP tối đa của mục tiêu ({boss}% với boss), sát thương chuẩn: bỏ qua phòng thủ và giảm sát thương cuối; Món quà Tử thần của boss cuối game vẫn áp dụng"
+STR_BALLISTA_TARGETS,Targets: {list} (closest to the wall); it never shoots other enemies,Mục tiêu: {list} (gần tường nhất); không bao giờ bắn quái khác
+STR_BALLISTA_KIND_EMPOWERED,enemies an Undead Mage made mutants,quái bị Pháp sư Bất tử biến thành đột biến
+STR_BALLISTA_KIND_MUTANT,mutants,quái đột biến
+STR_BALLISTA_KIND_BOSS,bosses,boss
+STR_FIRST_THEN," first, then "," trước, rồi đến "
+STR_BALLISTA_NEXT,Next level: {n} shots / s (base),Cấp sau: {n} phát / giây (gốc)
+STR_SHIELD_LINE,"Stops the enemy projectiles (boss ones too): {hp} HP ({hpPct}% of the wall max HP), defense {phy} / {mag} ({defPct}% of the wall defense).","Chặn đạn của địch (cả của boss): {hp} HP ({hpPct}% HP tối đa của tường), phòng thủ {phy} / {mag} ({defPct}% phòng thủ của tường)."
+STR_SHIELD_NOW, Now {hp} / {max} HP., Hiện tại {hp} / {max} HP.
+STR_SHIELD_PER_WAVE, One shield per wave: raised at the first activation of the wave; once broken it stays down until the next wave., Mỗi đợt một khiên: dựng lên ở lần kích hoạt đầu tiên của đợt; vỡ rồi thì mất đến đợt sau.
+STR_SHIELD_WARD, Warding Halo Lv {lv}: +{n}%., Hào quang Che chắn cấp {lv}: +{n}%.
+STR_SHIELD_WARD_NONE, Warding Halo (research): +10% per level (4 levels)., Hào quang Che chắn (nghiên cứu): +10% mỗi cấp (4 cấp).
+STR_SHIELD_AWAKENING, Halo Awakening: +{n}% of the wall max HP., Thức tỉnh Halo: +{n}% HP tối đa của tường.
+STR_HALO_ACTIVATIONS,Activations: {n} / s (only while enemies are on the field),Kích hoạt: {n} / giây (chỉ khi có quái trên chiến trường)
+STR_HALO_RADIUS,Shield radius: {n} px (fixed),Bán kính khiên: {n} px (cố định)
+STR_SHIELD,SHIELD,KHIÊN
+STR_HALO_AURA,Empowering Halo Lv {lv}: the {n} closest towers get +{dmg}% base damage and +{aspd}% base attack speed (before the % buffs; the strongest halo counts). Buffing {now} tower(s) now.,Hào quang Tiếp sức cấp {lv}: {n} tháp gần nhất được +{dmg}% sát thương gốc và +{aspd}% tốc độ bắn gốc (trước các buff %; chỉ tính hào quang mạnh nhất). Đang tăng sức cho {now} tháp.
+STR_HALO_AURA_NONE,"Empowering Halo (research, Fortification): would buff the {n} closest towers.","Hào quang Tiếp sức (nghiên cứu, Phòng thủ): sẽ tăng sức cho {n} tháp gần nhất."
+STR_HALO_MEND,"Mending Halo: every {every} activations = every {sec} s ({every} / {aps} activations per s), +{pct}% of the missing wall HP ({count}/{every}); after each wave +{after}% of the max HP.","Hào quang Hồi phục: mỗi {every} lần kích hoạt = mỗi {sec} giây ({every} / {aps} lần mỗi giây), +{pct}% HP tường đã mất ({count}/{every}); sau mỗi đợt +{after}% HP tối đa."
+STR_HALO_MEND_NONE,"Mending Halo (research, Fortification): every {every} activations = every {sec} s at {aps} activations per s, +{pct}% of the missing wall HP; after each wave +{after}% of the max HP.","Hào quang Hồi phục (nghiên cứu, Phòng thủ): mỗi {every} lần kích hoạt = mỗi {sec} giây với {aps} lần mỗi giây, +{pct}% HP tường đã mất; sau mỗi đợt +{after}% HP tối đa."
+STR_HALO_NEXT,"Next level: {aps}/s, shield {hp}% of the wall HP, {def}% of its defense, buffs {n} towers, mends every {mend} (+{pct}%)","Cấp sau: {aps}/giây, khiên {hp}% HP tường, {def}% phòng thủ của tường, tăng sức {n} tháp, hồi mỗi {mend} lần (+{pct}%)"
+STR_BUILD_TOWER_TITLE,Build Tower  ({n}/{max}),Xây tháp  ({n}/{max})
+STR_BALLISTA_ON_SLOT,on a slot behind the area,ở ô phía sau khu vực
+STR_BALLISTA_SLOTS_USED,both slots used,đã dùng hết ô
+STR_LOCKED,Locked,Đã khóa
+STR_TOWER_LIMIT,Tower limit reached ({n}). Upgrade the Base,Đã đủ số tháp tối đa ({n}). Hãy nâng cấp Căn cứ
+STR_NOT_ENOUGH,Not enough resources,Không đủ tài nguyên
+STR_PLACE_HINT,Tap inside the defense area to place the tower,Chạm vào trong khu vực phòng thủ để đặt tháp
+STR_WALL_LABEL,{hp} / {max}   DEF {phy}/{mag},{hp} / {max}   DEF {phy}/{mag}
+STR_START_WAVE,Start Wave {n},Bắt đầu đợt {n}
+STR_TOWER_COUNT,{n} / {max} towers,{n} / {max} tháp
+STR_NEXT_WAVE,Next: {text},Tiếp theo: {text}
+STR_REPAIR_WALL,Repair Wall,Sửa tường
+STR_REPAIR_ASK,Restore the wall to full HP?,Hồi đầy HP cho tường?
+STR_WALL_REPAIRED,Wall repaired,Đã sửa tường
+STR_CHOOSE_PATH,Choose a spot on the enemy path,Hãy chọn một điểm trên đường đi của quái
+STR_NO_SKILLS,No skills,Không có kỹ năng
+STR_N_SKILLS,{n} skills,{n} kỹ năng
+STR_TAP_FIELD_X,Tap the field: {name},Chạm vào chiến trường: {name}
+STR_READY_ON,"Ready on
+wave {n}","Sẵn sàng ở
+đợt {n}"
+STR_ACTIVE_SKILL_OF,{name} - active skill,{name} - kỹ năng chủ động
+STR_READY_AGAIN,Ready again on wave {n}.,Dùng lại được ở đợt {n}.
+STR_CAST_TAP,Tap the enemy path to cast it. Tap the card again to cancel.,Chạm vào đường đi của quái để dùng. Chạm lại thẻ để hủy.
+STR_CAST_DRAG_AREA,"Drag the card up, then tap the enemy path to cast it.","Kéo thẻ lên, rồi chạm vào đường đi của quái để dùng."
+STR_CAST_DRAG,Drag the card up to cast it.,Kéo thẻ lên để dùng.
+STR_CAST_TAP_X,Tap the enemy path to cast {name},Chạm vào đường đi của quái để dùng {name}
+STR_NO_TOWERS,No towers,Không có tháp
+STR_NO_TOWERS_ASK,"You have no defense tower.
+Start the wave anyway?","Bạn chưa có tháp phòng thủ nào.
+Vẫn bắt đầu đợt?"
+STR_GOLD_KILLS,Gold from kills:,Vàng từ hạ quái:
+STR_CORES_BOSSES,Energy Cores from bosses:,Lõi Năng lượng từ boss:
+STR_CRYSTALS_GIFT,Crystals of Life (Gift from Death):,Pha lê Sự sống (Món quà Tử thần):
+STR_PRODUCTION,Production:,Sản xuất:
+STR_PRODUCTION_NONE,Production: nothing,Sản xuất: không có
+STR_AUTOSAVED,Progress saved automatically.,Tiến độ đã được tự động lưu.
+STR_WAVE_CLEARED,Wave {n} cleared!,Đã vượt qua đợt {n}!
+STR_GAME_OVER,GAME OVER,THUA CUỘC
+STR_GAME_OVER_TEXT,"The castle wall was destroyed on wave {n}.
+
+Highest wave cleared: {best}","Tường thành bị phá ở đợt {n}.
+
+Đợt cao nhất đã vượt: {best}"
+STR_ENEMIES_LEFT,Enemies left: {n},Quái còn lại: {n}
+STR_CORRUPTED_SAVE,Corrupted save,Bản lưu bị hỏng
+STR_RES_GOLD,Gold,Vàng
+STR_RES_MATERIAL,Material,Vật liệu
+STR_RES_FOOD,Food,Lương thực
+STR_RES_CORE,Energy Core,Lõi Năng lượng
+STR_RES_CRYSTAL,Crystal of Life,Pha lê Sự sống
+STR_SKILL_BOOKS_N,Skill books ({n}),Sách kỹ năng ({n})
+STR_NO_BOOKS,"No skill book yet.
+Buy books on the right, then teach them
+to heroes in the hero recruitment (+).","Chưa có sách kỹ năng.
+Mua sách ở bên phải, rồi dạy cho
+anh hùng ở màn chiêu mộ anh hùng (+)."
+STR_FOR_SALE,For sale - wave {n},Đang bán - đợt {n}
+STR_ALL_BOOKS_BOUGHT,Every skill book has been bought.,Đã mua hết sách kỹ năng.
+STR_BOOK_BOUGHT,Skill book bought,Đã mua sách kỹ năng
+STR_RATE,1 {a} = {rate} {b},1 {a} = {rate} {b}
+STR_LOWER_FEE,Upgrade the Base for a lower fee.,Nâng cấp Căn cứ để giảm phí.
+STR_MARKET_FEE,Market fee {n}%,Phí chợ {n}%
+STR_THIS_WAVE_PRICES,"This wave: {a} {pa}, {b} {pb}
+(prices change every wave)","Đợt này: {a} {pa}, {b} {pb}
+(giá thay đổi mỗi đợt)"
+STR_TRADED,Traded {n} {a} for {m} {b},Đã đổi {n} {a} lấy {m} {b}
+STR_LV_N,Lv {n},Cấp {n}
+STR_RECRUIT,Recruit,Chiêu mộ
+STR_MARKET,Market,Chợ
+STR_RESEARCH,Research,Nghiên cứu
+STR_PLACE_BUILDING_HINT,Tap inside the highlighted area to place the building,Chạm vào vùng được tô sáng để đặt công trình
+STR_ALREADY_MAX,Already at max level,Đã ở cấp tối đa
+STR_UPGRADE_TO_LV,Upgrade to level {lv}?,Nâng lên cấp {lv}?
+STR_DESTROY_BUILDING_ASK,"Destroy this building?
+(upgrade costs are not refunded)","Phá hủy công trình này?
+(chi phí nâng cấp không được hoàn lại)"
+STR_PRODUCES,Produces after each wave:,Sản xuất sau mỗi đợt:
+STR_TOWER_LIMIT_INFO,Defense tower limit: {n},Số tháp phòng thủ tối đa: {n}
+STR_HERO_LIMIT_INFO,Hero limit: {n},Số anh hùng tối đa: {n}
+STR_OPENS_TIER,Opens research tree tier {n},Mở bậc {n} của cây nghiên cứu
+STR_OPENS_TIER_HALF, (half levels for some tier 2 nodes until Lv 3), (một số nút bậc 2 chỉ mở nửa số cấp cho đến Cấp 3)
+STR_HERO_BUFFS,Hero buffs:,Buff từ anh hùng:
+STR_NO_HERO_YET,  (no hero recruited yet),  (chưa chiêu mộ anh hùng nào)
+STR_LOADING,Loading...,Đang tải...
+STR_OWNED_HEROES,Owned heroes ({n}/{max}),Anh hùng đã có ({n}/{max})
+STR_NOT_RECRUITED_N,Not recruited ({n}),Chưa chiêu mộ ({n})
+STR_ALL_RECRUITED,All recruited,Đã chiêu mộ hết
+STR_UPGRADE_THE_BASE,Upgrade the Base,Nâng cấp Căn cứ
+STR_SKILL_LINE,Skill: {name} ({kind}),Kỹ năng: {name} ({kind})
+STR_PASSIVE,passive,bị động
+STR_ACTIVE,active,chủ động
+STR_RECRUITED,Recruited,Đã chiêu mộ
+STR_NOT_RECRUITED_YET,Not recruited yet,Chưa chiêu mộ
+STR_NO_BUFF,No buff,Không có buff
+STR_SKILLS,Skills,Kỹ năng
+STR_NO_SKILL_LEARNED,No skill learned yet.,Chưa học kỹ năng nào.
+STR_LEARN_NEED_RESEARCH,"Research ""Hero Scholarship"" first (Research Lab Lv 2)","Hãy nghiên cứu ""Học bổng Anh hùng"" trước (Phòng nghiên cứu Cấp 2)"
+STR_NO_FREE_SLOT,No free skill slot,Không còn ô kỹ năng trống
+STR_NO_LEARN_IN_COMBAT,Cannot learn skills during combat,Không thể học kỹ năng khi đang chiến đấu
+STR_NO_PROMOTE_IN_COMBAT,Cannot promote during combat,Không thể thăng sao khi đang chiến đấu
+STR_MAX_STARS,Max stars,Sao tối đa
+STR_PROMOTE_HERO,Promote Hero,Thăng sao anh hùng
+STR_PROMOTE_ASK,"Promote {name} from {s} to 5 stars?
+The hero gets {n} more random buff(s).","Thăng {name} từ {s} lên 5 sao?
+Anh hùng nhận thêm {n} buff ngẫu nhiên."
+STR_PROMOTED,{name}: 5 stars! New buff(s): {list},{name}: 5 sao! Buff mới: {list}
+STR_PROMOTE,Promote,Thăng sao
+STR_LEARN_SKILL,Learn a skill,Học kỹ năng
+STR_RULE_5STAR,5-star hero: 1 active + 1 passive skill.,Anh hùng 5 sao: 1 kỹ năng chủ động + 1 bị động.
+STR_RULE_1SKILL,Can learn 1 skill (active or passive).,Học được 1 kỹ năng (chủ động hoặc bị động).
+STR_ACTIVE_OR_PASSIVE,active or passive,chủ động hoặc bị động
+STR_LEARN_HEADER,{name} - {rule} Free slot: {slot}.,{name} - {rule} Ô trống: {slot}.
+STR_LEARN_COST,Learning cost:,Giá học:
+STR_LEARNED,{name} learned {skill},{name} đã học {skill}
+STR_NO_BOOK_FOR_HERO,"No skill book this hero can learn.
+Buy skill books in the Market of the Base (Skill Books tab).","Không có sách kỹ năng nào anh hùng này học được.
+Mua sách kỹ năng ở Chợ của Căn cứ (thẻ Sách kỹ năng)."
+STR_CARD_PASSIVE,PASSIVE,BỊ ĐỘNG
+STR_CARD_SKILL,SKILL,KỸ NĂNG
+STR_PASSIVE_SKILL,Passive skill,Kỹ năng bị động
+STR_PASSIVE_RECHARGING,Passive skill - recharging: {n} wave(s) left,Kỹ năng bị động - đang hồi: còn {n} đợt
+STR_PASSIVE_READY,Passive skill - ready (recharges in {n} waves),Kỹ năng bị động - sẵn sàng (hồi trong {n} đợt)
+STR_ACTIVE_EVERY,Active skill - once every {n} waves,Kỹ năng chủ động - mỗi {n} đợt một lần
+STR_TRUE_DAMAGE_NOTE,True damage: ignores every defense and damage reduction.,Sát thương chuẩn: bỏ qua mọi phòng thủ và giảm sát thương.
+STR_GOT_IT,Got it,Đã hiểu
+STR_NEXT_N,Next ({n}/{max}),Tiếp ({n}/{max})
+STR_TUTORIALS_RESET,The tutorials will show again in the game,Các hướng dẫn sẽ hiện lại trong game
+STR_NEW,NEW,MỚI
+STR_STATS_HEAD,Time {t} s    Kills {k}    Damage dealt {d},Thời gian {t} giây    Hạ {k}    Sát thương gây ra {d}
+STR_NONE,None,Không có
+STR_TOWERS,Towers,Tháp
+STR_COL_TOWER,Tower,Tháp
+STR_COL_COUNT,Count,Số lượng
+STR_COL_DAMAGE,Damage,Sát thương
+STR_COL_SHARE,Share,Tỷ lệ
+STR_COL_SHOTS,Shots,Phát bắn
+STR_COL_HIT_RATE,Hit rate,Tỷ lệ trúng
+STR_EFFECTS,Effects,Hiệu ứng
+STR_COL_EFFECT,Effect,Hiệu ứng
+STR_COL_TRIGGERED,Triggered,Kích hoạt
+STR_COL_RESISTED,Resisted,Bị kháng
+STR_STATS_NOTE,"Damage = HP removed (overkill not counted). The shares add up to 100%; (in brackets): mark bonus, part of the normal hits.","Sát thương = HP bị trừ (không tính sát thương thừa). Tổng tỷ lệ là 100%; (trong ngoặc): phần tăng từ dấu ấn, nằm trong đòn thường."
+STR_SE_HEAD,{name}{when}   -   {n} enemies,{name}{when}   -   {n} quái
+STR_SE_HEAD_ABOUT,{name}{when}   -   about {n} enemies,{name}{when}   -   khoảng {n} quái
+STR_SE_NEXT_WAVE, (next wave), (đợt tới)
+STR_SE_IN_PROGRESS, (in progress), (đang diễn ra)
+STR_SE_FINAL,Final damage reduction: {fr}{boss}    Enemy damage added by the waves: +{add},Giảm sát thương cuối: {fr}{boss}    Sát thương địch cộng thêm theo đợt: +{add}
+STR_SE_FINAL_BOSS,  (boss {n}),  (boss {n})
+STR_SE_RESIST,"Status resistance: {res}    Your armor piercing: physic {phy}, magic {mag}    Your wall DEF: {wp} / {wm} ({how})","Kháng hiệu ứng: {res}    Xuyên giáp của bạn: vật lý {phy}, phép {mag}    DEF tường: {wp} / {wm} ({how})"
+STR_SE_RESIST_TO,+{n}% to {list},+{n}% với {list}
+STR_SE_NONE_YET,none yet,chưa có
+STR_SE_GUARDIAN,"% of each hit, Spirit of Guardian","% mỗi đòn, Linh hồn Hộ vệ"
+STR_SE_POINTS,points off each hit,trừ thẳng điểm mỗi đòn
+STR_STATUS_STUN,stun,choáng
+STR_STATUS_SLOW,slow,làm chậm
+STR_STATUS_BLEED,bleed,vết thương
+STR_STATUS_MARK,mark,dấu ấn
+STR_STATUS_ARMORBREAK,armor break,phá giáp
+STR_SE_BOSS,BOSS  ,BOSS  
+STR_SE_CHANCE,{n}% chance,tỷ lệ {n}%
+STR_SE_STATS,HP {hp}    Speed {speed} px/s    Gold {gold} each    {move},HP {hp}    Tốc độ {speed} px/giây    Vàng {gold} mỗi con    {move}
+STR_SE_FLYING,Flying (Catapult cannot hit it),Bay (Máy bắn đá không bắn trúng)
+STR_SE_WALKING,Walking,Đi bộ
+STR_SE_DEF,"DEF physic {p} / magic {m}  ->  your towers deal {tp}% (physic) / {tm}% (magic), then -{fr} final reduction","DEF vật lý {p} / phép {m}  ->  tháp của bạn gây {tp}% (vật lý) / {tm}% (phép), sau đó -{fr} giảm sát thương cuối"
+STR_SE_RANGED,Ranged {type} attack: {dmg} per shot every {every} s from {from} -> {wall} on your wall{cap}; a Halo shield stops the shots,"Tấn công tầm xa ({type}): {dmg} mỗi phát, mỗi {every} giây từ {from} -> {wall} lên tường{cap}; khiên Halo chặn được đạn"
+STR_SE_ANYWHERE,anywhere,mọi nơi
+STR_SE_CAPPED, (capped at {n}% of its max HP), (tối đa {n}% HP tối đa của tường)
+STR_SE_MELEE,Reaches the wall: {dmg} {type} damage once -> {wall} after your wall DEF{cap},Chạm tường: gây {dmg} sát thương {type} một lần -> {wall} sau DEF tường{cap}
+STR_SE_OWN_RESIST,Own status resistance: {list},Kháng hiệu ứng riêng: {list}
+STR_SE_SPELL,Spell: {name},Phép: {name}
+STR_SPELL_SHIELD,shield,khiên
+STR_SPELL_SUMMON,summon,triệu hồi
+STR_SPELL_TELEPORT,teleport,dịch chuyển
+STR_SPELL_MUTATE,mutate,đột biến hóa
+STR_SE_GIFT,"Gift from Death: takes {n}% less true damage (skills, Ballista); drops Crystals of Life","Món quà Tử thần: nhận ít hơn {n}% sát thương chuẩn (kỹ năng, Nỏ Lớn); rơi Pha lê Sự sống"
+STR_SE_MUTANT,"Mutant: HP x{hp}, speed x{sp}, damage x{dmg}, gold x{gold}. One Ballista bolt kills it","Đột biến: HP x{hp}, tốc độ x{sp}, sát thương x{dmg}, vàng x{gold}. Một phát Nỏ Lớn hạ được nó"
+STR_SE_BOLT,Ballista bolt: {n} ({pct}% of its max HP),Phát Nỏ Lớn: {n} ({pct}% HP tối đa)
+STR_SE_BOLT_GIFT,"Ballista bolt: {n} ({pct}% of its max HP, less the Gift)","Phát Nỏ Lớn: {n} ({pct}% HP tối đa, trừ Món quà)"
+STR_SE_MEANING,WHAT THE NUMBERS MEAN,Ý NGHĨA CÁC CON SỐ
+STR_SE_HELP_HP,HP: life of one enemy of this kind (after your curses that lower enemy HP). Late waves split the HP of a big crowd between more enemies.,HP: máu của một con quái loại này (sau các lời nguyền giảm HP địch của bạn). Các đợt cuối chia HP của một đám đông lớn cho nhiều quái hơn.
+STR_SE_HELP_SPEED,Speed: pixels per second on the way to the wall (curses slow them down).,Tốc độ: số pixel mỗi giây trên đường đến tường (lời nguyền làm chúng chậm lại).
+STR_SE_HELP_DEF,"DEF: physic / magic defense. Each point of DEF removes 2% of the damage of that type; your Armor / Spell Piercing removes 1% per point. ""Your towers deal"" is what is left (100% = no defense left; above 100% the piercing is more than the defense).","DEF: phòng thủ vật lý / phép. Mỗi điểm DEF giảm 2% sát thương loại đó; Xuyên giáp / Xuyên phép của bạn bỏ đi 1% mỗi điểm. ""Tháp của bạn gây"" là phần còn lại (100% = hết phòng thủ; trên 100% là xuyên nhiều hơn phòng thủ)."
+STR_SE_HELP_FINAL,"Final reduction: from wave 10 every enemy takes this % less damage from the towers, after defense. Hero skills and the Ballista deal true damage and ignore it (and defense).","Giảm sát thương cuối: từ đợt 10 mọi quái nhận ít hơn % này sát thương từ tháp, sau phòng thủ. Kỹ năng anh hùng và Nỏ Lớn gây sát thương chuẩn nên bỏ qua nó (và cả phòng thủ)."
+STR_SE_HELP_DAMAGE,"Damage: base damage of the enemy kind + a flat add that grows every wave (+6 per wave until wave 50, +200 at wave 50, +20 until 100, +90 until 150, then +160); bosses x4 and mutants x1 to x2 (waves 20-40), up to x4 at wave 130, add included.","Sát thương: sát thương gốc của loại quái + phần cộng thêm tăng mỗi đợt (+6 mỗi đợt đến đợt 50, +200 ở đợt 50, +20 đến đợt 100, +90 đến đợt 150, sau đó +160); boss x4 và quái đột biến x1 đến x2 (đợt 20-40), tới x4 ở đợt 130, đã tính phần cộng thêm."
+STR_SE_HELP_MAGE,"Undead Mage (from wave 50): slow (2x the Lich King) but teleports forward, summons hasted minions immune to every status (every 50 s and when it dies, 2 to 4 times) and turns the nearest enemies into mutants; kill it before it reaches the others.","Pháp sư Bất tử (từ đợt 50): chậm (gấp 2 Vua Lich) nhưng dịch chuyển lên trước, triệu hồi lính tăng tốc miễn nhiễm mọi hiệu ứng (mỗi 50 giây và khi chết, 2 đến 4 lần) và biến quái gần nhất thành đột biến; hãy hạ nó trước khi nó tới gần quái khác."
+STR_SE_HELP_WALL,"Wall damage: a walking enemy hits the wall once when it reaches it, then it is gone; ranged ones (Flying Demon, Lich) keep shooting from where they stop. Your wall DEF takes its points off each hit (damage - DEF); with Spirit of Guardian (research) it takes its % instead (damage x (1 - DEF / 100)).","Sát thương lên tường: quái đi bộ đánh tường một lần khi chạm tới rồi biến mất; quái tầm xa (Quỷ Bay, Lich) bắn liên tục từ chỗ chúng dừng. DEF tường trừ thẳng điểm mỗi đòn (sát thương - DEF); với Linh hồn Hộ vệ (nghiên cứu) thì trừ theo % (sát thương x (1 - DEF / 100))."
+STR_SE_HELP_RESIST,"Status resistance: chance to ignore a status (stun, slow, bleed, mark, armor break) of the tower effects; it grows from wave 60.","Kháng hiệu ứng: tỷ lệ bỏ qua một hiệu ứng (choáng, làm chậm, vết thương, dấu ấn, phá giáp) của tháp; tăng dần từ đợt 60."
+STR_SE_HELP_MUTANT,"Mutant: a walking enemy that mutated (chance per enemy): much faster, tougher and stronger, but worth more gold. The Ballista is made to kill them.","Đột biến: quái đi bộ bị đột biến (tỷ lệ theo từng con): nhanh hơn, trâu hơn và mạnh hơn nhiều, nhưng cho nhiều vàng hơn. Nỏ Lớn sinh ra để hạ chúng."
+STR_SE_HELP_GIFT,"Gift from Death: from wave 100 the bosses take less true damage (hero skills, Ballista); each one drops Crystals of Life (Tier 4 research).","Món quà Tử thần: từ đợt 100 boss nhận ít sát thương chuẩn hơn (kỹ năng anh hùng, Nỏ Lớn); mỗi boss rơi Pha lê Sự sống (nghiên cứu Bậc 4)."
+STR_SE_HELP_RANDOM,"Counts with ""~"" are averages: the wave picks its enemies at random when it starts.","Số có dấu ""~"" là trung bình: đợt chọn quái ngẫu nhiên khi bắt đầu."
+STR_LAB_N,Lab {n},Phòng {n}
+STR_BUILD_LAB_FIRST,Build a Research Lab to unlock research.,Xây Phòng nghiên cứu để mở khóa nghiên cứu.
+STR_LAB_TIERS_OPEN,Research Lab Lv {lv}: tiers {tiers} open.,Phòng nghiên cứu Cấp {lv}: đã mở bậc {tiers}.
+STR_LAB_UPGRADE_MORE, Upgrade the Lab for more., Nâng cấp Phòng để mở thêm.
+STR_MEND_LEVEL,"Lv {lv}: every {every} activations / {aps} per s = every {sec} s, +{pct}%","Cấp {lv}: mỗi {every} lần kích hoạt / {aps} lần mỗi giây = mỗi {sec} giây, +{pct}%"
+STR_MEND_NOW,Now (activation speed with your research and heroes): {list}.,Hiện tại (tốc độ kích hoạt với nghiên cứu và anh hùng của bạn): {list}.
+STR_TECH_WHERE,"{branch} branch, {tier} - needs Research Lab Lv {lab}","Nhánh {branch}, {tier} - cần Phòng nghiên cứu Cấp {lab}"
+STR_TIER_N,tier {n},bậc {n}
+STR_TECH_CAP, (your Research Lab allows Lv {n} for now), (Phòng nghiên cứu hiện chỉ cho tới Cấp {n})
+STR_TECH_LEVEL_ENDLESS,Level {lv} (no max level),Cấp {lv} (không giới hạn)
+STR_TECH_LEVEL,Level {lv}/{max},Cấp {lv}/{max}
+STR_TECH_NOW,Now: {v},Hiện tại: {v}
+STR_NOTHING_YET,nothing yet,chưa có gì
+STR_TECH_AFTER,After this level: +{v} {name} (+{per} per level),Sau cấp này: +{v} {name} (+{per} mỗi cấp)
+STR_RESEARCHED,Researched.,Đã nghiên cứu.
+STR_NOT_RESEARCHED,Not researched yet.,Chưa nghiên cứu.
+STR_REQUIRES,"Requires: ""{name}"" at max level - {state}.","Yêu cầu: ""{name}"" ở cấp tối đa - {state}."
+STR_DONE,done,đã xong
+STR_NOT_YET_N,not yet ({lv}/{max}),chưa ({lv}/{max})
+STR_REQUIRES_ALL_LEFT,Requires: every technology above the awakening line at max level - {n} left ({list}).,Yêu cầu: mọi công nghệ phía trên vạch Thức tỉnh ở cấp tối đa - còn {n} ({list}).
+STR_REQUIRES_ALL_DONE,Requires: every technology above the awakening line at max level - done.,Yêu cầu: mọi công nghệ phía trên vạch Thức tỉnh ở cấp tối đa - đã xong.
+STR_MAX_LEVEL_DOT,Max level reached.,Đã đạt cấp tối đa.
+STR_NEXT_LEVEL_COST,Next level cost:,Giá cấp sau:
+STR_RESEARCH_COMPLETE,Research complete,Nghiên cứu hoàn tất
+STR_G_AFTER_WAVE,After wave {n}: {title},Sau đợt {n}: {title}
+STR_G_BEFORE_WAVE,Before wave {n}: {title},Trước đợt {n}: {title}
+STR_G_ARMOR,Enemy armor of wave {n}: Armor / Spell Piercing,Giáp địch ở đợt {n}: Xuyên giáp / Xuyên phép
+STR_G_ARMOR_STATE,Physic {p} / {pn}    Magic {m} / {mn},Vật lý {p} / {pn}    Phép {m} / {mn}
+STR_G_UPGRADE_LAB,   (upgrade the Research Lab),   (nâng cấp Phòng nghiên cứu)
+STR_G_DEF_RISES,   (DEF rises at wave {n}),   (DEF tăng ở đợt {n})
+STR_G_WALL,"Keep the wall above 70% (Repair, outside)","Giữ tường trên 70% (Sửa, ở ngoài thành)"
+STR_G_WALL_STATE,Wall {n}%,Tường {n}%
+STR_G_BASE_MAX,Base at max level (Lv {n}),Căn cứ đã tối đa (Cấp {n})
+STR_G_BASE_UP,Upgrade the Base to Lv {n},Nâng Căn cứ lên Cấp {n}
+STR_G_BASE_STATE,"Lv {lv} / {max}: higher buildings, more towers and heroes, a new research tier","Cấp {lv} / {max}: công trình cấp cao hơn, thêm tháp và anh hùng, một bậc nghiên cứu mới"
+STR_G_FARMS,Farms,Nông trại
+STR_G_WORKSHOPS,Workshops,Xưởng
+STR_G_THE_LAB,the Research Lab,Phòng nghiên cứu
+STR_G_BUILD_X,Build {name},Xây {name}
+STR_G_MORE_PER_BASE, (more with every Base level), (thêm theo mỗi cấp Căn cứ)
+STR_G_UP_BUILDINGS,Upgrade the buildings to Lv {n} (Base level),Nâng các công trình lên Cấp {n} (cấp Căn cứ)
+STR_G_BUILDINGS_LEFT,{n} building(s) to upgrade,{n} công trình cần nâng
+STR_ALL_DONE,All done,Đã xong hết
+STR_G_BUILD_TOWERS,Build towers outside the wall,Xây tháp ngoài tường thành
+STR_G_TOWERS_STATE,{n} / {max} towers (more with every Base level),{n} / {max} tháp (thêm theo mỗi cấp Căn cứ)
+STR_G_UP_TOWERS,Upgrade every tower to Lv {n},Nâng mọi tháp lên Cấp {n}
+STR_G_TOWERS_LOW,{n} tower(s) below Lv {lv},{n} tháp dưới Cấp {lv}
+STR_G_SCHOLARSHIP,Research Hero Scholarship,Nghiên cứu Học bổng Anh hùng
+STR_G_SCHOLARSHIP_TEXT,Heroes can learn skills,Anh hùng có thể học kỹ năng
+STR_G_SMART,Research Smart Targeting,Nghiên cứu Nhắm thông minh
+STR_G_SMART_TEXT,Towers aim where their damage is most useful,Tháp nhắm vào nơi sát thương có ích nhất
+STR_G_RESEARCH_ALL,Research every technology above the Awakening line,Nghiên cứu mọi công nghệ phía trên vạch Thức tỉnh
+STR_G_RESEARCH_N,Research {n} technologies to their max level,Nghiên cứu {n} công nghệ đến cấp tối đa
+STR_G_N_MAX,{n} / {max} at max level,{n} / {max} ở cấp tối đa
+STR_G_RECRUIT,Recruit {n} heroes (Base > Heroes),Chiêu mộ {n} anh hùng (Căn cứ > Anh hùng)
+STR_G_HERO_LIMIT,   ({n} with this Base level),   ({n} với cấp Căn cứ này)
+STR_G_FILL_SLOTS,Fill every skill slot of your heroes,Lấp đầy mọi ô kỹ năng của anh hùng
+STR_G_TEACH,Teach a skill to every hero,Dạy một kỹ năng cho mọi anh hùng
+STR_G_SCHOLARSHIP_FIRST,Research Hero Scholarship first,Hãy nghiên cứu Học bổng Anh hùng trước
+STR_G_BOOKS,{n} book(s) owned (Market > Skill Books),Có {n} sách (Chợ > Sách kỹ năng)
+STR_G_FILL_SLOTS_5,Fill every skill slot (5-star heroes learn 2),Lấp đầy mọi ô kỹ năng (anh hùng 5 sao học được 2)
+STR_G_SLOTS_STATE,"{n} skills learned, {free} free slot(s), {books}","Đã học {n} kỹ năng, còn {free} ô trống, {books}"
+STR_G_TEACH_STATE,"{n} / {max} heroes with a skill, {books}","{n} / {max} anh hùng có kỹ năng, {books}"
+STR_G_HALO,"Research Halo Spire, build 4 of them near the wall","Nghiên cứu Tháp Halo, xây 4 tháp gần tường"
+STR_G_HALO_STATE,{n} / 4 Halo Spires,{n} / 4 Tháp Halo
+STR_G_HALO_RESEARCH,"Research ""Halo Spire"" (Fortification)","Nghiên cứu ""Tháp Halo"" (Phòng thủ)"
+STR_G_AWAKENING,Tower Awakening,Thức tỉnh Tháp
+STR_G_AWAKENING_TEXT,Opens the Masteries (needs the tree above the line at max level),Mở các Tinh thông (cần cây phía trên vạch ở cấp tối đa)
+STR_G_MASTERIES,Research the effect Masteries,Nghiên cứu Tinh thông hiệu ứng
+STR_G_AFTER_AWAKENING,After the Tower Awakening,Sau Thức tỉnh Tháp
+STR_G_REST,Research the rest of the tree,Nghiên cứu phần còn lại của cây
+STR_G_PROMOTE,Promote your heroes to 5 stars (research Ascension),Thăng anh hùng lên 5 sao (nghiên cứu Thăng hoa)
+STR_G_PROMOTE_STATE,{n} / {max} heroes at 5 stars,{n} / {max} anh hùng 5 sao
+STR_G_ENDLESS,Research {name} to Lv {n},Nghiên cứu {name} lên Cấp {n}
+STR_G_ENDLESS_STATE,"Lv {lv} / {max}   (endless technology, {label})","Cấp {lv} / {max}   (công nghệ vô hạn, {label})"
+STR_GUIDE,Guide,Chỉ dẫn
+STR_G_HEADER,Goals by stage.  ★ = priority (5 = do it first).  Red dot: you can do it now.,Mục tiêu theo giai đoạn.  ★ = độ ưu tiên (5 = làm trước).  Chấm đỏ: có thể làm ngay.
+STR_G_NOW,   (now),   (hiện tại)
+STR_G_DONE,   (done),   (đã xong)
+STR_G_REACHED,{n} / {max} reached,Đạt {n} / {max}
+STR_G_LATE,   (late),   (trễ)
+STR_FX_LV,Lv {lv}: ,Cấp {lv}: 
+STR_FX_LV_M,"Lv {lv}, Mastery {m}: ","Cấp {lv}, Tinh thông {m}: "
+STR_FX_SEC,{n} s,{n} giây
+STR_FX_STACKS, (stacks up to {n} times), (cộng dồn tối đa {n} lần)
+STR_FX_HITPCT,", or {n}% of the shot's damage when that is more",", hoặc {n}% sát thương phát bắn nếu nhiều hơn"
+STR_FX_HPPCT,", plus {n}% of its max HP (1/3 on bosses)",", cộng thêm {n}% HP tối đa của nó (1/3 với boss)"
+STR_FX_SHOT_PCT,{n}% of the shot's damage,{n}% sát thương phát bắn
+STR_FX_PIERCE,"the bolt goes through up to {n} more enemies on its path (to the end of the tower range, {w} px on each side) and deals {f} damage to each, which can get the Crossbow's other effects too{hit}{hp}.","mũi tên xuyên qua thêm tối đa {n} quái trên đường bay (đến hết tầm tháp, rộng {w} px mỗi bên) và gây {f} sát thương mỗi con, các con này cũng có thể dính hiệu ứng khác của Nỏ{hit}{hp}."
+STR_FX_CHAIN,"lightning jumps to {n} more enemies (the first one up to {first} px + half the explosion radius from the impact, then {range} px from enemy to enemy, or {min}-{max} px back to an enemy of the explosion), {f} damage each{hit}{hp}; it also starts when the shot misses.","tia sét nảy sang thêm {n} quái (lần đầu tối đa {first} px + nửa bán kính nổ tính từ điểm trúng, sau đó {range} px giữa các quái, hoặc {min}-{max} px quay về một quái trong vụ nổ), {f} sát thương mỗi lần{hit}{hp}; vẫn kích hoạt khi phát bắn trượt."
+STR_FX_WOUND,"the target gets a Grievous Wound: {dmg} physical damage per second and +{taken}% physical damage taken for each stack, {time}{stacks} (only the first stack can be resisted).","mục tiêu bị Vết thương Hiểm: {dmg} sát thương vật lý mỗi giây và +{taken}% sát thương vật lý nhận vào mỗi tầng, {time}{stacks} (chỉ tầng đầu tiên có thể bị kháng)."
+STR_FX_MARK,the target takes +{n}% damage from every Crossbow per stack for {time}{stacks} (only the first stack can be resisted){max}.,mục tiêu nhận thêm +{n}% sát thương từ mọi Nỏ mỗi tầng trong {time}{stacks} (chỉ tầng đầu tiên có thể bị kháng){max}.
+STR_FX_MARK_MAX,"; at {n} stacks each Crossbow hit also deals {pct}% of the current HP (1/3 on bosses, at most 10 hits)","; khi đủ {n} tầng mỗi đòn của Nỏ gây thêm {pct}% HP hiện tại (1/3 với boss, tối đa 10 đòn)"
+STR_FX_FROST,every enemy in the explosion moves {n}% slower for {time}.,mọi quái trong vụ nổ chậm đi {n}% trong {time}.
+STR_FX_ARCANE,enemies hit take +{n}% magic damage per stack for {time}{stacks}{chain}.,quái trúng đòn nhận thêm +{n}% sát thương phép mỗi tầng trong {time}{stacks}{chain}.
+STR_FX_ARCANE_CHAIN,"; it also lands on the first {n} enemies of a Chain Lightning, whose jumps deal +{pct}%","; cũng áp lên {n} quái đầu tiên của Sét Chuỗi, các lần nảy gây thêm +{pct}%"
+STR_FX_ARCANE_NO_CHAIN, (not on Chain Lightning targets), (không áp lên mục tiêu của Sét Chuỗi)
+STR_FX_SHOCK,enemies hit take {f} damage and are stunned for {time} (then immune to stun for {imm}){immune}.,quái trúng đòn nhận {f} sát thương và bị choáng {time} (sau đó miễn choáng {imm}){immune}.
+STR_FX_SHOCK_IMMUNE,; an enemy immune to stun loses {n}% of its max HP instead (1/3 on bosses),; quái đang miễn choáng sẽ mất {n}% HP tối đa thay vào đó (1/3 với boss)
+STR_FX_HEAVY,+{f} damage on every hit (through defense){hp}.,+{f} sát thương mỗi đòn (bị trừ phòng thủ){hp}.
+STR_FX_HEAVY_HP,", or {n}% of the target's max HP when that is more ({boss}% on bosses{cap}{per})",", hoặc {n}% HP tối đa của mục tiêu nếu nhiều hơn ({boss}% với boss{cap}{per})"
+STR_FX_HEAVY_CAP,", at most {n} normal hits",", tối đa bằng {n} đòn thường"
+STR_FX_HEAVY_PER,; only the first {n} such hits on each enemy,; chỉ {n} đòn như vậy đầu tiên trên mỗi quái
+STR_FX_ARMOR,enemies hit lose {n} defense for {time}{stacks} (each point removed = about +1% damage taken).,quái trúng đòn mất {n} phòng thủ trong {time}{stacks} (mỗi điểm bị trừ = khoảng +1% sát thương nhận vào).
+STR_EI_NO_EFFECT,{label} (chance {n}%): no effect yet (effect level 0).,{label} (tỷ lệ {n}%): chưa có tác dụng (cấp hiệu ứng 0).
+STR_EI_LINE,{label} (chance {n}%): {text},{label} (tỷ lệ {n}%): {text}
+STR_EI_RESEARCH,effect research {n}%{mul} of {cap}%,nghiên cứu hiệu ứng {n}%{mul} trên {cap}%
+STR_EI_MUL, (x{x} at tower Lv {lv}), (x{x} ở tháp Cấp {lv})
+STR_EI_ARCANE,Arcane Mastery +{n}%,Tinh thông Bí thuật +{n}%
+STR_EI_ATTUNE,{name} Attunement +{n}%,Hòa hợp {name} +{n}%
+STR_EI_HEROES,heroes +{n}%,anh hùng +{n}%
+STR_EI_MAX100,; 100% at most,; tối đa 100%
+STR_EI_FLAT_NOTE,Flat damage is x1.5 on level 2 towers and x2 on level 3 towers; it goes through defense and never crits.,Sát thương cố định x1.5 ở tháp cấp 2 và x2 ở tháp cấp 3; bị trừ phòng thủ và không bao giờ chí mạng.
+STR_EI_HEAD,{name} ({tower} towers): {text},{name} (tháp {tower}): {text}
+STR_EI_UNLOCKED,Unlocked.,Đã mở khóa.
+STR_EI_UNLOCK_NOTE,Unlocking it does not trigger it yet: its chance and effect level come from the next two technologies (+5% chance and +1 effect level per level).,Mở khóa chưa làm nó kích hoạt: tỷ lệ và cấp hiệu ứng đến từ hai công nghệ tiếp theo (+5% tỷ lệ và +1 cấp hiệu ứng mỗi cấp).
+STR_EI_AT_LV,At effect level {n},Ở cấp hiệu ứng {n}
+STR_EI_MASTERY_ADDS,Its Mastery technology (under Tower Awakening) then adds: {text},Công nghệ Tinh thông của nó (dưới Thức tỉnh Tháp) thêm: {text}
+STR_EI_LEVEL_BOTH,"Effect level {lv}/{max} (levels of both chance technologies), Mastery {m}/3.","Cấp hiệu ứng {lv}/{max} (tổng cấp hai công nghệ tỷ lệ), Tinh thông {m}/3."
+STR_EI_NOW,Now,Hiện tại
+STR_EI_AFTER,After this level,Sau cấp này
+STR_EI_LEVEL_PLUS,"Effect level {lv}/{max}, Mastery {m}/3, {name} {p}/{pmax}.","Cấp hiệu ứng {lv}/{max}, Tinh thông {m}/3, {name} {p}/{pmax}."
+STR_EI_AT_X,At {name} {n},Ở {name} {n}
+STR_EI_LEVEL,"Effect level {lv}/{max}, Mastery {m}/3.","Cấp hiệu ứng {lv}/{max}, Tinh thông {m}/3."
+STR_EI_WITH_MASTERY,With Mastery {n},Với Tinh thông {n}
+STR_EI_PASSIVES,Hero passives on this effect: {list} (included above).,Kỹ năng bị động của anh hùng cho hiệu ứng này: {list} (đã tính ở trên).
+STR_EI_NUMBERS_FOR,Numbers for a level 1 {name}.,Số liệu cho {name} cấp 1.
+STR_EI_CHANCE_NOTE,"Arcane Mastery, the tower Attunement and hero effect-chance buffs add their chance on top of the 50% from these technologies (100% at most).","Tinh thông Bí thuật, Hòa hợp tháp và buff tỷ lệ hiệu ứng của anh hùng cộng thêm tỷ lệ trên 50% từ các công nghệ này (tối đa 100%)."
+STR_EI_LOCKED,{name}: LOCKED,{name}: CHƯA MỞ
+STR_EI_UNLOCK_WITH,"  Unlock it with ""{name}"" in the research tree (Tower Effects branch, Research Lab Lv 2).","  Mở khóa bằng ""{name}"" trong cây nghiên cứu (nhánh Hiệu ứng Tháp, Phòng nghiên cứu Cấp 2)."
+STR_EI_AT_LV1_TOWER,  At effect level 1 on this tower: {text},  Ở cấp hiệu ứng 1 trên tháp này: {text}
+STR_EI_CHANCE_LINE,{name}: {n}% chance per hit ({text}),{name}: tỷ lệ {n}% mỗi đòn ({text})
+STR_EI_LEVEL0,  Effect level 0: research its chance technology to make it work.,  Cấp hiệu ứng 0: hãy nghiên cứu công nghệ tỷ lệ của nó để kích hoạt.
+STR_EI_NEXT_TECH,"  Next: ""{name}"" (Lv {lv}/{max}) in the research tree.","  Tiếp theo: ""{name}"" (Cấp {lv}/{max}) trong cây nghiên cứu."
+STR_EI_FULL,  Fully researched.,  Đã nghiên cứu đầy đủ.
+STR_EI_HERO_PASSIVES,  Hero passives: {list}.,  Kỹ năng bị động của anh hùng: {list}.
+STR_ERR_CANNOT_BUILD,This building cannot be built,Không thể xây công trình này
+STR_ERR_INVALID_POS,Invalid position,Vị trí không hợp lệ
+STR_ERR_UPGRADE_COMBAT,Cannot upgrade during combat,Không thể nâng cấp khi đang chiến đấu
+STR_ERR_BUILDING_NOT_FOUND,Building not found,Không tìm thấy công trình
+STR_ERR_MOVE_COMBAT,Cannot move during combat,Không thể di chuyển khi đang chiến đấu
+STR_ERR_CANNOT_MOVE,This building cannot be moved,Không thể di chuyển công trình này
+STR_ERR_DESTROY_COMBAT,Cannot destroy during combat,Không thể phá hủy khi đang chiến đấu
+STR_ERR_CANNOT_DESTROY,This building cannot be destroyed,Không thể phá hủy công trình này
+STR_ERR_HERO_NOT_RECRUITED,Hero not recruited,Chưa chiêu mộ anh hùng này
+STR_ERR_ALREADY_5,Already 5 stars,Đã đạt 5 sao
+STR_ERR_NEED_ASCENSION,"Research ""Ascension"" first (Research Lab Lv 3)","Hãy nghiên cứu ""Thăng hoa"" trước (Phòng nghiên cứu Cấp 3)"
+STR_ERR_NO_PROMO_COST,No promotion cost in heroes.json,heroes.json không có giá thăng sao
+STR_ERR_RECRUIT_COMBAT,Cannot recruit during combat,Không thể chiêu mộ khi đang chiến đấu
+STR_ERR_ALL_RECRUITED,All heroes are already recruited,Đã chiêu mộ tất cả anh hùng
+STR_ERR_NO_BOOK,No skill book,Không có sách kỹ năng
+STR_ERR_CANNOT_LEARN,This hero cannot learn that skill,Anh hùng này không học được kỹ năng đó
+STR_ERR_NO_CORES,Not enough Energy Cores,Không đủ Lõi Năng lượng
+STR_ERR_BUY_COMBAT,Cannot buy during combat,Không thể mua khi đang chiến đấu
+STR_ERR_OFFER,Offer not found,Không tìm thấy món hàng
+STR_ERR_NO_GOLD,Not enough gold,Không đủ vàng
+STR_ERR_UNKNOWN_TECH,Unknown technology,Công nghệ không tồn tại
+STR_ERR_BUILD_LAB,Build a Research Lab first,Hãy xây Phòng nghiên cứu trước
+STR_ERR_NEED_CRYSTAL,Needs a Crystal of Life (dropped by bosses with Gift from Death),Cần Pha lê Sự sống (rơi từ boss có Món quà Tử thần)
+STR_ERR_LAB3_LEVELS,Research Lab Lv 3 unlocks the other levels,Phòng nghiên cứu Cấp 3 mở các cấp còn lại
+STR_ERR_UPGRADE_LAB,Upgrade the Research Lab first,Hãy nâng cấp Phòng nghiên cứu trước
+STR_ERR_RESEARCH_COMBAT,Cannot research during combat,Không thể nghiên cứu khi đang chiến đấu
+STR_ERR_UNKNOWN_TOWER,Unknown tower,Tháp không tồn tại
+STR_ERR_BALLISTA_SLOT,Build it on a free Ballista slot,Hãy xây trên một ô Nỏ Lớn còn trống
+STR_ERR_TOWER_NOT_FOUND,Tower not found,Không tìm thấy tháp
+STR_ERR_BALLISTA_FIXED,A Ballista stays on its slot,Nỏ Lớn phải ở yên trên ô của nó
+STR_ERR_TRADE_COMBAT,Cannot trade during combat,Không thể giao dịch khi đang chiến đấu
+STR_ERR_TWO_RES,Choose two different resources,Hãy chọn hai loại tài nguyên khác nhau
+STR_ERR_AMOUNT,Choose an amount,Hãy chọn số lượng
+STR_ERR_AMOUNT_SMALL,Amount too small,Số lượng quá nhỏ
+STR_ERR_REPAIR_COMBAT,Cannot repair during combat,Không thể sửa khi đang chiến đấu
+STR_ERR_WALL_FULL,Wall is already at full HP,Tường đã đầy HP
+STR_ERR_SAVE_EMPTY,Save file is empty or not an object,File lưu trống hoặc sai định dạng
+STR_ERR_SAVE_NOVER,Save file has no saveVersion,File lưu không có saveVersion
+STR_ERR_SAVE_NOBASE,Save file has no base building,File lưu không có Căn cứ
+STR_ERR_BUILD_LIMIT,Limit reached for {name} (upgrade the Base),Đã đạt giới hạn {name} (hãy nâng cấp Căn cứ)
+STR_ERR_HERO_LIMIT,Hero limit reached ({n}). Upgrade the Base,Đã đủ số anh hùng tối đa ({n}). Hãy nâng cấp Căn cứ
+STR_ERR_NEEDS_LAB,Needs Research Lab Lv {n},Cần Phòng nghiên cứu Cấp {n}
+STR_ERR_NEEDS_MAX,Needs {name} at max level,Cần {name} ở cấp tối đa
+STR_ERR_NEEDS_ALL,Needs every technology above the awakening line at max level ({n} left),Cần mọi công nghệ phía trên vạch Thức tỉnh ở cấp tối đa (còn {n})
+STR_ERR_RESEARCH_FIRST,"Research ""{name}"" first","Hãy nghiên cứu ""{name}"" trước"
+STR_ERR_NOT_ENOUGH_X,Not enough {name},Không đủ {name}
+STR_ERR_SAVE_NEWER,Save version {v} is newer than this game ({g}),Phiên bản file lưu {v} mới hơn game này ({g})
+STR_FL_GIFT,Gift from Death: -{n}% true damage,Món quà Tử thần: -{n}% sát thương chuẩn
+STR_ST_RUPTURE,Arcane Rupture (burst on death),Vỡ Bí thuật (nổ khi chết)
+STR_ST_HEMORRHAGE,Hemorrhage (wound burst on death),Xuất huyết (vết thương nổ khi chết)
+STR_FL_BLOCK,BLOCK,CHẶN
+STR_FL_LAST_STAND,LAST STAND,TRỤ VỮNG
+STR_FL_BULWARK,BULWARK,THÀNH LŨY
+STR_ST_HALO_BLOCK,Halo shield: enemy projectiles stopped,Khiên Halo: đạn địch bị chặn
+STR_FL_OVERLOAD_IN,Overload in {n} s,Quá tải sau {n} giây
+STR_FL_OVERLOAD,OVERLOAD,QUÁ TẢI
+STR_ST_HALO_OVERLOAD,Halo Overload: shields raised again,Halo Quá tải: khiên dựng lại
+STR_FL_SHIELD,SHIELD,KHIÊN
+STR_FL_HASTE,HASTE,TĂNG TỐC
+STR_FL_MUTATE,MUTATE,ĐỘT BIẾN
+STR_ST_MARK_BONUS,Hunter's Mark (bonus damage),Dấu ấn Thợ săn (sát thương thêm)
+STR_ST_ARCANE_BONUS,Arcane Vulnerability (bonus damage),Yếu điểm Bí thuật (sát thương thêm)
+STR_ST_WOUND_TAKEN,Grievous Wound (Crossbow damage taken),Vết thương Hiểm (sát thương Nỏ nhận thêm)
+STR_ST_BITTER_COLD,Bitter Cold (Crystal effect damage taken),Giá Buốt (sát thương hiệu ứng Pha lê nhận thêm)
+STR_FL_MISS,MISS,TRƯỢT
+STR_ST_OTHER,Other,Khác
+STR_ST_DOT,{name} (damage over time),{name} (sát thương theo thời gian)
+STR_ST_MAXHP,{name} (max HP),{name} (HP tối đa)
+STR_ST_STORM,Arcane Storm (max HP per Arcane stack),Bão Ma Pháp (HP tối đa mỗi tầng Bí thuật)
+STR_ST_CHAIN,{name} (chain),{name} (chuỗi)
+STR_ST_DAMAGE,{name} (damage),{name} (sát thương)
+STR_FL_FROZEN,FROZEN,ĐÓNG BĂNG
+STR_ST_IMMUNE,{name} (immune: {n}% max HP),{name} (miễn nhiễm: {n}% HP tối đa)
+STR_FL_RESIST,RESIST,KHÁNG
+STR_ST_BURST,{name} burst (x{n}),{name} nổ (x{n})
+STR_ST_MARK_FULL,Hunter's Mark at full stacks (current HP),Dấu ấn Thợ săn đầy tầng (HP hiện tại)
+STR_ST_FOCUS,Focus Takedown (max HP per mark stack),Hạ gục Tập trung (HP tối đa mỗi tầng dấu ấn)
+STR_WAVE_NAMED,Wave {n} - {name},Đợt {n} - {name}
+STR_SPECIAL,Special,Đặc biệt
+STR_BOSS,Boss,Boss
+STR_N_ENEMIES,{n} enemies,{n} quái
+STR_ST_NORMAL_HITS,Normal hits,Đòn thường
+PF_BACK_ARROW,< Back,< Quay lại
+PF_ENTER_CASTLE,< Enter Castle,< Vào thành
+PF_BACK,Back,Quay lại
+PF_BATTLE_DISPLAY,Battle display,Hiển thị trận đánh
+PF_BUILD,Build,Xây
+PF_CANCEL_PLACEMENT,Cancel placement,Hủy đặt
+PF_CLOSE,Close,Đóng
+PF_CURSES,Curses,Lời nguyền
+PF_ECONOMY,Economy,Kinh tế
+PF_FORTIFICATION,Fortification,Phòng thủ
+PF_HEROES,Heroes,Anh hùng
+PF_OFFENSE,Offense,Tấn công
+PF_TOWER_EFFECTS,Tower Effects,Hiệu ứng
+PF_DAMAGE_NUMBERS,Damage Numbers,Số sát thương
+PF_EFFECTS,Effects,Hiệu ứng
+PF_FOR_SALE,For sale this wave,Đang bán đợt này
+PF_GO_OUTSIDE,Go Outside >,Ra ngoài thành >
+PF_GO_MENU,Go To Main Menu,Về menu chính
+PF_HEALTH_BARS,Health Bars,Thanh máu
+PF_SLOGAN,Hold the wall. Grow the castle.,Giữ vững tường thành. Phát triển lâu đài.
+PF_LEARN_SKILL,Learn skill,Học kỹ năng
+PF_LOAD_GAME,Load Game,Tải game
+PF_LOADING,Loading...,Đang tải...
+PF_MAGIC,Magic,Phép
+PF_MARKET,Market,Chợ
+PF_MAX,Max,Tối đa
+PF_MUSIC,Music,Nhạc nền
+PF_NEW_GAME,New Game,Chơi mới
+PF_NEW_HERO,New Hero!,Anh hùng mới!
+PF_PAUSED,Paused,Tạm dừng
+PF_PHYSIC,Physic,Vật lý
+PF_PROMOTE,Promote,Thăng sao
+PF_QUIT_GAME,Quit Game,Thoát game
+PF_RECEIVE_AMOUNT,Receive Amount,Số lượng nhận
+PF_RECRUIT,Recruit,Chiêu mộ
+PF_REPAIR,Repair,Sửa
+PF_RESEARCH,Research,Nghiên cứu
+PF_RESEARCH_TREE,Research Tree,Cây nghiên cứu
+PF_RESUME,Resume,Tiếp tục
+PF_SAVE_GAME,Save Game,Lưu game
+PF_SAVE_DISABLED,Saving is disabled during combat,Không thể lưu khi đang chiến đấu
+PF_SETTING,Setting,Cài đặt
+PF_SHOW_AGAIN,Show again,Hiện lại
+PF_SKILL_BOOKS,Skill Books,Sách kỹ năng
+PF_SOUND_FX,Sound FX,Âm thanh
+PF_START_WAVE,Start Wave,Bắt đầu đợt
+PF_TRADE,Trade,Giao dịch
+PF_TRADE_AMOUNT,Trade Amount,Số lượng đổi
+PF_TUTORIALS,Tutorials,Hướng dẫn
+PF_WALL,Wall,Tường
+PF_PASSIVE_TAG,[Passive],[Bị động]
+PF_BASE,Base,Căn cứ
+building.buildings.base.name,Base,Căn cứ
+building.buildings.base.description,Heart of the castle. Produces gold and 1 Energy Core after each wave and limits other buildings.,"Trái tim của lâu đài. Sản xuất vàng và 1 Lõi Năng lượng sau mỗi đợt, đồng thời giới hạn cấp các công trình khác."
+building.buildings.farm.name,Farm,Nông trại
+building.buildings.farm.description,Produces food after each wave.,Sản xuất lương thực sau mỗi đợt.
+building.buildings.material.name,Lumber & Quarry,Xưởng gỗ & Mỏ đá
+building.buildings.material.description,Produces raw material after each wave.,Sản xuất vật liệu thô sau mỗi đợt.
+building.buildings.research.name,Research Lab,Phòng nghiên cứu
+building.buildings.research.description,Unlocks technology research. Higher levels allow higher technology levels.,Mở khóa nghiên cứu công nghệ. Cấp càng cao thì công nghệ được nâng càng cao.
+tower.towers.crossbow.name,Crossbow,Nỏ
+tower.towers.crossbow.description,"Fast physical single-target tower. Its explosion (red ring, the Crystal radius) deals no damage: Hunter's Mark and Grievous Wound that trigger on the target land on every enemy in it.","Tháp vật lý đơn mục tiêu, bắn nhanh. Vụ nổ của nó (vòng đỏ, bán kính bằng Pha lê) không gây sát thương: Dấu ấn Thợ săn và Vết thương Hiểm kích hoạt trên mục tiêu sẽ áp lên mọi quái trong vòng."
+tower.towers.crystal.name,Crystal,Pha lê
+tower.towers.crystal.description,Magic tower with a medium area of effect.,Tháp phép với vùng ảnh hưởng vừa phải.
+tower.towers.catapult.name,Catapult,Máy bắn đá
+tower.towers.catapult.description,Slow long-range siege tower. Uses the better of physical or magic damage.,"Tháp công thành tầm xa, bắn chậm. Dùng loại sát thương tốt hơn giữa vật lý và phép."
+tower.towers.halo.name,Halo Spire,Tháp Halo
+tower.towers.halo.description,"Support tower (no damage). It raises a magic shield around itself: enemy projectiles (boss ones too) that reach it hit the shield instead of the wall. Research makes the shield stronger, strengthens the base stats of the closest towers and mends the wall.","Tháp hỗ trợ (không gây sát thương). Dựng một khiên phép quanh mình: đạn của địch (cả của boss) bay tới sẽ trúng khiên thay vì tường. Nghiên cứu giúp khiên mạnh hơn, tăng chỉ số gốc của các tháp gần nhất và hồi phục tường."
+tower.towers.ballista.name,Ballista,Nỏ Lớn
+tower.towers.ballista.description,"Siege bolt thrower behind the wall, made to kill mutants. Its bolt deals true damage: 100% of the max HP of an enemy (6% for a boss), through defense and final reduction (Gift from Death still applies to late bosses). Global range, slow (0.1 / 0.2 / 0.3 shots per s by level; attack speed buffs apply, Quick Hands at 10%: +0.005 per level; no Halo Spire buff). Aims at a boss that has done 2/3 of the way to the wall first, then the enemies an Undead Mage turned into mutants, then mutants, then bosses; never at other enemies, and two Ballistas never aim at the same enemy (except a boss). Built on the 3 fixed slots behind the defense area (no tower slot used); upgrades cost Crystals of Life and Energy Cores.","Máy bắn tên công thành sau tường, sinh ra để diệt quái đột biến. Mũi tên gây sát thương chuẩn: 100% HP tối đa của quái (6% với boss), xuyên phòng thủ và giảm sát thương cuối (Món quà Tử thần vẫn áp dụng cho boss cuối game). Tầm bắn toàn bản đồ, chậm (0.1 / 0.2 / 0.3 phát mỗi giây theo cấp; được cộng buff tốc độ bắn, Tay Nhanh ở 10%: +0.005 mỗi cấp; không nhận buff Tháp Halo). Nhắm trước boss đã đi được 2/3 đường tới tường, rồi quái bị Pháp sư Bất tử biến thành đột biến, rồi quái đột biến, rồi boss; không bao giờ bắn quái khác, và hai Nỏ Lớn không bao giờ nhắm cùng một quái (trừ boss). Xây trên 3 ô cố định sau khu vực phòng thủ (không tính vào số tháp); nâng cấp tốn Pha lê Sự sống và Lõi Năng lượng."
+enemy.enemies.tank.name,Clampbeetle (Tank),Bọ Kìm (Đỡ đòn)
+enemy.enemies.tank.description,Very high HP and physical defense.,HP và phòng thủ vật lý rất cao.
+enemy.enemies.tank.specialAbilities.0.name,Iron Skin,Da Sắt
+enemy.enemies.berserker.name,Scorpion (Berserker),Bọ Cạp (Cuồng chiến)
+enemy.enemies.berserker.description,High damage against the wall.,Sát thương lên tường cao.
+enemy.enemies.berserker.specialAbilities.0.name,Rage,Cuồng nộ
+enemy.enemies.berserker.specialAbilities.1.name,Last Stand,Trụ vững
+enemy.enemies.runner.name,Firebug (Runner),Bọ Lửa (Chạy nhanh)
+enemy.enemies.runner.description,Very fast but fragile.,Rất nhanh nhưng mỏng manh.
+enemy.enemies.runner.specialAbilities.0.name,Evasion,Né tránh
+enemy.enemies.runner.specialAbilities.1.name,Sprint,Nước rút
+enemy.enemies.juggernaut.name,Magma Crab (Juggernaut),Cua Dung Nham (Khổng lồ)
+enemy.enemies.juggernaut.description,High HP and damage but slow.,HP và sát thương cao nhưng chậm.
+enemy.enemies.juggernaut.specialAbilities.0.name,Fortified Body,Thân Kiên cố
+enemy.enemies.juggernaut.specialAbilities.1.name,Destructive Impact,Va chạm Hủy diệt
+enemy.enemies.demon.name,Flying Demon (Caster),Quỷ Bay (Phù thủy)
+enemy.enemies.demon.description,"Flies: Catapult stones cannot hit it. Fast, high magic defense. Stops in front of the wall and throws fireballs at it until it is killed.","Biết bay: đá của Máy bắn đá không trúng được. Nhanh, phòng thủ phép cao. Dừng trước tường và ném cầu lửa vào tường cho đến khi bị hạ."
+enemy.enemies.lich.name,Lich King (Frost),Vua Lich (Băng giá)
+enemy.enemies.lich.description,"Boss from wave 50 (small at first, bigger at every boss wave). Floats (Catapult stones still hit it). As slow as the other bosses (juggernaut boss speed), teleports forward every 30 s; throws a Soul Bolt at the wall every 5 s from anywhere on the field. Below 30% HP it raises a spell shield and summons hasted minions (once each).","Boss từ đợt 50 (lúc đầu nhỏ, to dần qua mỗi đợt boss). Bay lơ lửng (đá của Máy bắn đá vẫn trúng). Chậm như các boss khác (tốc độ boss Khổng lồ), dịch chuyển lên trước mỗi 30 giây; ném Tia Linh hồn vào tường mỗi 5 giây từ bất kỳ đâu trên chiến trường. Dưới 30% HP nó dựng khiên phép và triệu hồi lính tăng tốc (mỗi thứ một lần)."
+enemy.enemies.undeadmage.name,Undead Mage,Pháp sư Bất tử
+enemy.enemies.undeadmage.description,"A small Lich (from wave 50, a share of the normal enemies). Slow: always twice the speed of the Lich King boss. Teleports forward as soon as it enters the field (every 30 s). Every 50 s, and when it is killed, it summons hasted minions (2 / 3 / 4 summons at most per mage before wave 70 / 100 / later, the one on death included) immune to every status; it also turns the nearest normal enemies into mutants (the Ballista shoots those first). It does not shoot: it hits the wall like the walking enemies.","Một Lich nhỏ (từ đợt 50, chiếm một phần quái thường). Chậm: luôn bằng hai lần tốc độ boss Vua Lich. Dịch chuyển lên trước ngay khi vào chiến trường (mỗi 30 giây). Mỗi 50 giây, và khi bị hạ, nó triệu hồi lính tăng tốc (tối đa 2 / 3 / 4 lần mỗi pháp sư trước đợt 70 / 100 / sau đó, tính cả lần khi chết) miễn nhiễm mọi hiệu ứng; nó còn biến các quái thường gần nhất thành đột biến (Nỏ Lớn bắn những con này trước). Nó không bắn: nó đánh tường như quái đi bộ."
+waves.overrides.0.name,Swarm,Bầy đàn
+waves.milestones.0.name,Siege,Vây hãm
+waves.milestones.1.name,Great Siege,Đại Vây hãm
+waves.milestones.2.name,Doom Siege,Vây hãm Diệt vong
+waves.milestones.3.name,Abyss Siege,Vây hãm Vực thẳm
+waves.mutants.types.swift.name,Swift Mutant,Đột biến Thần tốc
+heroes.heroes.1.name,Aria Windsong,
+heroes.heroes.2.name,Lyra Dawnbloom,
+heroes.heroes.3.name,Mei Lin,
+heroes.heroes.4.name,Selene Frostveil,
+heroes.heroes.5.name,Yue Qing,
+heroes.heroes.5.passive.name,Crossbow Specialist,Chuyên gia Nỏ
+heroes.heroes.6.name,Hana Mizuki,
+heroes.heroes.7.name,Isolde Nightbloom,
+heroes.heroes.7.passive.name,Crystal Guardian,Hộ vệ Pha lê
+heroes.heroes.8.name,Freya Stormborn,
+heroes.heroes.9.name,Xiao Lan,
+heroes.heroes.10.name,Elena Brightwater,
+heroes.heroes.11.name,Sakura Aoi,
+heroes.heroes.12.name,Ling Yue,
+heroes.heroes.12.passive.name,Siege Commander,Chỉ huy Công thành
+heroes.heroes.13.name,Seraphina Vale,
+heroes.heroes.13.passive.name,Treasurer,Thủ quỹ
+heroes.heroes.14.name,Mira Thornfield,
+heroes.heroes.15.name,Rin Akane,
+heroes.heroes.16.name,Clara Ashdown,
+heroes.heroes.17.name,Yuna Shirayuki,
+heroes.heroes.18.name,Elowen Starcaller,
+heroes.heroes.19.name,Nia Emberly,
+heroes.heroes.20.name,Su Wan,
+heroes.heroes.21.name,Thalia Greenleaf,
+heroes.heroes.22.name,Kira Moonshade,
+heroes.heroes.23.name,Bai Xue,
+heroes.heroes.24.name,Odette Silverlake,
+heroes.heroes.25.name,Vivienne Rosewood,
+heroes.heroes.26.name,Akemi Hoshino,
+heroes.heroes.27.name,Qing Luan,
+herobuff.buffs.attackSpeed.name,Tower attack speed,Tốc độ bắn của tháp
+herobuff.buffs.damage.name,Tower damage,Sát thương của tháp
+herobuff.buffs.attackRange.name,Tower attack range,Tầm bắn của tháp
+herobuff.buffs.explosionRange.name,Explosion range,Bán kính nổ
+herobuff.buffs.foodProduction.name,Food production,Sản lượng lương thực
+herobuff.buffs.materialProduction.name,Material production,Sản lượng vật liệu
+herobuff.buffs.goldProduction.name,Gold production,Sản lượng vàng
+herobuff.buffs.killGold.name,Gold from kills,Vàng từ hạ quái
+herobuff.buffs.researchCostReduce.name,Research cost reduction,Giảm giá nghiên cứu
+herobuff.buffs.enemyPhysicDefReduce.name,Enemy physic def reduction,Giảm phòng thủ vật lý của địch
+herobuff.buffs.enemyMagicDefReduce.name,Enemy magic def reduction,Giảm phòng thủ phép của địch
+herobuff.buffs.enemyDamageReduce.name,Enemy damage reduction,Giảm sát thương của địch
+herobuff.buffs.enemyMoveSpeedReduce.name,Enemy move speed reduction,Giảm tốc độ di chuyển của địch
+herobuff.buffs.enemyHpReduce.name,Enemy HP reduction,Giảm HP của địch
+herobuff.buffs.critRate.name,Crit rate,Tỷ lệ chí mạng
+herobuff.buffs.critDamage.name,Crit damage,Sát thương chí mạng
+herobuff.extraBuffKeys.wallHp.name,Wall HP,HP tường
+herobuff.extraBuffKeys.wallDef.name,Wall physic & magic def,Phòng thủ vật lý & phép của tường
+herobuff.extraBuffKeys.slowEffect.name,Slow effectiveness,Hiệu quả làm chậm
+herobuff.extraBuffKeys.slowDuration.name,Slow duration,Thời gian làm chậm
+herobuff.extraBuffKeys.stunDuration.name,Stun duration,Thời gian choáng
+herobuff.extraBuffKeys.bleedDamage.name,Grievous Wound damage,Sát thương Vết thương Hiểm
+herobuff.extraBuffKeys.burnDamage.name,Burn damage,Sát thương thiêu đốt
+herobuff.extraBuffKeys.effectChance.name,Special effect chance,Tỷ lệ hiệu ứng đặc biệt
+herobuff.extraBuffKeys.projectileSpeed.name,Projectile speed,Tốc độ đạn
+herobuff.extraBuffKeys.effect:piercing_bolt.name,Piercing Bolt chance,Tỷ lệ Tên Xuyên
+herobuff.extraBuffKeys.effect:bleeding_bolt.name,Grievous Wound chance,Tỷ lệ Vết thương Hiểm
+herobuff.extraBuffKeys.effect:hunters_mark.name,Hunter's Mark chance,Tỷ lệ Dấu ấn Thợ săn
+herobuff.extraBuffKeys.effect:frost_explosion.name,Frost Explosion chance,Tỷ lệ Nổ Băng
+herobuff.extraBuffKeys.effect:chain_lightning.name,Chain Lightning chance,Tỷ lệ Sét Chuỗi
+herobuff.extraBuffKeys.effect:arcane_vulnerability.name,Arcane Vulnerability chance,Tỷ lệ Yếu điểm Bí thuật
+herobuff.extraBuffKeys.effect:shockwave.name,Shockwave chance,Tỷ lệ Sóng Chấn động
+herobuff.extraBuffKeys.effect:heavy_impact.name,Heavy Impact chance,Tỷ lệ Va đập Mạnh
+herobuff.extraBuffKeys.effect:armor_break.name,Armor Break chance,Tỷ lệ Phá Giáp
+herobuff.extraBuffKeys.smartTarget.name,Smart Targeting,Nhắm thông minh
+herobuff.extraBuffKeys.focusFire.name,Focus Fire,Tập trung hỏa lực
+herobuff.extraBuffKeys.skillCooldown.name,Hero skill cooldown,Thời gian hồi kỹ năng anh hùng
+herobuff.extraBuffKeys.skillCooldown.unit, wave, đợt
+herobuff.extraBuffKeys.skillDamage.name,Skill damage,Sát thương kỹ năng
+herobuff.extraBuffKeys.skillCharges.name,Hero skill uses,Số lần dùng kỹ năng anh hùng
+herobuff.extraBuffKeys.damageFlat.name,Tower base damage,Sát thương gốc của tháp
+herobuff.extraBuffKeys.attackSpeedFlat.name,Tower attacks per second,Số đòn mỗi giây của tháp
+herobuff.extraBuffKeys.attackRangeFlat.name,Tower attack range,Tầm bắn của tháp
+herobuff.extraBuffKeys.attackRangeFlat.unit, px, px
+herobuff.extraBuffKeys.foodProductionFlat.name,Food per building,Lương thực mỗi công trình
+herobuff.extraBuffKeys.materialProductionFlat.name,Material per building,Vật liệu mỗi công trình
+herobuff.extraBuffKeys.goldProductionFlat.name,Gold per building,Vàng mỗi công trình
+herobuff.extraBuffKeys.killGoldFlat.name,Gold per kill,Vàng mỗi lần hạ quái
+herobuff.extraBuffKeys.wallHpFlat.name,Wall HP,HP tường
+herobuff.extraBuffKeys.wallRegen.name,Wall HP recovered after a wave,HP tường hồi lại sau mỗi đợt
+herobuff.extraBuffKeys.wallRepairCostReduce.name,Wall repair cost reduction,Giảm giá sửa tường
+herobuff.extraBuffKeys.heroSkillUnlock.name,Hero skills unlocked,Mở khóa kỹ năng anh hùng
+herobuff.extraBuffKeys.heroStarUnlock.name,Hero promotion unlocked,Mở khóa thăng sao anh hùng
+herobuff.extraBuffKeys.effectUnlock:piercing_bolt.name,Piercing Bolt unlocked,Mở khóa Tên Xuyên
+herobuff.extraBuffKeys.effectUnlock:bleeding_bolt.name,Grievous Wound unlocked,Mở khóa Vết thương Hiểm
+herobuff.extraBuffKeys.effectUnlock:hunters_mark.name,Hunter's Mark unlocked,Mở khóa Dấu ấn Thợ săn
+herobuff.extraBuffKeys.effectUnlock:frost_explosion.name,Frost Explosion unlocked,Mở khóa Nổ Băng
+herobuff.extraBuffKeys.effectUnlock:chain_lightning.name,Chain Lightning unlocked,Mở khóa Sét Chuỗi
+herobuff.extraBuffKeys.effectUnlock:arcane_vulnerability.name,Arcane Vulnerability unlocked,Mở khóa Yếu điểm Bí thuật
+herobuff.extraBuffKeys.effectUnlock:shockwave.name,Shockwave unlocked,Mở khóa Sóng Chấn động
+herobuff.extraBuffKeys.effectUnlock:heavy_impact.name,Heavy Impact unlocked,Mở khóa Va đập Mạnh
+herobuff.extraBuffKeys.effectUnlock:armor_break.name,Armor Break unlocked,Mở khóa Phá Giáp
+herobuff.extraBuffKeys.effectMastery:piercing_bolt.name,Piercing Bolt mastery,Tinh thông Tên Xuyên
+herobuff.extraBuffKeys.effectMastery:bleeding_bolt.name,Grievous Wound mastery,Tinh thông Vết thương Hiểm
+herobuff.extraBuffKeys.effectMastery:hunters_mark.name,Hunter's Mark mastery,Tinh thông Dấu ấn Thợ săn
+herobuff.extraBuffKeys.effectMastery:frost_explosion.name,Frost Explosion mastery,Tinh thông Nổ Băng
+herobuff.extraBuffKeys.effectMastery:chain_lightning.name,Chain Lightning mastery,Tinh thông Sét Chuỗi
+herobuff.extraBuffKeys.effectMastery:arcane_vulnerability.name,Arcane Vulnerability mastery,Tinh thông Yếu điểm Bí thuật
+herobuff.extraBuffKeys.effectMastery:shockwave.name,Shockwave mastery,Tinh thông Sóng Chấn động
+herobuff.extraBuffKeys.effectMastery:heavy_impact.name,Heavy Impact mastery,Tinh thông Va đập Mạnh
+herobuff.extraBuffKeys.effectMastery:armor_break.name,Armor Break mastery,Tinh thông Phá Giáp
+herobuff.extraBuffKeys.towerUnlock:halo.name,Halo Spire unlocked,Mở khóa Tháp Halo
+herobuff.extraBuffKeys.haloAura.name,Empowering Halo level,Cấp Hào quang Tiếp sức
+herobuff.extraBuffKeys.haloMend.name,Mending Halo,Hào quang Hồi phục
+herobuff.extraBuffKeys.haloShield.name,"Warding Halo (shield HP and defense, % of the wall)","Hào quang Che chắn (HP và phòng thủ khiên, % của tường)"
+herobuff.extraBuffKeys.towerUnlock:ballista.name,Ballista unlocked,Mở khóa Nỏ Lớn
+herobuff.extraBuffKeys.wallDefPlus.name,Wall defense above the max,Phòng thủ tường vượt mức tối đa
+herobuff.extraBuffKeys.wallGuardian.name,Spirit of Guardian (wall DEF in %),Linh hồn Hộ vệ (DEF tường tính theo %)
+herobuff.extraBuffKeys.haloOverload.name,"Halo Overload (shield rises again after, s)","Halo Quá tải (khiên dựng lại sau, giây)"
+herobuff.extraBuffKeys.haloOverload.unit,s,s
+herobuff.extraBuffKeys.haloShieldHp.name,"Halo Awakening (shield HP, % of the wall max HP)","Thức tỉnh Halo (HP khiên, % HP tối đa của tường)"
+herobuff.extraBuffKeys.towerAwakening.name,Tower Awakening,Thức tỉnh Tháp
+herobuff.extraBuffKeys.effectPlus:hunters_mark.name,Hunter's Instinct level,Cấp Bản năng Thợ săn
+herobuff.extraBuffKeys.effectPlus:arcane_vulnerability.name,Arcane Conduit level,Cấp Dẫn truyền Bí thuật
+herobuff.extraBuffKeys.effectPlus:heavy_impact.name,Crushing Weight level,Cấp Sức nặng Nghiền nát
+herobuff.extraBuffKeys.effectPlus:piercing_bolt.name,Rending Bolt level,Cấp Tên Xé rách
+herobuff.extraBuffKeys.effectPlus:chain_lightning.name,Storm Surge level,Cấp Bão Dâng
+herobuff.extraBuffKeys.effectT4:heavy_impact.name,Relentless Impact level,Cấp Va đập Không ngừng
+research.branches.offense.name,Offense,Tấn công
+research.branches.economy.name,Economy,Kinh tế
+research.branches.wall.name,Fortification,Phòng thủ
+research.branches.effects.name,Tower Effects,Hiệu ứng
+research.branches.heroes.name,Heroes,Anh hùng
+research.branches.curses.name,Curses,Lời nguyền
+research.tiers.0.name,Tier 1 - Research Lab Lv 1,Bậc 1 - Phòng nghiên cứu Cấp 1
+research.tiers.1.name,Tier 2 - Research Lab Lv 2,Bậc 2 - Phòng nghiên cứu Cấp 2
+research.tiers.2.name,Tier 3 - Research Lab Lv 3,Bậc 3 - Phòng nghiên cứu Cấp 3
+research.tiers.3.name,Tier 4 - Crystal of Life (Research Lab Lv 3),Bậc 4 - Pha lê Sự sống (Phòng nghiên cứu Cấp 3)
+research.tiers.4.name,Endless - Research Lab Lv 3,Vô hạn - Phòng nghiên cứu Cấp 3
+research.techs.r_dmg_flat.name,Hardened Tips,Mũi tên Tôi luyện
+research.techs.r_dmg_flat.description,+10 tower base damage per level,+10 sát thương gốc của tháp mỗi cấp
+research.techs.r_damage.name,Sharpened Ammunition,Đạn Mài sắc
+research.techs.r_damage.description,+3% tower damage per level,+3% sát thương của tháp mỗi cấp
+research.techs.r_damage_inf.name,Masterwork Ammunition,Đạn Tuyệt phẩm
+research.techs.r_damage_inf.description,+5 tower base damage per level (added before the % bonuses). Endless.,+5 sát thương gốc của tháp mỗi cấp (cộng trước các buff %). Vô hạn.
+research.techs.r_aspd_flat.name,Quick Hands,Tay Nhanh
+research.techs.r_aspd_flat.description,"+0.05 tower attacks per second per level (Ballista: 10% of it, +0.005)","+0.05 đòn mỗi giây cho tháp mỗi cấp (Nỏ Lớn: 10% của nó, +0.005)"
+research.techs.r_aspd.name,Rapid Reload,Nạp đạn Thần tốc
+research.techs.r_aspd.description,+3% tower attack speed per level,+3% tốc độ bắn của tháp mỗi cấp
+research.techs.r_projspeed.name,Aerodynamics,Khí động học
+research.techs.r_projspeed.description,+5% projectile speed per level,+5% tốc độ đạn mỗi cấp
+research.techs.r_crit.name,Precision,Chính xác
+research.techs.r_crit.description,+2% crit rate per level,+2% tỷ lệ chí mạng mỗi cấp
+research.techs.r_critdmg.name,Lethality,Chí tử
+research.techs.r_critdmg.description,+4% crit damage per level,+4% sát thương chí mạng mỗi cấp
+research.techs.r_range_flat.name,Spotters,Lính Trinh sát
+research.techs.r_range_flat.description,+4 px tower attack range per level,+4 px tầm bắn của tháp mỗi cấp
+research.techs.r_range.name,Long Sight,Tầm nhìn Xa
+research.techs.r_range.description,+5% tower attack range per level,+5% tầm bắn của tháp mỗi cấp
+research.techs.r_smart.name,Smart Targeting,Nhắm thông minh
+research.techs.r_smart.description,Towers aim at the best target by themselves,Tháp tự nhắm vào mục tiêu tốt nhất
+research.techs.r_focus_fire.name,Focus Fire,Tập trung hỏa lực
+research.techs.r_focus_fire.description,"During a wave, a Focus Fire button appears at the bottom right. Turn it on and tap the battlefield: every tower shoots the enemies in that area first (the Ballista only its mutants and bosses), and its usual mode when there is nothing it can hit there. Tap another place to move the area, tap the button again to stop.","Trong mỗi đợt, nút Tập trung hỏa lực hiện ở góc dưới bên phải. Bật nó lên rồi chạm vào chiến trường: mọi tháp ưu tiên bắn quái trong vùng đó (Nỏ Lớn chỉ bắn quái đột biến và boss của nó), và dùng chế độ thường khi không có gì để bắn ở đó. Chạm chỗ khác để dời vùng, chạm lại nút để dừng."
+research.techs.r_expl.name,Volatile Payload,Thuốc nổ Mạnh
+research.techs.r_expl.description,+5% explosion range per level (Crossbow: the area of its Hunter's Mark / Grievous Wound),+5% bán kính nổ mỗi cấp (Nỏ: vùng của Dấu ấn Thợ săn / Vết thương Hiểm)
+research.techs.r_pdef.name,Armor Piercing I,Xuyên giáp I
+research.techs.r_pdef.description,-10 enemy physic def per level,-10 phòng thủ vật lý của địch mỗi cấp
+research.techs.r_pdef_2.name,Armor Piercing II,Xuyên giáp II
+research.techs.r_pdef_2.description,-10 enemy physic def per level,-10 phòng thủ vật lý của địch mỗi cấp
+research.techs.r_pdef_3.name,Armor Piercing III,Xuyên giáp III
+research.techs.r_pdef_3.description,-10 enemy physic def per level,-10 phòng thủ vật lý của địch mỗi cấp
+research.techs.r_mdef.name,Spell Piercing I,Xuyên phép I
+research.techs.r_mdef.description,-10 enemy magic def per level,-10 phòng thủ phép của địch mỗi cấp
+research.techs.r_mdef_2.name,Spell Piercing II,Xuyên phép II
+research.techs.r_mdef_2.description,-10 enemy magic def per level,-10 phòng thủ phép của địch mỗi cấp
+research.techs.r_mdef_3.name,Spell Piercing III,Xuyên phép III
+research.techs.r_mdef_3.description,-10 enemy magic def per level,-10 phòng thủ phép của địch mỗi cấp
+research.techs.r_food_flat.name,Irrigation,Thủy lợi
+research.techs.r_food_flat.description,"+25 food per producing building per wave, per level","+25 lương thực mỗi công trình sản xuất mỗi đợt, mỗi cấp"
+research.techs.r_food.name,Crop Rotation,Luân canh
+research.techs.r_food.description,+10% food production per level,+10% sản lượng lương thực mỗi cấp
+research.techs.r_food_2.name,Fertile Fields,Đồng ruộng Màu mỡ
+research.techs.r_food_2.description,+10% food production per level,+10% sản lượng lương thực mỗi cấp
+research.techs.r_material_flat.name,Sturdy Carts,Xe kéo Chắc chắn
+research.techs.r_material_flat.description,"+25 material per producing building per wave, per level","+25 vật liệu mỗi công trình sản xuất mỗi đợt, mỗi cấp"
+research.techs.r_material.name,Better Tools,Dụng cụ Tốt hơn
+research.techs.r_material.description,+10% material production per level,+10% sản lượng vật liệu mỗi cấp
+research.techs.r_material_2.name,Quarry Engineering,Kỹ thuật Khai thác đá
+research.techs.r_material_2.description,+10% material production per level,+10% sản lượng vật liệu mỗi cấp
+research.techs.r_gold_flat.name,Trade Routes,Tuyến Thương mại
+research.techs.r_gold_flat.description,"+150 gold per producing building per wave, per level","+150 vàng mỗi công trình sản xuất mỗi đợt, mỗi cấp"
+research.techs.r_gold.name,Taxation,Thu thuế
+research.techs.r_gold.description,+10% gold production per level,+10% sản lượng vàng mỗi cấp
+research.techs.r_gold_2.name,Royal Treasury,Ngân khố Hoàng gia
+research.techs.r_gold_2.description,+10% gold production per level,+10% sản lượng vàng mỗi cấp
+research.techs.r_research_cost.name,Scholarship,Học bổng
+research.techs.r_research_cost.description,-4% research cost per level,-4% giá nghiên cứu mỗi cấp
+research.techs.r_killgold_flat.name,Scavengers,Kẻ Nhặt nhạnh
+research.techs.r_killgold_flat.description,"+5 gold per enemy killed, per level","+5 vàng mỗi quái bị hạ, mỗi cấp"
+research.techs.r_killgold.name,Bounty Hunting,Săn Tiền thưởng
+research.techs.r_killgold.description,+5% gold from kills per level,+5% vàng từ hạ quái mỗi cấp
+research.techs.r_killgold_2.name,War Spoils,Chiến lợi phẩm
+research.techs.r_killgold_2.description,+5% gold from kills per level,+5% vàng từ hạ quái mỗi cấp
+research.techs.r_wallhp_flat.name,Stone Blocks,Khối đá
+research.techs.r_wallhp_flat.description,+500 wall HP per level,+500 HP tường mỗi cấp
+research.techs.r_wallhp.name,Reinforced Wall,Tường Gia cố
+research.techs.r_wallhp.description,+5% wall HP per level,+5% HP tường mỗi cấp
+research.techs.r_wallhp_inf.name,Living Stone,Đá Sống
+research.techs.r_wallhp_inf.description,+5% wall HP per level. Endless.,+5% HP tường mỗi cấp. Vô hạn.
+research.techs.r_walldef.name,Wall Plating,Ốp tường
+research.techs.r_walldef.description,"+3 wall physic & magic def per level (base 50, max 80)","+3 phòng thủ vật lý & phép của tường mỗi cấp (gốc 50, tối đa 80)"
+research.techs.r_wall_guardian.name,Spirit of Guardian,Linh hồn Hộ vệ
+research.techs.r_wall_guardian.description,Changes how the wall defense works: a hit loses DEF % of its damage (damage x (1 - DEF / 100)) instead of DEF points (damage - DEF). Also for the Halo Spire shields.,Đổi cách tính phòng thủ tường: mỗi đòn mất DEF % sát thương (sát thương x (1 - DEF / 100)) thay vì trừ DEF điểm (sát thương - DEF). Áp dụng cả cho khiên Tháp Halo.
+research.techs.r_wallregen.name,Self-Mending Stone,Đá Tự lành
+research.techs.r_wallregen.description,"The wall recovers 2% of its max HP after each wave, per level","Tường hồi 2% HP tối đa sau mỗi đợt, mỗi cấp"
+research.techs.r_repaircost.name,Masonry Guild,Phường Thợ nề
+research.techs.r_repaircost.description,-8% wall repair cost per level,-8% giá sửa tường mỗi cấp
+research.techs.r_halo.name,Halo Spire,Tháp Halo
+research.techs.r_halo.description,"Unlocks the Halo Spire, a support tower whose shield stops the enemy projectiles. Also needs Masonry Guild at max level.","Mở khóa Tháp Halo, tháp hỗ trợ có khiên chặn đạn của địch. Cần thêm Phường Thợ nề ở cấp tối đa."
+research.techs.r_halo_block.name,Warding Halo,Hào quang Che chắn
+research.techs.r_halo_block.description,Halo Spire shields: +10% of the wall max HP as shield HP and +10% of the wall defense as shield defense per level. At max level the shields have 60% / 80% / 100% of the wall HP and defense (Halo Spire level 1 / 2 / 3).,Khiên Tháp Halo: +10% HP tối đa của tường thành HP khiên và +10% phòng thủ tường thành phòng thủ khiên mỗi cấp. Ở cấp tối đa khiên có 60% / 80% / 100% HP và phòng thủ của tường (Tháp Halo cấp 1 / 2 / 3).
+research.techs.r_halo_aura.name,Empowering Halo,Hào quang Tiếp sức
+research.techs.r_halo_aura.description,"Halo Spires add +6% of the base damage and +4% of the base attack speed per level to the closest towers (2 / 4 / 8 by Halo Spire level), before the % buffs. No stacking between halos.","Tháp Halo cộng +6% sát thương gốc và +4% tốc độ bắn gốc mỗi cấp cho các tháp gần nhất (2 / 4 / 8 theo cấp Tháp Halo), trước các buff %. Các hào quang không cộng dồn."
+research.techs.r_halo_mend.name,Mending Halo,Hào quang Hồi phục
+research.techs.r_halo_mend.description,"Every 30 / 20 / 10 activations (Halo Spire level 1 / 2 / 3) a Halo Spire restores 0.5% / 1% / 2% of the missing wall HP. Time between two mends = activations needed / activations per second (the spire's attack speed): about 46 / 25 / 10 s at the base speed 0.65 / 0.8 / 1 per s, shorter with attack speed research. Several Halo Spires mend one after the other. Out of combat, after each wave, every Halo Spire also restores 5% / 10% / 15% of the wall max HP.","Cứ 30 / 20 / 10 lần kích hoạt (Tháp Halo cấp 1 / 2 / 3) một Tháp Halo hồi 0.5% / 1% / 2% HP tường đã mất. Thời gian giữa hai lần hồi = số lần kích hoạt cần / số lần kích hoạt mỗi giây (tốc độ bắn của tháp): khoảng 46 / 25 / 10 giây ở tốc độ gốc 0.65 / 0.8 / 1 mỗi giây, ngắn hơn với nghiên cứu tốc độ bắn. Nhiều Tháp Halo hồi lần lượt. Ngoài trận, sau mỗi đợt, mỗi Tháp Halo còn hồi 5% / 10% / 15% HP tối đa của tường."
+research.techs.r_fxu_piercing_bolt.name,Piercing Bolt: Unlock,Tên Xuyên: Mở khóa
+research.techs.r_fxu_piercing_bolt.description,Crossbow towers gain the Piercing Bolt effect (its chance comes from the next technologies),Tháp Nỏ có thêm hiệu ứng Tên Xuyên (tỷ lệ đến từ các công nghệ tiếp theo)
+research.techs.r_fx_piercing_bolt.name,Piercing Bolt,Tên Xuyên
+research.techs.r_fx_piercing_bolt.description,Crossbow: +5% Piercing Bolt chance and +20 pierce damage per level (max 25% here),Nỏ: +5% tỷ lệ Tên Xuyên và +20 sát thương xuyên mỗi cấp (tối đa 25% ở đây)
+research.techs.r_fx_piercing_bolt_2.name,Piercing Bolt II,Tên Xuyên II
+research.techs.r_fx_piercing_bolt_2.description,Crossbow: +5% Piercing Bolt chance and +20 pierce damage per level (max 50% in total),Nỏ: +5% tỷ lệ Tên Xuyên và +20 sát thương xuyên mỗi cấp (tổng tối đa 50%)
+research.techs.r_fxm_piercing_bolt.name,Piercing Bolt Mastery,Tinh thông Tên Xuyên
+research.techs.r_fxm_piercing_bolt.description,"Crossbow: Piercing Bolt gets stronger. Lv 1: 3 more enemies, 75% of the hit. Lv 2: 4 more enemies, 100%. Lv 3: 5 more enemies, 125%.","Nỏ: Tên Xuyên mạnh hơn. Cấp 1: thêm 3 quái, 75% đòn đánh. Cấp 2: thêm 4 quái, 100%. Cấp 3: thêm 5 quái, 125%."
+research.techs.r_fxu_bleeding_bolt.name,Grievous Wound: Unlock,Vết thương Hiểm: Mở khóa
+research.techs.r_fxu_bleeding_bolt.description,Crossbow towers gain the Grievous Wound effect (its chance comes from the next technologies),Tháp Nỏ có thêm hiệu ứng Vết thương Hiểm (tỷ lệ đến từ các công nghệ tiếp theo)
+research.techs.r_fx_bleeding_bolt.name,Grievous Wound,Vết thương Hiểm
+research.techs.r_fx_bleeding_bolt.description,"Crossbow: +5% Grievous Wound chance, +8 wound damage per second and +1% Crossbow damage taken (its effects too) per stack per level (3 stacks) (max 25% here)","Nỏ: +5% tỷ lệ Vết thương Hiểm, +8 sát thương vết thương mỗi giây và +1% sát thương Nỏ nhận thêm (cả hiệu ứng của nó) mỗi tầng mỗi cấp (3 tầng) (tối đa 25% ở đây)"
+research.techs.r_fx_bleeding_bolt_2.name,Grievous Wound II,Vết thương Hiểm II
+research.techs.r_fx_bleeding_bolt_2.description,"Crossbow: +5% Grievous Wound chance, +8 wound damage per second and +1% Crossbow damage taken (its effects too) per stack per level (3 stacks) (max 50% in total)","Nỏ: +5% tỷ lệ Vết thương Hiểm, +8 sát thương vết thương mỗi giây và +1% sát thương Nỏ nhận thêm (cả hiệu ứng của nó) mỗi tầng mỗi cấp (3 tầng) (tổng tối đa 50%)"
+research.techs.r_fxm_bleeding_bolt.name,Grievous Wound Mastery,Tinh thông Vết thương Hiểm
+research.techs.r_fxm_bleeding_bolt.description,"Crossbow: Grievous Wound gets stronger (8 s). Lv 1: 4 stacks, +15% Crossbow damage taken per stack (its effects too). Lv 2: 5 stacks, +20%. Lv 3: 6 stacks, +25%.","Nỏ: Vết thương Hiểm mạnh hơn (8 giây). Cấp 1: 4 tầng, +15% sát thương Nỏ nhận thêm mỗi tầng (cả hiệu ứng). Cấp 2: 5 tầng, +20%. Cấp 3: 6 tầng, +25%."
+research.techs.r_fxu_hunters_mark.name,Hunter's Mark: Unlock,Dấu ấn Thợ săn: Mở khóa
+research.techs.r_fxu_hunters_mark.description,Crossbow towers gain the Hunter's Mark effect (its chance comes from the next technologies),Tháp Nỏ có thêm hiệu ứng Dấu ấn Thợ săn (tỷ lệ đến từ các công nghệ tiếp theo)
+research.techs.r_fx_hunters_mark.name,Hunter's Mark,Dấu ấn Thợ săn
+research.techs.r_fx_hunters_mark.description,"Crossbow: +5% Hunter's Mark chance and +1.5% Crossbow damage per stack per level (1.5% at level 1, 15% at level 10) (max 25% here)","Nỏ: +5% tỷ lệ Dấu ấn Thợ săn và +1.5% sát thương Nỏ mỗi tầng mỗi cấp (1.5% ở cấp 1, 15% ở cấp 10) (tối đa 25% ở đây)"
+research.techs.r_fx_hunters_mark_2.name,Hunter's Mark II,Dấu ấn Thợ săn II
+research.techs.r_fx_hunters_mark_2.description,"Crossbow: +5% Hunter's Mark chance and +1.5% Crossbow damage per stack per level (1.5% at level 1, 15% at level 10) (max 50% in total)","Nỏ: +5% tỷ lệ Dấu ấn Thợ săn và +1.5% sát thương Nỏ mỗi tầng mỗi cấp (1.5% ở cấp 1, 15% ở cấp 10) (tổng tối đa 50%)"
+research.techs.r_fxm_hunters_mark.name,Hunter's Mark Mastery,Tinh thông Dấu ấn Thợ săn
+research.techs.r_fxm_hunters_mark.description,"Crossbow: Hunter's Mark gets stronger (its effects are raised too). Lv 1: 2 stacks, 6 s, +20% damage per stack. Lv 2: 4 stacks, 8 s, +30%. Lv 3: 6 stacks, 10 s, +40%.","Nỏ: Dấu ấn Thợ săn mạnh hơn (cả hiệu ứng của nó). Cấp 1: 2 tầng, 6 giây, +20% sát thương mỗi tầng. Cấp 2: 4 tầng, 8 giây, +30%. Cấp 3: 6 tầng, 10 giây, +40%."
+research.techs.r_fxp_hunters_mark.name,Hunter's Instinct,Bản năng Thợ săn
+research.techs.r_fxp_hunters_mark.description,"Crossbow: at full Hunter's Mark stacks every Crossbow hit also deals a share of the current HP (1/3 on bosses, at most 10 hits). Lv 1: 0.3%, Lv 2: 0.6%, Lv 3: 0.9%, Lv 4: 1.2%, Lv 5: 1.5%.","Nỏ: khi đầy tầng Dấu ấn Thợ săn, mỗi đòn của Nỏ gây thêm một phần HP hiện tại (1/3 với boss, tối đa 10 đòn). Cấp 1: 0.3%, Cấp 2: 0.6%, Cấp 3: 0.9%, Cấp 4: 1.2%, Cấp 5: 1.5%."
+research.techs.r_fxu_frost_explosion.name,Frost Explosion: Unlock,Nổ Băng: Mở khóa
+research.techs.r_fxu_frost_explosion.description,Crystal towers gain the Frost Explosion effect (its chance comes from the next technologies),Tháp Pha lê có thêm hiệu ứng Nổ Băng (tỷ lệ đến từ các công nghệ tiếp theo)
+research.techs.r_fx_frost_explosion.name,Frost Explosion,Nổ Băng
+research.techs.r_fx_frost_explosion.description,Crystal: +5% Frost Explosion chance and stronger slow (10% to 25%) per level (max 25% here),Pha lê: +5% tỷ lệ Nổ Băng và làm chậm mạnh hơn (10% đến 25%) mỗi cấp (tối đa 25% ở đây)
+research.techs.r_fx_frost_explosion_2.name,Frost Explosion II,Nổ Băng II
+research.techs.r_fx_frost_explosion_2.description,Crystal: +5% Frost Explosion chance and stronger slow (10% to 25%) per level (max 50% in total),Pha lê: +5% tỷ lệ Nổ Băng và làm chậm mạnh hơn (10% đến 25%) mỗi cấp (tổng tối đa 50%)
+research.techs.r_fxm_frost_explosion.name,Frost Explosion Mastery,Tinh thông Nổ Băng
+research.techs.r_fxm_frost_explosion.description,Crystal: Frost Explosion gets stronger. Lv 1: slow lasts 2 s. Lv 2: 2.5 s. Lv 3: slow 35%.,Pha lê: Nổ Băng mạnh hơn. Cấp 1: làm chậm kéo dài 2 giây. Cấp 2: 2.5 giây. Cấp 3: làm chậm 35%.
+research.techs.r_fxu_chain_lightning.name,Chain Lightning: Unlock,Sét Chuỗi: Mở khóa
+research.techs.r_fxu_chain_lightning.description,Crystal towers gain the Chain Lightning effect (its chance comes from the next technologies),Tháp Pha lê có thêm hiệu ứng Sét Chuỗi (tỷ lệ đến từ các công nghệ tiếp theo)
+research.techs.r_fx_chain_lightning.name,Chain Lightning,Sét Chuỗi
+research.techs.r_fx_chain_lightning.description,Crystal: +5% Chain Lightning chance and +15 lightning damage per level (max 25% here),Pha lê: +5% tỷ lệ Sét Chuỗi và +15 sát thương sét mỗi cấp (tối đa 25% ở đây)
+research.techs.r_fx_chain_lightning_2.name,Chain Lightning II,Sét Chuỗi II
+research.techs.r_fx_chain_lightning_2.description,Crystal: +5% Chain Lightning chance and +15 lightning damage per level (max 50% in total),Pha lê: +5% tỷ lệ Sét Chuỗi và +15 sát thương sét mỗi cấp (tổng tối đa 50%)
+research.techs.r_fxm_chain_lightning.name,Chain Lightning Mastery,Tinh thông Sét Chuỗi
+research.techs.r_fxm_chain_lightning.description,"Crystal: Chain Lightning gets stronger. Lv 1: 3 jumps, 40% of the hit. Lv 2: 4 jumps, 60%. Lv 3: 5 jumps, 80%.","Pha lê: Sét Chuỗi mạnh hơn. Cấp 1: 3 lần nảy, 40% đòn đánh. Cấp 2: 4 lần nảy, 60%. Cấp 3: 5 lần nảy, 80%."
+research.techs.r_fxu_arcane_vulnerability.name,Arcane Vulnerability: Unlock,Yếu điểm Bí thuật: Mở khóa
+research.techs.r_fxu_arcane_vulnerability.description,Crystal towers gain the Arcane Vulnerability effect (its chance comes from the next technologies),Tháp Pha lê có thêm hiệu ứng Yếu điểm Bí thuật (tỷ lệ đến từ các công nghệ tiếp theo)
+research.techs.r_fx_arcane_vulnerability.name,Arcane Vulnerability,Yếu điểm Bí thuật
+research.techs.r_fx_arcane_vulnerability.description,"Crystal: +5% Arcane Vulnerability chance and about +0.8% magic damage taken per stack per level (1% at level 1, 8% at level 10) (max 25% here)","Pha lê: +5% tỷ lệ Yếu điểm Bí thuật và khoảng +0.8% sát thương phép nhận thêm mỗi tầng mỗi cấp (1% ở cấp 1, 8% ở cấp 10) (tối đa 25% ở đây)"
+research.techs.r_fx_arcane_vulnerability_2.name,Arcane Vulnerability II,Yếu điểm Bí thuật II
+research.techs.r_fx_arcane_vulnerability_2.description,"Crystal: +5% Arcane Vulnerability chance and about +0.8% magic damage taken per stack per level (1% at level 1, 8% at level 10) (max 50% in total)","Pha lê: +5% tỷ lệ Yếu điểm Bí thuật và khoảng +0.8% sát thương phép nhận thêm mỗi tầng mỗi cấp (1% ở cấp 1, 8% ở cấp 10) (tổng tối đa 50%)"
+research.techs.r_fxm_arcane_vulnerability.name,Arcane Vulnerability Mastery,Tinh thông Yếu điểm Bí thuật
+research.techs.r_fxm_arcane_vulnerability.description,"Crystal: Arcane Vulnerability gets stronger (on the enemies hit, not the Chain Lightning targets; it raises the Crystal effect damage too). Lv 1: 2 stacks, 4 s, +30% magic damage taken per stack. Lv 2: 3 stacks, 6 s, +40%. Lv 3: 4 stacks, 8 s, +50%.","Pha lê: Yếu điểm Bí thuật mạnh hơn (trên quái trúng đòn, không phải mục tiêu Sét Chuỗi; cũng tăng sát thương hiệu ứng của Pha lê). Cấp 1: 2 tầng, 4 giây, +30% sát thương phép nhận thêm mỗi tầng. Cấp 2: 3 tầng, 6 giây, +40%. Cấp 3: 4 tầng, 8 giây, +50%."
+research.techs.r_fxp_arcane_vulnerability.name,Arcane Conduit,Dẫn truyền Bí thuật
+research.techs.r_fxp_arcane_vulnerability.description,"Crystal: Arcane Vulnerability also lands on the first Chain Lightning targets, and the lightning jumps deal more. Lv 1: 1 target, +10% jump damage. Lv 2: 2, +15%. Lv 3: 3, +25%. Lv 4: 4, +30%. Lv 5: 5, +40%.","Pha lê: Yếu điểm Bí thuật cũng áp lên các mục tiêu đầu tiên của Sét Chuỗi, và các lần nảy gây nhiều sát thương hơn. Cấp 1: 1 mục tiêu, +10% sát thương nảy. Cấp 2: 2, +15%. Cấp 3: 3, +25%. Cấp 4: 4, +30%. Cấp 5: 5, +40%."
+research.techs.r_fxu_shockwave.name,Shockwave: Unlock,Sóng Chấn động: Mở khóa
+research.techs.r_fxu_shockwave.description,Catapult towers gain the Shockwave effect (its chance comes from the next technologies),Tháp Máy bắn đá có thêm hiệu ứng Sóng Chấn động (tỷ lệ đến từ các công nghệ tiếp theo)
+research.techs.r_fx_shockwave.name,Shockwave,Sóng Chấn động
+research.techs.r_fx_shockwave.description,Catapult: +5% Shockwave chance and +15 shockwave damage per level (max 25% here),Máy bắn đá: +5% tỷ lệ Sóng Chấn động và +15 sát thương chấn động mỗi cấp (tối đa 25% ở đây)
+research.techs.r_fx_shockwave_2.name,Shockwave II,Sóng Chấn động II
+research.techs.r_fx_shockwave_2.description,Catapult: +5% Shockwave chance and +15 shockwave damage per level (max 50% in total),Máy bắn đá: +5% tỷ lệ Sóng Chấn động và +15 sát thương chấn động mỗi cấp (tổng tối đa 50%)
+research.techs.r_fxm_shockwave.name,Shockwave Mastery,Tinh thông Sóng Chấn động
+research.techs.r_fxm_shockwave.description,Catapult: Shockwave gets stronger. Lv 1: stun 0.3 s. Lv 2: an enemy immune to stun loses 2% max HP. Lv 3: 4% max HP.,Máy bắn đá: Sóng Chấn động mạnh hơn. Cấp 1: choáng 0.3 giây. Cấp 2: quái đang miễn choáng mất 2% HP tối đa. Cấp 3: 4% HP tối đa.
+research.techs.r_fxu_armor_break.name,Armor Break: Unlock,Phá Giáp: Mở khóa
+research.techs.r_fxu_armor_break.description,Catapult towers gain the Armor Break effect (its chance comes from the next technologies),Tháp Máy bắn đá có thêm hiệu ứng Phá Giáp (tỷ lệ đến từ các công nghệ tiếp theo)
+research.techs.r_fxu_heavy_impact.name,Heavy Impact: Unlock,Va đập Mạnh: Mở khóa
+research.techs.r_fxu_heavy_impact.description,Catapult towers gain the Heavy Impact effect (its chance comes from the next technologies),Tháp Máy bắn đá có thêm hiệu ứng Va đập Mạnh (tỷ lệ đến từ các công nghệ tiếp theo)
+research.techs.r_fx_heavy_impact.name,Heavy Impact,Va đập Mạnh
+research.techs.r_fx_heavy_impact.description,"Catapult: +5% Heavy Impact chance and +8 bonus damage per level (8 at level 1, 80 at level 10) (max 25% here)","Máy bắn đá: +5% tỷ lệ Va đập Mạnh và +8 sát thương thêm mỗi cấp (8 ở cấp 1, 80 ở cấp 10) (tối đa 25% ở đây)"
+research.techs.r_fx_heavy_impact_2.name,Heavy Impact II,Va đập Mạnh II
+research.techs.r_fx_heavy_impact_2.description,"Catapult: +5% Heavy Impact chance and +8 bonus damage per level (8 at level 1, 80 at level 10) (max 50% in total)","Máy bắn đá: +5% tỷ lệ Va đập Mạnh và +8 sát thương thêm mỗi cấp (8 ở cấp 1, 80 ở cấp 10) (tổng tối đa 50%)"
+research.techs.r_fxm_heavy_impact.name,Heavy Impact Mastery,Tinh thông Va đập Mạnh
+research.techs.r_fxm_heavy_impact.description,"Catapult: Heavy Impact gets stronger: +flat damage or a share of the max HP, whichever is more (no limit, 30% on bosses). Lv 1: +100 or 0.6% max HP. Lv 2: +200 or 1.2%. Lv 3: +300 or 1.8%. The max HP share works on the first 7 hits on each enemy (more with the Tier 4 technology Relentless Impact), then only the flat bonus.","Máy bắn đá: Va đập Mạnh mạnh hơn: +sát thương cố định hoặc một phần HP tối đa, lấy cái lớn hơn (không giới hạn, 30% với boss). Cấp 1: +100 hoặc 0.6% HP tối đa. Cấp 2: +200 hoặc 1.2%. Cấp 3: +300 hoặc 1.8%. Phần HP tối đa chỉ tính cho 7 đòn đầu trên mỗi quái (nhiều hơn với công nghệ Bậc 4 Va đập Không ngừng), sau đó chỉ còn phần cố định."
+research.techs.r_fxp_heavy_impact.name,Crushing Weight,Sức nặng Nghiền nát
+research.techs.r_fxp_heavy_impact.description,Catapult: the max HP share of Heavy Impact hits bosses harder. Lv 1: 40% on bosses. Lv 2: 55%. Lv 3: 70%. Lv 4: 85%. Lv 5: 100%.,Máy bắn đá: phần HP tối đa của Va đập Mạnh đánh boss mạnh hơn. Cấp 1: 40% với boss. Cấp 2: 55%. Cấp 3: 70%. Cấp 4: 85%. Cấp 5: 100%.
+research.techs.r_fx_armor_break.name,Armor Break,Phá Giáp
+research.techs.r_fx_armor_break.description,Catapult: +5% Armor Break chance and more defense removed (2 to 12) per level (max 25% here),Máy bắn đá: +5% tỷ lệ Phá Giáp và trừ thêm phòng thủ (2 đến 12) mỗi cấp (tối đa 25% ở đây)
+research.techs.r_fx_armor_break_2.name,Armor Break II,Phá Giáp II
+research.techs.r_fx_armor_break_2.description,Catapult: +5% Armor Break chance and more defense removed (2 to 12) per level (max 50% in total),Máy bắn đá: +5% tỷ lệ Phá Giáp và trừ thêm phòng thủ (2 đến 12) mỗi cấp (tổng tối đa 50%)
+research.techs.r_fxm_armor_break.name,Armor Break Mastery,Tinh thông Phá Giáp
+research.techs.r_fxm_armor_break.description,Catapult: Armor Break gets stronger. Lv 1: -20 defense for 4 s. Lv 2: -30 for 5 s. Lv 3: -40 for 6 s.,Máy bắn đá: Phá Giáp mạnh hơn. Cấp 1: -20 phòng thủ trong 4 giây. Cấp 2: -30 trong 5 giây. Cấp 3: -40 trong 6 giây.
+research.techs.r_effect.name,Arcane Mastery,Tinh thông Bí thuật
+research.techs.r_effect.description,+5% special effect chance per level,+5% tỷ lệ hiệu ứng đặc biệt mỗi cấp
+research.techs.r_chance_crossbow.name,Crossbow Attunement,Hòa hợp Nỏ
+research.techs.r_chance_crossbow.description,"+5% special effect chance for Crossbow towers per level (+25% at max level), added above the 50% effect cap.","+5% tỷ lệ hiệu ứng đặc biệt cho tháp Nỏ mỗi cấp (+25% ở cấp tối đa), cộng vượt trên mức trần 50%."
+research.techs.r_chance_crystal.name,Crystal Attunement,Hòa hợp Pha lê
+research.techs.r_chance_crystal.description,"+5% special effect chance for Crystal towers per level (+25% at max level), added above the 50% effect cap.","+5% tỷ lệ hiệu ứng đặc biệt cho tháp Pha lê mỗi cấp (+25% ở cấp tối đa), cộng vượt trên mức trần 50%."
+research.techs.r_chance_catapult.name,Catapult Attunement,Hòa hợp Máy bắn đá
+research.techs.r_chance_catapult.description,"+5% special effect chance for Catapult towers per level (+25% at max level), added above the 50% effect cap.","+5% tỷ lệ hiệu ứng đặc biệt cho tháp Máy bắn đá mỗi cấp (+25% ở cấp tối đa), cộng vượt trên mức trần 50%."
+research.techs.r_awaken.name,Tower Awakening,Thức tỉnh Tháp
+research.techs.r_awaken.description,The last step of the research tree: needs every technology above the awakening line at max level (endless ones aside). Opens the effect Masteries.,Bước cuối của cây nghiên cứu: cần mọi công nghệ phía trên vạch Thức tỉnh ở cấp tối đa (trừ công nghệ vô hạn). Mở các Tinh thông hiệu ứng.
+research.techs.r_hero_skill.name,Hero Scholarship,Học bổng Anh hùng
+research.techs.r_hero_skill.description,Heroes can learn skills from skill books,Anh hùng có thể học kỹ năng từ sách kỹ năng
+research.techs.r_hero_star.name,Ascension,Thăng hoa
+research.techs.r_hero_star.description,"Heroes below 5 stars can be promoted (+1 star, +1 random buff)","Anh hùng dưới 5 sao có thể được thăng sao (+1 sao, +1 buff ngẫu nhiên)"
+research.techs.r_sp_skill_cd.name,Battle Tactics,Chiến thuật
+research.techs.r_sp_skill_cd.description,Special: hero skills recharge 1 wave faster (5 -> 4 waves),Đặc biệt: kỹ năng anh hùng hồi nhanh hơn 1 đợt (5 -> 4 đợt)
+research.techs.r_sp_twin_cast.name,Twin Cast,Song Phép
+research.techs.r_sp_twin_cast.description,Special: every hero skill can be used one more time before it recharges,Đặc biệt: mỗi kỹ năng anh hùng được dùng thêm một lần trước khi hồi
+research.techs.r_sp_skill_power.name,Arcane Amplifier,Khuếch đại Bí thuật
+research.techs.r_sp_skill_power.description,Special: +10% skill damage per level,Đặc biệt: +10% sát thương kỹ năng mỗi cấp
+research.techs.r_edmg.name,Weakening Hex,Bùa Suy yếu
+research.techs.r_edmg.description,-5% enemy damage per level,-5% sát thương của địch mỗi cấp
+research.techs.r_ehp.name,Withering Curse,Lời nguyền Héo mòn
+research.techs.r_ehp.description,-5% enemy HP per level,-5% HP của địch mỗi cấp
+research.techs.r_slowdur.name,Lingering Frost,Băng giá Dai dẳng
+research.techs.r_slowdur.description,+10% Slow duration per level,+10% thời gian Làm chậm mỗi cấp
+research.techs.r_stundur.name,Concussion,Chấn động
+research.techs.r_stundur.description,+10% Stun duration per level,+10% thời gian Choáng mỗi cấp
+research.techs.r_pdef_4.name,Armor Piercing IV,Xuyên giáp IV
+research.techs.r_pdef_4.description,-10 enemy physic def per level,-10 phòng thủ vật lý của địch mỗi cấp
+research.techs.r_mdef_4.name,Spell Piercing IV,Xuyên phép IV
+research.techs.r_mdef_4.description,-10 enemy magic def per level,-10 phòng thủ phép của địch mỗi cấp
+research.techs.r_ballista.name,Ballista,Nỏ Lớn
+research.techs.r_ballista.description,"Unlocks the Ballista: 3 fixed slots behind the defense area (no tower slot used). Its bolts deal 100% of a mutant's max HP (6% of a boss's) as true damage, at any range; 3 / 6 / 9 shots per wave by level (upgrades cost Crystals of Life and Energy Cores).","Mở khóa Nỏ Lớn: 3 ô cố định sau khu vực phòng thủ (không tính vào số tháp). Mũi tên gây 100% HP tối đa của quái đột biến (6% với boss) dạng sát thương chuẩn, ở mọi tầm; 3 / 6 / 9 phát mỗi đợt theo cấp (nâng cấp tốn Pha lê Sự sống và Lõi Năng lượng)."
+research.techs.r_walldef_2.name,Runic Plating,Ốp Cổ ngữ
+research.techs.r_walldef_2.description,"+2 wall physic & magic def per level, above the max 80 of Wall Plating (max 90)","+2 phòng thủ vật lý & phép của tường mỗi cấp, vượt mức 80 của Ốp tường (tối đa 90)"
+research.techs.r_halo_overload.name,Halo Overload,Halo Quá tải
+research.techs.r_halo_overload.description,"A Halo Spire shield broken by the enemies rises again once per wave, 5 s later (full HP).","Khiên Tháp Halo bị địch phá vỡ sẽ dựng lại một lần mỗi đợt, sau 5 giây (đầy HP)."
+research.techs.r_halo_awakening.name,Halo Awakening,Thức tỉnh Halo
+research.techs.r_halo_awakening.description,Every Halo Spire shield gets more HP: +40% of the wall max HP per level (+40 / +80 / +120%).,Mọi khiên Tháp Halo có thêm HP: +40% HP tối đa của tường mỗi cấp (+40 / +80 / +120%).
+research.techs.r_fxp_piercing_bolt.name,Rending Bolt,Tên Xé rách
+research.techs.r_fxp_piercing_bolt.description,Crossbow: every enemy a Piercing Bolt goes through also loses a share of its max HP (1/3 on bosses). Lv 1: 1.5%. Lv 2: 1.8%. Lv 3: 2.1%.,Nỏ: mỗi quái bị Tên Xuyên xuyên qua còn mất một phần HP tối đa (1/3 với boss). Cấp 1: 1.5%. Cấp 2: 1.8%. Cấp 3: 2.1%.
+research.techs.r_fxp_chain_lightning.name,Storm Surge,Bão Dâng
+research.techs.r_fxp_chain_lightning.description,"Crystal: every Chain Lightning jump also deals a share of the max HP of the enemy struck (x Overload, 1/3 on bosses). Lv 1: 1%. Lv 2: 1.2%. Lv 3: 1.4%.","Pha lê: mỗi lần nảy của Sét Chuỗi còn gây một phần HP tối đa của quái bị trúng (x Quá tải, 1/3 với boss). Cấp 1: 1%. Cấp 2: 1.2%. Cấp 3: 1.4%."
+research.techs.r_fxt_heavy_impact.name,Relentless Impact,Va đập Không ngừng
+research.techs.r_fxt_heavy_impact.description,Catapult: Heavy Impact deals its max HP share on more hits of each enemy (Mastery: the first 7). Lv 1: 9 hits. Lv 2: 10. Lv 3: 11.,Máy bắn đá: Va đập Mạnh gây phần HP tối đa trên nhiều đòn hơn trên mỗi quái (Tinh thông: 7 đòn đầu). Cấp 1: 9 đòn. Cấp 2: 10. Cấp 3: 11.
+effects.statusEffects.slow.name,Slow,Làm chậm
+effects.statusEffects.slow.description,Reduces movement speed by value %.,Giảm tốc độ di chuyển theo % giá trị.
+effects.statusEffects.stun.name,Stun,Choáng
+effects.statusEffects.stun.description,"Prevents movement. Cannot be applied again until immunityAfter seconds after it ends; a stunning hit during that time deals 4% of the max HP instead (1/3 on bosses, at most 4x the hit).","Không thể di chuyển. Không thể bị choáng lại cho đến immunityAfter giây sau khi hết; đòn gây choáng trong thời gian đó gây 4% HP tối đa thay vào đó (1/3 với boss, tối đa 4 lần đòn đánh)."
+effects.statusEffects.bleed.name,Grievous Wound,Vết thương Hiểm
+effects.statusEffects.bleed.description,"Physical damage every tick (only the first stack can be resisted): the flat damage of the effect per stack. Each stack also makes the enemy take physicTakenPct % more damage from the Crossbows, their effects included (Sky Hunter: x2 on flying enemies, x1.1 on bosses).","Sát thương vật lý mỗi nhịp (chỉ tầng đầu tiên có thể bị kháng): sát thương cố định của hiệu ứng mỗi tầng. Mỗi tầng còn khiến quái nhận thêm physicTakenPct % sát thương từ Nỏ, tính cả hiệu ứng của chúng (Thợ săn Bầu trời: x2 với quái bay, x1.1 với boss)."
+effects.statusEffects.burn.name,Burn,Thiêu đốt
+effects.statusEffects.burn.description,Magic damage every tick.,Sát thương phép mỗi nhịp.
+effects.statusEffects.armor_break.name,Armor Break,Phá Giáp
+effects.statusEffects.armor_break.description,Removes value points of effective defense. Only the first hit can be resisted: an enemy that already has Armor Break gets every new one (its time is refreshed).,Trừ đi số điểm phòng thủ thực tế bằng giá trị. Chỉ đòn đầu có thể bị kháng: quái đã bị Phá Giáp sẽ dính mọi lần mới (làm mới thời gian).
+effects.statusEffects.hunter_mark.name,Hunter's Mark,Dấu ấn Thợ săn
+effects.statusEffects.hunter_mark.description,"Takes value % more damage from Crossbow towers per stack, their effects included (shared by all Crossbows; only the first stack can be resisted). With the technology under its Mastery, at full stacks every Crossbow hit also deals a share of the current HP (1/3 on bosses, at most 10x the hit).","Nhận thêm % sát thương bằng giá trị từ tháp Nỏ mỗi tầng, tính cả hiệu ứng của chúng (dùng chung cho mọi Nỏ; chỉ tầng đầu có thể bị kháng). Với công nghệ dưới Tinh thông của nó, khi đầy tầng mỗi đòn của Nỏ còn gây một phần HP hiện tại (1/3 với boss, tối đa 10 lần đòn đánh)."
+effects.statusEffects.arcane_mark.name,Arcane Vulnerability,Yếu điểm Bí thuật
+effects.statusEffects.arcane_mark.description,Takes value % more magic damage per stack (the Crystal effect damage too).,Nhận thêm % sát thương phép bằng giá trị mỗi tầng (cả sát thương hiệu ứng của Pha lê).
+effects.towerEffects.piercing_bolt.name,Piercing Bolt,Tên Xuyên
+effects.towerEffects.piercing_bolt.description,"The bolt goes through the enemies on its path (the line from the tower through its target to the end of its range, pathWidth px on each side + the enemy size): flat damage, or a share of the hit with Mastery, plus a share of its max HP with the Tier 4 technology Rending Bolt (1/3 on bosses); each of them rolls the Crossbow's other effects with their own chance, unless it already has that effect. With Smart targeting the Crossbow aims where its bolt goes through the most enemies.","Mũi tên xuyên qua các quái trên đường bay (đường từ tháp qua mục tiêu đến hết tầm, rộng pathWidth px mỗi bên + kích thước quái): sát thương cố định, hoặc một phần đòn đánh khi có Tinh thông, cộng thêm một phần HP tối đa với công nghệ Bậc 4 Tên Xé rách (1/3 với boss); mỗi con có thể dính các hiệu ứng khác của Nỏ theo tỷ lệ riêng, trừ khi đã có hiệu ứng đó. Với Nhắm thông minh, Nỏ nhắm nơi mũi tên xuyên được nhiều quái nhất."
+effects.towerEffects.bleeding_bolt.name,Grievous Wound,Vết thương Hiểm
+effects.towerEffects.bleeding_bolt.description,"Grievous Wound: flat physical damage every second per stack, and every stack makes the enemy take more Crossbow damage, its effects included (+1% per research level, 3 stacks). Mastery: more stacks and more Crossbow damage taken per stack. Only the first stack can be resisted.","Vết thương Hiểm: sát thương vật lý cố định mỗi giây mỗi tầng, và mỗi tầng khiến quái nhận thêm sát thương từ Nỏ, tính cả hiệu ứng (+1% mỗi cấp nghiên cứu, 3 tầng). Tinh thông: thêm tầng và thêm sát thương Nỏ nhận vào mỗi tầng. Chỉ tầng đầu có thể bị kháng."
+effects.towerEffects.hunters_mark.name,Hunter's Mark,Dấu ấn Thợ săn
+effects.towerEffects.hunters_mark.description,"The target takes more Crossbow damage per stack (shared by all Crossbows; only the first stack can be resisted). Mastery: more stacks, longer, more per stack; the technology under it: a share of the current HP per hit at full stacks.","Mục tiêu nhận thêm sát thương từ Nỏ mỗi tầng (dùng chung cho mọi Nỏ; chỉ tầng đầu có thể bị kháng). Tinh thông: thêm tầng, lâu hơn, mạnh hơn mỗi tầng; công nghệ phía dưới: một phần HP hiện tại mỗi đòn khi đầy tầng."
+effects.towerEffects.frost_explosion.name,Frost Explosion,Nổ Băng
+effects.towerEffects.frost_explosion.description,"Every enemy in the explosion is slowed. Mastery: longer slow, then 35%.","Mọi quái trong vụ nổ bị làm chậm. Tinh thông: làm chậm lâu hơn, rồi 35%."
+effects.towerEffects.chain_lightning.name,Chain Lightning,Sét Chuỗi
+effects.towerEffects.chain_lightning.description,"Lightning jumps to more enemies for flat damage, even when the shot hits no enemy. Mastery: more jumps and a share of the hit; the Tier 4 technology Storm Surge: also a share of the max HP of each enemy struck (1/3 on bosses).","Tia sét nảy sang thêm quái với sát thương cố định, kể cả khi phát bắn không trúng quái nào. Tinh thông: thêm lần nảy và một phần đòn đánh; công nghệ Bậc 4 Bão Dâng: thêm một phần HP tối đa của mỗi quái bị trúng (1/3 với boss)."
+effects.towerEffects.arcane_vulnerability.name,Arcane Vulnerability,Yếu điểm Bí thuật
+effects.towerEffects.arcane_vulnerability.description,"Enemies hit take more magic damage per stack, the Crystal effect damage too (not the Chain Lightning targets). Mastery: more stacks, longer, more per stack; the technology under it: it also lands on Chain Lightning targets, whose jumps hit harder.","Quái trúng đòn nhận thêm sát thương phép mỗi tầng, cả sát thương hiệu ứng của Pha lê (không áp lên mục tiêu Sét Chuỗi). Tinh thông: thêm tầng, lâu hơn, mạnh hơn mỗi tầng; công nghệ phía dưới: cũng áp lên mục tiêu Sét Chuỗi, các lần nảy mạnh hơn."
+effects.towerEffects.shockwave.name,Shockwave,Sóng Chấn động
+effects.towerEffects.shockwave.description,"Enemies hit take flat damage and are stunned for a moment. Mastery: longer stun, then a share of the max HP when the enemy is immune to stun.","Quái trúng đòn nhận sát thương cố định và bị choáng trong chốc lát. Tinh thông: choáng lâu hơn, rồi gây một phần HP tối đa khi quái đang miễn choáng."
+effects.towerEffects.heavy_impact.name,Heavy Impact,Va đập Mạnh
+effects.towerEffects.heavy_impact.description,"Bonus damage on every hit: flat (through defense), or with Mastery a share of the max HP when that is more (no limit, less on bosses; only the first hpHitsPerEnemy such hits on each enemy, 7 with Mastery, up to 11 with the Tier 4 technology Relentless Impact, then the flat bonus).","Sát thương thêm mỗi đòn: cố định (bị trừ phòng thủ), hoặc khi có Tinh thông là một phần HP tối đa nếu nhiều hơn (không giới hạn, ít hơn với boss; chỉ hpHitsPerEnemy đòn như vậy đầu tiên trên mỗi quái, 7 với Tinh thông, tới 11 với công nghệ Bậc 4 Va đập Không ngừng, sau đó là phần cố định)."
+effects.towerEffects.armor_break.name,Armor Break,Phá Giáp
+effects.towerEffects.armor_break.description,"Enemies hit lose defense for a short time. Mastery: -20 defense for 4 s, -30 for 5 s, -40 for 6 s.","Quái trúng đòn mất phòng thủ trong thời gian ngắn. Tinh thông: -20 phòng thủ trong 4 giây, -30 trong 5 giây, -40 trong 6 giây."
+skills.skills.air_burst.name,Air Burst,Luồng Gió Nổ
+skills.skills.air_burst.description,"A blast of wind along the wall throws every enemy back, away from the wall.","Một luồng gió dọc theo tường hất mọi quái lùi lại, xa khỏi tường."
+skills.skills.crater_impact.name,Crater Impact,Va chạm Hố sâu
+skills.skills.crater_impact.description,Every enemy is stunned for 5 s (even when immune; the time is never reduced) and loses 20% of its max HP.,Mọi quái bị choáng 5 giây (kể cả khi đang miễn choáng; thời gian không bao giờ bị giảm) và mất 20% HP tối đa.
+skills.skills.fire_cast.name,Fire Cast,Phóng Hỏa
+skills.skills.fire_cast.description,Calls a small fire zone (half of the skill circle) at the chosen spot: enemies inside lose 80% of their max HP.,Gọi một vùng lửa nhỏ (nửa vòng kỹ năng) tại điểm chọn: quái bên trong mất 80% HP tối đa.
+skills.skills.ice_cast.name,Ice Cast,Phóng Băng
+skills.skills.ice_cast.description,Calls a small ice zone (half of the skill circle) at the chosen spot: enemies inside lose 80% of their max HP.,Gọi một vùng băng nhỏ (nửa vòng kỹ năng) tại điểm chọn: quái bên trong mất 80% HP tối đa.
+skills.skills.lightning_cast.name,Lightning Cast,Phóng Sét
+skills.skills.lightning_cast.description,Calls a small lightning zone (half of the skill circle) at the chosen spot: enemies inside lose 80% of their max HP.,Gọi một vùng sét nhỏ (nửa vòng kỹ năng) tại điểm chọn: quái bên trong mất 80% HP tối đa.
+skills.skills.shadow_cast.name,Shadow Cast,Phóng Bóng tối
+skills.skills.shadow_cast.description,Calls a small shadow zone (half of the skill circle) at the chosen spot: enemies inside lose 80% of their max HP.,Gọi một vùng bóng tối nhỏ (nửa vòng kỹ năng) tại điểm chọn: quái bên trong mất 80% HP tối đa.
+skills.skills.nature_cast.name,Nature Cast,Phóng Thiên nhiên
+skills.skills.nature_cast.description,Calls a small nature zone (half of the skill circle) at the chosen spot: enemies inside lose 80% of their max HP.,Gọi một vùng thiên nhiên nhỏ (nửa vòng kỹ năng) tại điểm chọn: quái bên trong mất 80% HP tối đa.
+skills.skills.arcane_cast.name,Arcane Cast,Phóng Bí thuật
+skills.skills.arcane_cast.description,Calls a small arcane zone (half of the skill circle) at the chosen spot: enemies inside lose 80% of their max HP.,Gọi một vùng bí thuật nhỏ (nửa vòng kỹ năng) tại điểm chọn: quái bên trong mất 80% HP tối đa.
+skills.skills.holy_sword.name,Holy Sword Hit,Thánh Kiếm Giáng
+skills.skills.holy_sword.description,Holy swords strike the whole battlefield: every enemy loses 40% of its max HP.,Các thanh thánh kiếm giáng xuống toàn chiến trường: mọi quái mất 40% HP tối đa.
+skills.skills.divine_beam.name,Divine Beam,Tia Thần thánh
+skills.skills.divine_beam.description,A beam of light falls on the chosen spot. Enemies in a small zone (3/8 of the skill circle) lose 100% of their max HP.,Một tia sáng giáng xuống điểm chọn. Quái trong vùng nhỏ (3/8 vòng kỹ năng) mất 100% HP tối đa.
+skills.skills.magic_circle_frost.name,Frost Circle,Vòng Băng giá
+skills.skills.magic_circle_frost.description,A frost magic circle opens on the chosen spot. Enemies in a small zone (3/8 of the skill circle) lose 100% of their max HP.,Một vòng phép băng giá mở ra tại điểm chọn. Quái trong vùng nhỏ (3/8 vòng kỹ năng) mất 100% HP tối đa.
+skills.skills.magic_circle_solar.name,Solar Circle,Vòng Mặt trời
+skills.skills.magic_circle_solar.description,A solar magic circle opens on the chosen spot. Enemies in a small zone (3/8 of the skill circle) lose 100% of their max HP.,Một vòng phép mặt trời mở ra tại điểm chọn. Quái trong vùng nhỏ (3/8 vòng kỹ năng) mất 100% HP tối đa.
+skills.skills.magic_circle_spirit.name,Spirit Circle,Vòng Linh hồn
+skills.skills.magic_circle_spirit.description,A spirit magic circle opens on the chosen spot. Enemies in a small zone (3/8 of the skill circle) lose 100% of their max HP.,Một vòng phép linh hồn mở ra tại điểm chọn. Quái trong vùng nhỏ (3/8 vòng kỹ năng) mất 100% HP tối đa.
+skills.skills.magic_circle_red.name,Crimson Circle,Vòng Huyết sắc
+skills.skills.magic_circle_red.description,A crimson magic circle opens on the chosen spot. Enemies in a small zone (3/8 of the skill circle) lose 100% of their max HP.,Một vòng phép huyết sắc mở ra tại điểm chọn. Quái trong vùng nhỏ (3/8 vòng kỹ năng) mất 100% HP tối đa.
+skills.skills.meteor_strike.name,Meteor Strike,Thiên thạch Rơi
+skills.skills.meteor_strike.description,A meteor crashes on the chosen spot. Enemies in a small zone (9/16 of the skill circle) lose 100% of their max HP.,Một thiên thạch rơi xuống điểm chọn. Quái trong vùng nhỏ (9/16 vòng kỹ năng) mất 100% HP tối đa.
+skills.skills.angel_feather.name,Angel Feather,Lông vũ Thiên thần
+skills.skills.angel_feather.description,Doubles the damage of every tower (+100% of the current damage) for 15 s.,Nhân đôi sát thương của mọi tháp (+100% sát thương hiện tại) trong 15 giây.
+skills.skills.gravity_well.name,Gravity Well,Giếng Trọng lực
+skills.skills.gravity_well.description,"A gravity well on the chosen spot pulls the enemies of the skill circle to its center, then they lose 20% of their max HP.","Một giếng trọng lực tại điểm chọn hút quái trong vòng kỹ năng về tâm, rồi chúng mất 20% HP tối đa."
+skills.skills.fire_tornado.name,Fire Tornado,Lốc Lửa
+skills.skills.fire_tornado.description,Fire tornadoes sweep the whole battlefield: every enemy loses 20% of its max HP.,Những cơn lốc lửa quét toàn chiến trường: mọi quái mất 20% HP tối đa.
+skills.skills.buff_arrow.name,Buff Arrow,Mũi tên Tiếp sức
+skills.skills.buff_arrow.description,Doubles the attack speed of every tower (+100% of the current speed) for 15 s.,Nhân đôi tốc độ bắn của mọi tháp (+100% tốc độ hiện tại) trong 15 giây.
+skills.skills.holy_heal.name,Holy Heal,Thánh Quang Hồi phục
+skills.skills.holy_heal.description,Holy light runs along the wall and restores it to full HP.,Ánh sáng thánh chạy dọc tường và hồi đầy HP cho tường.
+skills.skills.barrier_block.name,Barrier Block,Rào chắn
+skills.skills.barrier_block.description,Blocks the next 20 hits on the wall. Only lasts for the wave it is cast in.,Chặn 20 đòn tiếp theo vào tường. Chỉ kéo dài trong đợt được dùng.
+skills.skills.lightning_strike.name,Lightning Strike,Sét Đánh
+skills.skills.lightning_strike.description,Lightning bolts rain on the chosen spot. Enemies inside the skill circle lose 50% of their max HP.,Sét trút xuống điểm chọn. Quái trong vòng kỹ năng mất 50% HP tối đa.
+skills.skills.rock_fall.name,Rock Fall,Đá Lở
+skills.skills.rock_fall.description,Rocks fall on the chosen spot. Enemies inside the skill circle lose 50% of their max HP.,Đá rơi xuống điểm chọn. Quái trong vòng kỹ năng mất 50% HP tối đa.
+skills.skills.void_rift.name,Void Rift,Khe nứt Hư không
+skills.skills.void_rift.description,Void rifts tear open on the chosen spot. Enemies inside the skill circle lose 50% of their max HP.,Các khe nứt hư không mở ra tại điểm chọn. Quái trong vòng kỹ năng mất 50% HP tối đa.
+skills.passives.p_skewer.name,Skewer,Xiên Xuyên
+skills.passives.p_skewer.description,"Passive: Piercing Bolt goes through more enemies and hits harder: 4 enemies (flat damage) without Mastery, then 6 / 7 / 8 enemies at 100 / 125 / 150% of the hit with Mastery 1 / 2 / 3.","Bị động: Tên Xuyên xuyên qua nhiều quái hơn và mạnh hơn: 4 quái (sát thương cố định) khi chưa có Tinh thông, rồi 6 / 7 / 8 quái với 100 / 125 / 150% đòn đánh ở Tinh thông 1 / 2 / 3."
+skills.passives.p_long_shot.name,Piercing Shot,Phát bắn Xuyên phá
+skills.passives.p_long_shot.description,Passive: Crossbow damage ignores 20 points of the enemies' final damage reduction (70% -> 50%).,Bị động: sát thương của Nỏ bỏ qua 20 điểm giảm sát thương cuối của địch (70% -> 50%).
+skills.passives.p_hemorrhage.name,Hemorrhage,Xuất huyết
+skills.passives.p_hemorrhage.description,"Passive: an enemy dying with Grievous Wound stacks bursts: every enemy within 150 px loses 5% of its max HP per stack (1/3 on bosses, no other limit), as Crossbow damage.","Bị động: quái chết khi còn tầng Vết thương Hiểm sẽ nổ: mọi quái trong 150 px mất 5% HP tối đa mỗi tầng (1/3 với boss, không giới hạn khác), tính là sát thương Nỏ."
+skills.passives.p_deep_cuts.name,Sky Hunter,Thợ săn Bầu trời
+skills.passives.p_deep_cuts.description,"Passive: Grievous Wound is twice as strong on flying enemies (Crossbow damage taken per stack x2, e.g. 30 / 40 / 50% with Mastery), x1.1 on bosses.","Bị động: Vết thương Hiểm mạnh gấp đôi với quái bay (sát thương Nỏ nhận thêm mỗi tầng x2, ví dụ 30 / 40 / 50% với Tinh thông), x1.1 với boss."
+skills.passives.p_prey.name,Cull the Weak,Diệt Kẻ Yếu
+skills.passives.p_prey.description,"Passive: Crossbow damage ignores part of the final damage reduction of a normal enemy (not bosses) with little HP left: 5 points under 50% HP, 10 under 30%, 20 under 10%.","Bị động: sát thương Nỏ bỏ qua một phần giảm sát thương cuối của quái thường (không phải boss) sắp chết: 5 điểm khi dưới 50% HP, 10 khi dưới 30%, 20 khi dưới 10%."
+skills.passives.p_open_season.name,Focus Takedown,Hạ gục Tập trung
+skills.passives.p_open_season.description,"Passive: every Crossbow hit also deals 2% of the enemy's max HP per Hunter's Mark stack (1/3 on bosses, no other limit).","Bị động: mỗi đòn của Nỏ gây thêm 2% HP tối đa của quái mỗi tầng Dấu ấn Thợ săn (1/3 với boss, không giới hạn khác)."
+skills.passives.p_deep_freeze.name,Deep Freeze,Đóng băng Sâu
+skills.passives.p_deep_freeze.description,Passive: a slowed enemy hit by Frost Explosion 2 more times is frozen (stunned) for 1 s.,Bị động: quái đang bị chậm trúng Nổ Băng thêm 2 lần sẽ bị đóng băng (choáng) 1 giây.
+skills.passives.p_bitter_cold.name,Bitter Cold,Giá Buốt
+skills.passives.p_bitter_cold.description,"Passive: Frost Explosion slows 35% more, and an enemy slowed takes +50% damage from the Crystal effects (Chain Lightning, Arcane Rupture, Arcane Storm...) for 8 s (started again by every new slow).","Bị động: Nổ Băng làm chậm thêm 35%, và quái bị chậm nhận thêm +50% sát thương từ hiệu ứng của Pha lê (Sét Chuỗi, Vỡ Bí thuật, Bão Ma Pháp...) trong 8 giây (làm mới mỗi lần bị chậm)."
+skills.passives.p_conductor.name,Conductor,Dây dẫn
+skills.passives.p_conductor.description,Passive: Chain Lightning jumps to slowed enemies first and stuns them for 0.3 s.,Bị động: Sét Chuỗi ưu tiên nảy sang quái đang bị chậm và làm choáng chúng 0.3 giây.
+skills.passives.p_overload.name,Overload,Quá tải
+skills.passives.p_overload.description,Passive: Chain Lightning jumps to 3 more enemies and every jump deals +80% damage.,Bị động: Sét Chuỗi nảy thêm 3 quái và mỗi lần nảy gây thêm +80% sát thương.
+skills.passives.p_arcane_rupture.name,Arcane Rupture,Vỡ Bí thuật
+skills.passives.p_arcane_rupture.description,"Passive: an enemy dying with Arcane Vulnerability stacks bursts: every enemy within 150 px loses 3% of its max HP per stack (1/3 on bosses, no other limit), as Crystal damage.","Bị động: quái chết khi còn tầng Yếu điểm Bí thuật sẽ nổ: mọi quái trong 150 px mất 3% HP tối đa mỗi tầng (1/3 với boss, không giới hạn khác), tính là sát thương Pha lê."
+skills.passives.p_spell_weave.name,Arcane Storm,Bão Ma Pháp
+skills.passives.p_spell_weave.description,"Passive: a Chain Lightning jump on an enemy with Arcane Vulnerability also deals 3% of its max HP per stack (1/3 on bosses, no other limit).","Bị động: mỗi lần Sét Chuỗi nảy vào quái có Yếu điểm Bí thuật gây thêm 3% HP tối đa của nó mỗi tầng (1/3 với boss, không giới hạn khác)."
+skills.passives.p_aftershock.name,Aftershock,Dư chấn
+skills.passives.p_aftershock.description,Passive: an enemy stunned by Shockwave takes +50% damage for 7 s; a new stun starts the 7 s again.,Bị động: quái bị Sóng Chấn động làm choáng nhận thêm +50% sát thương trong 7 giây; mỗi lần choáng mới bắt đầu lại 7 giây.
+skills.passives.p_tremor.name,Tremor,Rung chấn
+skills.passives.p_tremor.description,Passive: Shockwave stuns 0.2 s longer and its stun-immune hit deals 6% max HP instead of 4% (before Mastery 2: +50% Shockwave damage).,Bị động: Sóng Chấn động choáng lâu hơn 0.2 giây và đòn lên quái miễn choáng gây 6% HP tối đa thay vì 4% (trước Tinh thông 2: +50% sát thương Sóng Chấn động).
+skills.passives.p_crusher.name,Crusher,Nghiền nát
+skills.passives.p_crusher.description,"Passive: on an enemy that has Armor Break or is stunned at that moment, Heavy Impact's max HP share is doubled (1.8% becomes 3.6%).","Bị động: lên quái đang bị Phá Giáp hoặc đang choáng, phần HP tối đa của Va đập Mạnh tăng gấp đôi (1.8% thành 3.6%)."
+skills.passives.p_giant_slayer.name,Giant Slayer,Diệt Khổng lồ
+skills.passives.p_giant_slayer.description,Passive: Heavy Impact deals +50% to bosses (1/2 of the normal share instead of 1/3).,Bị động: Va đập Mạnh gây thêm +50% lên boss (1/2 phần thường thay vì 1/3).
+skills.passives.p_sunder.name,Sunder,Bổ đôi
+skills.passives.p_sunder.description,Passive: Armor Break stacks up to 3 times instead of only refreshing.,Bị động: Phá Giáp cộng dồn tối đa 3 lần thay vì chỉ làm mới.
+skills.passives.p_exposed.name,Exposed,Phơi bày
+skills.passives.p_exposed.description,Passive: an enemy that gets Armor Break takes +50% critical damage for 7 s; every new Armor Break (or refresh) starts the 7 s again.,Bị động: quái bị Phá Giáp nhận thêm +50% sát thương chí mạng trong 7 giây; mỗi lần Phá Giáp mới (hoặc làm mới) bắt đầu lại 7 giây.
+skills.passives.p_last_stand.name,Last Stand,Trụ vững
+skills.passives.p_last_stand.description,"Passive: when the wall would fall below 1 HP, it stays at 1 HP for 20 s. Recharges in 15 waves.","Bị động: khi tường sắp xuống dưới 1 HP, nó giữ ở 1 HP trong 20 giây. Hồi trong 15 đợt."
+skills.passives.p_bulwark.name,Bulwark,Thành lũy
+skills.passives.p_bulwark.description,"Passive: when the wall falls below 50% HP, its defense is tripled for 30 s. Recharges in 10 waves.","Bị động: khi tường xuống dưới 50% HP, phòng thủ của nó tăng gấp ba trong 30 giây. Hồi trong 10 đợt."
+skills.passives.p_spoils_of_war.name,Spoils of War,Chiến lợi phẩm
+skills.passives.p_spoils_of_war.description,"Passive: after a boss is defeated, the next building production is 10 times bigger.","Bị động: sau khi hạ một boss, lần sản xuất tiếp theo của công trình lớn gấp 10 lần."
+skills.passives.p_time_warp.name,Time Warp,Bẻ cong Thời gian
+skills.passives.p_time_warp.description,"Passive: after every wave, a random hero skill that is recharging needs 1 wave less.","Bị động: sau mỗi đợt, một kỹ năng anh hùng ngẫu nhiên đang hồi cần ít hơn 1 đợt."
+skills.passives.p_treasure_hunter.name,Treasure Hunter,Thợ săn Kho báu
+skills.passives.p_treasure_hunter.description,Passive: +1 gold for every normal enemy killed; +1 Energy Core and +8888 gold for every boss.,Bị động: +1 vàng cho mỗi quái thường bị hạ; +1 Lõi Năng lượng và +8888 vàng cho mỗi boss.
+skills.passives.p_hawks_gaze.name,Hawk's Gaze,Mắt Diều hâu
+skills.passives.p_hawks_gaze.description,Passive: every tower gets +35% critical chance.,Bị động: mọi tháp được +35% tỷ lệ chí mạng.
+guide.tutorials.inCastle.title,The Castle,Lâu đài
+guide.tutorials.inCastle.steps.0.title,Welcome!,Chào mừng!
+guide.tutorials.inCastle.steps.0.text,Between battles you grow your castle here: buildings make resources and the Research Lab makes the towers stronger. Then you go outside and hold the wall against the next wave.,Giữa các trận đánh bạn phát triển lâu đài ở đây: công trình tạo tài nguyên và Phòng nghiên cứu làm tháp mạnh hơn. Sau đó bạn ra ngoài và giữ tường trước đợt tiếp theo.
+guide.tutorials.inCastle.steps.1.title,Resources,Tài nguyên
+guide.tutorials.inCastle.steps.1.text,"Food, material and gold pay for buildings, towers and research. Energy Cores (blue) come from the Base and from bosses. The current wave and phase are on the right.","Lương thực, vật liệu và vàng dùng để trả cho công trình, tháp và nghiên cứu. Lõi Năng lượng (màu xanh) đến từ Căn cứ và từ boss. Đợt hiện tại và giai đoạn nằm ở bên phải."
+guide.tutorials.inCastle.steps.2.title,Build,Xây dựng
+guide.tutorials.inCastle.steps.2.text,"Build Farms (food), Workshops (material) and the Research Lab. Tap a building to upgrade or move it. The Base opens the heroes and the Market, the Lab opens the research tree.","Xây Nông trại (lương thực), Xưởng (vật liệu) và Phòng nghiên cứu. Chạm vào công trình để nâng cấp hoặc di chuyển. Căn cứ mở anh hùng và Chợ, Phòng nghiên cứu mở cây nghiên cứu."
+guide.tutorials.inCastle.steps.3.title,The Base,Căn cứ
+guide.tutorials.inCastle.steps.3.text,"Centers the view on your Base. The Base level sets the highest level of the other buildings and towers, and how many of them you can build.","Đưa khung nhìn về Căn cứ. Cấp Căn cứ quyết định cấp cao nhất của công trình và tháp khác, và số lượng bạn được xây."
+guide.tutorials.inCastle.steps.4.title,Guide,Chỉ dẫn
+guide.tutorials.inCastle.steps.4.text,What to do next. A red dot on it means something useful can be done right now (and the Enemy armor you need for the next wave is there too).,Việc cần làm tiếp theo. Chấm đỏ nghĩa là có việc hữu ích có thể làm ngay (và giáp địch bạn cần cho đợt tới cũng ở đây).
+guide.tutorials.inCastle.steps.5.title,Go Outside,Ra ngoài thành
+guide.tutorials.inCastle.steps.5.text,The battlefield: build towers left of the wall and start the next wave.,Chiến trường: xây tháp bên trái tường và bắt đầu đợt tiếp theo.
+guide.tutorials.inCastle.steps.6.title,Menu,Menu
+guide.tutorials.inCastle.steps.6.text,"Save, load, settings and these tutorials.","Lưu, tải, cài đặt và các hướng dẫn này."
+guide.tutorials.outCastle.title,The Battlefield,Chiến trường
+guide.tutorials.outCastle.steps.0.title,Defense area,Khu vực phòng thủ
+guide.tutorials.outCastle.steps.0.text,"Towers are built in this area, left of the wall. Tap a tower to upgrade or move it, change its target mode or read its effects.","Tháp được xây trong khu vực này, bên trái tường. Chạm vào tháp để nâng cấp hoặc di chuyển, đổi chế độ mục tiêu hoặc xem hiệu ứng."
+guide.tutorials.outCastle.steps.1.title,Build Tower,Xây tháp
+guide.tutorials.outCastle.steps.1.text,"Crossbow: fast, one target. Crystal: magic. Catapult: area damage, cannot hit flying enemies. Halo Spire (research): buffs the towers around it, raises a shield against projectiles and mends the wall.","Nỏ: nhanh, một mục tiêu. Pha lê: phép. Máy bắn đá: sát thương vùng, không bắn trúng quái bay. Tháp Halo (nghiên cứu): tăng sức cho tháp xung quanh, dựng khiên chặn đạn và hồi phục tường."
+guide.tutorials.outCastle.steps.2.title,The wall,Tường thành
+guide.tutorials.outCastle.steps.2.text,Enemies that reach the wall damage it; at 0 HP the game is over. Repair it here between waves (Halo Spires with Mending Halo also heal it).,Quái chạm tới tường sẽ gây sát thương; còn 0 HP là thua. Sửa tường ở đây giữa các đợt (Tháp Halo có Hào quang Hồi phục cũng hồi tường).
+guide.tutorials.outCastle.steps.3.title,Enemy armor,Giáp địch
+guide.tutorials.outCastle.steps.3.text,"Enemy defense grows with the waves: keep Armor / Spell Piercing up to the needed value. Later waves also resist effects and take less damage from towers, but never from hero skills.","Phòng thủ của địch tăng theo đợt: giữ Xuyên giáp / Xuyên phép đủ mức cần. Các đợt sau địch còn kháng hiệu ứng và nhận ít sát thương từ tháp hơn, nhưng không bao giờ giảm sát thương từ kỹ năng anh hùng."
+guide.tutorials.outCastle.steps.4.title,Next wave,Đợt tiếp theo
+guide.tutorials.outCastle.steps.4.text,How many enemies are coming. Every 10th wave brings a boss.,Số quái sắp đến. Cứ mỗi đợt thứ 10 có một boss.
+guide.tutorials.outCastle.steps.5.title,Start Wave,Bắt đầu đợt
+guide.tutorials.outCastle.steps.5.text,Starts the battle. Towers fire on their own; you can cast hero skills during the wave.,Bắt đầu trận đánh. Tháp tự bắn; bạn có thể dùng kỹ năng anh hùng trong đợt.
+guide.tutorials.outCastle.steps.6.title,Back to the castle,Về lâu đài
+guide.tutorials.outCastle.steps.6.text,Spend what you earned between waves.,Tiêu những gì kiếm được giữa các đợt.
+guide.tutorials.combat.title,Battle,Trận đánh
+guide.tutorials.combat.steps.0.title,Hero skills,Kỹ năng anh hùng
+guide.tutorials.combat.steps.0.text,"Tap a hero card, then the spot (some skills hit the whole field). A skill can be used once every few waves. Skills deal true damage: they ignore every defense and damage reduction. Keep some for the boss waves!","Chạm vào thẻ anh hùng, rồi chạm điểm muốn dùng (một số kỹ năng đánh cả chiến trường). Mỗi kỹ năng dùng được một lần sau vài đợt. Kỹ năng gây sát thương chuẩn: bỏ qua mọi phòng thủ và giảm sát thương. Hãy để dành cho đợt boss!"
+guide.tutorials.combat.steps.1.title,Game speed,Tốc độ game
+guide.tutorials.combat.steps.1.text,Speed the battle up (x1 to x10).,Tăng tốc trận đánh (x1 đến x10).
+guide.tutorials.combat.steps.2.title,Pause,Tạm dừng
+guide.tutorials.combat.steps.2.text,Pauses the battle.,Tạm dừng trận đánh.
+guide.tutorials.heroes.title,Heroes,Anh hùng
+guide.tutorials.heroes.steps.0.title,Recruit,Chiêu mộ
+guide.tutorials.heroes.steps.0.text,Recruit a random hero (3 to 5 stars). Every hero you own makes the next one a bit more expensive.,Chiêu mộ một anh hùng ngẫu nhiên (3 đến 5 sao). Mỗi anh hùng bạn có làm anh hùng tiếp theo đắt hơn một chút.
+guide.tutorials.heroes.steps.1.title,Your heroes,Anh hùng của bạn
+guide.tutorials.heroes.steps.1.text,"Their buffs help every tower and your economy. Tap a card to see a hero, teach it a skill or promote it.","Buff của họ giúp mọi tháp và nền kinh tế. Chạm vào thẻ để xem anh hùng, dạy kỹ năng hoặc thăng sao."
+guide.tutorials.heroes.steps.2.title,Not recruited yet,Chưa chiêu mộ
+guide.tutorials.heroes.steps.2.text,The heroes you can still get.,Các anh hùng bạn còn có thể nhận được.
+guide.tutorials.heroInfo.title,Hero Info,Thông tin anh hùng
+guide.tutorials.heroInfo.steps.0.title,The card,Thẻ bài
+guide.tutorials.heroInfo.steps.0.text,Stars: one random buff per star. Promoted heroes show their new stars on top of the card.,Sao: mỗi sao một buff ngẫu nhiên. Anh hùng được thăng sao hiện sao mới phía trên thẻ.
+guide.tutorials.heroInfo.steps.1.title,Buffs and skills,Buff và kỹ năng
+guide.tutorials.heroInfo.steps.1.text,The hero's buffs and the skills it learned. Passive skills work all the time and some combine very well with each other: choose them with care.,Buff của anh hùng và các kỹ năng đã học. Kỹ năng bị động luôn hoạt động và một số kết hợp với nhau rất tốt: hãy chọn cẩn thận.
+guide.tutorials.heroInfo.steps.2.title,Learn a skill,Học kỹ năng
+guide.tutorials.heroInfo.steps.2.text,"Uses a skill book (bought at the Market) and 1 Energy Core. 5-star heroes learn 1 active + 1 passive skill, the others 1 skill of any kind.","Tốn một sách kỹ năng (mua ở Chợ) và 1 Lõi Năng lượng. Anh hùng 5 sao học 1 kỹ năng chủ động + 1 bị động, các anh hùng khác học 1 kỹ năng bất kỳ."
+guide.tutorials.heroInfo.steps.3.title,Promote,Thăng sao
+guide.tutorials.heroInfo.steps.3.text,Straight to 5 stars (research Ascension first): more buffs and a second skill slot.,Lên thẳng 5 sao (cần nghiên cứu Thăng hoa trước): thêm buff và một ô kỹ năng thứ hai.
+guide.tutorials.trade.title,Market,Chợ
+guide.tutorials.trade.steps.0.title,Trade,Giao dịch
+guide.tutorials.trade.steps.0.text,"Pick what you give and what you get, then the amount. Use it when one resource blocks you while the others pile up.","Chọn thứ bạn đưa và thứ bạn nhận, rồi chọn số lượng. Dùng khi một tài nguyên làm bạn bị kẹt trong khi các loại khác dư thừa."
+guide.tutorials.trade.steps.1.title,Rate,Tỷ giá
+guide.tutorials.trade.steps.1.text,How much you get for what you give.,Số bạn nhận được cho thứ bạn đưa.
+guide.tutorials.trade.steps.2.title,Trade,Giao dịch
+guide.tutorials.trade.steps.2.text,Confirms the trade.,Xác nhận giao dịch.
+guide.tutorials.trade.steps.3.title,Skill Books,Sách kỹ năng
+guide.tutorials.trade.steps.3.text,Hero skill books are sold here.,Sách kỹ năng anh hùng được bán ở đây.
+guide.tutorials.books.title,Skill Books,Sách kỹ năng
+guide.tutorials.books.steps.0.title,Book shop,Tiệm sách
+guide.tutorials.books.steps.0.text,A new choice of books every wave; prices grow with the waves. Effect passives are sold once their tower effect is unlocked.,Mỗi đợt có lựa chọn sách mới; giá tăng theo đợt. Sách kỹ năng bị động của hiệu ứng được bán khi hiệu ứng của tháp đó đã mở khóa.
+guide.tutorials.books.steps.1.title,Your books,Sách của bạn
+guide.tutorials.books.steps.1.text,Teach them to your heroes from the hero window (Base > Heroes > tap a card).,Dạy cho anh hùng từ cửa sổ anh hùng (Căn cứ > Anh hùng > chạm vào thẻ).
+guide.tutorials.research.title,Research,Nghiên cứu
+guide.tutorials.research.steps.0.title,The research tree,Cây nghiên cứu
+guide.tutorials.research.steps.0.text,Tap a node to see what it does and research it. A node needs its parent at max level; tiers 2 and 3 open with the Research Lab level.,Chạm vào một nút để xem tác dụng và nghiên cứu. Mỗi nút cần nút cha ở cấp tối đa; bậc 2 và 3 mở theo cấp Phòng nghiên cứu.
+guide.tutorials.research.steps.1.title,Branches,Các nhánh
+guide.tutorials.research.steps.1.text,"Jump to a branch: offense, economy, fortification, tower effects, heroes, curses.","Nhảy tới một nhánh: tấn công, kinh tế, phòng thủ, hiệu ứng tháp, anh hùng, lời nguyền."
+guide.tutorials.research.steps.2.title,Research Lab,Phòng nghiên cứu
+guide.tutorials.research.steps.2.text,What your Lab level allows. Upgrade the Lab in the castle to open more.,Những gì cấp Phòng của bạn cho phép. Nâng cấp Phòng trong lâu đài để mở thêm.
+guide.tutorials.research.steps.3.title,Zoom,Thu phóng
+guide.tutorials.research.steps.3.text,Zoom in and out (you can also drag the tree).,Phóng to và thu nhỏ (bạn cũng có thể kéo cây).
+guide.stages.0.title,Every wave,Mỗi đợt
+guide.stages.1.title,Build the castle,Xây dựng lâu đài
+guide.stages.2.title,Finish the research tree,Hoàn thành cây nghiên cứu
+guide.stages.3.title,Masteries and 5-star heroes,Tinh thông và anh hùng 5 sao
+guide.stages.4.title,Endless research,Nghiên cứu vô hạn
+guide.stages.5.title,Hold as long as you can,Trụ lâu nhất có thể

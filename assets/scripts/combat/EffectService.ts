@@ -1,3 +1,4 @@
+import { L } from '../core/Loc';
 import { ShotInfo } from '../core/GameTypes';
 import { ConfigMgr } from '../core/ConfigMgr';
 import { G } from '../core/Globals';
@@ -140,10 +141,10 @@ export class EffectService {
                 this.cm.ctxEffect = { key: ef.id, name: ef.name };
                 this.cm.applyDamage(next, share && share.amount > flat.amount ? share : flat);
                 // Mastery "hpPct": every jump / pierced enemy also loses that share of its max HP (x Overload, 1/3 on bosses).
-                if (ef.hpPct > 0 && next.alive) this.cm.hitAsEffect(next, Math.max(1, Math.floor(next.maxHp * ef.hpPct * k / 100 * this.cm.percentHpMul(next))), ef.id + '_hp', ef.name + ' (max HP)', shot.towerId, false);
+                if (ef.hpPct > 0 && next.alive) this.cm.hitAsEffect(next, Math.max(1, Math.floor(next.maxHp * ef.hpPct * k / 100 * this.cm.percentHpMul(next))), ef.id + '_hp', L('STR_ST_MAXHP', { name: ef.name }), shot.towerId, false);
                 if (storm > 0 && next.alive) {
                     const stacks = next.stacksOf('arcane_mark');
-                    if (stacks > 0) this.cm.hitAsEffect(next, Math.max(1, Math.floor(next.maxHp * storm * stacks / 100 * this.cm.percentHpMul(next))), 'arcane_storm', 'Arcane Storm (max HP per Arcane stack)', shot.towerId, false);
+                    if (stacks > 0) this.cm.hitAsEffect(next, Math.max(1, Math.floor(next.maxHp * storm * stacks / 100 * this.cm.percentHpMul(next))), 'arcane_storm', L('STR_ST_STORM'), shot.towerId, false);
                 }
                 this.cm.ctxEffect = null;
                 if (!next.alive) continue;
@@ -151,7 +152,7 @@ export class EffectService {
                 if (arc && n < arcTargets && Math.random() * 100 < chance(arc)) {
                     const def = arc.status || ConfigMgr.statusDef(arc.statusId);
                     const landed = this.cm.applyStatusFromTower(next, def, shot.towerUid, hitDamage);
-                    if (st && landed === 'landed') st.trigger(arc.id, arc.name + ' (chain)', shot.towerId);
+                    if (st && landed === 'landed') st.trigger(arc.id, L('STR_ST_CHAIN', { name: arc.name }), shot.towerId);
                 }
                 // Piercing Bolt: every pierced enemy rolls the Crossbow's status effects with its own chance (their own
                 // count: the shot's status limits are for the explosion targets), except the ones it already has.
@@ -215,7 +216,7 @@ export class EffectService {
             if (landed === 'resisted') continue;
             if (def.type === 'stun') {
                 // Shockwave: flat damage on every enemy it reaches (stunned or immune).
-                if (ef.flat > 0 && e.alive) this.cm.hitAsEffect(e, this.cm.flatHit(e, ef.flat, shot.damageTypes).amount, ef.id + '_flat', ef.name + ' (damage)', shot.towerId, false);
+                if (ef.flat > 0 && e.alive) this.cm.hitAsEffect(e, this.cm.flatHit(e, ef.flat, shot.damageTypes).amount, ef.id + '_flat', L('STR_ST_DAMAGE', { name: ef.name }), shot.towerId, false);
                 // Aftershock: 7 s of extra damage from the stun, started again by every new stun.
                 if (landed === 'landed' && this.cm.hasPassive('p_aftershock')) e.aftershock = passiveParams('p_aftershock').time || 7;
             }
@@ -228,7 +229,7 @@ export class EffectService {
                 // Deep Freeze: a slowed enemy hit by Frost again `hits` times is frozen.
                 const p = passiveParams('p_deep_freeze');
                 if (!wasSlowed) e.frostHits = 0;
-                else if (++e.frostHits >= (p.hits || 2)) { e.frostHits = 0; this.cm.stunFor(e, p.stun || 1, shot.towerUid, 'FROZEN'); }
+                else if (++e.frostHits >= (p.hits || 2)) { e.frostHits = 0; this.cm.stunFor(e, p.stun || 1, shot.towerUid, L('STR_FL_FROZEN')); }
             }
         }
         return procs;
@@ -265,7 +266,7 @@ export class EffectService {
             // Stun immunity: a stunning hit that lands during the immunity deals a share of the max HP instead (effects.json "immuneHit").
             if (def.immuneHit && def.immuneHit.maxHpPct > 0 && !e.resists(def)) { // the hit must still beat the resistance
                 const amount = Math.max(1, Math.floor(this.cm.capPercentHp(e.maxHp * def.immuneHit.maxHpPct / 100 * this.cm.percentHpMul(e), hitDamage, srcId)));
-                this.cm.hitAsEffect(e, amount, 'immune_' + def.id, def.name + ' (immune: ' + def.immuneHit.maxHpPct + '% max HP)', srcId);
+                this.cm.hitAsEffect(e, amount, 'immune_' + def.id, L('STR_ST_IMMUNE', { name: def.name, n: def.immuneHit.maxHpPct }), srcId);
             }
             return 'immune';
         }
@@ -276,7 +277,7 @@ export class EffectService {
         if (def.type === 'stun') durationMul += this.cm.buff('stunDuration') / 100;
         if (!e.applyStatus(def, sourceUid, durationMul, valueMul)) {
             // Marks and Bleed land many times per second: no "RESIST" text for them (it would cover the field).
-            if (def.type !== 'mark' && def.type !== 'bleed') this.cm.enemyFloat(e, 'RESIST', '#aaaaaa', 12);
+            if (def.type !== 'mark' && def.type !== 'bleed') this.cm.enemyFloat(e, L('STR_FL_RESIST'), '#aaaaaa', 12);
             return 'resisted';
         }
         // Burst at full stacks (Bleed x5, Deep Cuts: one stack earlier): the stacks are removed and the enemy loses a share of its max HP.
@@ -284,7 +285,7 @@ export class EffectService {
         if (burst && e.stacksOf(def.id) >= Math.max(1, burst.stacks || def.maxStacks || 1)) {
             e.clearStatus(def.id);
             const amount = Math.max(1, Math.floor(this.cm.capPercentHp(e.maxHp * (burst.maxHpPct || 0) / 100 * this.cm.percentHpMul(e), hitDamage, srcId)));
-            this.cm.hitAsEffect(e, amount, 'burst_' + def.id, def.name + ' burst (x' + (burst.stacks || def.maxStacks || 1) + ')', srcId);
+            this.cm.hitAsEffect(e, amount, 'burst_' + def.id, L('STR_ST_BURST', { name: def.name, n: burst.stacks || def.maxStacks || 1 }), srcId);
         }
         return 'landed';
     }
@@ -298,10 +299,10 @@ export class EffectService {
         const out: Array<{ key: string; name: string; amount: number }> = [];
         const hit = shot.damage * (1 + this.cm.buff('damage', shot.towerId) / 100);
         const full = e.markFull(shot.towerId) ? e.fullMark(shot.towerId) : null;
-        if (full && full.currentHpPct) out.push({ key: 'hunter_full', name: "Hunter's Mark at full stacks (current HP)", amount: this.cm.capPercentHp(e.hp * full.currentHpPct / 100 * this.cm.percentHpMul(e), hit, shot.towerId) });
+        if (full && full.currentHpPct) out.push({ key: 'hunter_full', name: L('STR_ST_MARK_FULL'), amount: this.cm.capPercentHp(e.hp * full.currentHpPct / 100 * this.cm.percentHpMul(e), hit, shot.towerId) });
         if (shot.towerId === 'crossbow' && this.cm.hasPassive('p_open_season')) {
             const stacks = e.stacksOf('hunter_mark');
-            if (stacks > 0) out.push({ key: 'focus_takedown', name: 'Focus Takedown (max HP per mark stack)', amount: e.maxHp * (passiveParams('p_open_season').maxHpPct || 1) * stacks / 100 * this.cm.percentHpMul(e) });
+            if (stacks > 0) out.push({ key: 'focus_takedown', name: L('STR_ST_FOCUS'), amount: e.maxHp * (passiveParams('p_open_season').maxHpPct || 1) * stacks / 100 * this.cm.percentHpMul(e) });
         }
         return out;
     }

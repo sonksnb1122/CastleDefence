@@ -2,6 +2,7 @@ import { Node, Label, UITransform, Sprite, SpriteFrame, isValid } from 'cc';
 import { SpriteAnim } from '../combat/SpriteAnim';
 import { Assets } from '../core/Assets';
 import { ConfigMgr } from '../core/ConfigMgr';
+import { L } from '../core/Loc';
 import { Cost } from '../core/GameTypes';
 import { ResourceMgr } from '../core/ResourceMgr';
 import { HeroSkillService } from '../core/services/HeroSkillService';
@@ -46,7 +47,7 @@ export function skillArt(holder: Node, skillId: string, w: number, h: number): N
             return sp.node;
         }
     }
-    return text(holder, HeroSkillService.isPassive(skillId) ? 'PASSIVE' : 'SKILL', 13, 0, 0, { bold: true, color: COLORS.accent }).node;
+    return text(holder, HeroSkillService.isPassive(skillId) ? L('STR_CARD_PASSIVE') : L('STR_CARD_SKILL'), 13, 0, 0, { bold: true, color: COLORS.accent }).node;
 }
 
 /** "Active skill - recharges in 5 waves" / "Passive skill". */
@@ -54,22 +55,23 @@ export function skillTypeLine(skillId: string): string {
     if (HeroSkillService.isPassive(skillId)) {
         // Passives that trigger (Last Stand, Bulwark): recharge time, and the waves left while recharging.
         const cd = HeroSkillService.passiveCooldown(skillId);
-        if (cd <= 0) return 'Passive skill';
+        if (cd <= 0) return L('STR_PASSIVE_SKILL');
         const rm = ResourceMgr.inst;
         const left = rm.skills.passiveReadyWave(skillId) - rm.data.currentWave;
-        return left > 0 ? `Passive skill - recharging: ${left} wave${left > 1 ? 's' : ''} left` : `Passive skill - ready (recharges in ${cd} waves)`;
+        return left > 0 ? L('STR_PASSIVE_RECHARGING', { n: left }) : L('STR_PASSIVE_READY', { n: cd });
     }
-    return `Active skill - once every ${ResourceMgr.inst.skills.cooldownWaves} waves`;
+    return L('STR_ACTIVE_EVERY', { n: ResourceMgr.inst.skills.cooldownWaves });
 }
 
 export function skillName(skillId: string): string { const d = ConfigMgr.anySkillDef(skillId); return d ? d.name : skillId; }
 /** Note of the damage skills: their damage ignores enemy defense and the late-wave damage reduction. */
-export const TRUE_DAMAGE_NOTE = 'True damage: ignores every defense and damage reduction.';
+/** Tower name in the current language (tower.json name), or the id. */
+export function towerName(id: string): string { const d = ConfigMgr.towerDef(id); return d ? d.name : id; }
 export function skillDescription(skillId: string): string {
     const d = ConfigMgr.anySkillDef(skillId);
     if (!d) return '';
     const dmg = !!(d.effect && d.effect.damagePct);
-    return (d.description || '') + (dmg ? ' ' + TRUE_DAMAGE_NOTE : '');
+    return (d.description || '') + (dmg ? ' ' + L('STR_TRUE_DAMAGE_NOTE') : '');
 }
 
 export interface BookCardOpts {

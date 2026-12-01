@@ -1,4 +1,5 @@
 import { Assets } from './Assets';
+import { Loc } from './Loc';
 import { RESOURCE_KEYS } from './GameTypes';
 
 /**
@@ -43,6 +44,40 @@ export class ConfigMgr {
                 }
             });
         }
+    }
+
+    /** Config fields shown to the player: their text comes from Text.csv (id = place in the file, see localize). */
+    static readonly TEXT_KEYS = ['name', 'description', 'title', 'text', 'unit'];
+    /** English text of the config fields, as written in the JSON files (fallback when Text.csv has no row). */
+    private static english = new WeakMap<object, { [key: string]: string }>();
+
+    /**
+     * Puts the current language (Loc) into the text fields of every config file. The id of a field is its path:
+     * file, then keys, a list item by its "id" (or "key", or its index), then the field, joined with dots, e.g.
+     * `research.techs.r_smart.name`, `herobuff.buffs.damage.name`, `guide.tutorials.castle.steps.0.text`.
+     * tools/i18n/sync_text.py builds the same ids. Keys starting with "_" are skipped; "unit" only with letters.
+     */
+    static localize() {
+        const walk = (o: any, path: string) => {
+            if (Array.isArray(o)) {
+                o.forEach((v, i) => walk(v, path + '.' + (v && typeof v === 'object' && !Array.isArray(v) ? (v.id !== undefined ? v.id : v.key !== undefined ? v.key : i) : i)));
+                return;
+            }
+            if (!o || typeof o !== 'object') return;
+            let en = ConfigMgr.english.get(o);
+            for (const k of Object.keys(o)) {
+                if (k.startsWith('_')) continue;
+                const v = o[k];
+                if (ConfigMgr.TEXT_KEYS.indexOf(k) >= 0 && typeof v === 'string') {
+                    if (!en) { en = {}; ConfigMgr.english.set(o, en); }
+                    if (en[k] === undefined) en[k] = v;
+                    if (k === 'unit' && !/[A-Za-z]/.test(en[k])) continue;
+                    const t = Loc.raw(path + '.' + k);
+                    o[k] = t !== null ? t : en[k];
+                } else if (v && typeof v === 'object') walk(v, path + '.' + k);
+            }
+        };
+        for (const name of ConfigMgr.FILES) walk((ConfigMgr as any)[name], name);
     }
 
     /** Sum of all "version" fields; stored in saves to detect config changes. */

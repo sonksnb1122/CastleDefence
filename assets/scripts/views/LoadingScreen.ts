@@ -1,4 +1,5 @@
 import { Node, Label } from 'cc';
+import { L, Loc } from '../core/Loc';
 import { LoadingView } from './screens/LoadingView';
 import { FillBar, PrefabUi } from './common/PrefabUi';
 import { COLORS, hex } from './common/UIKit';
@@ -19,7 +20,7 @@ export class LoadingScreen {
         this.label = v.step!;
         this.error = v.error!;
         this.error.string = '';
-        this.set(0, 'Loading...');
+        this.set(0, (Loc.has('STR_LOADING') ? L('STR_LOADING') : 'Loading...'));
     }
 
     /** progress is 0..1 */

@@ -1,4 +1,5 @@
 import { Node } from 'cc';
+import { L } from '../core/Loc';
 import { Cost } from '../core/GameTypes';
 import { G } from '../core/Globals';
 import { WaveStats } from '../combat/WaveStats';
@@ -30,7 +31,7 @@ interface Column { title: string; x: number; align: 'left' | 'right'; }
  */
 export function waveStatsWindow(parent: Node, title: string, rewards: Array<{ label: string; cost: Cost } | string>, st: WaveStats) {
     const W = Math.min(820, G.main.W - 60), H = G.main.H - 50;
-    const d = openPopup(parent, { title, width: W, height: H, buttons: [{ text: 'Close' }] });
+    const d = openPopup(parent, { title, width: W, height: H, buttons: [{ text: L('STR_CLOSE') }] });
     const list = new ScrollList(d.content, 0, 4, W - 40, H - 128, false);
     const host = list.content;
     const left = -(W - 40) / 2 + 14, right = (W - 40) / 2 - 14;
@@ -43,7 +44,7 @@ export function waveStatsWindow(parent: Node, title: string, rewards: Array<{ la
         y -= ROW;
     }
     y -= 4;
-    text(host, `Time ${Math.round(st.time)} s    Kills ${st.kills}    Damage dealt ${fmtNumber(st.totalDamage)}`, FONT, left, y - ROW / 2, { ax: 0, color: COLORS.textDim });
+    text(host, L('STR_STATS_HEAD', { t: Math.round(st.time), k: st.kills, d: fmtNumber(st.totalDamage) }), FONT, left, y - ROW / 2, { ax: 0, color: COLORS.textDim });
     y -= ROW + 8;
 
     const table = (heading: string, cols: Column[], rows: string[][], colors?: string[]) => {
@@ -59,7 +60,7 @@ export function waveStatsWindow(parent: Node, title: string, rewards: Array<{ la
         };
         row(cols.map(c => c.title), COLORS.textDim, true, false);
         rows.forEach((r, i) => row(r, (colors && colors[i]) || COLORS.text, false, i % 2 === 0));
-        if (rows.length === 0) { text(host, 'None', FONT, left, y - ROW / 2, { ax: 0, color: COLORS.textDim }); y -= ROW; }
+        if (rows.length === 0) { text(host, L('STR_NONE'), FONT, left, y - ROW / 2, { ax: 0, color: COLORS.textDim }); y -= ROW; }
         y -= 10;
     };
 
@@ -67,13 +68,13 @@ export function waveStatsWindow(parent: Node, title: string, rewards: Array<{ la
     const span = right - left;
     const towers = st.towerList(ORDER);
     const total = st.totalDamage;
-    table('Towers', [
-        { title: 'Tower', x: left, align: 'left' },
-        { title: 'Count', x: left + span * 0.30, align: 'right' },
-        { title: 'Damage', x: left + span * 0.47, align: 'right' },
-        { title: 'Share', x: left + span * 0.61, align: 'right' },
-        { title: 'Shots', x: left + span * 0.76, align: 'right' },
-        { title: 'Hit rate', x: right, align: 'right' },
+    table(L('STR_TOWERS'), [
+        { title: L('STR_COL_TOWER'), x: left, align: 'left' },
+        { title: L('STR_COL_COUNT'), x: left + span * 0.30, align: 'right' },
+        { title: L('STR_COL_DAMAGE'), x: left + span * 0.47, align: 'right' },
+        { title: L('STR_COL_SHARE'), x: left + span * 0.61, align: 'right' },
+        { title: L('STR_COL_SHOTS'), x: left + span * 0.76, align: 'right' },
+        { title: L('STR_COL_HIT_RATE'), x: right, align: 'right' },
     ], towers.map(t => [
         t.name, t.towers > 0 ? String(t.towers) : '-', fmtNumber(t.damage), pct(t.damage, total),
         t.shots > 0 ? fmtNumber(t.shots) : '-', t.shots > 0 ? pct(t.hits, t.shots) : '-',
@@ -82,13 +83,13 @@ export function waveStatsWindow(parent: Node, title: string, rewards: Array<{ la
     // Effects.
     const effects = st.effectList(ORDER);
     const nameOf = (id: string) => (st.towers[id] && st.towers[id].name) || id;
-    table('Effects', [
-        { title: 'Effect', x: left, align: 'left' },
-        { title: 'Tower', x: left + span * 0.47, align: 'right' },
-        { title: 'Triggered', x: left + span * 0.62, align: 'right' },
-        { title: 'Resisted', x: left + span * 0.75, align: 'right' },
-        { title: 'Damage', x: left + span * 0.89, align: 'right' },
-        { title: 'Share', x: right, align: 'right' },
+    table(L('STR_EFFECTS'), [
+        { title: L('STR_COL_EFFECT'), x: left, align: 'left' },
+        { title: L('STR_COL_TOWER'), x: left + span * 0.47, align: 'right' },
+        { title: L('STR_COL_TRIGGERED'), x: left + span * 0.62, align: 'right' },
+        { title: L('STR_COL_RESISTED'), x: left + span * 0.75, align: 'right' },
+        { title: L('STR_COL_DAMAGE'), x: left + span * 0.89, align: 'right' },
+        { title: L('STR_COL_SHARE'), x: right, align: 'right' },
     ], effects.map(e => [
         e.name, nameOf(e.towerId),
         e.triggers > 0 ? fmtNumber(e.triggers) : '-',
@@ -96,7 +97,7 @@ export function waveStatsWindow(parent: Node, title: string, rewards: Array<{ la
         e.dealsDamage ? fmtNumber(e.damage) : '-',
         !e.dealsDamage ? '-' : e.partOfHit ? '(' + pct(e.damage, total) + ')' : pct(e.damage, total),
     ]));
-    text(host, 'Damage = HP removed (overkill not counted). The shares add up to 100%; (in brackets): mark bonus, part of the normal hits.', 13, left, y - ROW / 2, { ax: 0, color: COLORS.textDim });
+    text(host, L('STR_STATS_NOTE'), 13, left, y - ROW / 2, { ax: 0, color: COLORS.textDim });
     y -= ROW;
 
     list.setContentHeight(-y + 6);

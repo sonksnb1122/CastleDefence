@@ -26,6 +26,7 @@ import { Assets } from '../core/Assets';
 import { Placement } from '../core/state/Placement';
 import { templateButton } from './common/ButtonTemplate';
 import { sharpEyeWindow } from './SharpEye';
+import { L } from '../core/Loc';
 
 
 
@@ -115,8 +116,8 @@ export class OutCastleScreen implements CombatEvents {
         // ---- scrolling world (origin = bottom-left corner of the battlefield)
         this.world = mk('World', v.worldHolder, -W / 2, -H / 2, bf.worldWidth, H, 0, 0);
         this.ground = new BattlefieldGround(this.world, H);
-        text(this.world, 'DEFENSE AREA', 14, bf.constructionArea.x + bf.constructionArea.width / 2, bf.constructionArea.y - 12, { color: '#1f3d14', bold: true });
-        text(this.world, 'ENEMIES COME FROM HERE  >>>', 13, bf.worldWidth - 150, bf.enemyLaneY[1] + 60, { color: '#1f3d14', bold: true });
+        text(this.world, L('STR_DEFENSE_AREA'), 14, bf.constructionArea.x + bf.constructionArea.width / 2, bf.constructionArea.y - 12, { color: '#1f3d14', bold: true });
+        text(this.world, L('STR_ENEMIES_COME'), 13, bf.worldWidth - 150, bf.enemyLaneY[1] + 60, { color: '#1f3d14', bold: true });
 
         // Ballista slots (behind the defense area): drawn under the towers, only once the Ballista is researched.
         this.slotLayer = mk('BallistaSlots', this.world);
@@ -163,13 +164,13 @@ export class OutCastleScreen implements CombatEvents {
         // One "Build Tower" button (items/ButtonTemplate, text over the tower count) opens the tower list, like the
         // Build button inside the castle.
         this.buildBar = v.buildBar!;
-        const bb = costButton(this.buildBar, 'Build Tower', { onClick: () => this.openTowerBuildMenu() });
+        const bb = costButton(this.buildBar, L('STR_BUILD_TOWER'), { onClick: () => this.openTowerBuildMenu() });
         bb.btn.node.setPosition(0, 0, 0);
         this.buildBtn = bb.btn;
         this.buildCount = bb.cost;
 
         // Sharp Eye: the enemies of the next wave with every number explained (under the Enter Castle button).
-        const eye = templateButton(this.root, 'Sharp Eye', { width: 156, height: 36, fontSize: 15, color: COLORS.button, onClick: () => sharpEyeWindow(this.root) });
+        const eye = templateButton(this.root, L('STR_SHARP_EYE'), { width: 156, height: 36, fontSize: 15, color: COLORS.button, onClick: () => sharpEyeWindow(this.root) });
         const ent = v.enterButton!;
         eye.node.setPosition(ent.position.x, ent.position.y - PrefabUi.size(ent).height / 2 - 24, 0);
         this.eyeBtn = eye;
@@ -178,7 +179,7 @@ export class OutCastleScreen implements CombatEvents {
         // place of Start Wave). On: a tap on the battlefield sets the area every tower shoots first (tap elsewhere to
         // move it); until the first tap the towers keep their modes. Tap the button again to stop.
         const sb = v.startButton!;
-        this.focusBtn = templateButton(this.root, 'Focus Fire', { width: 156, height: 40, fontSize: 16, color: COLORS.buttonAlt, onClick: () => this.toggleFocus() });
+        this.focusBtn = templateButton(this.root, L('STR_FOCUS_FIRE'), { width: 156, height: 40, fontSize: 16, color: COLORS.buttonAlt, onClick: () => this.toggleFocus() });
         this.focusBtn.node.setPosition(sb.position.x, sb.position.y, 0);
         this.focusBtn.setVisible(false);
 
@@ -231,13 +232,13 @@ export class OutCastleScreen implements CombatEvents {
         this.focusBtn.setVisible(can);
         if (!can) { this.focusMode = false; this.combat.focus = null; }
         this.focusMark.active = !!this.combat.focus;
-        this.focusBtn.setText(this.focusMode ? (this.combat.focus ? 'Focus: ON' : 'Tap the field') : 'Focus Fire');
+        this.focusBtn.setText(this.focusMode ? (this.combat.focus ? L('STR_FOCUS_ON') : L('STR_FOCUS_TAP')) : L('STR_FOCUS_FIRE'));
         this.focusBtn.setColor(this.focusMode ? COLORS.buttonOk : COLORS.buttonAlt);
     }
 
     private toggleFocus() {
         this.focusMode = !this.focusMode;
-        if (this.focusMode) toast(this.root, 'Tap the battlefield: every tower shoots there first', true);
+        if (this.focusMode) toast(this.root, L('STR_FOCUS_HINT'), true);
         else this.combat.focus = null;   // back to each tower's own mode
         this.refreshFocus();
     }
@@ -290,7 +291,7 @@ export class OutCastleScreen implements CombatEvents {
             for (let x = -w / 2; x < w / 2; x += dash * 2) { g.moveTo(x, 0); g.lineTo(Math.min(w / 2, x + dash), 0); g.moveTo(x, h); g.lineTo(Math.min(w / 2, x + dash), h); }
             for (let y = 0; y < h; y += dash * 2) { g.moveTo(-w / 2, y); g.lineTo(-w / 2, Math.min(h, y + dash)); g.moveTo(w / 2, y); g.lineTo(w / 2, Math.min(h, y + dash)); }
             g.stroke();
-            text(n, 'BALLISTA\n+', 12, 0, h / 2, { color: '#f4fbe8', bold: true });
+            text(n, L('STR_BALLISTA_SLOT'), 12, 0, h / 2, { color: '#f4fbe8', bold: true });
         });
     }
 
@@ -306,16 +307,16 @@ export class OutCastleScreen implements CombatEvents {
     /** Build a Ballista on a slot (confirm with its cost). */
     private buildBallista(i: number) {
         const rm = this.rm, def = ConfigMgr.towerDef('ballista');
-        if (!rm.isPreparation) { toast(this.root, 'Cannot build during combat'); return; }
+        if (!rm.isPreparation) { toast(this.root, L('STR_NO_BUILD_IN_COMBAT')); return; }
         const lock = rm.towerBuildLock('ballista');
         if (lock) { toast(this.root, lock); return; }
         const slot = Placement.ballistaSlots()[i];
         const lv = def.levels[0];
-        confirm(this.root, 'Build Ballista', `Build a Ballista on this slot?\n${lv.attackSpeed} shots / s: ${lv.maxHpPct}% of a mutant's max HP (${lv.bossMaxHpPct}% for a boss) as true damage, any range. Does not use a tower slot.`, () => {
+        confirm(this.root, L('STR_BUILD_BALLISTA'), L('STR_BUILD_BALLISTA_ASK', { speed: lv.attackSpeed, pct: lv.maxHpPct, boss: lv.bossMaxHpPct }), () => {
             const err = rm.buildTower('ballista', slot.x, slot.y);
-            toast(this.root, err || 'Ballista built', !err);
+            toast(this.root, err || L('STR_BALLISTA_BUILT'), !err);
             if (!err) { G.main.playSfx('upgrade'); this.rebuildTowers(); }
-        }, 'Build', 'Cancel', { label: 'Cost:', cost: def.buildCost });
+        }, L('STR_BUILD'), L('STR_CANCEL'), { label: L('STR_COST'), cost: def.buildCost });
     }
 
     private towerUnit(uid: number): TowerUnit | null {
@@ -331,11 +332,11 @@ export class OutCastleScreen implements CombatEvents {
         const uid = unit.uid;
         const prep = this.rm.isPreparation;
         const items = [
-            { label: 'Upgrade', icon: 'upgrade', color: COLORS.buttonOk, onClick: () => this.upgradeTower(uid), enabled: prep },
-            { label: 'Move', icon: 'move', onClick: () => this.startPlacing(unit.save.id, uid), enabled: prep },
-            { label: 'Target', icon: 'target', color: COLORS.button, onClick: () => { const m = this.rm.cycleTargetMode(uid); toast(this.root, 'Target mode: ' + m, true); unit.target = null; } },
-            { label: 'Info', icon: 'info', onClick: () => this.towerInfoWindow(unit) },
-            { label: 'Destroy', icon: 'destroy', color: COLORS.buttonDanger, onClick: () => this.destroyTower(uid), enabled: prep },
+            { label: L('STR_UPGRADE'), icon: 'upgrade', color: COLORS.buttonOk, onClick: () => this.upgradeTower(uid), enabled: prep },
+            { label: L('STR_MOVE'), icon: 'move', onClick: () => this.startPlacing(unit.save.id, uid), enabled: prep },
+            { label: L('STR_TARGET'), icon: 'target', color: COLORS.button, onClick: () => { const m = this.rm.cycleTargetMode(uid); toast(this.root, L('STR_TARGET_MODE', { mode: L('STR_MODE_' + m.toUpperCase()) }), true); unit.target = null; } },
+            { label: L('STR_INFO'), icon: 'info', onClick: () => this.towerInfoWindow(unit) },
+            { label: L('STR_DESTROY'), icon: 'destroy', color: COLORS.buttonDanger, onClick: () => this.destroyTower(uid), enabled: prep },
         ].filter(it => !((unit.isHalo || unit.isBallista) && it.label === 'Target') && !(unit.isBallista && it.label === 'Move'));   // the Halo Spire has no target; the Ballista keeps its slot
         // No level label: the tower art already shows its level.
         const below = unit.save.y > 170;
@@ -347,30 +348,30 @@ export class OutCastleScreen implements CombatEvents {
         if (!t) return;
         const def = ConfigMgr.towerDef(t.id);
         const block = this.rm.towerUpgradeBlock(t);
-        if (block) { toast(this.root, block === 'Upgrade the Base first' ? `Tower level is limited by the Base level (${this.rm.baseLevel})` : block); return; }
+        if (block) { toast(this.root, block === L('STR_ERR_UPGRADE_BASE') ? L('STR_TOWER_LEVEL_LIMIT', { n: this.rm.baseLevel }) : block); return; }
         const cost = this.rm.towerUpgradeCost(t)!;
         const next = ConfigMgr.towerLevel(t.id, t.level + 1);
         const body = def.kind === 'halo'
-            ? `Upgrade to level ${t.level + 1}?\nShield ${next.shieldHpPct + this.rm.buff('haloShield') + this.rm.buff('haloShieldHp')}% of the wall HP, ${next.shieldDefPct + this.rm.buff('haloShield')}% of its defense, buffs ${next.buffTargets} towers, mends every ${next.mendEvery}`
+            ? L('STR_UPGRADE_HALO_ASK', { lv: t.level + 1, hp: next.shieldHpPct + this.rm.buff('haloShield') + this.rm.buff('haloShieldHp'), def: next.shieldDefPct + this.rm.buff('haloShield'), n: next.buffTargets, mend: next.mendEvery })
             : def.kind === 'ballista'
-                ? `Upgrade to level ${t.level + 1}?\nAttack speed ${next.attackSpeed}/s (base)`
-                : `Upgrade to level ${t.level + 1}?\nDamage ${next.damage}, ${next.attackSpeed}/s, range ${next.attackRange}`;
-        confirm(this.root, `Upgrade ${def.name}`, body, () => {
+                ? L('STR_UPGRADE_BALLISTA_ASK', { lv: t.level + 1, speed: next.attackSpeed })
+                : L('STR_UPGRADE_TOWER_ASK', { lv: t.level + 1, dmg: next.damage, speed: next.attackSpeed, range: next.attackRange });
+        confirm(this.root, L('STR_UPGRADE_X', { name: def.name }), body, () => {
             const err = this.rm.upgradeTower(uid);
-            toast(this.root, err || `${def.name} upgraded`, !err);
+            toast(this.root, err || L('STR_X_UPGRADED', { name: def.name }), !err);
             if (!err) { G.main.playSfx('upgrade'); this.rebuildTowers(); }
-        }, 'Confirm', 'Cancel', { label: 'Cost:', cost });
+        }, L('STR_CONFIRM'), L('STR_CANCEL'), { label: L('STR_COST'), cost });
     }
 
     private destroyTower(uid: number) {
         const t = this.rm.tower(uid);
         if (!t) return;
         const def = ConfigMgr.towerDef(t.id);
-        confirm(this.root, `Destroy ${def.name}`, 'Destroy this tower?\n(upgrade costs are not refunded)', () => {
+        confirm(this.root, L('STR_DESTROY_X', { name: def.name }), L('STR_DESTROY_ASK'), () => {
             const err = this.rm.destroyTower(uid);
             if (err) toast(this.root, err);
             else this.rebuildTowers();
-        }, 'Destroy', 'Cancel', { label: 'Refund:', cost: this.rm.refund(def.buildCost) });
+        }, L('STR_DESTROY'), L('STR_CANCEL'), { label: L('STR_REFUND'), cost: this.rm.refund(def.buildCost) });
     }
 
     private towerInfoWindow(unit: TowerUnit) {
@@ -381,24 +382,24 @@ export class OutCastleScreen implements CombatEvents {
         const r1 = (v: number) => Math.round(v * 100) / 100;
         const lines: InfoLine[] = [
             def.description, '',
-            `Level: ${unit.save.level} / ${def.levels.length}`,
-            `Damage type: ${def.damageTypes.join(' + ')}`,
-            `Damage: ${r1(s.damage)}   (base ${unit.lv.damage})`,
-            `Attack speed: ${r1(s.attackSpeed)} / s`,
-            `Attack range: ${Math.round(s.range)} px`,
-            `Explosion range: ${Math.round(s.explosion)} px${def.explosionBuffable ? '' : ' (fixed)'}`,
-            `Crit: ${r1(s.critRate)}%  x${r1(s.critDamage)}%`,
-            `Target mode: ${unit.save.targetMode}`,
+            L('STR_INFO_LEVEL', { lv: unit.save.level, max: def.levels.length }),
+            L('STR_INFO_DMG_TYPE', { types: def.damageTypes.map((d: string) => L('STR_DMG_' + d.toUpperCase())).join(' + ') }),
+            L('STR_INFO_DAMAGE', { n: r1(s.damage), base: unit.lv.damage }),
+            L('STR_INFO_ASPD', { n: r1(s.attackSpeed) }),
+            L('STR_INFO_RANGE', { n: Math.round(s.range) }),
+            L(def.explosionBuffable ? 'STR_INFO_EXPLOSION' : 'STR_INFO_EXPLOSION_FIXED', { n: Math.round(s.explosion) }),
+            L('STR_INFO_CRIT', { rate: r1(s.critRate), dmg: r1(s.critDamage) }),
+            L('STR_TARGET_MODE', { mode: L('STR_MODE_' + unit.save.targetMode.toUpperCase()) }),
         ];
-        if (unit.halo.from) lines.push(`Halo Spire buff: +${r1(unit.halo.damagePct)}% base damage, +${r1(unit.halo.attackSpeedPct)}% base attack speed (included above)`);
+        if (unit.halo.from) lines.push(L('STR_INFO_HALO_BUFF', { dmg: r1(unit.halo.damagePct), aspd: r1(unit.halo.attackSpeedPct) }));
         // Special effects: unlocked and powered by the Tower Effects branch of the research tree.
         const fx = towerEffectLines(unit.save.id, unit.save.level, id => unit.effectUnlocked(id));
         if (fx.length) {
-            lines.push('', 'SPECIAL EFFECTS');
+            lines.push('', L('STR_SPECIAL_EFFECTS'));
             for (const l of fx) lines.push(l);
         }
         const cost = this.rm.towerUpgradeCost(unit.save);
-        lines.push(cost ? { label: 'Upgrade cost:', cost } : 'Max level reached');
+        lines.push(cost ? { label: L('STR_UPGRADE_COST'), cost } : L('STR_MAX_LEVEL'));
         infoWindow(this.root, def.name, lines);
     }
 
@@ -408,18 +409,18 @@ export class OutCastleScreen implements CombatEvents {
         const r1 = (v: number) => Math.round(v * 100) / 100;
         const lines: InfoLine[] = [
             def.description, '',
-            `Level: ${unit.save.level} / ${def.levels.length}`,
-            `Attack speed: ${r1(unit.stats().attackSpeed)} / s (base ${lv.attackSpeed}; attack speed % buffs apply)`,
-            `Range: the whole battlefield`,
-            `Damage: ${lv.maxHpPct}% of the target's max HP (${lv.bossMaxHpPct}% for a boss), true damage: no defense, no final reduction; Gift from Death of the late bosses still applies`,
-            `Targets: ${(def.targets || []).map((k: string) => k === 'empowered' ? 'enemies an Undead Mage made mutants' : k + 's').join(' first, then ')} (closest to the wall); it never shoots other enemies`,
+            L('STR_INFO_LEVEL', { lv: unit.save.level, max: def.levels.length }),
+            L('STR_BALLISTA_ASPD', { n: r1(unit.stats().attackSpeed), base: lv.attackSpeed }),
+            L('STR_BALLISTA_RANGE'),
+            L('STR_BALLISTA_DAMAGE', { pct: lv.maxHpPct, boss: lv.bossMaxHpPct }),
+            L('STR_BALLISTA_TARGETS', { list: (def.targets || []).map((k: string) => L('STR_BALLISTA_KIND_' + k.toUpperCase())).join(L('STR_FIRST_THEN')) }),
         ];
         const cost = this.rm.towerUpgradeCost(unit.save);
         if (cost) {
             const n = ConfigMgr.towerLevel(unit.save.id, unit.save.level + 1);
-            lines.push('', `Next level: ${n.attackSpeed} shots / s (base)`);
+            lines.push('', L('STR_BALLISTA_NEXT', { n: n.attackSpeed }));
         }
-        lines.push(cost ? { label: 'Upgrade cost:', cost } : 'Max level reached');
+        lines.push(cost ? { label: L('STR_UPGRADE_COST'), cost } : L('STR_MAX_LEVEL'));
         infoWindow(this.root, def.name, lines);
     }
 
@@ -431,10 +432,10 @@ export class OutCastleScreen implements CombatEvents {
         const def = (t: 'physic' | 'magic') => Math.round(Math.min(90, rm.wallDef(t) * pct.def / 100));
         const sh = this.combat.shieldOf(unit);
         const ward = rm.buff('haloShield');
-        return `Stops the enemy projectiles (boss ones too): ${hp} HP (${pct.hp}% of the wall max HP), defense ${def('physic')} / ${def('magic')} (${pct.def}% of the wall defense).`
-            + (sh ? ` Now ${Math.ceil(sh.hp)} / ${sh.max} HP.` : ' One shield per wave: raised at the first activation of the wave; once broken it stays down until the next wave.')
-            + (ward > 0 ? ` Warding Halo Lv ${ward / 10}: +${ward}%.` : ' Warding Halo (research): +10% per level (4 levels).')
-            + (rm.buff('haloShieldHp') > 0 ? ` Halo Awakening: +${rm.buff('haloShieldHp')}% of the wall max HP.` : '');
+        return L('STR_SHIELD_LINE', { hp, hpPct: pct.hp, phy: def('physic'), mag: def('magic'), defPct: pct.def })
+            + (sh ? L('STR_SHIELD_NOW', { hp: Math.ceil(sh.hp), max: sh.max }) : L('STR_SHIELD_PER_WAVE'))
+            + (ward > 0 ? L('STR_SHIELD_WARD', { lv: ward / 10, n: ward }) : L('STR_SHIELD_WARD_NONE'))
+            + (rm.buff('haloShieldHp') > 0 ? L('STR_SHIELD_AWAKENING', { n: rm.buff('haloShieldHp') }) : '');
     }
 
     private haloInfoWindow(unit: TowerUnit) {
@@ -445,24 +446,24 @@ export class OutCastleScreen implements CombatEvents {
         const buffed = this.combat.towers.filter(t => t.halo.from === unit.uid).length;
         const lines: InfoLine[] = [
             unit.def.description, '',
-            `Level: ${unit.save.level} / ${unit.def.levels.length}`,
-            `Activations: ${r1(s.attackSpeed)} / s (only while enemies are on the field)`,
-            `Shield radius: ${Math.round(s.range)} px (fixed)`,
-            '', 'SHIELD',
+            L('STR_INFO_LEVEL', { lv: unit.save.level, max: unit.def.levels.length }),
+            L('STR_HALO_ACTIVATIONS', { n: r1(s.attackSpeed) }),
+            L('STR_HALO_RADIUS', { n: Math.round(s.range) }),
+            '', L('STR_SHIELD'),
             this.shieldLine(unit),
             aura > 0
-                ? `Empowering Halo Lv ${aura}: the ${lv.buffTargets} closest towers get +${r1((a.damagePctPerLevel || 0) * aura)}% base damage and +${r1((a.attackSpeedPctPerLevel || 0) * aura)}% base attack speed (before the % buffs; the strongest halo counts). Buffing ${buffed} tower${buffed === 1 ? '' : 's'} now.`
-                : `Empowering Halo (research, Fortification): would buff the ${lv.buffTargets} closest towers.`,
+                ? L('STR_HALO_AURA', { lv: aura, n: lv.buffTargets, dmg: r1((a.damagePctPerLevel || 0) * aura), aspd: r1((a.attackSpeedPctPerLevel || 0) * aura), now: buffed })
+                : L('STR_HALO_AURA_NONE', { n: lv.buffTargets }),
             rm.buff('haloMend') > 0
-                ? `Mending Halo: every ${lv.mendEvery} activations = every ${r1(lv.mendEvery / s.attackSpeed)} s (${lv.mendEvery} / ${r1(s.attackSpeed)} activations per s), +${lv.mendPct}% of the missing wall HP (${unit.haloCount % lv.mendEvery}/${lv.mendEvery}); after each wave +${lv.mendAfterWavePct || 0}% of the max HP.`
-                : `Mending Halo (research, Fortification): every ${lv.mendEvery} activations = every ${r1(lv.mendEvery / s.attackSpeed)} s at ${r1(s.attackSpeed)} activations per s, +${lv.mendPct}% of the missing wall HP; after each wave +${lv.mendAfterWavePct || 0}% of the max HP.`,
+                ? L('STR_HALO_MEND', { every: lv.mendEvery, sec: r1(lv.mendEvery / s.attackSpeed), aps: r1(s.attackSpeed), pct: lv.mendPct, count: unit.haloCount % lv.mendEvery, after: lv.mendAfterWavePct || 0 })
+                : L('STR_HALO_MEND_NONE', { every: lv.mendEvery, sec: r1(lv.mendEvery / s.attackSpeed), aps: r1(s.attackSpeed), pct: lv.mendPct, after: lv.mendAfterWavePct || 0 }),
         ];
         const cost = rm.towerUpgradeCost(unit.save);
         if (cost) {
             const n = ConfigMgr.towerLevel(unit.save.id, unit.save.level + 1);
-            lines.push('', `Next level: ${n.attackSpeed}/s, shield ${n.shieldHpPct + rm.buff('haloShield') + rm.buff('haloShieldHp')}% of the wall HP, ${n.shieldDefPct + rm.buff('haloShield')}% of its defense, buffs ${n.buffTargets} towers, mends every ${n.mendEvery} (+${n.mendPct}%)`);
+            lines.push('', L('STR_HALO_NEXT', { aps: n.attackSpeed, hp: n.shieldHpPct + rm.buff('haloShield') + rm.buff('haloShieldHp'), def: n.shieldDefPct + rm.buff('haloShield'), n: n.buffTargets, mend: n.mendEvery, pct: n.mendPct }));
         }
-        lines.push(cost ? { label: 'Upgrade cost:', cost } : 'Max level reached');
+        lines.push(cost ? { label: L('STR_UPGRADE_COST'), cost } : L('STR_MAX_LEVEL'));
         infoWindow(this.root, unit.def.name, lines);
     }
 
@@ -471,7 +472,7 @@ export class OutCastleScreen implements CombatEvents {
         const rm = this.rm;
         const defs: any[] = ConfigMgr.tower.towers;
         const h = 150 + defs.length * 70;
-        const v = openPopup(this.root, { title: `Build Tower  (${rm.towerCount}/${rm.towerLimit})`, width: 540, height: h, buttons: [{ text: 'Close', width: 140 }] });
+        const v = openPopup(this.root, { title: L('STR_BUILD_TOWER_TITLE', { n: rm.towerCount, max: rm.towerLimit }), width: 540, height: h, buttons: [{ text: L('STR_CLOSE'), width: 140 }] });
         const top = h / 2 - 62;
         const full = rm.towerCount >= rm.towerLimit;
         defs.forEach((def, i) => {
@@ -487,13 +488,13 @@ export class OutCastleScreen implements CombatEvents {
             const ballista = def.kind === 'ballista';
             // The Ballista goes on a free slot behind the defense area (no tower slot).
             const slot = ballista ? Placement.ballistaSlots().findIndex((_s, k) => Placement.ballistaSlotFree(rm.data.towers, k)) : -1;
-            r.title!.string = lock ? `${def.name}  -  ${lock}` : ballista ? `${def.name}  -  ${slot >= 0 ? 'on a slot behind the area' : 'both slots used'}` : def.name;
+            r.title!.string = lock ? `${def.name}  -  ${lock}` : ballista ? `${def.name}  -  ${slot >= 0 ? L('STR_BALLISTA_ON_SLOT') : L('STR_BALLISTA_SLOTS_USED')}` : def.name;
             costRow(r.cost, def.buildCost, 0, 0, { size: 18, fontSize: 13 });
-            const btn = slotButton(r.buildButton, 'Build', { color: COLORS.buttonOk, fontSize: 16, onClick: () => {
+            const btn = slotButton(r.buildButton, L('STR_BUILD'), { color: COLORS.buttonOk, fontSize: 16, onClick: () => {
                 v.close(); this.selectedUid = 0;
                 if (ballista) this.buildBallista(slot); else this.startPlacing(def.id, 0);
             } });
-            if (lock) btn.setText('Locked');
+            if (lock) btn.setText(L('STR_LOCKED'));
             btn.setEnabled(!lock && (ballista ? slot >= 0 : !full) && rm.canAfford(def.buildCost));
         });
     }
@@ -502,17 +503,17 @@ export class OutCastleScreen implements CombatEvents {
     private startPlacing(id: string, uid: number) {
         if (!this.rm.isPreparation) return;
         if (!uid) {
-            if (this.rm.towerCount >= this.rm.towerLimit) { toast(this.root, `Tower limit reached (${this.rm.towerLimit}). Upgrade the Base`); return; }
+            if (this.rm.towerCount >= this.rm.towerLimit) { toast(this.root, L('STR_TOWER_LIMIT', { n: this.rm.towerLimit })); return; }
             const lock = this.rm.towerBuildLock(id);
             if (lock) { toast(this.root, lock); return; }
-            if (!this.rm.canAfford(ConfigMgr.towerDef(id).buildCost)) { toast(this.root, 'Not enough resources'); return; }
+            if (!this.rm.canAfford(ConfigMgr.towerDef(id).buildCost)) { toast(this.root, L('STR_NOT_ENOUGH')); return; }
         }
         this.placing = { id, uid };
         this.buildBar.active = false;
         this.cancelBtn.setVisible(true);
         this.setCamera(0);
         this.showMenu();
-        toast(this.root, 'Tap inside the defense area to place the tower', true);
+        toast(this.root, L('STR_PLACE_HINT'), true);
     }
 
     private stopPlacing() {
@@ -596,30 +597,30 @@ export class OutCastleScreen implements CombatEvents {
         const prep = rm.isPreparation;
         const max = rm.wallMaxHp();
         this.wallBar.set(rm.data.wallHp / max, rm.data.wallHp / max < 0.35 ? '#e05252' : '#6ad66a');
-        this.wallLabel.string = `${Math.ceil(rm.data.wallHp)} / ${max}   DEF ${rm.wallDef('physic')}/${rm.wallDef('magic')}`;
+        this.wallLabel.string = L('STR_WALL_LABEL', { hp: Math.ceil(rm.data.wallHp), max, phy: rm.wallDef('physic'), mag: rm.wallDef('magic') });
         this.repairBtn.setVisible(prep && rm.data.wallHp < max);
         if (this.repairBtn.node.active) this.repairBtn.setEnabled(rm.canAfford(rm.wallRepairCost()));
         this.enterBtn.setVisible(prep && !this.placing);
         this.startBtn.setVisible(prep && !this.placing);
-        this.startBtn.setText('Start Wave ' + rm.data.currentWave);
+        this.startBtn.setText(L('STR_START_WAVE', { n: rm.data.currentWave }));
         const showBuild = prep && !this.placing;
         this.buildBar.active = showBuild;
         if (this.buildBtn) this.buildBtn.setEnabled(rm.towerCount < rm.towerLimit);
         if (this.buildCount) {
             this.buildCount.destroyAllChildren();
-            text(this.buildCount, `${rm.towerCount} / ${rm.towerLimit} towers`, 12, 0, 0, { bold: true });
+            text(this.buildCount, L('STR_TOWER_COUNT', { n: rm.towerCount, max: rm.towerLimit }), 12, 0, 0, { bold: true });
         }
         this.topBar.refresh();
-        if (prep) this.waveInfo.string = 'Next: ' + WaveMgr.summary(rm.data.currentWave);
+        if (prep) this.waveInfo.string = L('STR_NEXT_WAVE', { text: WaveMgr.summary(rm.data.currentWave) });
     }
 
     private repairWall() {
         const cost = this.rm.wallRepairCost();
-        confirm(this.root, 'Repair Wall', 'Restore the wall to full HP?', () => {
+        confirm(this.root, L('STR_REPAIR_WALL'), L('STR_REPAIR_ASK'), () => {
             const err = this.rm.repairWall();
-            toast(this.root, err || 'Wall repaired', !err);
+            toast(this.root, err || L('STR_WALL_REPAIRED'), !err);
             if (!err) G.main.playSfx('upgrade');
-        }, 'Confirm', 'Cancel', { label: 'Cost:', cost });
+        }, L('STR_CONFIRM'), L('STR_CANCEL'), { label: L('STR_COST'), cost });
     }
 
     private cycleSpeed() {
@@ -655,7 +656,7 @@ export class OutCastleScreen implements CombatEvents {
         const bf = this.bf;
         if (this.heroAim) { this.castHeroSkill(this.heroAim, def, x, y); return; }
         // Only on the enemy path (right of the wall); the zone center stays inside the lane.
-        if (x < this.combat.wallRightX + 10) { toast(this.root, 'Choose a spot on the enemy path', false); return; }
+        if (x < this.combat.wallRightX + 10) { toast(this.root, L('STR_CHOOSE_PATH'), false); return; }
         const cy = Math.max(bf.enemyLaneY[0], Math.min(bf.enemyLaneY[1], y));
         this.combat.skills.cast(def, x, cy);
         this.skillIndex++;
@@ -692,10 +693,10 @@ export class OutCastleScreen implements CombatEvents {
         if (!show) return;
         const def = this.testSkillDef;
         const n = SkillManager.list.length;
-        if (!def) { this.skillBtn.setText('No skills'); return; }
-        if (this.heroAim) { this.skillBtn.setText(`${n} skills`); return; }
+        if (!def) { this.skillBtn.setText(L('STR_NO_SKILLS')); return; }
+        if (this.heroAim) { this.skillBtn.setText(L('STR_N_SKILLS', { n })); return; }
         const i = (this.skillIndex % n) + 1;
-        this.skillBtn.setText(this.skillAiming ? 'Tap the field: ' + def.name : `${i}/${n} ${def.name}`);
+        this.skillBtn.setText(this.skillAiming ? L('STR_TAP_FIELD_X', { name: def.name }) : `${i}/${n} ${def.name}`);
     }
 
     // ------------------------------------------------------------------ hero skill cards (battle)
@@ -787,7 +788,7 @@ export class OutCastleScreen implements CombatEvents {
         for (const c of this.heroCards) {
             const ready = sk.isReady(c.heroId), uses = sk.usesLeft(c.heroId);
             c.v.shade!.active = !ready || uses <= 0;
-            c.v.status!.string = !ready ? `Ready on\nwave ${sk.readyWave(c.heroId)}` : uses > 1 ? `x${uses}` : '';
+            c.v.status!.string = !ready ? L('STR_READY_ON', { n: sk.readyWave(c.heroId) }) : uses > 1 ? `x${uses}` : '';
             c.v.glow!.active = c.heroId === this.selectedHero || c.heroId === this.heroAim;
         }
     }
@@ -800,11 +801,11 @@ export class OutCastleScreen implements CombatEvents {
             const hero = ConfigMgr.heroDef(heroId), sk = this.rm.skills;
             v.skillInfo.active = true;
             v.skillInfoTitle!.string = skillName(c.skillId);
-            v.skillInfoType!.string = `${hero.name} - active skill`;
+            v.skillInfoType!.string = L('STR_ACTIVE_SKILL_OF', { name: hero.name });
             const area = (ConfigMgr.skillDef(c.skillId) || {}).target === 'area';
-            const when = !sk.isReady(heroId) ? `Ready again on wave ${sk.readyWave(heroId)}.`
-                : this.heroAim === heroId ? 'Tap the enemy path to cast it. Tap the card again to cancel.'
-                : area ? 'Drag the card up, then tap the enemy path to cast it.' : 'Drag the card up to cast it.';
+            const when = !sk.isReady(heroId) ? L('STR_READY_AGAIN', { n: sk.readyWave(heroId) })
+                : this.heroAim === heroId ? L('STR_CAST_TAP')
+                : area ? L('STR_CAST_DRAG_AREA') : L('STR_CAST_DRAG');
             v.skillInfoText!.string = `${skillDescription(c.skillId)}\n\n${when}`;
         }
         this.refreshHeroCards();
@@ -919,14 +920,14 @@ export class OutCastleScreen implements CombatEvents {
         this.hideSkillInfo();
         this.refreshHeroCards();
         this.refreshSkillButton();
-        toast(this.root, `Tap the enemy path to cast ${def.name}`, true);
+        toast(this.root, L('STR_CAST_TAP_X', { name: def.name }), true);
     }
 
     /** Cast a hero skill (area skills: at battlefield point wx, wy). */
     castHeroSkill(heroId: string, def: any, wx: number, wy: number) {
         let x = 0, y = 0;
         if (def.target === 'area') {
-            if (wx < this.combat.wallRightX + 10) { toast(this.root, 'Choose a spot on the enemy path', false); return; }
+            if (wx < this.combat.wallRightX + 10) { toast(this.root, L('STR_CHOOSE_PATH'), false); return; }
             x = wx;
             y = Math.max(this.bf.enemyLaneY[0], Math.min(this.bf.enemyLaneY[1], wy));
         }
@@ -942,7 +943,7 @@ export class OutCastleScreen implements CombatEvents {
     private startWave() {
         if (!this.rm.isPreparation || this.placing) return;
         if (this.rm.towerCount === 0) {
-            confirm(this.root, 'No towers', 'You have no defense tower.\nStart the wave anyway?', () => this.beginCombat());
+            confirm(this.root, L('STR_NO_TOWERS'), L('STR_NO_TOWERS_ASK'), () => this.beginCombat());
             return;
         }
         this.beginCombat();
@@ -978,12 +979,12 @@ export class OutCastleScreen implements CombatEvents {
         G.main.playMusic('bgm_battle');
         this.showMenu();
         // Rewards and the statistics of the wave (damage per tower, hit rate, effects).
-        const rewards: InfoLine[] = [{ label: 'Gold from kills:', cost: { gold: goldFromKills } }];
-        if (this.combat.coresFromKills > 0) rewards.push({ label: 'Energy Cores from bosses:', cost: { core: this.combat.coresFromKills } });
-        if (this.combat.crystalsFromKills > 0) rewards.push({ label: 'Crystals of Life (Gift from Death):', cost: { crystal: this.combat.crystalsFromKills } });
-        rewards.push(Object.keys(gained).length > 0 ? { label: 'Production:', cost: gained } : 'Production: nothing');
-        rewards.push('Progress saved automatically.');
-        waveStatsWindow(this.root, `Wave ${wave} cleared!`, rewards, this.combat.stats);
+        const rewards: InfoLine[] = [{ label: L('STR_GOLD_KILLS'), cost: { gold: goldFromKills } }];
+        if (this.combat.coresFromKills > 0) rewards.push({ label: L('STR_CORES_BOSSES'), cost: { core: this.combat.coresFromKills } });
+        if (this.combat.crystalsFromKills > 0) rewards.push({ label: L('STR_CRYSTALS_GIFT'), cost: { crystal: this.combat.crystalsFromKills } });
+        rewards.push(Object.keys(gained).length > 0 ? { label: L('STR_PRODUCTION'), cost: gained } : L('STR_PRODUCTION_NONE'));
+        rewards.push(L('STR_AUTOSAVED'));
+        waveStatsWindow(this.root, L('STR_WAVE_CLEARED', { n: wave }), rewards, this.combat.stats);
     }
 
     onGameOver(wave: number) {
@@ -994,7 +995,7 @@ export class OutCastleScreen implements CombatEvents {
         this.hideHeroCards();
         this.refreshFocus();
         G.main.playSfx('lose');
-        message(this.root, 'GAME OVER', `The castle wall was destroyed on wave ${wave}.\n\nHighest wave cleared: ${this.rm.data.highestWave}`, () => G.main.goto('menu'), 440, 260);
+        message(this.root, L('STR_GAME_OVER'), L('STR_GAME_OVER_TEXT', { n: wave, best: this.rm.data.highestWave }), () => G.main.goto('menu'), 440, 260);
     }
 
     /** Called by Main when the window is resized during a battle. */
@@ -1025,7 +1026,7 @@ export class OutCastleScreen implements CombatEvents {
         }
         // Shield animations follow the real time, not the game speed (no fast flicker at x2..x10).
         this.combat.updateShieldVisuals(frame);
-        if (this.combat.active) this.waveInfo.string = `Enemies left: ${this.combat.enemiesLeft}`;
+        if (this.combat.active) this.waveInfo.string = L('STR_ENEMIES_LEFT', { n: this.combat.enemiesLeft });
         if (this.focusMark.active) {
             // The aiming circle breathes a little (real time, not the game speed).
             this.focusPulse += dt;

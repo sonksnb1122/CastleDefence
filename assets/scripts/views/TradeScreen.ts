@@ -1,4 +1,5 @@
 import { Tutorial } from './Tutorial';
+import { L } from '../core/Loc';
 import { Node, Label, UITransform } from 'cc';
 import { ConfigMgr } from '../core/ConfigMgr';
 import { G } from '../core/Globals';
@@ -11,7 +12,8 @@ import { COLORS, ScrollList, hex, resIcon, text } from './common/UIKit';
 import { bookCard, updateSkillArts } from './SkillCards';
 
 const KEYS = ['gold', 'material', 'food'];
-const NAMES: { [k: string]: string } = { gold: 'Gold', material: 'Material', food: 'Food' };
+/** Resource names in the current language (Text.csv STR_RES_GOLD...). */
+const NAMES = new Proxy({} as { [k: string]: string }, { get: (_o, k: string) => L('STR_RES_' + String(k).toUpperCase()) });
 
 /** Big numbers with thousands separators (1,234,567). */
 function fmt(n: number): string { return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -134,22 +136,22 @@ export class TradeScreen {
         const owned = sk.ownedBooks();
         let total = 0;
         for (const id of owned) total += sk.bookCount(id);
-        v.ownedBooksTitle!.string = `Skill books (${total})`;
+        v.ownedBooksTitle!.string = L('STR_SKILL_BOOKS_N', { n: total });
         const ol = this.ownedList!, sl = this.shopList!;
         // Rebuilt after every purchase: keep the scroll positions.
         const keepO = ol.scroll, keepS = sl.scroll;
         ol.clear();
         owned.forEach((id, i) => bookCard(ol.content, id, 0, -4 - i * BOOK_H - BOOK_H / 2 + 4, cw, ch, { count: sk.bookCount(id) }));
-        if (owned.length === 0) text(ol.content, 'No skill book yet.\nBuy books on the right, then teach them\nto heroes in the hero recruitment (+).', 15, 0, -60, { color: COLORS.textDim });
+        if (owned.length === 0) text(ol.content, L('STR_NO_BOOKS'), 15, 0, -60, { color: COLORS.textDim });
         ol.setContentHeight(Math.max(1, owned.length) * BOOK_H + 8);
         ol.scrollBy(keepO);
         const offers = sk.offers();
-        v.shopTitle!.string = `For sale - wave ${this.rm.data.currentWave}`;
+        v.shopTitle!.string = L('STR_FOR_SALE', { n: this.rm.data.currentWave });
         sl.clear();
         offers.forEach((o, i) => bookCard(sl.content, o.skillId, 0, -4 - i * BOOK_H - BOOK_H / 2 + 4, cw, ch, {
             price: o.price, onBuy: () => this.buyBook(o.index),
         }));
-        if (offers.length === 0) text(sl.content, 'Every skill book has been bought.', 15, 0, -60, { color: COLORS.textDim });
+        if (offers.length === 0) text(sl.content, L('STR_ALL_BOOKS_BOUGHT'), 15, 0, -60, { color: COLORS.textDim });
         sl.setContentHeight(offers.length * BOOK_H + 8);
         sl.scrollBy(keepS);
     }
@@ -158,7 +160,7 @@ export class TradeScreen {
         const err = this.rm.skills.buyBook(index);
         if (err) { toast(this.root, err); return; }
         G.main.playSfx('coin');
-        toast(this.root, 'Skill book bought', true);
+        toast(this.root, L('STR_BOOK_BOUGHT'), true);
     }
 
     private pickGive(k: string) {
@@ -200,13 +202,13 @@ export class TradeScreen {
         // This wave's rate against the usual one (no price change): better -> green, worse -> red.
         const vsUsual = tr.priceChange(this.give) / tr.priceChange(this.get) - 1;
         const d = Math.round(vsUsual * 100);
-        v.rateLabel!.string = `1 ${NAMES[this.give]} = ${rate.toFixed(2)} ${NAMES[this.get]}` + (d !== 0 ? `  (${d > 0 ? '+' : ''}${d}%)` : '');
+        v.rateLabel!.string = L('STR_RATE', { a: NAMES[this.give], rate: rate.toFixed(2), b: NAMES[this.get] }) + (d !== 0 ? `  (${d > 0 ? '+' : ''}${d}%)` : '');
         v.rateLabel!.color = hex(d > 0 ? COLORS.good : d < 0 ? '#ff6b6b' : COLORS.text);
         const fees: number[] = (ConfigMgr.building.trade && ConfigMgr.building.trade.feeByBaseLevel) || [];
-        const better = this.rm.baseLevel < fees.length ? '\nUpgrade the Base for a lower fee.' : '';
+        const better = this.rm.baseLevel < fees.length ? '\n' + L('STR_LOWER_FEE') : '';
         const pct = (r: string) => { const x = Math.round((tr.priceChange(r) - 1) * 100); return (x >= 0 ? '+' : '') + x + '%'; };
-        v.infoLabel!.string = `Market fee ${tr.fee}%${better}\n` +
-            `This wave: ${NAMES[this.give]} ${pct(this.give)}, ${NAMES[this.get]} ${pct(this.get)}\n(prices change every wave)`;
+        v.infoLabel!.string = L('STR_MARKET_FEE', { n: tr.fee }) + better + '\n' +
+            L('STR_THIS_WAVE_PRICES', { a: NAMES[this.give], pa: pct(this.give), b: NAMES[this.get], pb: pct(this.get) });
         this.tradeBtn.setEnabled(got > 0 && this.rm.isPreparation);
     }
 
@@ -215,7 +217,7 @@ export class TradeScreen {
         const err = this.rm.trade.trade(this.give, this.get, this.amount);
         if (err) { toast(this.root, err); return; }
         G.main.playSfx('coin');
-        toast(this.root, `Traded ${fmt(this.amount)} ${NAMES[this.give]} for ${fmt(got)} ${NAMES[this.get]}`, true);
+        toast(this.root, L('STR_TRADED', { n: fmt(this.amount), a: NAMES[this.give], m: fmt(got), b: NAMES[this.get] }), true);
         this.setAmount(this.amount);
     }
 

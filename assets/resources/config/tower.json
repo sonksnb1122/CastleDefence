@@ -1026,7 +1026,7 @@
       "id": "ballista",
       "name": "Ballista",
       "kind": "ballista",
-      "description": "Siege bolt thrower behind the wall, made to kill mutants. Its bolt deals true damage: 100% of the max HP of an enemy (10% for a boss), through defense and final reduction (Gift from Death still applies to late bosses). Global range, slow (0.1 / 0.2 / 0.3 shots per s by level; attack speed buffs apply, Quick Hands at 10%: +0.005 per level; no Halo Spire buff). Aims at a boss that has done 2/3 of the way to the wall first, then the enemies an Undead Mage turned into mutants, then mutants, then bosses; never at other enemies, and two Ballistas never aim at the same enemy (except a boss). Built on the 3 fixed slots behind the defense area (no tower slot used); upgrades cost Crystals of Life and Energy Cores.",
+      "description": "Siege bolt thrower behind the wall, made to kill mutants. Its bolt deals true damage: 100% of the max HP of an enemy (6% for a boss), through defense and final reduction (Gift from Death still applies to late bosses). Global range, slow (0.1 / 0.2 / 0.3 shots per s by level; attack speed buffs apply, Quick Hands at 10%: +0.005 per level; no Halo Spire buff). Aims at a boss that has done 2/3 of the way to the wall first, then the enemies an Undead Mage turned into mutants, then mutants, then bosses; never at other enemies, and two Ballistas never aim at the same enemy (except a boss). Built on the 3 fixed slots behind the defense area (no tower slot used); upgrades cost Crystals of Life and Energy Cores.",
       "damageTypes": [],
       "explosionBuffable": false,
       "avoidOverkill": true,

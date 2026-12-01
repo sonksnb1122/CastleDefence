@@ -1,6 +1,7 @@
 import { Node, Graphics, EventTouch, EventMouse, Vec3, Label } from 'cc';
 import { SpriteAnim } from '../combat/SpriteAnim';
 import { Assets } from '../core/Assets';
+import { L } from '../core/Loc';
 import { ConfigMgr } from '../core/ConfigMgr';
 import { BuildingSave } from '../core/GameTypes';
 import { G } from '../core/Globals';
@@ -197,7 +198,7 @@ export class InCastleScreen {
                 tag.setPosition(0, -size / 2 - 3 - 21 / this.zoom, 0);
                 tag.setScale(1 / this.zoom, 1 / this.zoom, 1); // keeps its on-screen size
                 const tl = PrefabUi.child(tag, 'Label', Label);
-                if (tl) tl.string = 'Lv ' + b.level;
+                if (tl) tl.string = L('STR_LV_N', { n: b.level });
             }
         }
         if (this.selectedUid && !this.rm.building(this.selectedUid)) this.selectedUid = 0;
@@ -209,7 +210,7 @@ export class InCastleScreen {
         const b = this.rm.building(this.selectedUid);
         if (!b || this.placing) return;
         const def = ConfigMgr.buildingDef(b.id);
-        const labels: { [k: string]: string } = { upgrade: 'Upgrade', move: 'Move', destroy: 'Destroy', info: 'Info', recruit: 'Recruit', trade: 'Market', research: 'Research' };
+        const labels: { [k: string]: string } = { upgrade: L('STR_UPGRADE'), move: L('STR_MOVE'), destroy: L('STR_DESTROY'), info: L('STR_INFO'), recruit: L('STR_RECRUIT'), trade: L('STR_MARKET'), research: L('STR_RESEARCH') };
         const colors: { [k: string]: string } = { upgrade: COLORS.buttonOk, destroy: COLORS.buttonDanger };
         const items = (def.actions as string[]).map(a => ({ label: labels[a] || a, icon: a, color: colors[a], onClick: () => this.doAction(a, b.uid) }));
         // The arc opens below the building, or above when there is no room on the map.
@@ -258,7 +259,7 @@ export class InCastleScreen {
         this.buildBtn.setVisible(false);
         this.cancelBtn.setVisible(true);
         this.showMenu();
-        toast(this.root, 'Tap inside the highlighted area to place the building', true);
+        toast(this.root, L('STR_PLACE_BUILDING_HINT'), true);
     }
 
     private stopPlacing() {
@@ -286,21 +287,21 @@ export class InCastleScreen {
         switch (action) {
             case 'upgrade': {
                 const cost = this.rm.buildingUpgradeCost(b);
-                if (!cost) { toast(this.root, 'Already at max level'); return; }
-                confirm(this.root, `Upgrade ${def.name}`, `Upgrade to level ${b.level + 1}?`, () => {
+                if (!cost) { toast(this.root, L('STR_ALREADY_MAX')); return; }
+                confirm(this.root, L('STR_UPGRADE_X', { name: def.name }), L('STR_UPGRADE_TO_LV', { lv: b.level + 1 }), () => {
                     const err = this.rm.upgradeBuilding(uid);
-                    toast(this.root, err || `${def.name} upgraded`, !err);
+                    toast(this.root, err || L('STR_X_UPGRADED', { name: def.name }), !err);
                     if (!err) G.main.playSfx('upgrade');
-                }, 'Confirm', 'Cancel', { label: 'Cost:', cost });
+                }, L('STR_CONFIRM'), L('STR_CANCEL'), { label: L('STR_COST'), cost });
                 break;
             }
             case 'move': this.startPlacing(b.id, b.uid); break;
             case 'destroy': {
                 const refund = this.rm.refund(def.levels[0].cost);
-                confirm(this.root, `Destroy ${def.name}`, 'Destroy this building?\n(upgrade costs are not refunded)', () => {
+                confirm(this.root, L('STR_DESTROY_X', { name: def.name }), L('STR_DESTROY_BUILDING_ASK'), () => {
                     const err = this.rm.destroyBuilding(uid);
                     if (err) toast(this.root, err);
-                }, 'Destroy', 'Cancel', { label: 'Refund:', cost: refund });
+                }, L('STR_DESTROY'), L('STR_CANCEL'), { label: L('STR_REFUND'), cost: refund });
                 break;
             }
             case 'info': this.showInfo(b); break;
@@ -313,18 +314,18 @@ export class InCastleScreen {
     private showInfo(b: BuildingSave) {
         const def = ConfigMgr.buildingDef(b.id);
         const lv = ConfigMgr.buildingLevel(b.id, b.level);
-        const lines: InfoLine[] = [def.description, '', `Level: ${b.level} / ${def.levels.length}`];
+        const lines: InfoLine[] = [def.description, '', L('STR_INFO_LEVEL', { lv: b.level, max: def.levels.length })];
         const prod = this.rm.production(b);
-        if (Object.keys(prod).length > 0) lines.push({ label: 'Produces after each wave:', cost: prod });
-        if (lv.towerLimit) lines.push(`Defense tower limit: ${lv.towerLimit}`);
-        if (lv.heroLimit) lines.push(`Hero limit: ${lv.heroLimit}`);
-        if (b.id === 'research') lines.push(`Opens research tree tier ${Math.min(3, b.level)}` + (b.level < 3 ? ' (half levels for some tier 2 nodes until Lv 3)' : ''));
+        if (Object.keys(prod).length > 0) lines.push({ label: L('STR_PRODUCES'), cost: prod });
+        if (lv.towerLimit) lines.push(L('STR_TOWER_LIMIT_INFO', { n: lv.towerLimit }));
+        if (lv.heroLimit) lines.push(L('STR_HERO_LIMIT_INFO', { n: lv.heroLimit }));
+        if (b.id === 'research') lines.push(L('STR_OPENS_TIER', { n: Math.min(3, b.level) }) + (b.level < 3 ? L('STR_OPENS_TIER_HALF') : ''));
         const cost = this.rm.buildingUpgradeCost(b);
-        lines.push(cost ? { label: 'Upgrade cost:', cost } : 'Max level reached');
+        lines.push(cost ? { label: L('STR_UPGRADE_COST'), cost } : L('STR_MAX_LEVEL'));
         if (b.id === 'base') {
-            lines.push('', 'Hero buffs:');
+            lines.push('', L('STR_HERO_BUFFS'));
             const buffs = this.rm.activeBuffLines(true);
-            if (buffs.length === 0) lines.push('  (no hero recruited yet)');
+            if (buffs.length === 0) lines.push(L('STR_NO_HERO_YET'));
             for (const l of buffs) lines.push('  ' + l);
         }
         infoWindow(this.root, def.name, lines);
@@ -334,7 +335,7 @@ export class InCastleScreen {
     private openBuildMenu() {
         const defs: any[] = ConfigMgr.building.buildings.filter((d: any) => d.buildable);
         const h = 150 + defs.length * 70;
-        const v = openPopup(this.root, { title: 'Build', width: 540, height: h, buttons: [{ text: 'Close', width: 140 }] });
+        const v = openPopup(this.root, { title: L('STR_BUILD'), width: 540, height: h, buttons: [{ text: L('STR_CLOSE'), width: 140 }] });
         const top = h / 2 - 62;
         defs.forEach((def, i) => {
             const count = this.rm.countBuildings(def.id), max = this.rm.maxBuildingCount(def.id);
@@ -347,7 +348,7 @@ export class InCastleScreen {
             else r.icon!.color = hex(def.color || '#888888');
             r.title!.string = `${def.name}  (${count}/${max})`;
             costRow(r.cost, cost, 0, 0, { size: 18, fontSize: 13 });
-            const btn = slotButton(r.buildButton, 'Build', { color: COLORS.buttonOk, fontSize: 16, onClick: () => { v.close(); this.selectedUid = 0; this.startPlacing(def.id, 0); } });
+            const btn = slotButton(r.buildButton, L('STR_BUILD'), { color: COLORS.buttonOk, fontSize: 16, onClick: () => { v.close(); this.selectedUid = 0; this.startPlacing(def.id, 0); } });
             btn.setEnabled(count < max && this.rm.canAfford(cost));
         });
     }

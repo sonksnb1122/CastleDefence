@@ -1,4 +1,5 @@
 import { Node, Sprite } from 'cc';
+import { L } from '../core/Loc';
 import { WaveMgr } from '../combat/WaveMgr';
 import { ResearchService } from '../core/services/ResearchService';
 import { ConfigMgr } from '../core/ConfigMgr';
@@ -42,7 +43,7 @@ export class Guide {
         let cur = defs.findIndex(s => s.until === null || (s.until > 0 && wave <= s.until));
         if (cur < 0) cur = defs.length - 1;
         const out: GuideStage[] = defs.map((s, i) => ({
-            title: s.until === 0 ? s.title : s.until === null ? `After wave ${Guide.lastUntil(defs)}: ${s.title}` : `Before wave ${s.until}: ${s.title}`,
+            title: s.until === 0 ? s.title : s.until === null ? L('STR_G_AFTER_WAVE', { n: Guide.lastUntil(defs), title: s.title }) : L('STR_G_BEFORE_WAVE', { n: s.until, title: s.title }),
             until: s.until, current: i === cur, past: s.until !== 0 && i < cur,
             items: (s.goals || []).map((g: any) => {
                 const it = Guide.goal(g) as GuideItem;
@@ -102,99 +103,99 @@ export class Guide {
                 const short = have[0] < need[0] || have[1] < need[1];
                 const pierce = ['r_pdef', 'r_pdef_2', 'r_pdef_3', 'r_mdef', 'r_mdef_2', 'r_mdef_3'];
                 const next = WaveMgr.nextDefenseWave(wave);
-                return make(`Enemy armor of wave ${wave}: Armor / Spell Piercing`,
-                    `Physic ${have[0]} / ${need[0]}    Magic ${have[1]} / ${need[1]}` + (short && !pierce.some(id => !rm.techBlock(id)) ? '   (upgrade the Research Lab)' : next ? `   (DEF rises at wave ${next})` : ''),
+                return make(L('STR_G_ARMOR', { n: wave }),
+                    L('STR_G_ARMOR_STATE', { p: have[0], pn: need[0], m: have[1], mn: need[1] }) + (short && !pierce.some(id => !rm.techBlock(id)) ? L('STR_G_UPGRADE_LAB') : next ? L('STR_G_DEF_RISES', { n: next }) : ''),
                     !short, short && pierce.some(canResearch), short);
             }
             case 'wall': {
                 const pct = Math.round(d.wallHp / rm.wallMaxHp() * 100);
-                return make('Keep the wall above 70% (Repair, outside)', `Wall ${pct}%`, pct >= 70, pct < 70 && rm.canAfford(rm.wallRepairCost()), pct < 50);
+                return make(L('STR_G_WALL'), L('STR_G_WALL_STATE', { n: pct }), pct >= 70, pct < 70 && rm.canAfford(rm.wallRepairCost()), pct < 50);
             }
             case 'base': {
                 const base = d.buildings.find(b => b.id === 'base');
                 const bc = base ? rm.buildingUpgradeCost(base) : null;
-                return make(rm.baseLevel >= baseMax ? `Base at max level (Lv ${baseMax})` : `Upgrade the Base to Lv ${baseMax}`,
-                    `Lv ${rm.baseLevel} / ${baseMax}: higher buildings, more towers and heroes, a new research tier`, rm.baseLevel >= baseMax, !!bc && rm.canAfford(bc));
+                return make(rm.baseLevel >= baseMax ? L('STR_G_BASE_MAX', { n: baseMax }) : L('STR_G_BASE_UP', { n: baseMax }),
+                    L('STR_G_BASE_STATE', { lv: rm.baseLevel, max: baseMax }), rm.baseLevel >= baseMax, !!bc && rm.canAfford(bc));
             }
             case 'farms': case 'workshops': case 'lab': {
                 const id = g.id === 'farms' ? 'farm' : g.id === 'workshops' ? 'material' : 'research';
-                const name = g.id === 'farms' ? 'Farms' : g.id === 'workshops' ? 'Workshops' : 'the Research Lab';
+                const name = g.id === 'farms' ? L('STR_G_FARMS') : g.id === 'workshops' ? L('STR_G_WORKSHOPS') : L('STR_G_THE_LAB');
                 const n = rm.countBuildings(id), m = rm.maxBuildingCount(id);
-                return make(`Build ${name}`, `${n} / ${m}` + (rm.baseLevel < baseMax ? ' (more with every Base level)' : ''), n >= m, n < m && rm.canAfford(ConfigMgr.buildingDef(id).levels[0].cost));
+                return make(L('STR_G_BUILD_X', { name }), `${n} / ${m}` + (rm.baseLevel < baseMax ? L('STR_G_MORE_PER_BASE') : ''), n >= m, n < m && rm.canAfford(ConfigMgr.buildingDef(id).levels[0].cost));
             }
             case 'buildings': {
                 const behind = d.buildings.filter(b => b.id !== 'base' && b.level < rm.baseLevel);
-                return make(`Upgrade the buildings to Lv ${rm.baseLevel} (Base level)`, behind.length ? `${behind.length} building(s) to upgrade` : 'All done',
+                return make(L('STR_G_UP_BUILDINGS', { n: rm.baseLevel }), behind.length ? L('STR_G_BUILDINGS_LEFT', { n: behind.length }) : L('STR_ALL_DONE'),
                     behind.length === 0 && rm.baseLevel >= baseMax, behind.some(b => { const c = rm.buildingUpgradeCost(b); return !!c && rm.canAfford(c); }));
             }
             case 'towers': {
                 const cheapest = ['crossbow', 'crystal', 'catapult'].map(id => ConfigMgr.towerDef(id).buildCost).find(c => rm.canAfford(c));
-                return make('Build towers outside the wall', `${towers} / ${limit} towers (more with every Base level)`, towers >= limit && rm.baseLevel >= baseMax, !!cheapest && towers < limit);
+                return make(L('STR_G_BUILD_TOWERS'), L('STR_G_TOWERS_STATE', { n: towers, max: limit }), towers >= limit && rm.baseLevel >= baseMax, !!cheapest && towers < limit);
             }
             case 'towerLevel': {
                 const tl = Math.min(3, rm.baseLevel);
                 const low = d.towers.filter(t => t.level < tl);
-                return make(`Upgrade every tower to Lv ${tl}`, low.length ? `${low.length} tower(s) below Lv ${tl}` : 'All done',
+                return make(L('STR_G_UP_TOWERS', { n: tl }), low.length ? L('STR_G_TOWERS_LOW', { n: low.length, lv: tl }) : L('STR_ALL_DONE'),
                     low.length === 0 && tl >= 3 && towers > 0, low.some(t => { const c = rm.towerUpgradeCost(t); return !rm.towerUpgradeBlock(t) && !!c && rm.canAfford(c); }));
             }
             case 'scholarship':
-                return make('Research Hero Scholarship', 'Heroes can learn skills', tech('r_hero_skill') > 0, canResearch('r_hero_skill'));
+                return make(L('STR_G_SCHOLARSHIP'), L('STR_G_SCHOLARSHIP_TEXT'), tech('r_hero_skill') > 0, canResearch('r_hero_skill'));
             case 'smart':
-                return make('Research Smart Targeting', 'Towers aim where their damage is most useful', tech('r_smart') > 0, canResearch('r_smart'));
+                return make(L('STR_G_SMART'), L('STR_G_SMART_TEXT'), tech('r_smart') > 0, canResearch('r_smart'));
             case 'research': case 'researchAll': {
                 const f = finite(), left = f.filter((t: any) => !maxed(t.id));
                 const target = g.id === 'researchAll' ? f.length : Math.min(f.length, g.target || f.length);
                 const n = f.length - left.length;
-                return make(g.id === 'researchAll' ? 'Research every technology above the Awakening line' : `Research ${target} technologies to their max level`,
-                    `${n} / ${target} at max level`, n >= target, left.some((t: any) => canResearch(t.id)));
+                return make(g.id === 'researchAll' ? L('STR_G_RESEARCH_ALL') : L('STR_G_RESEARCH_N', { n: target }),
+                    L('STR_G_N_MAX', { n, max: target }), n >= target, left.some((t: any) => canResearch(t.id)));
             }
             case 'heroes': {
                 const n = d.heroes.length, target = Math.min(allHeroes, g.target || allHeroes);
-                return make(`Recruit ${target} heroes (Base > Heroes)`, `${n} / ${target}` + (rm.heroLimit < target ? `   (${rm.heroLimit} with this Base level)` : ''),
+                return make(L('STR_G_RECRUIT', { n: target }), `${n} / ${target}` + (rm.heroLimit < target ? L('STR_G_HERO_LIMIT', { n: rm.heroLimit }) : ''),
                     n >= target, n < rm.heroLimit && rm.canAfford(rm.recruitCost()));
             }
             case 'skills': {
-                if (tech('r_hero_skill') <= 0) return make(g.perHero === 'full' ? 'Fill every skill slot of your heroes' : 'Teach a skill to every hero', 'Research Hero Scholarship first', false, false);
+                if (tech('r_hero_skill') <= 0) return make(g.perHero === 'full' ? L('STR_G_FILL_SLOTS') : L('STR_G_TEACH'), L('STR_G_SCHOLARSHIP_FIRST'), false, false);
                 const learned = d.heroes.reduce((a, h) => a + rm.skills.learned(h).length, 0);
                 const free = d.heroes.filter(h => rm.skills.canLearnMore(h));
                 const canTeach = free.some(h => rm.skills.learnableBooks(h).length > 0) && rm.canAfford(rm.skills.learnCost);
-                const books = `${rm.skills.ownedBooks().length} book(s) owned (Market > Skill Books)`;
+                const books = L('STR_G_BOOKS', { n: rm.skills.ownedBooks().length });
                 if (g.perHero === 'full') {
                     const five = d.heroes.filter(h => rm.heroes.stars(h) >= 5).length;
-                    return make('Fill every skill slot (5-star heroes learn 2)', `${learned} skills learned, ${free.length} free slot(s), ${books}`,
+                    return make(L('STR_G_FILL_SLOTS_5'), L('STR_G_SLOTS_STATE', { n: learned, free: free.length, books }),
                         free.length === 0 && d.heroes.length >= allHeroes && five >= d.heroes.length, canTeach);
                 }
                 const without = d.heroes.filter(h => rm.skills.learned(h).length === 0).length;
-                return make('Teach a skill to every hero', `${d.heroes.length - without} / ${d.heroes.length} heroes with a skill, ${books}`,
+                return make(L('STR_G_TEACH'), L('STR_G_TEACH_STATE', { n: d.heroes.length - without, max: d.heroes.length, books }),
                     without === 0 && d.heroes.length >= allHeroes, canTeach);
             }
             case 'halo': {
                 const halos = d.towers.filter(t => t.id === 'halo').length;
-                return make('Research Halo Spire, build 4 of them near the wall', tech('r_halo') > 0 ? `${halos} / 4 Halo Spires` : 'Research "Halo Spire" (Fortification)',
+                return make(L('STR_G_HALO'), tech('r_halo') > 0 ? L('STR_G_HALO_STATE', { n: halos }) : L('STR_G_HALO_RESEARCH'),
                     halos >= 4, tech('r_halo') > 0 ? towers < limit && rm.canAfford(ConfigMgr.towerDef('halo').buildCost) : canResearch('r_halo'));
             }
             case 'awaken':
-                return make('Tower Awakening', 'Opens the Masteries (needs the tree above the line at max level)', tech('r_awaken') > 0, canResearch('r_awaken'));
+                return make(L('STR_G_AWAKENING'), L('STR_G_AWAKENING_TEXT'), tech('r_awaken') > 0, canResearch('r_awaken'));
             case 'masteries': {
                 const mast = ConfigMgr.research.techs.filter((t: any) => /^r_fxm_/.test(t.id));
                 const n = mast.filter((t: any) => maxed(t.id)).length;
-                return make('Research the effect Masteries', tech('r_awaken') > 0 ? `${n} / ${mast.length} at max level` : 'After the Tower Awakening', n >= mast.length, mast.some((t: any) => canResearch(t.id)));
+                return make(L('STR_G_MASTERIES'), tech('r_awaken') > 0 ? L('STR_G_N_MAX', { n, max: mast.length }) : L('STR_G_AFTER_AWAKENING'), n >= mast.length, mast.some((t: any) => canResearch(t.id)));
             }
             case 'treeRest': {
                 const after = ConfigMgr.research.techs.filter((t: any) => t.maxLevel > 0 && t.afterAwakening && !/^r_fxm_/.test(t.id));
                 const n = after.filter((t: any) => maxed(t.id)).length;
-                return make('Research the rest of the tree', tech('r_awaken') > 0 ? `${n} / ${after.length} at max level` : 'After the Tower Awakening', n >= after.length, after.some((t: any) => canResearch(t.id)));
+                return make(L('STR_G_REST'), tech('r_awaken') > 0 ? L('STR_G_N_MAX', { n, max: after.length }) : L('STR_G_AFTER_AWAKENING'), n >= after.length, after.some((t: any) => canResearch(t.id)));
             }
             case 'promote': {
                 const n = d.heroes.length, five = d.heroes.filter(h => rm.heroes.stars(h) >= 5).length;
-                return make('Promote your heroes to 5 stars (research Ascension)', `${five} / ${n} heroes at 5 stars`, n >= allHeroes && five >= n,
+                return make(L('STR_G_PROMOTE'), L('STR_G_PROMOTE_STATE', { n: five, max: n }), n >= allHeroes && five >= n,
                     d.heroes.some(h => !rm.heroes.promoteBlock(h) && !!rm.heroes.promoteCost(h) && rm.canAfford(rm.heroes.promoteCost(h)!)));
             }
             case 'endless': {
                 const t = ConfigMgr.techDef(g.tech);
                 if (!t) return make('', '', true, false);
                 const lv = tech(g.tech), target = g.target || 1;
-                return make(`Research ${t.name} to Lv ${target}`, `Lv ${lv} / ${target}   (endless technology, ${t.label || ''})`, lv >= target, canResearch(g.tech));
+                return make(L('STR_G_ENDLESS', { name: t.name, n: target }), L('STR_G_ENDLESS_STATE', { lv, max: target, label: t.label || '' }), lv >= target, canResearch(g.tech));
             }
         }
         return make('', '', true, false);
@@ -209,9 +210,9 @@ export class GuideOverlay implements IOverlay {
     root: Node;
     constructor(parent: Node) {
         const W = Math.min(720, G.main.W - 30), H = Math.min(536, G.main.H - 30);
-        const d = openPopup(parent, { title: 'Guide', width: W, height: H, buttons: [{ text: 'Close', keepOpen: true, onClick: () => G.main.closeOverlay() }] });
+        const d = openPopup(parent, { title: L('STR_GUIDE'), width: W, height: H, buttons: [{ text: L('STR_CLOSE'), keepOpen: true, onClick: () => G.main.closeOverlay() }] });
         this.root = d.node;
-        text(d.content, 'Goals by stage.  ★ = priority (5 = do it first).  Red dot: you can do it now.', 14, -W / 2 + 34, H / 2 - 66, { ax: 0, color: COLORS.textDim });
+        text(d.content, L('STR_G_HEADER'), 14, -W / 2 + 34, H / 2 - 66, { ax: 0, color: COLORS.textDim });
         // List between the hint and the Close button.
         const list = new ScrollList(d.content, 0, -2, W - 50, H - 164);
         const stages = Guide.stages();
@@ -225,10 +226,10 @@ export class GuideOverlay implements IOverlay {
             y -= hh + 2;
             const own = s.items.filter(i => !i.late);
             if (head.title) {
-                head.title.string = s.title + (s.current ? '   (now)' : s.past ? '   (done)' : '');
+                head.title.string = s.title + (s.current ? L('STR_G_NOW') : s.past ? L('STR_G_DONE') : '');
                 head.title.color = hex(s.current || s.until === 0 ? COLORS.accent : s.past ? '#77708a' : COLORS.text);
             }
-            if (head.count) head.count.string = `${own.filter(i => i.done).length} / ${own.length} reached`;
+            if (head.count) head.count.string = L('STR_G_REACHED', { n: own.filter(i => i.done).length, max: own.length });
             if (head.line) head.line.active = s.current || s.until === 0;
             for (const it of s.items) {
                 const row = PrefabUi.view('items/GuideRow', list.content, GuideRowView);
@@ -236,7 +237,7 @@ export class GuideOverlay implements IOverlay {
                 row.node.setPosition(0, y - rh / 2, 0);
                 y -= rh;
                 if (row.title) {
-                    row.title.string = it.title + (it.late ? '   (late)' : '');
+                    row.title.string = it.title + (it.late ? L('STR_G_LATE') : '');
                     row.title.color = hex(it.done ? '#77708a' : it.warn ? COLORS.bad : COLORS.text);
                     row.title.isBold = !it.done;
                 }

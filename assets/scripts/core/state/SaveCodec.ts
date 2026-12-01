@@ -1,3 +1,4 @@
+import { L } from '../Loc';
 import { ConfigMgr } from '../ConfigMgr';
 import { BuffEntry, SAVE_VERSION, SaveData } from '../GameTypes';
 import { Placement } from './Placement';
@@ -51,9 +52,9 @@ export class SaveCodec {
      * buildings, towers, heroes and techs removed from the config are dropped.
      */
     static parse(raw: any): { data?: SaveData; error?: string } {
-        if (!raw || typeof raw !== 'object') return { error: 'Save file is empty or not an object' };
-        if (typeof raw.saveVersion !== 'number') return { error: 'Save file has no saveVersion' };
-        if (raw.saveVersion > SAVE_VERSION) return { error: `Save version ${raw.saveVersion} is newer than this game (${SAVE_VERSION})` };
+        if (!raw || typeof raw !== 'object') return { error: L('STR_ERR_SAVE_EMPTY') };
+        if (typeof raw.saveVersion !== 'number') return { error: L('STR_ERR_SAVE_NOVER') };
+        if (raw.saveVersion > SAVE_VERSION) return { error: L('STR_ERR_SAVE_NEWER', { v: raw.saveVersion, g: SAVE_VERSION }) };
         const n = (v: any, def: number, min = 0) => (typeof v === 'number' && !isNaN(v) ? Math.max(min, v) : def);
         const start = ConfigMgr.building.startResources;
         const res = raw.resources || {};
@@ -118,7 +119,7 @@ export class SaveCodec {
             if (b.id === 'base') d.buildings.unshift({ uid, id: b.id, level, x, y });
             else d.buildings.push({ uid, id: b.id, level, x, y });
         }
-        if (!d.buildings.some(b => b.id === 'base')) return { error: 'Save file has no base building' };
+        if (!d.buildings.some(b => b.id === 'base')) return { error: L('STR_ERR_SAVE_NOBASE') };
         const modes: string[] = ConfigMgr.tower.targetModes.concat(['Smart']);
         for (const t of (Array.isArray(raw.towers) ? raw.towers : [])) {
             const def = t && ConfigMgr.towerDef(t.id);

@@ -1,3 +1,4 @@
+import { L } from '../core/Loc';
 /**
  * Statistics of one wave, collected by CombatManager and shown in the "Wave cleared" window:
  * damage per tower type, shots that hit, effects that were triggered and the damage they dealt.
@@ -103,7 +104,7 @@ export class WaveStats {
             let own = 0;
             for (const e of list) if (e.towerId === id && !e.partOfHit) own += e.damage;
             const rest = t.damage - own;
-            if (rest >= 1) list.push({ key: 'hit_' + id, name: 'Normal hits', towerId: id, triggers: -1, resisted: 0, damage: rest, dealsDamage: true });
+            if (rest >= 1) list.push({ key: 'hit_' + id, name: L('STR_ST_NORMAL_HITS'), towerId: id, triggers: -1, resisted: 0, damage: rest, dealsDamage: true });
         }
         const rank = (id: string) => { const i = order.indexOf(id); return i < 0 ? 99 : i; };
         return list.sort((a, b) => rank(a.towerId) - rank(b.towerId) || b.damage - a.damage || b.triggers - a.triggers);

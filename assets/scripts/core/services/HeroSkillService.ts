@@ -1,3 +1,4 @@
+import { L } from '../Loc';
 import { ConfigMgr } from '../ConfigMgr';
 import { BuffEntry, Cost } from '../GameTypes';
 import type { ResourceMgr } from '../ResourceMgr';
@@ -67,12 +68,12 @@ export class HeroSkillService {
     /** Learn a skill from a book. Returns an error message, or null when done. */
     learn(heroId: string, skillId: string): string | null {
         const rm = this.rm;
-        if (!rm.isPreparation) return 'Cannot learn skills during combat';
-        if (!rm.ownsHero(heroId)) return 'Hero not recruited';
-        if (!this.learnUnlocked) return 'Research "Hero Scholarship" first (Research Lab Lv 2)';
-        if (this.bookCount(skillId) <= 0) return 'No skill book';
-        if (this.learnableBooks(heroId).indexOf(skillId) < 0) return 'This hero cannot learn that skill';
-        if (!rm.spend(this.learnCost)) return 'Not enough Energy Cores';
+        if (!rm.isPreparation) return L('STR_NO_LEARN_IN_COMBAT');
+        if (!rm.ownsHero(heroId)) return L('STR_ERR_HERO_NOT_RECRUITED');
+        if (!this.learnUnlocked) return L('STR_LEARN_NEED_RESEARCH');
+        if (this.bookCount(skillId) <= 0) return L('STR_ERR_NO_BOOK');
+        if (this.learnableBooks(heroId).indexOf(skillId) < 0) return L('STR_ERR_CANNOT_LEARN');
+        if (!rm.spend(this.learnCost)) return L('STR_ERR_NO_CORES');
         const d = rm.data;
         if (!d.heroSkills) d.heroSkills = {};
         d.heroSkills[heroId] = this.learned(heroId).concat([skillId]);
@@ -215,10 +216,10 @@ export class HeroSkillService {
     /** Buy one book offer of this wave. Returns an error message, or null when done. */
     buyBook(index: number): string | null {
         const rm = this.rm;
-        if (!rm.isPreparation) return 'Cannot buy during combat';
+        if (!rm.isPreparation) return L('STR_ERR_BUY_COMBAT');
         const o = this.offers().find(x => x.index === index);
-        if (!o) return 'Offer not found';
-        if (!rm.spend(o.price)) return 'Not enough gold';
+        if (!o) return L('STR_ERR_OFFER');
+        if (!rm.spend(o.price)) return L('STR_ERR_NO_GOLD');
         const d = rm.data;
         if (!d.boughtBooks) d.boughtBooks = {};
         d.boughtBooks[o.skillId] = d.currentWave;

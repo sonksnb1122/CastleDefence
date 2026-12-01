@@ -1,4 +1,5 @@
 import { Tutorial } from './Tutorial';
+import { L } from '../core/Loc';
 import { Node, Label, Graphics, Mask, EventTouch, EventMouse, Vec3, Sprite, Color, isValid, UITransform } from 'cc';
 import { ResearchService } from '../core/services/ResearchService';
 import { ConfigMgr } from '../core/ConfigMgr';
@@ -266,7 +267,7 @@ export class ResearchOverlay implements IOverlay {
             const r0 = tierRow[tier], r1 = tier === 3 && bandRow >= 0 ? bandRow + bandMax : tierRow[tier] + maxDepth[tier];
             const y = (rowY(r0) + rowY(r1)) / 2;
             const def = tiers.find(t => t.tier === tier) || { labLevel: Math.min(3, tier) };
-            const l = text(gutter, `${def.short || 'T' + tier}\nLab ${def.labLevel}`, 12, GUTTER / 2, 0, { color: COLORS.textDim });
+            const l = text(gutter, `${def.short || 'T' + tier}\n${L('STR_LAB_N', { n: def.labLevel })}`, 12, GUTTER / 2, 0, { color: COLORS.textDim });
             l.cacheMode = Label.CacheMode.CHAR;     // one batch for the tier names; outline instead of bold
             l.enableOutline = true; l.outlineColor = new Color(10, 8, 16, 255); l.outlineWidth = 1;
             this.tierLabels.push({ label: l, y });
@@ -394,8 +395,8 @@ export class ResearchOverlay implements IOverlay {
     private refresh() {
         const lab = this.rm.labLevel;
         this.capLabel.string = lab === 0
-            ? 'Build a Research Lab to unlock research.'
-            : `Research Lab Lv ${lab}: tier${lab > 1 ? 's 1-' + Math.min(3, lab) : ' 1'} open.` + (lab < 3 ? ' Upgrade the Lab for more.' : '');
+            ? L('STR_BUILD_LAB_FIRST')
+            : L('STR_LAB_TIERS_OPEN', { lv: lab, tiers: lab > 1 ? '1-' + Math.min(3, lab) : '1' }) + (lab < 3 ? L('STR_LAB_UPGRADE_MORE') : '');
         // Lines: redraw everything (tier separators included) so lit connections follow the progress.
         this.linkUsed = 0;
         this.redrawSeparators();
@@ -431,9 +432,9 @@ export class ResearchOverlay implements IOverlay {
         const rm = this.rm;
         const parts = def.levels.map((lv: any) => {
             const speed = (lv.attackSpeed + rm.buff('attackSpeedFlat', 'halo')) * (1 + rm.buff('attackSpeed', 'halo') / 100);
-            return `Lv ${lv.level}: every ${lv.mendEvery} activations / ${Math.round(speed * 100) / 100} per s = every ${Math.round(lv.mendEvery / speed * 10) / 10} s, +${lv.mendPct}%`;
+            return L('STR_MEND_LEVEL', { lv: lv.level, every: lv.mendEvery, aps: Math.round(speed * 100) / 100, sec: Math.round(lv.mendEvery / speed * 10) / 10, pct: lv.mendPct });
         });
-        return 'Now (activation speed with your research and heroes): ' + parts.join('; ') + '.';
+        return L('STR_MEND_NOW', { list: parts.join('; ') });
     }
 
     /**
@@ -452,53 +453,53 @@ export class ResearchOverlay implements IOverlay {
         const branch = ((ConfigMgr.research.branches || []) as any[]).find(b => b.id === t.branch);
         const tierDef = ((ConfigMgr.research.tiers || []) as any[]).find(x => x.tier === t.tier);
         const lab = tierDef ? tierDef.labLevel : Math.min(3, t.tier);
-        const where = `${branch ? branch.name : t.branch} branch, ${tierDef && tierDef.name ? tierDef.name.replace(/ \(.*\)$/, '').replace(/ - Research Lab.*$/, '') : 'tier ' + t.tier} - needs Research Lab Lv ${lab}`;
+        const where = L('STR_TECH_WHERE', { branch: branch ? branch.name : t.branch, tier: tierDef && tierDef.name ? tierDef.name.replace(/ \(.*\)$/, '').replace(/ - .*$/, '') : L('STR_TIER_N', { n: t.tier }), lab });
         const cap = rm.techCap(id);
-        const capText = !endless && cap < t.maxLevel && cap > 0 ? ` (your Research Lab allows Lv ${cap} for now)` : '';
+        const capText = !endless && cap < t.maxLevel && cap > 0 ? L('STR_TECH_CAP', { n: cap }) : '';
         const maxed = !endless && lv >= t.maxLevel;
         const lines: InfoLine[] = [where, t.description, ''];
-        lines.push(endless ? `Level ${lv} (no max level)` : `Level ${lv}/${t.maxLevel}${capText}`);
+        lines.push(endless ? L('STR_TECH_LEVEL_ENDLESS', { lv }) : L('STR_TECH_LEVEL', { lv, max: t.maxLevel }) + capText);
         // What the technology gives now and after the next level (not for the on / off ones and the effect ones,
         // whose lines below say it in full).
         const fx = effectOfTech(t);
         const r2 = (v: number) => Math.round(v * 100) / 100;
         if (!fx && t.maxLevel !== 1) {
-            lines.push(`Now: ${lv > 0 ? '+' + r2(t.valuePerLevel * lv) + info.unit + ' ' + info.name : 'nothing yet'}`);
-            if (!maxed) lines.push(`After this level: +${r2(t.valuePerLevel * (lv + 1))}${info.unit} ${info.name} (+${r2(t.valuePerLevel)}${info.unit} per level)`);
-        } else if (!fx) lines.push(lv > 0 ? 'Researched.' : 'Not researched yet.');
+            lines.push(L('STR_TECH_NOW', { v: lv > 0 ? '+' + r2(t.valuePerLevel * lv) + info.unit + ' ' + info.name : L('STR_NOTHING_YET') }));
+            if (!maxed) lines.push(L('STR_TECH_AFTER', { v: r2(t.valuePerLevel * (lv + 1)) + info.unit, name: info.name, per: r2(t.valuePerLevel) + info.unit }));
+        } else if (!fx) lines.push(lv > 0 ? L('STR_RESEARCHED') : L('STR_NOT_RESEARCHED'));
         if (t.parent) {
             const p = ConfigMgr.techDef(t.parent);
-            if (p) lines.push(`Requires: "${p.name}" at max level - ${rm.techLevel(p.id) >= p.maxLevel ? 'done' : 'not yet (' + rm.techLevel(p.id) + '/' + p.maxLevel + ')'}.`);
+            if (p) lines.push(L('STR_REQUIRES', { name: p.name, state: rm.techLevel(p.id) >= p.maxLevel ? L('STR_DONE') : L('STR_NOT_YET_N', { lv: rm.techLevel(p.id), max: p.maxLevel }) }));
         }
         // "requires": other technologies at max level (not drawn as links in the tree).
         for (const rid of (t.requires || [])) {
             const q = ConfigMgr.techDef(rid);
-            if (q) lines.push(`Requires: "${q.name}" at max level - ${rm.techLevel(q.id) >= q.maxLevel ? 'done' : 'not yet (' + rm.techLevel(q.id) + '/' + q.maxLevel + ')'}.`);
+            if (q) lines.push(L('STR_REQUIRES', { name: q.name, state: rm.techLevel(q.id) >= q.maxLevel ? L('STR_DONE') : L('STR_NOT_YET_N', { lv: rm.techLevel(q.id), max: q.maxLevel }) }));
         }
         if (t.requiresAll) {
             const left = rm.research.missingForAll(t.id);
             lines.push(left.length
-                ? `Requires: every technology above the awakening line at max level - ${left.length} left (${left.slice(0, 4).map((q: any) => q.name).join(', ')}${left.length > 4 ? ', ...' : ''}).`
-                : 'Requires: every technology above the awakening line at max level - done.');
+                ? L('STR_REQUIRES_ALL_LEFT', { n: left.length, list: left.slice(0, 4).map((q: any) => q.name).join(', ') + (left.length > 4 ? ', ...' : '') })
+                : L('STR_REQUIRES_ALL_DONE'));
         }
         if (t.buffKey === 'haloMend') lines.push(this.mendTiming());
         for (const l of techEffectLines(t)) lines.push(l);
         const block = rm.techBlock(id);
         lines.push('');
-        if (maxed) lines.push('Max level reached.');
+        if (maxed) lines.push(L('STR_MAX_LEVEL_DOT'));
         else {
             // (the parent rule is already on the "Requires" line)
             if (block && !(t.parent && block.indexOf('at max level') >= 0)) lines.push(block);
-            lines.push({ label: block ? 'Next level cost:' : 'Cost:', cost: rm.techCost(id) });
+            lines.push({ label: block ? L('STR_NEXT_LEVEL_COST') : L('STR_COST'), cost: rm.techCost(id) });
         }
-        infoWindow(this.root, t.name, lines, block || maxed ? undefined : { text: 'Research', onTap: () => this.research(id) });
+        infoWindow(this.root, t.name, lines, block || maxed ? undefined : { text: L('STR_RESEARCH'), onTap: () => this.research(id) });
     }
 
     private research(id: string) {
         if (!id) return;
         const err = this.rm.doResearch(id);
         if (err) toast(this.root, err);
-        else { toast(this.root, 'Research complete', true); G.main.playSfx('upgrade'); }
+        else { toast(this.root, L('STR_RESEARCH_COMPLETE'), true); G.main.playSfx('upgrade'); }
     }
 
     // ------------------------------------------------------------------ moving around

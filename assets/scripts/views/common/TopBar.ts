@@ -4,6 +4,7 @@ import { ConfigMgr } from '../../core/ConfigMgr';
 import { G } from '../../core/Globals';
 import { ResourceMgr } from '../../core/ResourceMgr';
 import { TopBarView } from '../items/TopBarView';
+import { L } from '../../core/Loc';
 import { PrefabButton, PrefabUi } from './PrefabUi';
 import { COLORS, hex, mk, resIcon, text } from './UIKit';
 
@@ -80,9 +81,9 @@ export class TopBar {
             this.crystal.string = String(n);
             if (group.active !== n > 0) { group.active = n > 0; this.layout(); return; }
         }
-        v.wave!.string = 'Wave ' + rm.data.currentWave;
-        if (this.showTowers) v.towers!.string = `Towers ${rm.towerCount}/${rm.towerLimit}`;
-        v.state!.string = rm.isPreparation ? 'Preparation' : 'COMBAT';
+        v.wave!.string = L('STR_WAVE_N', { n: rm.data.currentWave });
+        if (this.showTowers) v.towers!.string = L('STR_TOWERS_N', { n: rm.towerCount, max: rm.towerLimit });
+        v.state!.string = rm.isPreparation ? L('STR_PREPARATION') : L('STR_COMBAT');
         v.state!.color = hex(rm.isPreparation ? COLORS.good : COLORS.bad);
     }
 

@@ -1,3 +1,4 @@
+import { L } from '../Loc';
 import { ConfigMgr } from '../ConfigMgr';
 import { BuffEntry, Cost } from '../GameTypes';
 import type { ResourceMgr } from '../ResourceMgr';
@@ -45,10 +46,10 @@ export class HeroService {
 
     /** Why a hero cannot be promoted now (cost aside), or null. */
     promoteBlock(id: string): string | null {
-        if (!this.owns(id)) return 'Hero not recruited';
-        if (this.stars(id) >= 5) return 'Already 5 stars';
-        if (!this.promoteUnlocked) return 'Research "Ascension" first (Research Lab Lv 3)';
-        if (!this.promoteCost(id)) return 'No promotion cost in heroes.json';
+        if (!this.owns(id)) return L('STR_ERR_HERO_NOT_RECRUITED');
+        if (this.stars(id) >= 5) return L('STR_ERR_ALREADY_5');
+        if (!this.promoteUnlocked) return L('STR_ERR_NEED_ASCENSION');
+        if (!this.promoteCost(id)) return L('STR_ERR_NO_PROMO_COST');
         return null;
     }
 
@@ -58,11 +59,11 @@ export class HeroService {
      */
     promote(id: string): { buffs?: BuffEntry[]; error?: string } {
         const rm = this.rm;
-        if (!rm.isPreparation) return { error: 'Cannot promote during combat' };
+        if (!rm.isPreparation) return { error: L('STR_NO_PROMOTE_IN_COMBAT') };
         const block = this.promoteBlock(id);
         if (block) return { error: block };
         const cost = this.promoteCost(id)!;
-        if (!rm.canAfford(cost)) return { error: 'Not enough resources' };
+        if (!rm.canAfford(cost)) return { error: L('STR_NOT_ENOUGH') };
         const gain = 5 - this.stars(id);
         const rolls = (rm.data.heroRolls[id] || []).slice();
         const buffs: BuffEntry[] = [];
@@ -87,12 +88,12 @@ export class HeroService {
     /** Pay the recruit cost and get a random hero not owned yet (weighted by stars). */
     recruit(): { heroId?: string; error?: string } {
         const rm = this.rm;
-        if (!rm.isPreparation) return { error: 'Cannot recruit during combat' };
+        if (!rm.isPreparation) return { error: L('STR_ERR_RECRUIT_COMBAT') };
         const pool: any[] = ConfigMgr.heroes.heroes.filter((h: any) => !this.owns(h.id));
-        if (pool.length === 0) return { error: 'All heroes are already recruited' };
-        if (rm.data.heroes.length >= this.limit) return { error: `Hero limit reached (${this.limit}). Upgrade the Base` };
+        if (pool.length === 0) return { error: L('STR_ERR_ALL_RECRUITED') };
+        if (rm.data.heroes.length >= this.limit) return { error: L('STR_ERR_HERO_LIMIT', { n: this.limit }) };
         const cost = this.recruitCost();
-        if (!rm.canAfford(cost)) return { error: 'Not enough resources' };
+        if (!rm.canAfford(cost)) return { error: L('STR_NOT_ENOUGH') };
         const weights = ConfigMgr.heroes.starWeights || {};
         let total = 0;
         for (const h of pool) total += weights[String(h.stars)] || 1;

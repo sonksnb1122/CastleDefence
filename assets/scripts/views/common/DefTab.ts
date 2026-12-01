@@ -3,6 +3,7 @@ import { ConfigMgr } from '../../core/ConfigMgr';
 import { ResourceMgr } from '../../core/ResourceMgr';
 import { WaveMgr } from '../../combat/WaveMgr';
 import { DefTabView } from '../items/DefTabView';
+import { L } from '../../core/Loc';
 import { FillBar, PrefabUi } from './PrefabUi';
 import { COLORS, hex, mk, panel, text } from './UIKit';
 
@@ -77,7 +78,7 @@ export class DefTab {
         if (!rm.data) return;
         const wave = rm.data.currentWave;
         const d = WaveMgr.defense(wave);
-        v.title!.string = `Enemy armor - Wave ${wave}` + (d.hasBoss ? `  (Boss DEF ${Math.max(d.bossPhysic, d.bossMagic)})` : '');
+        v.title!.string = L('STR_DEF_TITLE', { wave }) + (d.hasBoss ? L('STR_DEF_TITLE_BOSS', { def: Math.max(d.bossPhysic, d.bossMagic) }) : '');
         const have = [rm.buff('enemyPhysicDefReduce'), rm.buff('enemyMagicDefReduce')];
         const need = [DefTab.needed(d.physic), DefTab.needed(d.magic)];
         let short = false;
@@ -93,22 +94,22 @@ export class DefTab {
         });
         // Collapsed line: colored by the worst of the two values.
         const worst = colors.indexOf(COLORS.bad) >= 0 ? COLORS.bad : colors.indexOf('#f0a33c') >= 0 ? '#f0a33c' : COLORS.good;
-        v.smallLabel!.string = `Armor W${wave}   Phy ${have[0]}/${need[0]}   Mag ${have[1]}/${need[1]}`;
+        v.smallLabel!.string = L('STR_DEF_SMALL', { wave, phy: have[0], phyNeed: need[0], mag: have[1], magNeed: need[1] });
         v.smallLabel!.color = hex(worst);
         const next = WaveMgr.nextDefenseWave(wave);
         // Piercing I / II / III open with the Research Lab tiers: nothing left to research = the Lab is the limit.
         const chain = (base: string) => [base, base + '_2', base + '_3'].filter(id => !!ConfigMgr.techDef(id));
         const capped = (base: string) => chain(base).every(id => !!rm.techBlock(id)) && chain(base).some(id => rm.techLevel(id) < ConfigMgr.techDef(id).maxLevel);
-        if (short && capped('r_pdef') && capped('r_mdef')) v.footer!.string = 'Research Lab limit reached: upgrade the Lab';
-        else if (short) v.footer!.string = 'Research Armor / Spell Piercing!';
+        if (short && capped('r_pdef') && capped('r_mdef')) v.footer!.string = L('STR_DEF_LAB_LIMIT');
+        else if (short) v.footer!.string = L('STR_DEF_RESEARCH');
         else {
             // Late waves: status resistance (from wave 60) and final damage reduction (from wave 75).
             // Damage taken reduction (from wave 10) and status resistance (from wave 60) of the wave.
             const res = WaveMgr.statusResist(wave, false).value, fin = WaveMgr.finalReduce(wave, false);
             const parts: string[] = [];
-            if (fin > 0) parts.push(`Dmg taken -${fin}%`);
-            if (res > 0) parts.push(`Status resist ${res}%`);
-            else parts.push(next ? `DEF up at wave ${next}` : 'DEF at max');
+            if (fin > 0) parts.push(L('STR_DEF_DMG_TAKEN', { n: fin }));
+            if (res > 0) parts.push(L('STR_DEF_STATUS_RESIST', { n: res }));
+            else parts.push(next ? L('STR_DEF_UP_AT', { n: next }) : L('STR_DEF_MAX'));
             v.footer!.string = parts.join('   ');
         }
         // Blessing of Goddess (new players, waves.json "blessing"): a strip under the expanded tab while it lasts.
@@ -120,7 +121,7 @@ export class DefTab {
             this.blessingText = text(this.blessing, '', 11, 0, 0, { color: '#ffe9a8', bold: true });
         }
         if (this.blessing) this.blessing.active = bl > 0;
-        if (bl > 0 && this.blessingText) this.blessingText.string = `Blessing of Goddess: wall hit max ${bl}% HP (until wave ${ConfigMgr.waves.blessing.untilWave})`;
+        if (bl > 0 && this.blessingText) this.blessingText.string = L('STR_BLESSING', { pct: bl, wave: ConfigMgr.waves.blessing.untilWave });
     }
 
     destroy() {

@@ -60,6 +60,7 @@ class AudioSource extends Component {
 }
 class Texture2D { setFilters() { } setMipFilter() { } reset(i) { this.width = i.width; this.height = i.height; } uploadData() { } } Texture2D.Filter = { NEAREST: 1, LINEAR: 2, NONE: 0 }; Texture2D.PixelFormat = { RGBA8888: 35 };
 class JsonAsset { }
+class TextAsset { }
 const store = {};
 // Asset bundles: "resources" is assets/resources, other bundles live in assets/bundles/<name>.
 const ROOT = path.join(PROJECT, 'assets') + '/';
@@ -76,6 +77,7 @@ function makeBundle(name, dir) {
     getInfoWithPath(p) { return imgFile(dir, p) ? {} : null; },
     load(p, type, cb) {
       if (type === Prefab) { const f = dir + p + '.prefab'; if (!fs.existsSync(f)) return cb(new Error('missing ' + p), null); const a = new Prefab(); a.json = JSON.parse(fs.readFileSync(f, 'utf8')); return cb(null, a); }
+      if (type === TextAsset) { const f = [dir + p + '.csv', dir + p + '.txt'].find(x => fs.existsSync(x)); if (!f) return cb(new Error('missing ' + p), null); const a = new TextAsset(); a.text = fs.readFileSync(f, 'utf8'); return cb(null, a); }
       if (type === JsonAsset) { const f = dir + p + '.json'; if (!fs.existsSync(f)) return cb(new Error('missing ' + p), null); const a = new JsonAsset(); a.json = JSON.parse(fs.readFileSync(f, 'utf8')); return cb(null, a); }
       const f = imgFile(dir, p); if (!f) return cb(new Error('missing ' + p), null);
       const am0 = module.exports.assetManager; if (am0.cache[f] && !am0.cache[f].released) return cb(null, am0.cache[f]); /* like the engine: one shared object per asset */
@@ -185,7 +187,7 @@ module.exports = {
   __audio: audioLog, __clock: 0,
   _decorator: { ccclass: (name) => (c) => { if (name) classes[name] = c; return c; }, property: () => () => { } },
   Prefab, Button, BlockInputEvents, Widget, instantiate,
-  Vec2, Vec3, Rect, Size, Color, Component, Node, UITransform, SpriteFrame, Sprite, Label, Graphics, Mask, UIOpacity, AudioClip, AudioSource, Texture2D, JsonAsset,
+  Vec2, Vec3, Rect, Size, Color, Component, Node, UITransform, SpriteFrame, Sprite, Label, Graphics, Mask, UIOpacity, AudioClip, AudioSource, Texture2D, JsonAsset, TextAsset,
   EventTouch: class { }, EventMouse: class { },
   Layers: { Enum: { UI_2D: 1 << 25 } },
   view: { _l: [], _size: new Size(1024, 576), on(t, cb, target) { this._l.push({ cb, target }); }, off() { }, emitResize(w, h) { this._size = new Size(w, h); for (const l of this._l) l.cb.call(l.target); }, setDesignResolutionSize() { }, getVisibleSize() { return this._size; }, setOrientation() { } },

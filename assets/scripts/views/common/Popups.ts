@@ -3,12 +3,13 @@ import { Cost } from '../../core/GameTypes';
 import { G } from '../../core/Globals';
 import { openPopup } from './PopupTemplate';
 import { PrefabUi } from './PrefabUi';
+import { L } from '../../core/Loc';
 import { COLORS, ScrollList, costRow, hex, mk, text } from './UIKit';
 
 /** Small popups used by every screen, made from the PopupTemplate (prefabs/popups/PopupTemplate, common/PopupTemplate.ts). */
 
 /** Yes / No confirmation popup. */
-export function confirm(parent: Node, title: string, body: string, onOk: () => void, okText = 'Confirm', cancelText = 'Cancel', price?: { label: string; cost: Cost }) {
+export function confirm(parent: Node, title: string, body: string, onOk: () => void, okText = L('STR_CONFIRM'), cancelText = L('STR_CANCEL'), price?: { label: string; cost: Cost }) {
     const d = openPopup(parent, {
         title, body, bodyAlign: 'center', width: 460, height: 280,
         buttons: [{ text: okText, color: COLORS.buttonOk, onClick: onOk }, { text: cancelText, color: COLORS.buttonDanger }],
@@ -19,7 +20,7 @@ export function confirm(parent: Node, title: string, body: string, onOk: () => v
 
 /** Information popup with a single Close button. */
 export function message(parent: Node, title: string, body: string, onClose?: () => void, w = 460, h = 300): Node {
-    return openPopup(parent, { title, body, width: w, height: h, buttons: [{ text: 'Close', onClick: onClose }] }).node;
+    return openPopup(parent, { title, body, width: w, height: h, buttons: [{ text: L('STR_CLOSE'), onClick: onClose }] }).node;
 }
 
 /** Short message that fades away near the top of the screen (prefabs/items/Toast). */
@@ -57,7 +58,7 @@ export function infoWindow(parent: Node, title: string, lines: InfoLine[], actio
     const wanted = 146 + rows * LINE;   // room for the header scroll and the frame border
     const scroll = wanted > maxH;
     const H = scroll ? maxH : wanted;
-    const buttons = action ? [{ text: action.text, color: COLORS.buttonOk, onClick: action.onTap }, { text: 'Close' }] : [{ text: 'Close' }];
+    const buttons = action ? [{ text: action.text, color: COLORS.buttonOk, onClick: action.onTap }, { text: L('STR_CLOSE') }] : [{ text: L('STR_CLOSE') }];
     const d = openPopup(parent, { title, width: W, height: H, buttons });
     let host: Node = d.content, left = -W / 2 + 32, y = H / 2 - 62;
     if (scroll) {

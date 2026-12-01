@@ -42,6 +42,7 @@ declare module 'cc' {
   export class AudioSource extends Component { clip: AudioClip | null; loop: boolean; volume: number; play(): void; stop(): void; playOneShot(c: AudioClip, v?: number): void }
   export class Texture2D { static Filter: { NEAREST: number; LINEAR: number; NONE: number }; static PixelFormat: { RGBA8888: number }; width: number; height: number; setFilters(a: number, b: number): void; setMipFilter(a: number): void; reset(info: { width: number; height: number; format?: number }): void; uploadData(data: ArrayBufferView): void }
   export class JsonAsset { json: any }
+  export class TextAsset { text: string }
   export class Prefab { }
   export function instantiate(p: Prefab): Node;
   export class Widget extends Component { updateAlignment(): void; left: number; right: number; top: number; bottom: number; }

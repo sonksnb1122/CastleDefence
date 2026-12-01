@@ -1,3 +1,4 @@
+import { L } from '../core/Loc';
 import { Node, Graphics, UIOpacity, UITransform, isValid, Color, Sprite } from 'cc';
 import { DemoBuffs } from './DemoBuffs';
 import { Assets } from '../core/Assets';
@@ -211,7 +212,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         e.serial = ++this.serialSeq;
         this.enemies.push(e);
         if (entry.boss && !this.demo) G.main.playSfx('boss');
-        if (e.gift > 0) this.float(`Gift from Death: -${e.gift}% true damage`, e.x - 140, e.y + 90, '#7dffb0', 16, true);
+        if (e.gift > 0) this.float(L('STR_FL_GIFT', { n: e.gift }), e.x - 140, e.y + 90, '#7dffb0', 16, true);
     }
 
     // ------------------------------------------------------------------ update
@@ -407,7 +408,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
 
     skillCast(skill: any) {
         if (this.demo) return;
-        this.stats.tower('skill', 'Skills');
+        this.stats.tower('skill', L('STR_SKILLS'));
         this.stats.trigger('skill_' + skill.id, skill.name, 'skill', !!(skill.effect && skill.effect.damagePct));
     }
 
@@ -470,7 +471,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
                 this.ringFxAt(e.x, e.y, range, '#b48cff');
                 for (const o of this.enemies.slice()) {
                     if (o === e || !o.alive || (o.x - e.x) * (o.x - e.x) + (o.y - e.y) * (o.y - e.y) > range * range) continue;
-                    this.hitAsEffect(o, Math.max(1, Math.floor(o.maxHp * pct / 100 * this.percentHpMul(o))), 'arcane_rupture', 'Arcane Rupture (burst on death)', 'crystal', false);
+                    this.hitAsEffect(o, Math.max(1, Math.floor(o.maxHp * pct / 100 * this.percentHpMul(o))), 'arcane_rupture', L('STR_ST_RUPTURE'), 'crystal', false);
                 }
             }
         }
@@ -485,7 +486,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
                 for (const o of this.enemies.slice()) {
                     if (o === e || !o.alive || (o.x - e.x) * (o.x - e.x) + (o.y - e.y) * (o.y - e.y) > range * range) continue;
                     const amount = Math.max(1, Math.floor(o.maxHp * pct / 100 * this.percentHpMul(o)));
-                    this.hitAsEffect(o, amount, 'hemorrhage', 'Hemorrhage (wound burst on death)', 'crossbow', false);
+                    this.hitAsEffect(o, amount, 'hemorrhage', L('STR_ST_HEMORRHAGE'), 'crossbow', false);
                 }
             }
         }
@@ -597,7 +598,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
             // Barrier Block: the hit is stopped where it touches the wall.
             this.barrierCharges--;
             this.skills.barrierHit(y);
-            this.float('BLOCK', this.wallRightX + 10, y + 20, '#9fe8ff', 16, true);
+            this.float(L('STR_FL_BLOCK'), this.wallRightX + 10, y + 20, '#9fe8ff', 16, true);
             return;
         }
         const type: DamageType = damageType === 'magic' ? 'magic' : 'physic';
@@ -623,7 +624,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         if (this.rm.data.wallHp - amount < 1 && this.lastStandTime <= 0 && this.passiveReady('p_last_stand')) {
             this.lastStandTime = passiveParams('p_last_stand').time || 20;
             this.startPassiveCooldown('p_last_stand');
-            this.float('LAST STAND', this.wallRightX + 10, 360, '#ffe08a', 22, true);
+            this.float(L('STR_FL_LAST_STAND'), this.wallRightX + 10, 360, '#ffe08a', 22, true);
         }
         const destroyed = this.lastStandTime > 0
             ? (this.rm.data.wallHp = Math.max(1, this.rm.data.wallHp - amount), false)
@@ -632,7 +633,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         if (!destroyed && this.bulwarkTime <= 0 && this.rm.data.wallHp < this.rm.wallMaxHp() * (bw.hpPct || 50) / 100 && this.passiveReady('p_bulwark')) {
             this.bulwarkTime = bw.time || 30;
             this.startPassiveCooldown('p_bulwark');
-            this.float('BULWARK', this.wallRightX + 10, 330, '#9fe8ff', 22, true);
+            this.float(L('STR_FL_BULWARK'), this.wallRightX + 10, 330, '#9fe8ff', 22, true);
         }
         this.float('-' + amount, this.wallRightX - 20, y + 20, '#ff6b6b', 18, true);
         G.main.playSfx('wall_hit', 'hit');
@@ -862,7 +863,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
             sh.hp -= amount;
             sh.t.flashHalo();
             this.float('-' + amount, tipX, s.y + 14, '#8fd8ff', 15, true);
-            if (!this.demo) this.stats.trigger('halo_block', 'Halo shield: enemy projectiles stopped', 'halo');
+            if (!this.demo) this.stats.trigger('halo_block', L('STR_ST_HALO_BLOCK'), 'halo');
             if (sh.hp <= 0) { sh.hp = 0; sh.state = 'collapse'; this.playShield(sh, 'collapse'); this.startOverload(sh.t); }
         }
     }
@@ -878,7 +879,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         if (delay <= 0 || this.overloadUsed.has(t)) return;
         this.overloadUsed.add(t);
         this.overloadAt.set(t, this.elapsed + delay);
-        this.float(`Overload in ${delay} s`, t.cx, t.cy + 40, '#9fe8ff', 14, true);
+        this.float(L('STR_FL_OVERLOAD_IN', { n: delay }), t.cx, t.cy + 40, '#9fe8ff', 14, true);
     }
 
     /** Overload time reached: the spire may raise a shield again at its next activation (full HP). */
@@ -887,8 +888,8 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
             if (this.elapsed < at) continue;
             this.overloadAt.delete(t);
             this.shieldRaised.delete(t);
-            this.float('OVERLOAD', t.cx, t.cy + 40, '#9fe8ff', 18, true);
-            if (!this.demo) this.stats.trigger('halo_overload', 'Halo Overload: shields raised again', 'halo');
+            this.float(L('STR_FL_OVERLOAD'), t.cx, t.cy + 40, '#9fe8ff', 18, true);
+            if (!this.demo) this.stats.trigger('halo_overload', L('STR_ST_HALO_OVERLOAD'), 'halo');
         }
     }
 
@@ -949,7 +950,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         if (sp.type === 'shield' && sp.shield) {
             const sh = sp.shield;
             e.raiseShield(e.maxHp * (sh.hpPct || 20) / 100, sh.duration || 10, sh.loop, sh.collapse);
-            this.enemyFloat(e, 'SHIELD', '#8fd8ff', 16);
+            this.enemyFloat(e, L('STR_FL_SHIELD'), '#8fd8ff', 16);
         }
         if (sp.type === 'summon') {
             const feet = this.feet(e);
@@ -963,7 +964,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
                     o.hastePct = Math.max(o.hastePct, h.speedPct || 30);
                     o.hasteTime = Math.max(o.hasteTime, h.duration || 5);
                 }
-                this.enemyFloat(e, 'HASTE', '#ffe08a', 16);
+                this.enemyFloat(e, L('STR_FL_HASTE'), '#ffe08a', 16);
             }
         }
         if (sp.type === 'mutate' && sp.mutate) this.mutateSpell(e, sp);
@@ -987,7 +988,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         for (const o of list.slice(0, Math.max(0, n))) {
             o.mutateInto(t, mul);
             this.groundFx(o, sp.targetVfx);
-            this.enemyFloat(o, 'MUTATE', '#ff9070', 14);
+            this.enemyFloat(o, L('STR_FL_MUTATE'), '#ff9070', 14);
         }
     }
 

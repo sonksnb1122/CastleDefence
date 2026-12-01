@@ -1,4 +1,5 @@
 import { ConfigMgr } from '../core/ConfigMgr';
+import { L } from '../core/Loc';
 import { ResourceMgr } from '../core/ResourceMgr';
 import { EffectScaling } from '../combat/EffectScaling';
 
@@ -39,11 +40,11 @@ export function effectChance(id: string, researchedPct: number, tower: any, towe
     const techPts = (id: string) => { const t = ConfigMgr.techDef(id); return t ? rm().techLevel(id) * (t.valuePerLevel || 0) : 0; };
     const arcane = techPts('r_effect'), attune = tower ? techPts('r_chance_' + tower.id) : 0;
     const heroes = Math.max(0, bonus - arcane - attune);
-    const parts = [`effect research ${Math.round(base)}%${mul !== 1 ? ' (x' + mul + ' at tower Lv ' + towerLevel + ')' : ''} of ${cap}%`];
-    if (arcane > 0) parts.push(`Arcane Mastery +${Math.round(arcane)}%`);
-    if (attune > 0) parts.push(`${tower.name} Attunement +${Math.round(attune)}%`);
-    if (heroes > 0) parts.push(`heroes +${Math.round(heroes)}%`);
-    return { total, text: parts.join(', ') + '; 100% at most' };
+    const parts = [L('STR_EI_RESEARCH', { n: Math.round(base), mul: mul !== 1 ? L('STR_EI_MUL', { x: mul, lv: towerLevel }) : '', cap })];
+    if (arcane > 0) parts.push(L('STR_EI_ARCANE', { n: Math.round(arcane) }));
+    if (attune > 0) parts.push(L('STR_EI_ATTUNE', { name: tower.name, n: Math.round(attune) }));
+    if (heroes > 0) parts.push(L('STR_EI_HEROES', { n: Math.round(heroes) }));
+    return { total, text: parts.join(', ') + L('STR_EI_MAX100') };
 }
 
 /** Owned passives that change this effect. */
@@ -53,7 +54,7 @@ function passivesOf(id: string): string[] {
 }
 
 /** What damage numbers mean, shown under the effect texts. */
-const FLAT_NOTE = 'Flat damage is x1.5 on level 2 towers and x2 on level 3 towers; it goes through defense and never crits.';
+const FLAT_NOTE = () => L('STR_EI_FLAT_NOTE');
 
 /**
  * Extra lines of a research node window for the Tower Effects technologies: the effect now and after
@@ -65,46 +66,46 @@ export function techEffectLines(t: any): string[] {
     const def = ConfigMgr.towerEffectDef(fx.id);
     if (!def) return [];
     const tower = towerOfEffect(fx.id);
-    const towerName = tower ? tower.name : 'Tower';
+    const towerName = tower ? tower.name : L('STR_COL_TOWER');
     const unlocked = rm().buff('effectUnlock:' + fx.id) > 0;
     const level = Math.min(EffectScaling.maxLevel, rm().buff('lvl:effect:' + fx.id));
     const mastery = rm().buff('effectMastery:' + fx.id);
     const pct = rm().buff('effect:' + fx.id);
     const lv = rm().techLevel(t.id);
     const maxed = t.maxLevel > 0 && lv >= t.maxLevel;
-    const out: string[] = ['', `${def.name} (${towerName} towers): ${def.description}`];
-    const show = (label: string, L: number, M: number, chancePct: number) => {
-        if (L <= 0) { out.push(`${label} (chance ${Math.round(chancePct)}%): no effect yet (effect level 0).`); return; }
-        out.push(`${label} (chance ${Math.round(chancePct)}%): ${EffectScaling.describe(resolve(fx.id, L, M))}`);
+    const out: string[] = ['', L('STR_EI_HEAD', { name: def.name, tower: towerName, text: def.description })];
+    const show = (label: string, lvl: number, M: number, chancePct: number) => {
+        if (lvl <= 0) { out.push(L('STR_EI_NO_EFFECT', { label, n: Math.round(chancePct) })); return; }
+        out.push(L('STR_EI_LINE', { label, n: Math.round(chancePct), text: EffectScaling.describe(resolve(fx.id, lvl, M)) }));
     };
     if (fx.kind === 'unlock') {
-        out.push(unlocked ? 'Unlocked.' : `Unlocking it does not trigger it yet: its chance and effect level come from the next two technologies (+5% chance and +1 effect level per level).`);
-        show('At effect level 1', 1, 0, 5);
-        show('At effect level 10', EffectScaling.maxLevel, 0, 50);
-        out.push(`Its Mastery technology (under Tower Awakening) then adds: ${masterySummary(fx.id)}`);
+        out.push(unlocked ? L('STR_EI_UNLOCKED') : L('STR_EI_UNLOCK_NOTE'));
+        show(L('STR_EI_AT_LV', { n: 1 }), 1, 0, 5);
+        show(L('STR_EI_AT_LV', { n: 10 }), EffectScaling.maxLevel, 0, 50);
+        out.push(L('STR_EI_MASTERY_ADDS', { text: masterySummary(fx.id) }));
     } else if (fx.kind === 'chance') {
-        out.push(`Effect level ${level}/${EffectScaling.maxLevel} (levels of both chance technologies), Mastery ${mastery}/3.`);
-        show('Now', level, mastery, pct);
-        if (!maxed) show('After this level', level + 1, mastery, pct + t.valuePerLevel);
+        out.push(L('STR_EI_LEVEL_BOTH', { lv: level, max: EffectScaling.maxLevel, m: mastery }));
+        show(L('STR_EI_NOW'), level, mastery, pct);
+        if (!maxed) show(L('STR_EI_AFTER'), level + 1, mastery, pct + t.valuePerLevel);
     } else if (fx.kind === 'plus') {
         const pl = rm().buff('effectPlus:' + fx.id);
-        out.push(`Effect level ${level}/${EffectScaling.maxLevel}, Mastery ${mastery}/3, ${t.name} ${pl}/${t.maxLevel}.`);
-        out.push(`Now (chance ${Math.round(pct)}%): ${EffectScaling.describe(resolve(fx.id, Math.max(level, 1), mastery, 1, pl))}`);
-        if (!maxed) out.push(`At ${t.name} ${pl + 1} (chance ${Math.round(pct)}%): ${EffectScaling.describe(resolve(fx.id, Math.max(level, 1), Math.max(mastery, 3), 1, pl + 1))}`);
+        out.push(L('STR_EI_LEVEL_PLUS', { lv: level, max: EffectScaling.maxLevel, m: mastery, name: t.name, p: pl, pmax: t.maxLevel }));
+        out.push(L('STR_EI_LINE', { label: L('STR_EI_NOW'), n: Math.round(pct), text: EffectScaling.describe(resolve(fx.id, Math.max(level, 1), mastery, 1, pl)) }));
+        if (!maxed) out.push(L('STR_EI_LINE', { label: L('STR_EI_AT_X', { name: t.name, n: pl + 1 }), n: Math.round(pct), text: EffectScaling.describe(resolve(fx.id, Math.max(level, 1), Math.max(mastery, 3), 1, pl + 1)) }));
     } else if (fx.kind === 't4') {
         const k = rm().buff('effectT4:' + fx.id), pl = rm().buff('effectPlus:' + fx.id);
-        out.push(`Effect level ${level}/${EffectScaling.maxLevel}, Mastery ${mastery}/3, ${t.name} ${k}/${t.maxLevel}.`);
-        out.push(`Now (chance ${Math.round(pct)}%): ${EffectScaling.describe(resolve(fx.id, Math.max(level, 1), mastery, 1, pl, k))}`);
-        if (!maxed) out.push(`At ${t.name} ${k + 1} (chance ${Math.round(pct)}%): ${EffectScaling.describe(resolve(fx.id, Math.max(level, 1), Math.max(mastery, 3), 1, pl, k + 1))}`);
+        out.push(L('STR_EI_LEVEL_PLUS', { lv: level, max: EffectScaling.maxLevel, m: mastery, name: t.name, p: k, pmax: t.maxLevel }));
+        out.push(L('STR_EI_LINE', { label: L('STR_EI_NOW'), n: Math.round(pct), text: EffectScaling.describe(resolve(fx.id, Math.max(level, 1), mastery, 1, pl, k)) }));
+        if (!maxed) out.push(L('STR_EI_LINE', { label: L('STR_EI_AT_X', { name: t.name, n: k + 1 }), n: Math.round(pct), text: EffectScaling.describe(resolve(fx.id, Math.max(level, 1), Math.max(mastery, 3), 1, pl, k + 1)) }));
     } else {
-        out.push(`Effect level ${level}/${EffectScaling.maxLevel}, Mastery ${mastery}/3.`);
-        show('Now', level, mastery, pct);
-        if (!maxed) show(`With Mastery ${mastery + 1}`, Math.max(level, 1), mastery + 1, pct);
+        out.push(L('STR_EI_LEVEL', { lv: level, max: EffectScaling.maxLevel, m: mastery }));
+        show(L('STR_EI_NOW'), level, mastery, pct);
+        if (!maxed) show(L('STR_EI_WITH_MASTERY', { n: mastery + 1 }), Math.max(level, 1), mastery + 1, pct);
     }
     const ps = passivesOf(fx.id);
-    if (ps.length) out.push(`Hero passives on this effect: ${ps.join(', ')} (included above).`);
-    out.push(`Numbers for a level 1 ${towerName}. ${FLAT_NOTE}`);
-    out.push('Arcane Mastery, the tower Attunement and hero effect-chance buffs add their chance on top of the 50% from these technologies (100% at most).');
+    if (ps.length) out.push(L('STR_EI_PASSIVES', { list: ps.join(', ') }));
+    out.push(L('STR_EI_NUMBERS_FOR', { name: towerName }) + ' ' + FLAT_NOTE());
+    out.push(L('STR_EI_CHANCE_NOTE'));
     return out;
 }
 
@@ -113,7 +114,7 @@ function masterySummary(id: string): string {
     const t = (ConfigMgr.research.techs as any[]).find(x => x.buffKey === 'effectMastery:' + id);
     if (!t) return '-';
     const d: string = t.description || '';
-    const i = d.indexOf('Lv 1');
+    const i = Math.max(d.indexOf('Lv 1'), d.indexOf('Cấp 1'));
     return i >= 0 ? d.substring(i) : d;
 }
 
@@ -133,25 +134,25 @@ export function towerEffectLines(towerId: string, towerLevel: number, unlockedFn
         const techs = (ConfigMgr.research.techs as any[]).filter(t => { const f = effectOfTech(t); return f && f.id === e.id; });
         const unlockTech = techs.find(t => effectOfTech(t)!.kind === 'unlock');
         if (!unlockedFn(e.id)) {
-            out.push(`${def.name}: LOCKED`);
-            out.push(`  ${def.description}`);
-            out.push(`  Unlock it with "${unlockTech ? unlockTech.name : def.name}" in the research tree (Tower Effects branch, Research Lab Lv 2).`);
-            out.push(`  At effect level 1 on this tower: ${EffectScaling.describe(resolve(e.id, 1, 0, towerLevel))}`);
+            out.push(L('STR_EI_LOCKED', { name: def.name }));
+            out.push('  ' + def.description);
+            out.push(L('STR_EI_UNLOCK_WITH', { name: unlockTech ? unlockTech.name : def.name }));
+            out.push(L('STR_EI_AT_LV1_TOWER', { text: EffectScaling.describe(resolve(e.id, 1, 0, towerLevel)) }));
             continue;
         }
         const level = Math.min(EffectScaling.maxLevel, rm().buff('lvl:effect:' + e.id));
         const mastery = rm().buff('effectMastery:' + e.id);
         const ch = effectChance(e.id, rm().buff('effect:' + e.id), tower, towerLevel);
-        out.push(`${def.name}: ${ch.total}% chance per hit (${ch.text})`);
-        out.push(`  Effect level ${level}/${EffectScaling.maxLevel}, Mastery ${mastery}/3.`);
-        out.push(level > 0 ? `  ${EffectScaling.describe(resolve(e.id, level, mastery, towerLevel))}` : '  Effect level 0: research its chance technology to make it work.');
+        out.push(L('STR_EI_CHANCE_LINE', { name: def.name, n: ch.total, text: ch.text }));
+        out.push('  ' + L('STR_EI_LEVEL', { lv: level, max: EffectScaling.maxLevel, m: mastery }));
+        out.push(level > 0 ? `  ${EffectScaling.describe(resolve(e.id, level, mastery, towerLevel))}` : L('STR_EI_LEVEL0'));
         // What to research next for this effect.
         const next = techs.filter(t => effectOfTech(t)!.kind !== 'unlock').find(t => rm().techLevel(t.id) < t.maxLevel);
-        if (next) out.push(`  Next: "${next.name}" (Lv ${rm().techLevel(next.id)}/${next.maxLevel}) in the research tree.`);
-        else out.push('  Fully researched.');
+        if (next) out.push(L('STR_EI_NEXT_TECH', { name: next.name, lv: rm().techLevel(next.id), max: next.maxLevel }));
+        else out.push(L('STR_EI_FULL'));
         const ps = passivesOf(e.id);
-        if (ps.length) out.push(`  Hero passives: ${ps.join(', ')}.`);
+        if (ps.length) out.push(L('STR_EI_HERO_PASSIVES', { list: ps.join(', ') }));
     }
-    if (out.length) out.push('', FLAT_NOTE);
+    if (out.length) out.push('', FLAT_NOTE());
     return out;
 }

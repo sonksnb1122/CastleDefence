@@ -1,3 +1,4 @@
+import { L } from '../Loc';
 import { ConfigMgr } from '../ConfigMgr';
 import { Cost } from '../GameTypes';
 import type { ResourceMgr } from '../ResourceMgr';
@@ -71,26 +72,26 @@ export class ResearchService {
      */
     lock(id: string): string | null {
         const t = ConfigMgr.techDef(id);
-        if (!t) return 'Unknown technology';
+        if (!t) return L('STR_ERR_UNKNOWN_TECH');
         const lab = this.labLevel;
-        if (lab === 0) return 'Build a Research Lab first';
+        if (lab === 0) return L('STR_ERR_BUILD_LAB');
         const need = ResearchService.tierLab(t);
-        if (lab < need) return `Needs Research Lab Lv ${need}`;
-        if (this.hidden(t)) return 'Needs a Crystal of Life (dropped by bosses with Gift from Death)';
+        if (lab < need) return L('STR_ERR_NEEDS_LAB', { n: need });
+        if (this.hidden(t)) return L('STR_ERR_NEED_CRYSTAL');
         if (t.parent && !this.isMaxed(t.parent)) {
             const p = ConfigMgr.techDef(t.parent);
-            return `Needs ${p ? p.name : t.parent} at max level`;
+            return L('STR_ERR_NEEDS_MAX', { name: p ? p.name : t.parent });
         }
         // "requires": other technologies that must be at max level too (not drawn in the tree).
         for (const r of (t.requires || [])) {
             if (this.isMaxed(r)) continue;
             const q = ConfigMgr.techDef(r);
-            return `Needs ${q ? q.name : r} at max level`;
+            return L('STR_ERR_NEEDS_MAX', { name: q ? q.name : r });
         }
         // "requiresAll" (Tower Awakening): every other finite technology at max level.
         if (t.requiresAll) {
             const left = this.missingForAll(id);
-            if (left.length) return `Needs every technology above the awakening line at max level (${left.length} left)`;
+            if (left.length) return L('STR_ERR_NEEDS_ALL', { n: left.length });
         }
         return null;
     }
@@ -146,24 +147,24 @@ export class ResearchService {
     /** Why the next level of a technology cannot be researched (cost aside), or null. */
     block(id: string): string | null {
         const t = ConfigMgr.techDef(id);
-        if (!t) return 'Unknown technology';
+        if (!t) return L('STR_ERR_UNKNOWN_TECH');
         const lock = this.lock(id);
         if (lock) return lock;
         const lv = this.level(id);
         if (ResearchService.isEndless(t)) return null;
-        if (lv >= t.maxLevel) return 'Already at max level';
-        if (lv >= this.capOf(t)) return t.halfCap ? 'Research Lab Lv 3 unlocks the other levels' : 'Upgrade the Research Lab first';
+        if (lv >= t.maxLevel) return L('STR_ALREADY_MAX');
+        if (lv >= this.capOf(t)) return t.halfCap ? L('STR_ERR_LAB3_LEVELS') : L('STR_ERR_UPGRADE_LAB');
         return null;
     }
 
     research(id: string): string | null {
         const rm = this.rm;
-        if (!rm.isPreparation) return 'Cannot research during combat';
+        if (!rm.isPreparation) return L('STR_ERR_RESEARCH_COMBAT');
         const block = this.block(id);
         if (block) return block;
         const lv = this.level(id);
         const cost = this.cost(id);
-        if (!rm.canAfford(cost)) return 'Not enough resources';
+        if (!rm.canAfford(cost)) return L('STR_NOT_ENOUGH');
         rm.wall.keepGain(() => {
             rm.data.research[id] = lv + 1;
             rm.buffs.invalidate();

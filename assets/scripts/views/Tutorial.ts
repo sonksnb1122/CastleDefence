@@ -1,4 +1,5 @@
 import { Node, UITransform, sys, isValid, EventTouch } from 'cc';
+import { L } from '../core/Loc';
 import { ConfigMgr } from '../core/ConfigMgr';
 import { G } from '../core/Globals';
 import type { IOverlay } from './Overlays';
@@ -160,7 +161,7 @@ export class Tutorial {
         // PopupTemplate without its veil (the frame already dims the screen).
         const v = openPopup(this.root, {
             title: st.title || '', body: st.text || '', width: POPUP_W, height: h, veil: false,
-            buttons: [{ text: last ? 'Got it' : `Next (${this.index + 1}/${shown})`, width: 170, keepOpen: true, onClick: () => this.step() }],
+            buttons: [{ text: last ? L('STR_GOT_IT') : L('STR_NEXT_N', { n: this.index + 1, max: shown }), width: 170, keepOpen: true, onClick: () => this.step() }],
         });
         this.popup = v;
         // Beside the framed part (below, above, right or left of it) when it fits on the screen; a big framed part
@@ -218,7 +219,7 @@ export class TutorialsOverlay implements IOverlay {
         new PrefabButton(v.resetButton, () => {
             Tutorial.resetAll();
             for (const r of this.rows) r.newMark.active = true;
-            toast(this.root, 'The tutorials will show again in the game', true);
+            toast(this.root, L('STR_TUTORIALS_RESET'), true);
         });
         // Topic buttons (items/ButtonTemplate with a "NEW" mark) stacked from the top of TopicList.
         const tuts: any[] = (ConfigMgr.guide && ConfigMgr.guide.tutorials) || [];
@@ -228,7 +229,7 @@ export class TutorialsOverlay implements IOverlay {
             const btn = templateButton(v.topicList!, t.title, { width: 210, height: rh, fontSize: 16, color: COLORS.panelLight, onClick: () => this.select(t.id) });
             btn.node.setPosition(0, area.height / 2 - rh / 2 - i * (rh + 6), 0);
             if (btn.label) btn.label.node.setPosition(-12, 0, 0);
-            const newMark = text(btn.node, 'NEW', 11, 74, 0, { bold: true, color: COLORS.accent }).node;
+            const newMark = text(btn.node, L('STR_NEW'), 11, 74, 0, { bold: true, color: COLORS.accent }).node;
             newMark.active = !Tutorial.isSeen(t.id);
             this.rows.push({ id: t.id, btn, newMark });
         });

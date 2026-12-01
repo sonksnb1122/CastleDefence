@@ -22,6 +22,7 @@ Video demo: https://drive.google.com/drive/folders/15IWJf0NY1LbKzWitaf19cV2dwojP
 - [Art style](#art-style)
 - [Getting started](#getting-started)
 - [Project architecture](#project-architecture)
+- [Languages](#languages)
 - [Tools](#tools)
 - [Credits](#credits)
 
@@ -888,6 +889,34 @@ art/                          picture sources that are not shipped as they are (
   with overlap and spacing checks, and their exact position is saved.
 - **Saves.** Saves are JSON in local storage, with a version number and validation, so a
   broken or outdated save never crashes the game.
+
+---
+
+## Languages
+
+Every text shown in the game comes from `assets/resources/i18n/Text.csv` (UTF-8, comma separated):
+
+| ID_TEXT | ENGLISH | VN |
+|---|---|---|
+| STR_MAIN_MENU | MAIN MENU | MENU CHÍNH |
+| STR_WAVE_N | Wave {n} | Đợt {n} |
+
+- The first column is the id used by the code: `L('STR_WAVE_N', { n: 5 })` (`core/Loc.ts`). `{name}` is replaced by
+  the parameter of the same name.
+- The next columns are the languages. A new language is a new column (and its display name in `LANGUAGE_NAMES`
+  of `Loc.ts`); the player picks it in **Settings > Language** and the choice is saved with the settings.
+- An empty cell shows the ENGLISH text; an unknown id shows the id itself (and a warning in the console).
+- Row kinds:
+  - `STR_*`: texts written by the code.
+  - `PF_*`: texts written in the prefabs. The ENGLISH cell must be the exact prefab text; `PrefabUi.create`
+    replaces it when the prefab is created.
+  - Config rows (`tower.towers.crossbow.name`, `research.techs.r_smart.description`...): names and descriptions of
+    `config/*.json`, id = file + path (list items by their `id`). The JSON keeps the English text, `ConfigMgr.localize`
+    puts the translation in place after loading.
+- `python3 tools/i18n/sync_text.py` lists config texts without a row and config texts whose English changed;
+  `--write` adds the missing rows, `--update-english` copies the changed English into the ENGLISH column (the other
+  columns then need a new translation).
+- Hero names have no VN text on purpose (they stay in English).
 
 ---
 

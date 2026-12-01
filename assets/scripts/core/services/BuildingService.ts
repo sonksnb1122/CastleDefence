@@ -1,3 +1,4 @@
+import { L } from '../Loc';
 import { ConfigMgr } from '../ConfigMgr';
 import { BuildingSave, Cost } from '../GameTypes';
 import type { ResourceMgr } from '../ResourceMgr';
@@ -58,12 +59,12 @@ export class BuildingService {
     build(id: string, x: number, y: number): string | null {
         const rm = this.rm;
         const def = ConfigMgr.buildingDef(id);
-        if (!rm.isPreparation) return 'Cannot build during combat';
-        if (!def || !def.buildable) return 'This building cannot be built';
-        if (this.count(id) >= this.maxCount(id)) return `Limit reached for ${def.name} (upgrade the Base)`;
-        if (!this.canPlace(id, x, y)) return 'Invalid position';
+        if (!rm.isPreparation) return L('STR_NO_BUILD_IN_COMBAT');
+        if (!def || !def.buildable) return L('STR_ERR_CANNOT_BUILD');
+        if (this.count(id) >= this.maxCount(id)) return L('STR_ERR_BUILD_LIMIT', { name: def.name });
+        if (!this.canPlace(id, x, y)) return L('STR_ERR_INVALID_POS');
         const cost = def.levels[0].cost;
-        if (!rm.canAfford(cost)) return 'Not enough resources';
+        if (!rm.canAfford(cost)) return L('STR_NOT_ENOUGH');
         this.list.push({ uid: rm.nextUid(), id, level: 1, x: Math.round(x), y: Math.round(y) });
         rm.spend(cost);
         return null;
@@ -72,12 +73,12 @@ export class BuildingService {
     upgrade(uid: number): string | null {
         const rm = this.rm;
         const b = this.building(uid);
-        if (!rm.isPreparation) return 'Cannot upgrade during combat';
-        if (!b) return 'Building not found';
+        if (!rm.isPreparation) return L('STR_ERR_UPGRADE_COMBAT');
+        if (!b) return L('STR_ERR_BUILDING_NOT_FOUND');
         const cost = this.upgradeCost(b);
-        if (!cost) return 'Already at max level';
-        if (b.id !== 'base' && b.level >= this.baseLevel) return 'Upgrade the Base first';
-        if (!rm.canAfford(cost)) return 'Not enough resources';
+        if (!cost) return L('STR_ALREADY_MAX');
+        if (b.id !== 'base' && b.level >= this.baseLevel) return L('STR_ERR_UPGRADE_BASE');
+        if (!rm.canAfford(cost)) return L('STR_NOT_ENOUGH');
         b.level++;
         rm.spend(cost);
         return null;
@@ -85,10 +86,10 @@ export class BuildingService {
 
     move(uid: number, x: number, y: number): string | null {
         const b = this.building(uid);
-        if (!this.rm.isPreparation) return 'Cannot move during combat';
-        if (!b) return 'Building not found';
-        if (ConfigMgr.buildingDef(b.id).fixed) return 'This building cannot be moved';
-        if (!this.canPlace(b.id, x, y, uid)) return 'Invalid position';
+        if (!this.rm.isPreparation) return L('STR_ERR_MOVE_COMBAT');
+        if (!b) return L('STR_ERR_BUILDING_NOT_FOUND');
+        if (ConfigMgr.buildingDef(b.id).fixed) return L('STR_ERR_CANNOT_MOVE');
+        if (!this.canPlace(b.id, x, y, uid)) return L('STR_ERR_INVALID_POS');
         b.x = Math.round(x); b.y = Math.round(y);
         this.rm.notify();
         return null;
@@ -96,10 +97,10 @@ export class BuildingService {
 
     destroy(uid: number): string | null {
         const b = this.building(uid);
-        if (!this.rm.isPreparation) return 'Cannot destroy during combat';
-        if (!b) return 'Building not found';
+        if (!this.rm.isPreparation) return L('STR_ERR_DESTROY_COMBAT');
+        if (!b) return L('STR_ERR_BUILDING_NOT_FOUND');
         const def = ConfigMgr.buildingDef(b.id);
-        if (def.fixed) return 'This building cannot be destroyed';
+        if (def.fixed) return L('STR_ERR_CANNOT_DESTROY');
         this.list.splice(this.list.indexOf(b), 1);
         this.rm.add(this.refund(def.levels[0].cost)); // only the construction cost is refunded
         return null;

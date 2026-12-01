@@ -1,3 +1,4 @@
+import { L } from '../Loc';
 import { ConfigMgr } from '../ConfigMgr';
 import { TRADE_KEYS as RESOURCE_KEYS } from '../GameTypes';
 import type { ResourceMgr } from '../ResourceMgr';
@@ -49,13 +50,13 @@ export class TradeService {
     /** Trade `amount` of `from` for `to`. Returns an error message, or null when done. */
     trade(from: string, to: string, amount: number): string | null {
         const rm = this.rm;
-        if (!rm.isPreparation) return 'Cannot trade during combat';
-        if (RESOURCE_KEYS.indexOf(from) < 0 || RESOURCE_KEYS.indexOf(to) < 0 || from === to) return 'Choose two different resources';
+        if (!rm.isPreparation) return L('STR_ERR_TRADE_COMBAT');
+        if (RESOURCE_KEYS.indexOf(from) < 0 || RESOURCE_KEYS.indexOf(to) < 0 || from === to) return L('STR_ERR_TWO_RES');
         amount = Math.floor(amount);
-        if (amount <= 0) return 'Choose an amount';
+        if (amount <= 0) return L('STR_ERR_AMOUNT');
         const got = this.quote(from, to, amount);
-        if (got <= 0) return 'Amount too small';
-        if (!rm.spend({ [from]: amount })) return 'Not enough ' + from;
+        if (got <= 0) return L('STR_ERR_AMOUNT_SMALL');
+        if (!rm.spend({ [from]: amount })) return L('STR_ERR_NOT_ENOUGH_X', { name: L('STR_RES_' + from.toUpperCase()) });
         rm.add({ [to]: got });
         return null;
     }

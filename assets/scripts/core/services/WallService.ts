@@ -1,3 +1,4 @@
+import { L } from '../Loc';
 import { ConfigMgr } from '../ConfigMgr';
 import { Cost, DamageType } from '../GameTypes';
 import type { ResourceMgr } from '../ResourceMgr';
@@ -75,10 +76,10 @@ export class WallService {
 
     repair(): string | null {
         const rm = this.rm;
-        if (!rm.isPreparation) return 'Cannot repair during combat';
-        if (rm.data.wallHp >= this.maxHp()) return 'Wall is already at full HP';
+        if (!rm.isPreparation) return L('STR_ERR_REPAIR_COMBAT');
+        if (rm.data.wallHp >= this.maxHp()) return L('STR_ERR_WALL_FULL');
         const cost = this.repairCost();
-        if (!rm.canAfford(cost)) return 'Not enough resources';
+        if (!rm.canAfford(cost)) return L('STR_NOT_ENOUGH');
         rm.data.wallHp = this.maxHp();
         rm.spend(cost);
         return null;

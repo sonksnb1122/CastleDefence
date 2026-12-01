@@ -1,3 +1,4 @@
+import { L } from '../core/Loc';
 import { DamageResult, DamageType, ShotInfo } from '../core/GameTypes';
 import { ConfigMgr } from '../core/ConfigMgr';
 import { passiveParams } from './EffectScaling';
@@ -81,15 +82,15 @@ export class DamagePipeline {
         }
         for (const s of e.statuses) {
             if (s.def.type === 'mark') {
-                if (s.def.towerIds && s.def.towerIds.indexOf(towerId) >= 0) out.push({ key: 'amp_hunter_' + towerId, name: "Hunter's Mark (bonus damage)", pct: s.value * s.stacks });
-                else if (s.def.damageTypes && s.def.damageTypes.indexOf(type) >= 0) out.push({ key: 'amp_arcane_' + towerId, name: 'Arcane Vulnerability (bonus damage)', pct: s.value * s.stacks });
+                if (s.def.towerIds && s.def.towerIds.indexOf(towerId) >= 0) out.push({ key: 'amp_hunter_' + towerId, name: L('STR_ST_MARK_BONUS'), pct: s.value * s.stacks });
+                else if (s.def.damageTypes && s.def.damageTypes.indexOf(type) >= 0) out.push({ key: 'amp_arcane_' + towerId, name: L('STR_ST_ARCANE_BONUS'), pct: s.value * s.stacks });
             } else if (s.def.type === 'bleed' && towerId === 'crossbow' && s.def.physicTakenPct > 0) {
-                out.push({ key: 'amp_wound_crossbow', name: 'Grievous Wound (Crossbow damage taken)', pct: s.def.physicTakenPct * sky * s.stacks });
+                out.push({ key: 'amp_wound_crossbow', name: L('STR_ST_WOUND_TAKEN'), pct: s.def.physicTakenPct * sky * s.stacks });
             }
         }
         // Bitter Cold: a Crystal effect hit (ctxEffect set) on an enemy slowed in the last `time` s.
         if (towerId === 'crystal' && this.cm.ctxEffect && e.chilled > 0 && this.cm.hasPassive('p_bitter_cold'))
-            out.push({ key: 'bitter_cold', name: 'Bitter Cold (Crystal effect damage taken)', pct: passiveParams('p_bitter_cold').effectDamage || 50 });
+            out.push({ key: 'bitter_cold', name: L('STR_ST_BITTER_COLD'), pct: passiveParams('p_bitter_cold').effectDamage || 50 });
         return out;
     }
 
@@ -121,7 +122,7 @@ export class DamagePipeline {
     /** Steps 10-12: apply to HP, check death, pay the reward once. */
     applyDamage(e: Enemy, res: DamageResult) {
         if (!e.alive) return;
-        if (res.dodged) { this.cm.enemyFloat(e, 'MISS', '#cccccc', 13); return; }
+        if (res.dodged) { this.cm.enemyFloat(e, L('STR_FL_MISS'), '#cccccc', 13); return; }
         // Final damage reduction (late waves): every damage but the hero skills, which deal true damage.
         // The effect parts of the hit (Heavy Impact, Hunter's Instinct, mark bonus) shrink with it, so the wave
         // statistics still give them their share.
@@ -169,7 +170,7 @@ export class DamagePipeline {
         const prevTower = this.cm.ctxTower, prevEffect = this.cm.ctxEffect;
         this.cm.ctxTower = 'skill';
         this.cm.ctxEffect = { key: 'skill_' + skill.id, name: skill.name };
-        if (!this.cm.demo) this.cm.stats.tower('skill', 'Skills');
+        if (!this.cm.demo) this.cm.stats.tower('skill', L('STR_SKILLS'));
         this.cm.applyDamage(e, { amount, crit: false, dodged: false });
         this.cm.ctxTower = prevTower;
         this.cm.ctxEffect = prevEffect;
@@ -215,7 +216,7 @@ export class DamagePipeline {
         } else if (res.amp) {
             // Extra damage of a damage mark: Hunter's Mark (Crossbow) or Arcane Vulnerability (magic).
             const hunter = res.ampType !== 'magic';
-            st.effectDamage((hunter ? 'amp_hunter_' : 'amp_arcane_') + tower, hunter ? "Hunter's Mark (bonus damage)" : 'Arcane Vulnerability (bonus damage)', tower, res.amp * k, false, true);
+            st.effectDamage((hunter ? 'amp_hunter_' : 'amp_arcane_') + tower, hunter ? L('STR_ST_MARK_BONUS') : L('STR_ST_ARCANE_BONUS'), tower, res.amp * k, false, true);
         }
     }
 
@@ -232,14 +233,14 @@ export class DamagePipeline {
         const amount = this.cm.reduceFinal(e, raw.amount, src ? src.save.id : '');
         if (!this.cm.demo) {
             const tower = src ? src.save.id : 'other';
-            if (!src) this.cm.stats.tower('other', 'Other');
+            if (!src) this.cm.stats.tower('other', L('STR_ST_OTHER'));
             const def = ConfigMgr.statusDef(statusId);
             const eff = Math.min(amount, Math.max(0, e.hp));
             this.cm.stats.damage(tower, eff);
             const k = raw.amount > 0 ? eff / raw.amount : 0;
             let ampSum = 0;
             if (raw.ampParts) for (const p of raw.ampParts) if (p.amount > 0) { this.cm.stats.effectDamage(p.key, p.name, tower, p.amount * k, false, true); ampSum += p.amount * k; }
-            this.cm.stats.effectDamage('dot_' + (statusId || statusType), ((def && def.name) || statusType) + ' (damage over time)', tower, Math.max(0, eff - ampSum), false);
+            this.cm.stats.effectDamage('dot_' + (statusId || statusType), L('STR_ST_DOT', { name: (def && def.name) || statusType }), tower, Math.max(0, eff - ampSum), false);
         }
         const died = e.takeDamage(amount);
         this.cm.enemyFloat(e, String(amount), statusType === 'bleed' ? '#ff7a7a' : '#ffa64d', 13);

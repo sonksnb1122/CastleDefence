@@ -1,3 +1,4 @@
+import { L } from './Loc';
 import { ConfigMgr } from './ConfigMgr';
 import { BuffEntry, BuildingSave, Cost, DamageType, RESOURCE_KEYS, SaveData, TowerSave } from './GameTypes';
 import { BuffService } from './services/BuffService';
@@ -104,8 +105,8 @@ export class ResourceMgr {
 
     static costText(cost: Cost): string {
         const parts: string[] = [];
-        for (const k of RESOURCE_KEYS) if (cost && cost[k]) parts.push(`${cost[k]} ${k}`);
-        return parts.length ? parts.join(', ') : 'free';
+        for (const k of RESOURCE_KEYS) if (cost && cost[k]) parts.push(`${cost[k]} ${L('STR_RES_' + k.toUpperCase())}`);
+        return parts.length ? parts.join(', ') : L('STR_FREE');
     }
 
     get isPreparation(): boolean { return this.data.state === 'Preparation'; }
