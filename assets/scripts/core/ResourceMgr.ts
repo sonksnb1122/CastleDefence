@@ -157,6 +157,7 @@ export class ResourceMgr {
     heroBuffs(heroId: string): BuffEntry[] { return this.buffs.heroBuffs(heroId); }
     activeBuffLines(fromHeroesOnly: boolean): string[] { return this.buffs.activeBuffLines(fromHeroesOnly); }
     heroBuffTotals() { return this.buffs.heroBuffTotals(); }
+    buffBreakdown() { return this.buffs.buffBreakdown(); }
 
     // placement geometry
     static castleArea() { return Placement.castleArea(); }

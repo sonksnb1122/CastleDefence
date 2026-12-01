@@ -677,6 +677,52 @@ function sharpEyePopup() {
   save(w, 'popups/SharpEye', p.root, 'SharpEyeView', 'popups', refs);
 }
 
+/**
+ * All buffs window (Base window "View all buffs", popups/BuffList), filled by views/BuffListWindow.ts: role line,
+ * count badge, column heads (name / research / heroes / total), a scroll list (ListArea) built from the inactive
+ * templates GroupHead (Title, Count), Card (Bg, y = top edge) and BuffRow (Name, Research, Heroes, Total, Divider).
+ */
+function buffListPopup() {
+  const W = 800, H = 540;
+  const w = new PrefabWriter('BuffList');
+  const p = popup(w, 'BuffList', 'All Buffs', W, H);
+  const refs = p.refs, b = p.box;
+  refs.veil = w.objs[p.root]._children.map(r => r.__id__).find(i => w.objs[i]._name === 'Veil');
+  const tile = { path: 'sprites/ui/info_tile', scale: 1 };
+  const GOLD = '#f2c14e';
+  const OUT = { color: hex('#131549'), width: 2 };
+  refs.countBadge = sliced(w, b, 'CountBadge', { path: 'sprites/ui/info_badge', scale: 1.5 }, W / 2 - 100, H / 2 - 34, 150, 32, hex('#8fe07e'));
+  refs.countText = lab(w, label(w, b, 'CountText', '42 BUFFS', W / 2 - 100, H / 2 - 34, 15, { bold: true, color: '#131549' }));
+  refs.role = lab(w, label(w, b, 'Role', 'RESEARCH + HEROES', 0, H / 2 - 50, 13, { bold: true, color: '#d9c38a' }));
+  const L0 = -W / 2 + 34, LW = W - 68, RW = LW - 12, IW = RW - 36;
+  // Column x (centres of the number columns, from the right edge of a row).
+  const CX = [IW / 2 - 250, IW / 2 - 150, IW / 2 - 40];
+  refs.heads = w.node('Heads', b, { y: 204, w: IW, h: 24 });
+  label(w, refs.heads, 'Name', 'BUFF', -IW / 2, 0, 14, { ax: 0, bold: true, color: GOLD });
+  label(w, refs.heads, 'Research', 'RESEARCH', CX[0], 0, 14, { bold: true, color: GOLD });
+  label(w, refs.heads, 'Heroes', 'HEROES', CX[1], 0, 14, { bold: true, color: GOLD });
+  label(w, refs.heads, 'Total', 'TOTAL', CX[2], 0, 14, { bold: true, color: GOLD });
+  box(w, b, 'HeadLine', 0, 190, LW, 2, hex(GOLD, 110));
+  refs.listArea = w.node('ListArea', b, { y: -8, w: LW + 12, h: 384 });
+  const tpl = w.node('Templates', b, { active: false });
+  refs.templates = tpl;
+  const head = w.node('GroupHead', tpl, { w: RW, h: 34 });
+  label(w, head, 'Title', 'OFFENSE', -RW / 2 + 4, 0, 17, { ax: 0, bold: true, color: GOLD });
+  label(w, head, 'Count', '6', RW / 2 - 4, 0, 14, { ax: 1, bold: true, color: '#c9cfe6' });
+  const card = w.node('Card', tpl, { w: RW, h: 10 });
+  sliced(w, card, 'Bg', tile, 0, -40, RW, 80);
+  const RH = 32;
+  const row = w.node('BuffRow', tpl, { w: IW, h: RH });
+  label(w, row, 'Name', 'Tower damage', -IW / 2, 0, 15, { ax: 0, bold: true, outline: OUT });
+  label(w, row, 'Research', '+20%', CX[0], 0, 15, { bold: true, color: '#c9e6ff', outline: OUT });
+  label(w, row, 'Heroes', '+25%', CX[1], 0, 15, { bold: true, color: '#ffd98a', outline: OUT });
+  label(w, row, 'Total', '+45%', CX[2], 0, 16, { bold: true, color: '#8ff07e', outline: OUT });
+  box(w, row, 'Divider', 0, -RH / 2, IW, 2, hex('#c9d2ec', 70));
+  refs.buttonBar = w.node('ButtonBar', b, { y: -H / 2 + 36, w: W - 40, h: 44 });
+  w.widget(refs.buttonBar, { left: 20, right: 20, bottom: 14 });
+  save(w, 'popups/BuffList', p.root, 'BuffListView', 'popups', refs);
+}
+
 // ------------------------------------------------------------------ items
 
 function topBarItem() {
@@ -1108,7 +1154,7 @@ function guideButtonItem() {
 const ALL = [pausePopup, settingsPopup, saveLoadPopup, researchTreePopup, heroInfoPopup, popupTemplate, buttonTemplate, newHeroPopup,
   topBarItem, defTabItem, saveSlotItem, buildRowItem, heroCardItem, skillCardItem, towerItem, levelTagItem, arcButtonItem, toastItem,
   loadingScreen, mainMenuScreen, inCastleScreen, outCastleScreen, heroRecruitScreen, tradeScreen,
-  tutorialFrameItem, tutorialsPopup, guideButtonItem, towerInfoPopup, techInfoPopup, baseInfoPopup, guideWindowPopup, sharpEyePopup];
+  tutorialFrameItem, tutorialsPopup, guideButtonItem, towerInfoPopup, techInfoPopup, baseInfoPopup, guideWindowPopup, sharpEyePopup, buffListPopup];
 // guideStageItem / guideRowItem: the old Guide list items (replaced by popups/GuideWindow in v171), kept for reference.
 // "--only=a,b": only these generator functions (e.g. new prefabs), so the prefabs tuned in the editor are not overwritten.
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);

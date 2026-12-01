@@ -56,7 +56,6 @@ export class BuffService {
         return list;
     }
 
-    /** Human readable list of every active buff (for the Base info panel). */
     /** Totals of the owned heroes' buffs by key (Base window: grouped cards). */
     heroBuffTotals(): { key: string; value: number }[] {
         const totals: { [k: string]: number } = {};
@@ -64,6 +63,27 @@ export class BuffService {
         return Object.keys(totals).map(key => ({ key, value: totals[key] }));
     }
 
+    /**
+     * Every active buff with its research part and its hero part (All buffs window), by key and tower
+     * ("towerId": a buff of one tower kind only).
+     */
+    buffBreakdown(): { key: string; towerId?: string; research: number; heroes: number }[] {
+        const out: { [k: string]: { key: string; towerId?: string; research: number; heroes: number } } = {};
+        const add = (e: BuffEntry, part: 'research' | 'heroes') => {
+            const k = e.towerId ? e.key + '@' + e.towerId : e.key;
+            const o = out[k] || (out[k] = { key: e.key, towerId: e.towerId, research: 0, heroes: 0 });
+            o[part] += e.value;
+        };
+        const d = this.rm.data;
+        for (const t of ConfigMgr.research.techs) {
+            const lv = d.research[t.id] || 0;
+            if (lv > 0) add({ key: t.buffKey, value: t.valuePerLevel * lv, towerId: t.towerId }, 'research');
+        }
+        for (const id of d.heroes) for (const e of this.heroBuffs(id)) add(e, 'heroes');
+        return Object.keys(out).map(k => out[k]);
+    }
+
+    /** Human readable list of every active buff. */
     activeBuffLines(fromHeroesOnly: boolean): string[] {
         const totals: { [k: string]: number } = {};
         const add = (e: BuffEntry) => {

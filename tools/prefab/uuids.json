@@ -87,5 +87,7 @@
   "script:GuideWindowView": "62756290-5853-412d-be38-2417dad76790",
   "prefab:popups/GuideWindow": "7996734f-b46f-4548-9cb5-72fedb77f662",
   "script:SharpEyeView": "8d714627-a565-41ab-bdf3-f7d8696ca2c8",
-  "prefab:popups/SharpEye": "7ac19c12-1060-407a-bbb5-a8aa69d07151"
+  "prefab:popups/SharpEye": "7ac19c12-1060-407a-bbb5-a8aa69d07151",
+  "script:BuffListView": "d10ff511-6968-4ac1-827e-f8a6f511a8c7",
+  "prefab:popups/BuffList": "2585a4ec-9a3b-4655-89ee-1930528a4f12"
 }

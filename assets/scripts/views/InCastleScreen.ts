@@ -14,8 +14,9 @@ import { BuildRowView } from './items/BuildRowView';
 import { openPopup } from './common/PopupTemplate';
 import { slotButton } from './common/ButtonTemplate';
 import { InCastleView } from './screens/InCastleView';
-import { InfoLine, confirm, infoWindow, toast } from './common/Popups';
+import { confirm, toast } from './common/Popups';
 import { baseInfoPopup } from './BaseInfoWindow';
+import { buffListPopup } from './BuffListWindow';
 import { PrefabButton, PrefabUi } from './common/PrefabUi';
 import { COLORS, costRow, hex, mk, panel, sprite, text, toLocal } from './common/UIKit';
 
@@ -327,23 +328,67 @@ export class InCastleScreen {
 
     private showInfo(b: BuildingSave) {
         if (b.id === 'base') { this.showBaseInfo(b); return; }
-        const def = ConfigMgr.buildingDef(b.id);
-        const lv = ConfigMgr.buildingLevel(b.id, b.level);
-        const lines: InfoLine[] = [def.description, '', L('STR_INFO_LEVEL', { lv: b.level, max: def.levels.length })];
-        const prod = this.rm.production(b);
-        if (Object.keys(prod).length > 0) lines.push({ label: L('STR_PRODUCES'), cost: prod });
-        if (lv.towerLimit) lines.push(L('STR_TOWER_LIMIT_INFO', { n: lv.towerLimit }));
-        if (lv.heroLimit) lines.push(L('STR_HERO_LIMIT_INFO', { n: lv.heroLimit }));
-        if (b.id === 'research') lines.push(L('STR_OPENS_TIER', { n: Math.min(3, b.level) }) + (b.level < 3 ? L('STR_OPENS_TIER_HALF') : ''));
-        const cost = this.rm.buildingUpgradeCost(b);
-        lines.push(cost ? { label: L('STR_UPGRADE_COST'), cost } : L('STR_MAX_LEVEL'));
-        if (b.id === 'base') {
-            lines.push('', L('STR_HERO_BUFFS'));
-            const buffs = this.rm.activeBuffLines(true);
-            if (buffs.length === 0) lines.push(L('STR_NO_HERO_YET'));
-            for (const l of buffs) lines.push('  ' + l);
+        this.showBuildingInfo(b);
+    }
+
+    /**
+     * Farm / Lumber & Quarry / Research Lab window (prefabs/popups/BaseInfo, views/BaseInfoWindow.ts): production of
+     * this building and of all of its kind, how many are built and their level cap; cards: production breakdown
+     * (level base, flat research, % research + heroes) and the next level; the Lab: open tiers, technology levels.
+     */
+    private showBuildingInfo(b: BuildingSave) {
+        const rm = this.rm, def = ConfigMgr.buildingDef(b.id), lv = ConfigMgr.buildingLevel(b.id, b.level);
+        const next = ConfigMgr.buildingLevel(b.id, b.level + 1);
+        const sp = lv.sprite;
+        const frames = sp ? Assets.frames(sp.path, sp.cellW, sp.cellH) : [];
+        const fmt = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        const COL: { [k: string]: string } = { gold: '#ffd76a', core: '#7fd4ff', food: '#ffb27a', material: '#d8c3a0' };
+        const same = rm.data.buildings.filter(x => x.id === b.id);
+        const kindName = b.id === 'farm' ? L('STR_BI_KIND_FARM') : b.id === 'material' ? L('STR_BI_KIND_MATERIAL') : def.name;
+        const capacity: [string, string][] = [
+            [L('STR_BI_BUILT', { name: kindName }), same.length + ' / ' + rm.maxBuildingCount(b.id)],
+            [L('STR_BI_LEVEL_CAP'), b.level + ' / ' + Math.min(def.levels.length, rm.baseLevel)],
+        ];
+        const groups: { title: string; rows: [string, string][] }[] = [];
+        const production: { key: string; caption: string; value: string; color: string }[] = [];
+        if (lv.production) {
+            const prod = rm.production(b);
+            const k = Object.keys(lv.production)[0];
+            const res = L('STR_BI_SHORT_' + k.toUpperCase());
+            const all = same.reduce((a, x) => a + (rm.production(x)[k] || 0), 0);
+            production.push({ key: k, caption: L('STR_BI_PER_WAVE', { res }), value: fmt(prod[k] || 0), color: COL[k] || '#ffffff' });
+            production.push({ key: k, caption: L('STR_BI_ALL_KIND', { res }), value: fmt(all), color: COL[k] || '#ffffff' });
+            const flat = rm.buff(k + 'ProductionFlat'), pctB = rm.buff(k + 'Production');
+            groups.push({ title: L('STR_BI_BREAKDOWN'), rows: [
+                [L('STR_BI_BASE_LV', { lv: b.level }), '+' + lv.production[k]],
+                [L('STR_BI_FLAT'), '+' + flat],
+                [L('STR_BI_BONUS_PCT'), '+' + Math.round(pctB * 100) / 100 + '%'],
+                [L('STR_BI_TOTAL'), fmt(prod[k] || 0)],
+            ] });
+            groups.push({ title: L('STR_BI_NEXT'), rows: next
+                ? [[L('STR_BI_PER_WAVE', { res }), fmt(Math.floor((next.production[k] + flat) * (1 + pctB / 100)))],
+                    [L('STR_BI_NEEDS_BASE'), L('STR_RI_LV', { lv: b.level + 1, max: def.levels.length }) + (rm.baseLevel > b.level ? ' ✓' : '')]]
+                : [[L('STR_MAX_LEVEL'), '✓']] });
+        } else if (b.id === 'research') {
+            const finite = (ConfigMgr.research.techs as any[]).filter(t => t.maxLevel > 0);
+            const maxed = finite.filter(t => rm.techLevel(t.id) >= t.maxLevel).length;
+            capacity.push([L('STR_BI_TIERS'), Math.min(3, b.level) + ' / 3']);
+            capacity.push([L('STR_BI_MAX_TECH'), String(lv.maxTechLevel || 0)]);
+            groups.push({ title: L('STR_BI_RESEARCH_NOW'), rows: [
+                [L('STR_BI_TECH_DONE'), maxed + ' / ' + finite.length],
+                [L('STR_BI_DISCOUNT'), '+' + rm.buff('researchCostReduce') + '%'],
+            ] });
+            groups.push({ title: L('STR_BI_NEXT'), rows: next
+                ? [[L('STR_BI_TIERS'), Math.min(3, b.level + 1) + ' / 3'], [L('STR_BI_MAX_TECH'), String(next.maxTechLevel || 0)]]
+                : [[L('STR_MAX_LEVEL'), '✓']] });
         }
-        infoWindow(this.root, def.name, lines);
+        baseInfoPopup(this.root, {
+            title: def.name, role: L('STR_BI_ROLE_' + b.id.toUpperCase()), level: b.level, maxLevel: def.levels.length,
+            icon: frames[0] || null, description: def.description + (b.id === 'research' && b.level < 3 ? L('STR_OPENS_TIER_HALF') : ''),
+            production, capacity, groups, count: 0, cost: rm.buildingUpgradeCost(b),
+            capTitle: L('STR_BI_BUILDINGS'), buffsTitle: L('STR_BI_DETAILS'), stack: true,
+            action: b.id === 'research' ? { text: L('STR_BI_OPEN_TREE'), close: true, onTap: () => G.main.openOverlay('research') } : undefined,
+        });
     }
 
     /**
@@ -381,13 +426,7 @@ export class InCastleScreen {
             ],
             count: totals.length,
             cost: rm.buildingUpgradeCost(b),
-            onViewAll: () => {
-                const lines: InfoLine[] = [L('STR_BI_ALL_NOTE'), ''];
-                const all = rm.activeBuffLines(false);
-                if (!all.length) lines.push(L('STR_NO_HERO_YET'));
-                for (const l of all) lines.push(l);
-                infoWindow(this.root, L('STR_BI_ALL_TITLE'), lines);
-            },
+            action: { text: L('STR_BI_VIEW_ALL'), onTap: () => buffListPopup(this.root) },
         });
     }
 

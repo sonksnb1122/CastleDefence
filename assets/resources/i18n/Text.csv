@@ -101,7 +101,6 @@ STR_DESTROY_ASK,"Destroy this tower?
 (upgrade costs are not refunded)","Phá hủy tháp này?
 (chi phí nâng cấp không được hoàn lại)"
 STR_REFUND,Refund:,Hoàn lại:
-STR_INFO_LEVEL,Level: {lv} / {max},Cấp: {lv} / {max}
 STR_DMG_PHYSIC,physic,vật lý
 STR_DMG_MAGIC,magic,phép
 STR_UPGRADE_COST,Upgrade cost:,Giá nâng cấp:
@@ -201,12 +200,7 @@ STR_UPGRADE_TO_LV,Upgrade to level {lv}?,Nâng lên cấp {lv}?
 STR_DESTROY_BUILDING_ASK,"Destroy this building?
 (upgrade costs are not refunded)","Phá hủy công trình này?
 (chi phí nâng cấp không được hoàn lại)"
-STR_PRODUCES,Produces after each wave:,Sản xuất sau mỗi đợt:
-STR_TOWER_LIMIT_INFO,Defense tower limit: {n},Số tháp phòng thủ tối đa: {n}
-STR_HERO_LIMIT_INFO,Hero limit: {n},Số anh hùng tối đa: {n}
-STR_OPENS_TIER,Opens research tree tier {n},Mở bậc {n} của cây nghiên cứu
 STR_OPENS_TIER_HALF, (half levels for some tier 2 nodes until Lv 3), (một số nút bậc 2 chỉ mở nửa số cấp cho đến Cấp 3)
-STR_HERO_BUFFS,Hero buffs:,Buff từ anh hùng:
 STR_NO_HERO_YET,  (no hero recruited yet),  (chưa chiêu mộ anh hùng nào)
 STR_LOADING,Loading...,Đang tải...
 STR_OWNED_HEROES,Owned heroes ({n}/{max}),Anh hùng đã có ({n}/{max})
@@ -680,8 +674,6 @@ STR_BI_OFFENSE,OFFENSE,TẤN CÔNG
 STR_BI_ECONOMY,ECONOMY,KINH TẾ
 STR_BI_ENEMY,ENEMIES & OTHERS,KẺ ĐỊCH & KHÁC
 STR_BI_VIEW_ALL,View all buffs,Xem mọi buff
-STR_BI_ALL_TITLE,All buffs,Mọi buff
-STR_BI_ALL_NOTE,Research and hero buffs together (the tower buffs are shown by tower).,Buff từ nghiên cứu và anh hùng cộng lại (buff riêng từng tháp ghi theo tháp).
 STR_BI_NO_HERO,No hero yet: recruit heroes to get their buffs.,Chưa có anh hùng: chiêu mộ anh hùng để nhận buff.
 STR_BI_SHORT_GOLD,Gold,Vàng
 STR_BI_SHORT_CORE,Cores,Lõi
@@ -737,6 +729,44 @@ STR_SE_S_WALL,WALL DAMAGE,SÁT THƯƠNG LÊN TƯỜNG
 STR_SE_S_ABILITIES,ABILITIES,KỸ NĂNG
 STR_SE_S_RESIST,STATUS RESISTANCE,KHÁNG HIỆU ỨNG
 STR_SE_TAP_READ,Tap to read,Chạm để đọc
+STR_BL_TITLE,All Buffs,Mọi Buff
+STR_BL_ROLE,Research + heroes,Nghiên cứu + anh hùng
+STR_BL_COUNT,{n} BUFFS,{n} BUFF
+STR_BL_H_NAME,BUFF,BUFF
+STR_BL_H_RESEARCH,RESEARCH,NGHIÊN CỨU
+STR_BL_H_HEROES,HEROES,ANH HÙNG
+STR_BL_H_TOTAL,TOTAL,TỔNG
+STR_BL_G_OFFENSE,OFFENSE,TẤN CÔNG
+STR_BL_G_ECONOMY,ECONOMY,KINH TẾ
+STR_BL_G_ENEMY,ENEMIES,KẺ ĐỊCH
+STR_BL_G_WALL,WALL,TƯỜNG
+STR_BL_G_EFFECTS,TOWER EFFECTS,HIỆU ỨNG THÁP
+STR_BL_G_HEROES,HEROES & SKILLS,ANH HÙNG & KỸ NĂNG
+STR_BL_G_OTHER,OTHERS,KHÁC
+STR_BL_G_UNLOCKED,UNLOCKED,ĐÃ MỞ KHÓA
+STR_BI_ROLE_FARM,Resource building,Công trình tài nguyên
+STR_BI_ROLE_MATERIAL,Resource building,Công trình tài nguyên
+STR_BI_ROLE_RESEARCH,Science building,Công trình khoa học
+STR_BI_KIND_FARM,Farms,Trang trại
+STR_BI_KIND_MATERIAL,Workshops,Xưởng
+STR_BI_BUILT,{name} built,{name} đã xây
+STR_BI_LEVEL_CAP,Level (max = Base level),Cấp (tối đa = cấp Căn cứ)
+STR_BI_ALL_KIND,All: {res} / wave,Tất cả: {res} / đợt
+STR_BI_BREAKDOWN,PRODUCTION,SẢN LƯỢNG
+STR_BI_BASE_LV,Level {lv} base,Gốc cấp {lv}
+STR_BI_FLAT,Research (per building),Nghiên cứu (mỗi công trình)
+STR_BI_BONUS_PCT,Bonus (research + heroes),Thưởng (nghiên cứu + anh hùng)
+STR_BI_TOTAL,Total,Tổng
+STR_BI_NEXT,NEXT LEVEL,CẤP SAU
+STR_BI_NEEDS_BASE,Needs Base,Cần Căn cứ
+STR_BI_TIERS,Research tree tiers open,Bậc cây nghiên cứu đã mở
+STR_BI_MAX_TECH,Max technology level,Cấp công nghệ tối đa
+STR_BI_RESEARCH_NOW,RESEARCH,NGHIÊN CỨU
+STR_BI_TECH_DONE,Technologies at max,Công nghệ đã tối đa
+STR_BI_DISCOUNT,Research discount,Giảm giá nghiên cứu
+STR_BI_BUILDINGS,BUILDINGS,CÔNG TRÌNH
+STR_BI_DETAILS,DETAILS,CHI TIẾT
+STR_BI_OPEN_TREE,Research tree,Cây nghiên cứu
 building.buildings.base.name,Base,Căn cứ
 building.buildings.base.description,Heart of the castle. Produces gold and 1 Energy Core after each wave and limits other buildings.,"Trái tim của lâu đài. Sản xuất vàng và 1 Lõi Năng lượng sau mỗi đợt, đồng thời giới hạn cấp các công trình khác."
 building.buildings.farm.name,Farm,Nông trại

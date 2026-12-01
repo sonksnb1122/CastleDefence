@@ -1,4 +1,4 @@
-import { Node, Label, Sprite, SpriteFrame, UITransform, BlockInputEvents } from 'cc';
+import { Node, Label, Sprite, SpriteFrame, UITransform, BlockInputEvents, instantiate } from 'cc';
 import { Cost } from '../core/GameTypes';
 import { ConfigMgr } from '../core/ConfigMgr';
 import { Assets } from '../core/Assets';
@@ -25,7 +25,15 @@ export interface BaseInfoData {
     /** Number of hero buff lines (count tag). */
     count: number;
     cost: Cost | null;
-    onViewAll?: () => void;
+    /** Second button next to Close (View all buffs, Research tree...). */
+    action?: { text: string; onTap: () => void; close?: boolean };
+    /** Section titles (default: the Base ones) and the text shown when there is no card. */
+    prodTitle?: string;
+    capTitle?: string;
+    buffsTitle?: string;
+    emptyText?: string;
+    /** Cards one under the other, full width (default: the first two side by side). */
+    stack?: boolean;
 }
 
 const PAD = 18, ROW = 21, GAP = 10;
@@ -40,8 +48,10 @@ function cardBg(card: Node, h: number) {
 }
 
 /**
- * Base window (prefabs/popups/BaseInfo): portrait, level, description, wave production and kingdom capacity on the
- * left; hero buffs grouped in cards on the right; View all buffs / Close at the bottom.
+ * Building window (prefabs/popups/BaseInfo, every castle building): portrait, level, description, wave production
+ * (hidden when the building produces nothing: the capacity card moves up) and a capacity card on the left; cards on
+ * the right (Base: hero buffs; Farm / Workshop: production breakdown and next level; Lab: research); an action
+ * button (View all buffs, Research tree) and Close at the bottom.
  */
 export function baseInfoPopup(parent: Node, d: BaseInfoData): BaseInfoView {
     const v = PrefabUi.view('popups/BaseInfo', parent, BaseInfoView);
@@ -62,7 +72,16 @@ export function baseInfoPopup(parent: Node, d: BaseInfoData): BaseInfoView {
     if (v.description) v.description.string = d.description;
 
     // Wave production tiles.
-    if (v.prodTitle) v.prodTitle.string = L('STR_BI_PRODUCTION');
+    if (v.prodTitle) { v.prodTitle.string = d.prodTitle || L('STR_BI_PRODUCTION'); v.prodTitle.node.active = d.production.length > 0; }
+    if (!d.production.length) {
+        // No production: hide its title line and tiles, the capacity section takes their place.
+        const line = v.prodTitle ? v.prodTitle.node.parent!.getChildByName('ProdTitleLine') : null;
+        if (line) line.active = false;
+        if (v.production) v.production.active = false;
+        const dy = v.prodTitle && v.capTitle ? v.prodTitle.node.position.y - v.capTitle.node.position.y : 0;
+        const capLine = v.capTitle ? v.capTitle.node.parent!.getChildByName('CapTitleLine') : null;
+        for (const n of [v.capTitle ? v.capTitle.node : null, capLine, v.capacity]) if (n) n.setPosition(n.position.x, n.position.y + dy, 0);
+    }
     if (v.production) {
         v.production.children.forEach((t, i) => {
             const p = d.production[i];
@@ -83,9 +102,17 @@ export function baseInfoPopup(parent: Node, d: BaseInfoData): BaseInfoView {
     }
 
     // Capacity card.
-    if (v.capTitle) v.capTitle.string = L('STR_BI_CAPACITY');
+    if (v.capTitle) v.capTitle.string = d.capTitle || L('STR_BI_CAPACITY');
     if (v.capNames) v.capNames.string = d.capacity.map(c => c[0]).join('\n');
     if (v.capValues) v.capValues.string = d.capacity.map(c => c[1]).join('\n');
+    if (v.capacity && d.capacity.length) {
+        // The card grows with its lines (it is centred on its node).
+        const h = 82 + Math.max(0, d.capacity.length - 2) * 22, top = v.capacity.position.y + 41;
+        const bg = v.capacity.getChildByName('Bg');
+        if (bg) PrefabUi.setSize(bg, PrefabUi.size(v.capacity).width / (bg.scale.x || 1), h / (bg.scale.y || 1));
+        v.capacity.setPosition(v.capacity.position.x, top - h / 2, 0);
+        for (const l of [v.capNames, v.capValues]) if (l) l.node.setPosition(l.node.position.x, h / 2 - 21, 0);
+    }
 
     // Cost / max level.
     if (v.cost) {
@@ -100,23 +127,33 @@ export function baseInfoPopup(parent: Node, d: BaseInfoData): BaseInfoView {
     }
 
     // Hero buff cards: the first two side by side, the third under them (full width).
-    if (v.buffsTitle) v.buffsTitle.string = L('STR_BI_HERO_BUFFS');
+    if (v.buffsTitle) v.buffsTitle.string = d.buffsTitle || L('STR_BI_HERO_BUFFS');
     if (v.countTag) v.countTag.active = d.count > 0;
     if (v.countText) v.countText.string = L('STR_BI_EFFECTS', { n: d.count });
     const groups = d.groups.filter(g => g.rows.length > 0);
-    if (v.noBuffs) { v.noBuffs.node.active = groups.length === 0; v.noBuffs.string = L('STR_BI_NO_HERO'); }
+    if (v.noBuffs) { v.noBuffs.node.active = groups.length === 0; v.noBuffs.string = d.emptyText || L('STR_BI_NO_HERO'); }
     if (v.groups) {
         const slots = ['Group0', 'Group1', 'Group2'].map(n => v.groups!.getChildByName(n));
         const top = slots[0] ? slots[0].position.y : 182;
         const hOf = (g: { rows: any[] }) => 36 + g.rows.length * ROW + PAD - 4;
         // One group: full width on top; two: side by side; three: two on top, one under them.
         const place: Array<{ slot: Node | null; g: typeof groups[0]; y: number }> = [];
-        if (groups.length === 1) place.push({ slot: slots[2], g: groups[0], y: top });
+        if (d.stack && slots[2]) {
+            // Full-width cards one under the other: Group2 and copies of it.
+            let y = top;
+            groups.forEach((g, i) => {
+                let slot = slots[2]!;
+                if (i > 0) { slot = instantiate(slots[2]!); v.groups!.addChild(slot); }
+                place.push({ slot, g, y });
+                y -= hOf(g) + GAP;
+            });
+        } else if (groups.length === 1) place.push({ slot: slots[2], g: groups[0], y: top });
         else if (groups.length >= 2) {
             place.push({ slot: slots[0], g: groups[0], y: top }, { slot: slots[1], g: groups[1], y: top });
             if (groups[2]) place.push({ slot: slots[2], g: groups[2], y: top - Math.max(hOf(groups[0]), hOf(groups[1])) - GAP });
         }
         for (const s of slots) if (s) s.active = false;
+        const stacked = !!d.stack;
         for (const p of place) {
             if (!p.slot) continue;
             p.slot.active = true;
@@ -133,15 +170,15 @@ export function baseInfoPopup(parent: Node, d: BaseInfoData): BaseInfoView {
             }
             if (val) val.string = p.g.rows.map(r => r[1]).join('\n');
             // side-by-side cards share the taller height
-            const h = place.length >= 2 && p.slot !== slots[2] ? Math.max(hOf(place[0].g), hOf(place[1].g)) : hOf(p.g);
+            const h = !stacked && place.length >= 2 && p.slot !== slots[2] ? Math.max(hOf(place[0].g), hOf(place[1].g)) : hOf(p.g);
             cardBg(p.slot, h);
         }
     }
 
     // Buttons.
     if (v.buttonBar) {
-        const defs = d.onViewAll
-            ? [{ text: L('STR_BI_VIEW_ALL'), color: COLORS.buttonAlt, w: 190, cb: () => d.onViewAll!() }, { text: L('STR_CLOSE'), color: COLORS.button, w: 160, cb: () => v.close() }]
+        const defs = d.action
+            ? [{ text: d.action.text, color: COLORS.buttonAlt, w: 190, cb: () => { if (d.action!.close) v.close(); d.action!.onTap(); } }, { text: L('STR_CLOSE'), color: COLORS.button, w: 160, cb: () => v.close() }]
             : [{ text: L('STR_CLOSE'), color: COLORS.button, w: 160, cb: () => v.close() }];
         const gap = 40, total = defs.reduce((a, b) => a + b.w, 0) + gap * (defs.length - 1);
         let x = -total / 2;

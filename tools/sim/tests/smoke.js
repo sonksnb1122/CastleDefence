@@ -89,7 +89,7 @@ assert.deepStrictEqual([rm.data.buildings[1].x, rm.data.buildings[1].y], F, 'fre
 assert.strictEqual(rm.get('gold'), start.gold - 60);
 // select farm -> info, upgrade (blocked by base level), move, destroy
 tapC(...F); assert(find('ArcMenu'));
-click('Info'); assert(has('Produces after each wave:') && has('95')); click('Close');
+click('Info'); assert(has('WAVE PRODUCTION') && has('95') && has('BUILDINGS'), 'farm window'); click('Close');
 click('Upgrade'); click('Confirm'); assert.strictEqual(rm.data.buildings[1].level, 1, 'farm cannot exceed base level');
 click('Move'); tapC(C.x + 20, C.y - 30); assert.strictEqual(rm.data.buildings[1].x, F[0], 'move onto base rejected'); 
 tapC(C.x + 333, C.y - 301); assert.deepStrictEqual([rm.data.buildings[1].x, rm.data.buildings[1].y], [C.x + 333, C.y - 301]);

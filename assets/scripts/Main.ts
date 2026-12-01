@@ -39,7 +39,7 @@ function sfxGap(name: string): number {
 const PREFABS = [
     'screens/Loading', 'screens/MainMenu', 'screens/InCastle', 'screens/OutCastle', 'screens/HeroRecruit', 'screens/Trade',
     'popups/Pause', 'popups/Settings', 'popups/SaveLoad', 'popups/ResearchTree', 'popups/HeroInfo', 'popups/PopupTemplate', 'items/ButtonTemplate',
-    'popups/NewHero', 'popups/TowerInfo', 'popups/TechInfo', 'popups/BaseInfo', 'popups/SharpEye',
+    'popups/NewHero', 'popups/TowerInfo', 'popups/TechInfo', 'popups/BaseInfo', 'popups/SharpEye', 'popups/BuffList',
     'items/TopBar', 'items/DefTab', 'items/SaveSlot', 'items/BuildRow', 'items/HeroCard',
     'items/LevelTag', 'items/ArcButton', 'items/Toast', 'items/SkillCard', 'items/Tower',
     'items/TutorialFrame', 'popups/Tutorials', 'items/GuideButton', 'popups/GuideWindow',
