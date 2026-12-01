@@ -28,6 +28,8 @@
     "spawnX": 2530,
     "towerMinSpacing": 46,
     "towerSelectRadius": 40,
+    "focusRadius": 110,
+    "_docFocusRadius": "Focus Fire (research focusFire): radius of the area the player taps; the towers shoot the enemies inside it first.",
     "towerScale": 0.62,
     "ground": {
       "scale": 0.75,

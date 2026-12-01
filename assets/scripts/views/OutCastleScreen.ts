@@ -129,6 +129,10 @@ export class OutCastleScreen implements CombatEvents {
         this.ghost.active = false;
         this.menuLayer = mk('Menus', this.world);
         this.combat = new CombatManager(enemyLayer, fxLayer, textLayer, this);
+        // Focus Fire mark (over the enemies): a red aiming circle where the player tapped.
+        this.focusMark = mk('FocusMark', this.world);
+        this.focusG = this.focusMark.addComponent(Graphics);
+        this.focusMark.active = false;
 
         this.world.on(Node.EventType.TOUCH_START, () => { this.dragDist = 0; }, this);
         this.world.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => this.onDrag(e), this);
@@ -170,6 +174,14 @@ export class OutCastleScreen implements CombatEvents {
         eye.node.setPosition(ent.position.x, ent.position.y - PrefabUi.size(ent).height / 2 - 24, 0);
         this.eyeBtn = eye;
 
+        // Focus Fire (research "focusFire", below Smart Targeting): during a wave, a button at the bottom right (the
+        // place of Start Wave). On: a tap on the battlefield sets the area every tower shoots first (tap elsewhere to
+        // move it); until the first tap the towers keep their modes. Tap the button again to stop.
+        const sb = v.startButton!;
+        this.focusBtn = templateButton(this.root, 'Focus Fire', { width: 156, height: 40, fontSize: 16, color: COLORS.buttonAlt, onClick: () => this.toggleFocus() });
+        this.focusBtn.node.setPosition(sb.position.x, sb.position.y, 0);
+        this.focusBtn.setVisible(false);
+
         // A touch anywhere but on a hero card hides the skill description (capture phase: buttons stop the event).
         this.root.on(Node.EventType.TOUCH_START, (e: EventTouch) => this.touchOutsideCards(e), this, true);
 
@@ -189,6 +201,59 @@ export class OutCastleScreen implements CombatEvents {
 
     private tutorialTargets: TutorialTargets = {};
     private slotLayer: Node;
+    private focusBtn: PrefabButton;
+    private focusMark: Node;
+    private focusG: Graphics;
+    /** Focus Fire is on: taps on the battlefield set the focus area. */
+    private focusMode = false;
+    private focusPulse = 0;
+
+    // ------------------------------------------------------------------ Focus Fire
+    /**
+     * Drawn when the mark is shown (active in the scene): paths drawn on a Graphics before its node is in an active
+     * hierarchy (the screen being built) are lost, so the circle never showed.
+     */
+    private drawFocusMark() {
+        const g = this.focusG, r = this.bf.focusRadius || 110;
+        g.clear();
+        g.lineWidth = 3; g.strokeColor = hex('#ff4a3d', 230); g.fillColor = hex('#ff4a3d', 40);
+        g.circle(0, 0, r); g.fill(); g.stroke();
+        g.lineWidth = 2; g.strokeColor = hex('#ffd2cc', 220);
+        g.circle(0, 0, r * 0.35); g.stroke();
+        // Cross hair: four ticks from the edge toward the centre.
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(dx * r * 1.12, dy * r * 1.12); g.lineTo(dx * r * 0.55, dy * r * 0.55); }
+        g.stroke();
+    }
+
+    /** The button during a wave when Focus Fire is researched; everything off between waves. */
+    private refreshFocus() {
+        const can = this.combat.active && !this.finished && this.rm.buff('focusFire') > 0;
+        this.focusBtn.setVisible(can);
+        if (!can) { this.focusMode = false; this.combat.focus = null; }
+        this.focusMark.active = !!this.combat.focus;
+        this.focusBtn.setText(this.focusMode ? (this.combat.focus ? 'Focus: ON' : 'Tap the field') : 'Focus Fire');
+        this.focusBtn.setColor(this.focusMode ? COLORS.buttonOk : COLORS.buttonAlt);
+    }
+
+    private toggleFocus() {
+        this.focusMode = !this.focusMode;
+        if (this.focusMode) toast(this.root, 'Tap the battlefield: every tower shoots there first', true);
+        else this.combat.focus = null;   // back to each tower's own mode
+        this.refreshFocus();
+    }
+
+    /** A tap (not a drag) on the battlefield while Focus Fire is on: the area moves there. */
+    private setFocus(x: number, y: number) {
+        this.combat.focus = { x, y };
+        this.focusMark.setPosition(x, y, 0);
+        this.focusMark.setScale(1, 1, 1);
+        this.focusMark.active = true;
+        this.focusMark.setSiblingIndex(this.world.children.length - 1);   // over the enemies and the effects
+        this.drawFocusMark();
+        this.focusPulse = 0;
+        for (const t of this.combat.towers) t.focusTimer = 0;   // turn to the new area at once
+        this.refreshFocus();
+    }
     private eyeBtn: PrefabButton | null = null;
 
     // ------------------------------------------------------------------ towers
@@ -513,6 +578,7 @@ export class OutCastleScreen implements CombatEvents {
         const x = this.tmp.x, y = this.tmp.y;
         if (this.skillAiming) { this.castAimed(x, y); return; }
         if (this.placing) { this.tryPlace(x, y); return; }
+        if (this.focusMode && this.combat.active) { this.setFocus(x, y); return; }
         // An empty Ballista slot (Preparation): build one there.
         const slot = this.rm.isPreparation ? this.slotAt(x, y) : -1;
         if (slot >= 0) { this.selectedUid = 0; this.showMenu(); this.buildBallista(slot); return; }
@@ -889,6 +955,8 @@ export class OutCastleScreen implements CombatEvents {
         this.showMenu();
         this.refreshSkillButton();
         this.showHeroCards();
+        this.focusMode = false;
+        this.refreshFocus();
         toast(this.root, this.combat.plan!.name, true);
         Tutorial.show('combat', this.tutorialTargets);
         G.main.playSfx('wave_start');
@@ -903,6 +971,7 @@ export class OutCastleScreen implements CombatEvents {
         this.heroAim = '';
         this.refreshSkillButton();
         this.hideHeroCards();
+        this.refreshFocus();
         const gained = this.rm.completeWave(wave);
         G.main.autoSave();
         G.main.playSfx('win');
@@ -923,6 +992,7 @@ export class OutCastleScreen implements CombatEvents {
         this.heroAim = '';
         this.refreshSkillButton();
         this.hideHeroCards();
+        this.refreshFocus();
         G.main.playSfx('lose');
         message(this.root, 'GAME OVER', `The castle wall was destroyed on wave ${wave}.\n\nHighest wave cleared: ${this.rm.data.highestWave}`, () => G.main.goto('menu'), 440, 260);
     }
@@ -956,6 +1026,12 @@ export class OutCastleScreen implements CombatEvents {
         // Shield animations follow the real time, not the game speed (no fast flicker at x2..x10).
         this.combat.updateShieldVisuals(frame);
         if (this.combat.active) this.waveInfo.string = `Enemies left: ${this.combat.enemiesLeft}`;
+        if (this.focusMark.active) {
+            // The aiming circle breathes a little (real time, not the game speed).
+            this.focusPulse += dt;
+            const s = 1 + 0.06 * Math.sin(this.focusPulse * 5);
+            this.focusMark.setScale(s, s, 1);
+        }
         for (const c of this.heroCards) {
             c.art.update(dt);
             if (c.marquee > 0) {

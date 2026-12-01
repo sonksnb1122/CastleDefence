@@ -272,6 +272,26 @@
       "icon": "sprites/research/off_smart"
     },
     {
+      "id": "r_focus_fire",
+      "name": "Focus Fire",
+      "label": "FOCUS",
+      "description": "During a wave, a Focus Fire button appears at the bottom right. Turn it on and tap the battlefield: every tower shoots the enemies in that area first (the Ballista only its mutants and bosses), and its usual mode when there is nothing it can hit there. Tap another place to move the area, tap the button again to stop.",
+      "branch": "offense",
+      "tier": 3,
+      "parent": "r_smart",
+      "afterAwakening": true,
+      "buffKey": "focusFire",
+      "valuePerLevel": 1,
+      "maxLevel": 1,
+      "baseCost": {
+        "gold": 10000,
+        "material": 4000,
+        "food": 4000
+      },
+      "costGrowth": 1,
+      "icon": "sprites/research/off_smart"
+    },
+    {
       "id": "r_expl",
       "name": "Volatile Payload",
       "label": "EXPL",

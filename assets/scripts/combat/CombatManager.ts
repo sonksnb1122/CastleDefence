@@ -48,6 +48,8 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
     projectiles: Projectile[] = [];
     wallRightX: number;
     active = false;
+    /** Focus Fire point (world space) the player tapped, or null: see TargetingService.focusTarget. */
+    focus: { x: number; y: number } | null = null;
     wave = 0;
     plan: WavePlan | null = null;
     goldFromKills = 0;
@@ -157,6 +159,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         this.coresFromKills = 0;
         this.crystalsFromKills = 0;
         this.gameOver = false;
+        this.focus = null;
         this.active = true;
         this.barrierCharges = 0;
         this.lastStandTime = 0;
@@ -303,6 +306,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         this.queue.length = 0;
         this.stacks.clear();
         this.skills.clear();
+        this.focus = null;
         this.active = false;
     }
 

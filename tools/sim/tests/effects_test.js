@@ -930,6 +930,18 @@ const P = (...ids) => setPassives(...ids);
     const p = WaveMgr.build(140), bt = p.entries.filter(e => e.boss).map(e => e.time), last = Math.max(...p.entries.map(e => e.time));
     ok(bt.length === 3 && bt[0] < last * 0.25 && bt[2] > last * 0.75, '3 bosses spread over the wave (' + bt.map(Math.round) + ' / ' + Math.round(last) + ')');
     clearField(); cm.enemyShots.length = 0; cm.summons.length = 0; }   // minion fireballs still flying
+  // Focus Fire: the enemy of the tapped area nearest to its centre first, the usual mode when there is none
+  { clearField(); cm.focus = null;
+    const X = new TowerUnit(new cc.Node(), { uid: 9960, id: 'crossbow', level: 1, x: 400, y: 250, targetMode: 'First' });
+    const near = enemy(560, 250), far = enemy(760, 260), far2 = enemy(800, 300);
+    ok(cm.selectTarget(X) === near, 'Focus Fire off: First = closest to the wall');
+    cm.focus = { x: 800, y: 295 }; X.target = near; X.focusTimer = 0;
+    ok(cm.selectTarget(X) === far2 && cm.shouldRetarget(X), 'Focus Fire: the enemy nearest to the tapped point, and the tower turns to it');
+    cm.focus = { x: 1500, y: 250 };
+    ok(cm.selectTarget(X) === near, 'nothing in the area: the usual mode');
+    cm.focus = { x: 560, y: 250 };
+    ok(cm.selectTarget(B1) === null, 'Ballista: a normal enemy in the area is not a target');
+    cm.focus = null; clearField(); }
   // Halo Overload: a broken shield rises again once per wave, 5 s later
   setResearch({ r_repaircost: 5, r_halo: 1, r_halo_overload: 1 });
   const H = new TowerUnit(new cc.Node(), { uid: 9950, id: 'halo', level: 1, x: 420, y: 250, targetMode: 'First' });

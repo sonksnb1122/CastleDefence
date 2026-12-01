@@ -149,7 +149,7 @@ Hands counts at 10% (+0.005 shots/s per level, tower.json `"flatAttackSpeedShare
 Its upgrades cost Crystals of Life and Energy Cores (Lv 2: 2 + 4, Lv 3: 3 + 6). It shoots only, in this order, a
 boss that has done 2/3 of the way to the wall (`"bossFirstFrom"` 0.667), the enemies an Undead Mage made mutants, the
 other mutants and the bosses, the one closest to the wall; no shot goes to
-an enemy the bolts in flight already kill, so two Ballistas never aim at the same enemy (a boss aside). Its base is drawn 1.5x and its weapon 2.7x the size of the other towers (`baseScale`, `weaponScale`), its bolts 3.5x the Ballista size (`projectileScale`).
+an enemy the bolts in flight already kill, so two Ballistas never aim at the same enemy (a boss aside). Its base is drawn 1.5x and its weapon 2.7x the size of the other towers (`baseScale`, `weaponScale`), its bolts 2.5x the Ballista size (`projectileScale`).
 
 **Halo Spire** (support, tower.json `"halo"`, kind `"halo"`): it has no target and deals no damage. It must be
 unlocked first (research *Halo Spire*, Fortification tier 3, needs Self-Mending Stone and Masonry Guild at max
@@ -208,6 +208,16 @@ level). While enemies are on the field it activates regularly; without a shield,
   - Enemies near the wall get priority.
   - A Crossbow with Smart mode hits the Flying Demons first when no standing Halo Spire shield covers their lane
     (their fireballs would hit the wall), otherwise the enemy closest to the wall.
+
+**Focus Fire** (research *Focus Fire*, tier 3, drawn below the awakening line in the Smart Targeting column (`"afterAwakening"`:
+only the place, it needs Smart Targeting, not the Tower Awakening, which does not wait for it either); 1 level; icon to come, it uses the Smart Targeting
+one): during a wave a *Focus Fire* button sits at the bottom right (where *Start Wave* is between waves).
+- Tap it to turn it on: until the player taps the battlefield the towers keep their own modes.
+- A tap (not a drag) on the battlefield puts a red aiming circle there (`tower.json` battlefield `"focusRadius"` 110 px);
+  every tower shoots the enemy of that circle nearest to its centre first (TargetingService.focusTarget), the Ballista
+  only its mutants and bosses. A tower with nothing it can hit there uses its own mode. A tower shooting outside
+  the circle turns to it within 6 frames.
+- Tap another place to move the circle; tap the button again to stop. Everything is off at the end of the wave.
 
 **No wasted shots:**
 - Every shot reserves its expected damage (no crit) on its target; an area shot (Crystal, Catapult) also reserves it
@@ -574,7 +584,7 @@ Research is a **tree** (`research.json`): 6 branches side by side, 3 tiers from 
 
 | Branch | Tier 1 (Lab Lv 1) | Tier 2 (Lab Lv 2) | Tier 3 (Lab Lv 3) |
 |---|---|---|---|
-| Offense | Flat bonuses: +10 damage, +0.05 attacks/s (Ballista 10%), +4 px range (10 levels each); Armor / Spell Piercing I | Damage % (+3%), Attack speed % (+3%), Range %, Crit rate (+2%), Explosion radius; Armor / Spell Piercing II | Aerodynamics, Smart Targeting, Crit damage; Armor / Spell Piercing III |
+| Offense | Flat bonuses: +10 damage, +0.05 attacks/s (Ballista 10%), +4 px range (10 levels each); Armor / Spell Piercing I | Damage % (+3%), Attack speed % (+3%), Range %, Crit rate (+2%), Explosion radius; Armor / Spell Piercing II | Aerodynamics, Smart Targeting (then Focus Fire), Crit damage; Armor / Spell Piercing III |
 | Economy | +25 food / material per building per wave, +150 gold per wave (only the Base makes gold), +5 gold per kill (4 levels each) | Food / material / gold production %, gold from kills % | One more % node for each, Scholarship (-4% research cost per level) |
 | Fortification | +500 wall HP per level (5 levels) | Wall HP %, Wall defense (+3 per level, half levels) | Spirit of Guardian (wall defense in %), Self-Mending Stone (+2% max HP back after each wave), Masonry Guild (-8% repair cost); Halo Spire (unlocks the tower, needs both at max), then Warding Halo (4 levels, shield HP and defense), then Empowering Halo (5 levels) and Mending Halo |
 | Tower Effects | - | Unlock each of the 9 effects, then its first 5 rate levels | 5 more rate levels per effect; Arcane Mastery; Crossbow / Crystal / Catapult Attunement under it (+5% effect chance per level for that tower, 5 levels); Tower Awakening, then the 9 effect Masteries (3 levels each) |

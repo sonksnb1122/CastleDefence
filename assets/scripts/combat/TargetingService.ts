@@ -35,6 +35,9 @@ export class TargetingService {
     }
 
     selectTarget(tower: TowerUnit): Enemy | null {
+        // Focus Fire (research "focusFire"): the area the player tapped comes first; nothing there -> the usual mode.
+        const f = this.focusTarget(tower);
+        if (f) return f;
         if (tower.isBallista) return this.ballistaTarget(tower);
         const mode = tower.save.targetMode;
         if (mode === 'Smart') return this.cm.smartTarget(tower);
@@ -80,6 +83,11 @@ export class TargetingService {
         return best;
     }
 
+    /** The enemy is of a Ballista target kind ("empowered", "mutant", "boss"). */
+    private ballistaKind(e: Enemy, k: string): boolean {
+        return (k === 'empowered' && e.empowered) || (k === 'mutant' && !!e.mutant) || (k === 'boss' && e.boss);
+    }
+
     /** Share of the way from the right end of the field to the wall an enemy has done (0 at the spawn, 1 at the wall). */
     wayDone(e: Enemy): number {
         const fieldW = ConfigMgr.tower.battlefield.worldWidth - this.cm.wallRightX;
@@ -114,8 +122,40 @@ export class TargetingService {
 
     doomed(e: Enemy): boolean { return e.pendingDamage > 0 && e.hp - e.pendingDamage <= 0; }
 
+    /** The enemy is inside the Focus Fire area (tower.json battlefield "focusRadius" around the tapped point). */
+    inFocus(e: Enemy | null): boolean {
+        const f = this.cm.focus;
+        if (!f || !e) return false;
+        const r = (ConfigMgr.tower.battlefield.focusRadius || 110) + e.radius, dx = e.x - f.x, dy = e.y - f.y;
+        return dx * dx + dy * dy <= r * r;
+    }
+
+    /**
+     * Focus Fire: the valid enemy of the tower inside the focus area that is nearest to its centre (the Ballista
+     * only takes its own kinds, mutants and bosses), or null (no area, or nothing there the tower can shoot).
+     */
+    focusTarget(tower: TowerUnit): Enemy | null {
+        const f = this.cm.focus;
+        if (!f) return null;
+        if (tower.isBallista && tower.shotsLeft <= 0) return null;
+        const kinds: string[] | null = tower.isBallista ? (tower.def.targets || ['mutant', 'boss']) : null;
+        let best: Enemy | null = null, bestD = Infinity;
+        for (const e of this.cm.enemies) {
+            if (!this.inFocus(e) || !this.cm.isValidTarget(tower, e) || this.cm.isOverkill(tower, e)) continue;
+            if (kinds && !kinds.some(k => this.ballistaKind(e, k))) continue;
+            const d = (e.x - f.x) * (e.x - f.x) + (e.y - f.y) * (e.y - f.y);
+            if (d < bestD) { bestD = d; best = e; }
+        }
+        return best;
+    }
+
     /** Smart targeting keeps a target unless another one is clearly better (saves weapon turning). */
     shouldRetarget(tower: TowerUnit): boolean {
+        // Focus Fire: a tower shooting outside the area turns to it as soon as it has an enemy there (checked every 6 frames).
+        if (this.cm.focus && !this.inFocus(tower.target)) {
+            tower.focusTimer -= 1;
+            if (tower.focusTimer <= 0) { tower.focusTimer = 6; if (this.focusTarget(tower)) return true; }
+        }
         if (tower.save.targetMode !== 'Smart' || tower.isBallista) return false;
         tower.retargetTimer -= 1;
         if (tower.retargetTimer > 0) return false;

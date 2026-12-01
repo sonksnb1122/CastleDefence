@@ -50,6 +50,8 @@ export class TowerUnit {
     effectCooldowns: { [id: string]: number } = {};
     /** Frames until Smart targeting looks for a better target again. */
     retargetTimer = 0;
+    /** Frames until the next Focus Fire check (TargetingService.shouldRetarget). */
+    focusTimer = 0;
     /**
      * Buff of a Halo Spire on this tower (CombatManager.assignHalos): % of the level's base damage / attack speed
      * added to the base, before the % buffs. `from`: uid of the Halo Spire.
