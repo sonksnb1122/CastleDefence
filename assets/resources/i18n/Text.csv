@@ -682,6 +682,26 @@ STR_RI_NEXT,Next level,Cấp sau
 STR_RI_PER_LEVEL,Per level,Mỗi cấp
 STR_RI_LEVEL,Level,Cấp
 STR_RI_TOWERS,{name} towers,Tháp {name}
+STR_BI_LEVEL,Level {lv} / {max},Cấp {lv} / {max}
+STR_BI_ROLE_BASE,Kingdom headquarters,Đại bản doanh vương quốc
+STR_BI_PRODUCTION,WAVE PRODUCTION,SẢN XUẤT MỖI ĐỢT
+STR_BI_PER_WAVE,{res} / wave,{res} / đợt
+STR_BI_CAPACITY,KINGDOM CAPACITY,SỨC CHỨA VƯƠNG QUỐC
+STR_BI_TOWERS,Defense towers,Tháp phòng thủ
+STR_BI_HEROES,Heroes,Anh hùng
+STR_BI_HERO_BUFFS,HERO BUFFS,BUFF TỪ ANH HÙNG
+STR_BI_EFFECTS,{n} EFFECTS,{n} HIỆU ỨNG
+STR_BI_OFFENSE,OFFENSE,TẤN CÔNG
+STR_BI_ECONOMY,ECONOMY,KINH TẾ
+STR_BI_ENEMY,ENEMIES & OTHERS,KẺ ĐỊCH & KHÁC
+STR_BI_VIEW_ALL,View all buffs,Xem mọi buff
+STR_BI_ALL_TITLE,All buffs,Mọi buff
+STR_BI_ALL_NOTE,Research and hero buffs together (the tower buffs are shown by tower).,Buff từ nghiên cứu và anh hùng cộng lại (buff riêng từng tháp ghi theo tháp).
+STR_BI_NO_HERO,No hero yet: recruit heroes to get their buffs.,Chưa có anh hùng: chiêu mộ anh hùng để nhận buff.
+STR_BI_SHORT_GOLD,Gold,Vàng
+STR_BI_SHORT_CORE,Cores,Lõi
+STR_BI_SHORT_FOOD,Food,Lương thực
+STR_BI_SHORT_MATERIAL,Material,Vật liệu
 building.buildings.base.name,Base,Căn cứ
 building.buildings.base.description,Heart of the castle. Produces gold and 1 Energy Core after each wave and limits other buildings.,"Trái tim của lâu đài. Sản xuất vàng và 1 Lõi Năng lượng sau mỗi đợt, đồng thời giới hạn cấp các công trình khác."
 building.buildings.farm.name,Farm,Nông trại
@@ -766,7 +786,7 @@ herobuff.buffs.foodProduction.name,Food production,Sản lượng lương thực
 herobuff.buffs.materialProduction.name,Material production,Sản lượng vật liệu
 herobuff.buffs.goldProduction.name,Gold production,Sản lượng vàng
 herobuff.buffs.killGold.name,Gold from kills,Vàng từ hạ quái
-herobuff.buffs.researchCostReduce.name,Research cost reduction,Giảm giá nghiên cứu
+herobuff.buffs.researchCostReduce.name,Research discount,Giảm giá nghiên cứu
 herobuff.buffs.enemyPhysicDefReduce.name,Enemy physic def reduction,Giảm phòng thủ vật lý của địch
 herobuff.buffs.enemyMagicDefReduce.name,Enemy magic def reduction,Giảm phòng thủ phép của địch
 herobuff.buffs.enemyDamageReduce.name,Enemy damage reduction,Giảm sát thương của địch

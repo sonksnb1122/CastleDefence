@@ -59,7 +59,7 @@
     },
     {
       "key": "researchCostReduce",
-      "name": "Research cost reduction",
+      "name": "Research discount",
       "min": 5,
       "max": 7,
       "unit": "%"

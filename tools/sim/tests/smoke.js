@@ -97,7 +97,7 @@ tapC(C.x + 333, C.y - 301); click('Destroy'); click('Destroy');
 assert.strictEqual(rm.data.buildings.length, 1); assert.strictEqual(rm.get('gold'), start.gold - 60 + 30, 'refund 50%');
 // base: info / upgrade, cannot be moved
 rm.add({ gold: 9000, material: 9000, food: 9000 });
-tapC(C.x, C.y); assert(buttons('Move').length === 0, 'base has no move'); click('Info'); assert(has('Hero buffs')); click('Close');
+tapC(C.x, C.y); assert(buttons('Move').length === 0, 'base has no move'); click('Info'); assert(has('HERO BUFFS') && has('KINGDOM CAPACITY'), 'Base window'); click('Close');
 tapC(C.x + 50, C.y - 50); click('Upgrade'); assert(has('Cost:')); click('Confirm'); assert.strictEqual(rm.baseLevel, 2);
 assert.strictEqual(rm.moveBuilding(1, C.x + 500, C.y), 'This building cannot be moved');
 // build farm, material, research lab

@@ -15,6 +15,7 @@ import { openPopup } from './common/PopupTemplate';
 import { slotButton } from './common/ButtonTemplate';
 import { InCastleView } from './screens/InCastleView';
 import { InfoLine, confirm, infoWindow, toast } from './common/Popups';
+import { baseInfoPopup } from './BaseInfoWindow';
 import { PrefabButton, PrefabUi } from './common/PrefabUi';
 import { COLORS, costRow, hex, mk, panel, sprite, text, toLocal } from './common/UIKit';
 
@@ -312,6 +313,7 @@ export class InCastleScreen {
     }
 
     private showInfo(b: BuildingSave) {
+        if (b.id === 'base') { this.showBaseInfo(b); return; }
         const def = ConfigMgr.buildingDef(b.id);
         const lv = ConfigMgr.buildingLevel(b.id, b.level);
         const lines: InfoLine[] = [def.description, '', L('STR_INFO_LEVEL', { lv: b.level, max: def.levels.length })];
@@ -329,6 +331,51 @@ export class InCastleScreen {
             for (const l of buffs) lines.push('  ' + l);
         }
         infoWindow(this.root, def.name, lines);
+    }
+
+    /**
+     * Base window (prefabs/popups/BaseInfo, views/BaseInfoWindow.ts): production per wave, kingdom capacity, the owned
+     * heroes' buffs grouped by kind; "View all buffs" lists every buff (research + heroes) in a text window.
+     */
+    private showBaseInfo(b: BuildingSave) {
+        const rm = this.rm, def = ConfigMgr.buildingDef(b.id), lv = ConfigMgr.buildingLevel(b.id, b.level);
+        const sp = lv.sprite;
+        const prod = rm.production(b);
+        const fmt = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        const COL: { [k: string]: string } = { gold: '#ffd76a', core: '#7fd4ff', food: '#ffb27a', material: '#d8c3a0' };
+        const production = Object.keys(prod).map(k => ({ key: k, caption: L('STR_BI_PER_WAVE', { res: L('STR_BI_SHORT_' + k.toUpperCase()) }), value: fmt(prod[k]), color: COL[k] || '#ffffff' }));
+        const capacity: [string, string][] = [];
+        if (lv.towerLimit) capacity.push([L('STR_BI_TOWERS'), rm.towerCount + ' / ' + lv.towerLimit]);
+        if (lv.heroLimit) capacity.push([L('STR_BI_HEROES'), rm.data.heroes.length + ' / ' + lv.heroLimit]);
+        // Hero buffs by kind (other keys go with the enemy ones).
+        const OFF = ['damage', 'attackSpeed', 'attackRange', 'explosionRange', 'critRate', 'critDamage'];
+        const ECO = ['goldProduction', 'foodProduction', 'materialProduction', 'killGold', 'researchCostReduce'];
+        const totals = rm.heroBuffTotals();
+        const rowOf = (t: { key: string; value: number }): [string, string] => {
+            const info = ConfigMgr.buffInfo(t.key);
+            return [info.name, '+' + Math.round(t.value * 100) / 100 + info.unit];
+        };
+        const pick = (keys: string[]) => keys.map(k => totals.find(t => t.key === k)).filter(t => !!t).map(t => rowOf(t!));
+        const rest = totals.filter(t => OFF.indexOf(t.key) < 0 && ECO.indexOf(t.key) < 0).map(rowOf);
+        const frames = sp ? Assets.frames(sp.path, sp.cellW, sp.cellH) : [];
+        baseInfoPopup(this.root, {
+            title: def.name, role: L('STR_BI_ROLE_BASE'), level: b.level, maxLevel: def.levels.length,
+            icon: frames[0] || null, description: def.description, production, capacity,
+            groups: [
+                { title: L('STR_BI_OFFENSE'), rows: pick(OFF) },
+                { title: L('STR_BI_ECONOMY'), rows: pick(ECO) },
+                { title: L('STR_BI_ENEMY'), rows: rest },
+            ],
+            count: totals.length,
+            cost: rm.buildingUpgradeCost(b),
+            onViewAll: () => {
+                const lines: InfoLine[] = [L('STR_BI_ALL_NOTE'), ''];
+                const all = rm.activeBuffLines(false);
+                if (!all.length) lines.push(L('STR_NO_HERO_YET'));
+                for (const l of all) lines.push(l);
+                infoWindow(this.root, L('STR_BI_ALL_TITLE'), lines);
+            },
+        });
     }
 
     /** Build popup (PopupTemplate): one row (prefabs/items/BuildRow) per buildable building. */

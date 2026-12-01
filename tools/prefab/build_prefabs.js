@@ -475,6 +475,80 @@ function techInfoPopup() {
   save(w, 'popups/TechInfo', p.root, 'TechInfoView', 'popups', refs);
 }
 
+/**
+ * Base window (Info of the Base, popups/BaseInfo), filled by views/BaseInfoWindow.ts: role line and level badge at the
+ * top; left: portrait, level, description, wave production tiles (Prod0 / Prod1), kingdom capacity card, cost; right:
+ * hero buffs in group cards (Group0 / Group1 side by side, Group2 under them) and an effect count tag.
+ */
+function baseInfoPopup() {
+  const W = 800, H = 540;
+  const w = new PrefabWriter('BaseInfo');
+  const p = popup(w, 'BaseInfo', 'Base', W, H);
+  const refs = p.refs, b = p.box;
+  refs.veil = w.objs[p.root]._children.map(r => r.__id__).find(i => w.objs[i]._name === 'Veil');
+  const tile = { path: 'sprites/ui/info_tile', scale: 1 };
+  const GOLD = '#f2c14e';
+  const OUT = { color: hex('#131549'), width: 2 };
+  refs.levelBadge = sliced(w, b, 'LevelBadge', { path: 'sprites/ui/info_badge', scale: 1.5 }, W / 2 - 100, H / 2 - 34, 150, 32, hex('#8fe07e'));
+  refs.levelBadgeText = lab(w, label(w, b, 'LevelBadgeText', 'MAX LEVEL', W / 2 - 100, H / 2 - 34, 15, { bold: true, color: '#131549' }));
+  refs.role = lab(w, label(w, b, 'Role', 'KINGDOM HEADQUARTERS', 0, H / 2 - 50, 13, { bold: true, color: '#d9c38a' }));
+  const section = (name, text, x, y, width) => {
+    const t = label(w, b, name, text, x, y, 17, { ax: 0, bold: true, color: GOLD });
+    box(w, b, name + 'Line', x + width / 2, y - 14, width, 2, hex(GOLD, 110));
+    return lab(w, t);
+  };
+  // Left column.
+  const L0 = -W / 2 + 34, LW = 296;
+  refs.portrait = w.node('Portrait', b, { x: L0 + 50, y: 160, w: 100, h: 100 });
+  sliced(w, refs.portrait, 'Bg', { path: 'sprites/ui/hero_list_bg', scale: 2 }, 0, 0, 100, 100);
+  refs.icon = w.sprite(w.node('Icon', refs.portrait, { w: 80, h: 80 }), null);
+  refs.levelText = lab(w, label(w, b, 'LevelText', 'Level 3 / 3', L0 + 112, 196, 19, { ax: 0, bold: true, color: GOLD }));
+  refs.description = lab(w, label(w, b, 'Description', 'Heart of the castle.', L0 + 112, 178, 13, { ax: 0, ay: 1, width: LW - 112, align: 0, bold: true, color: '#e6e9f5', lineHeight: 17 }));
+  refs.prodTitle = section('ProdTitle', 'WAVE PRODUCTION', L0, 84, LW);
+  const PW = (LW - 10) / 2;
+  refs.production = w.node('Production', b, { x: L0 + LW / 2, y: 34, w: LW, h: 66 });
+  for (let i = 0; i < 2; i++) {
+    const t = w.node('Prod' + i, refs.production, { x: -LW / 2 + PW / 2 + i * (PW + 10), w: PW, h: 66 });
+    sliced(w, t, 'Bg', tile, 0, 0, PW, 66);
+    w.sprite(w.node('Icon', t, { x: -PW / 2 + 28, w: 32, h: 32 }), null);
+    label(w, t, 'Caption', 'Gold / wave', -PW / 2 + 50, 12, 13, { ax: 0, bold: true, color: '#e8ecff', outline: OUT });
+    label(w, t, 'Value', '4,110', -PW / 2 + 50, -10, 22, { ax: 0, bold: true, color: '#ffd76a', outline: OUT });
+  }
+  refs.capTitle = section('CapTitle', 'KINGDOM CAPACITY', L0, -22, LW);
+  refs.capacity = w.node('Capacity', b, { x: L0 + LW / 2, y: -82, w: LW, h: 82 });
+  sliced(w, refs.capacity, 'Bg', tile, 0, 0, LW, 82);
+  refs.capNames = lab(w, label(w, refs.capacity, 'Names', 'Defense towers\nHeroes', -LW / 2 + 20, 20, 15, { ax: 0, ay: 1, align: 0, bold: true, lineHeight: 22, outline: OUT }));
+  refs.capValues = lab(w, label(w, refs.capacity, 'Values', '36 / 36\n12 / 12', LW / 2 - 20, 20, 16, { ax: 1, ay: 1, align: 2, bold: true, lineHeight: 22, outline: OUT }));
+  refs.cost = w.node('Cost', b, { x: L0, y: -180, w: LW, h: 28, ax: 0 });
+  // Right column: hero buffs.
+  const R0 = L0 + LW + 26, RW = W / 2 - 30 - R0;
+  refs.buffsTitle = section('BuffsTitle', 'HERO BUFFS', R0, 200, RW);
+  refs.countTag = w.node('CountTag', b, { x: R0 + RW - 56, y: 202, w: 112, h: 24 });
+  sliced(w, refs.countTag, 'Bg', { path: 'sprites/ui/info_tag', scale: 1 }, 0, 0, 112, 24, hex('#3f8f5b'));
+  refs.countText = lab(w, label(w, refs.countTag, 'Label', '16 EFFECTS', 0, 0, 13, { bold: true }));
+  const GW = (RW - 10) / 2;
+  const group = (name, x, y, width) => {
+    const g = w.node(name, b, { x, y, w: width, h: 10 });           // y = top edge; Bg grows down (code)
+    sliced(w, g, 'Bg', tile, 0, -80, width, 160);
+    label(w, g, 'Title', 'OFFENSE', -width / 2 + 18, -22, 15, { ax: 0, bold: true, color: GOLD, outline: OUT });
+    label(w, g, 'Names', 'Tower damage', -width / 2 + 18, -36, 13, { ax: 0, ay: 1, align: 0, bold: true, lineHeight: 21, outline: OUT });
+    label(w, g, 'Values', '+25%', width / 2 - 18, -36, 15, { ax: 1, ay: 1, align: 2, bold: true, color: '#8ff07e', lineHeight: 21, outline: OUT });
+    return g;
+  };
+  refs.groups = w.node('Groups', b, { w: 0, h: 0 });
+  group('Group0', R0 + GW / 2, 182, GW); group('Group1', R0 + GW + 10 + GW / 2, 182, GW); group('Group2', R0 + RW / 2, 0, RW);
+  // move the 3 cards under "Groups" (code finds them by name)
+  for (const n of ['Group0', 'Group1', 'Group2']) {
+    const id = w.objs[b]._children.map(r => r.__id__).find(i => w.objs[i]._name === n);
+    w.objs[b]._children = w.objs[b]._children.filter(r => r.__id__ !== id);
+    w.objs[id]._parent = w.ref(refs.groups); w.objs[refs.groups]._children.push(w.ref(id));
+  }
+  refs.noBuffs = lab(w, label(w, b, 'NoBuffs', 'No hero yet: recruit heroes to get buffs.', R0, 160, 15, { ax: 0, ay: 1, width: RW, align: 0, bold: true, color: '#c9cfe6', active: false }));
+  refs.buttonBar = w.node('ButtonBar', b, { y: -H / 2 + 36, w: W - 40, h: 44 });
+  w.widget(refs.buttonBar, { left: 20, right: 20, bottom: 14 });
+  save(w, 'popups/BaseInfo', p.root, 'BaseInfoView', 'popups', refs);
+}
+
 // ------------------------------------------------------------------ items
 
 function topBarItem() {
@@ -906,7 +980,7 @@ function guideButtonItem() {
 const ALL = [pausePopup, settingsPopup, saveLoadPopup, researchTreePopup, heroInfoPopup, popupTemplate, buttonTemplate, newHeroPopup,
   topBarItem, defTabItem, saveSlotItem, buildRowItem, heroCardItem, skillCardItem, towerItem, levelTagItem, arcButtonItem, toastItem,
   loadingScreen, mainMenuScreen, inCastleScreen, outCastleScreen, heroRecruitScreen, tradeScreen,
-  tutorialFrameItem, tutorialsPopup, guideStageItem, guideRowItem, guideButtonItem, towerInfoPopup, techInfoPopup];
+  tutorialFrameItem, tutorialsPopup, guideStageItem, guideRowItem, guideButtonItem, towerInfoPopup, techInfoPopup, baseInfoPopup];
 // "--only=a,b": only these generator functions (e.g. new prefabs), so the prefabs tuned in the editor are not overwritten.
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 (only.length ? ALL.filter(f => only.indexOf(f.name) >= 0) : ALL).forEach(f => f());

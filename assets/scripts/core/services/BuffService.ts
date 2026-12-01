@@ -57,6 +57,13 @@ export class BuffService {
     }
 
     /** Human readable list of every active buff (for the Base info panel). */
+    /** Totals of the owned heroes' buffs by key (Base window: grouped cards). */
+    heroBuffTotals(): { key: string; value: number }[] {
+        const totals: { [k: string]: number } = {};
+        for (const id of this.rm.data.heroes) for (const e of this.heroBuffs(id)) totals[e.key] = (totals[e.key] || 0) + e.value;
+        return Object.keys(totals).map(key => ({ key, value: totals[key] }));
+    }
+
     activeBuffLines(fromHeroesOnly: boolean): string[] {
         const totals: { [k: string]: number } = {};
         const add = (e: BuffEntry) => {

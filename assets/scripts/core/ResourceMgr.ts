@@ -156,6 +156,7 @@ export class ResourceMgr {
     buff(key: string, towerId?: string): number { return this.buffs.buff(key, towerId); }
     heroBuffs(heroId: string): BuffEntry[] { return this.buffs.heroBuffs(heroId); }
     activeBuffLines(fromHeroesOnly: boolean): string[] { return this.buffs.activeBuffLines(fromHeroesOnly); }
+    heroBuffTotals() { return this.buffs.heroBuffTotals(); }
 
     // placement geometry
     static castleArea() { return Placement.castleArea(); }
