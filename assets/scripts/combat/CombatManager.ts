@@ -347,7 +347,8 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         // Expected damage (no crit) so the next shots go to other enemies instead of overkilling this one.
         this.reserve(shot, target);
         const p = this.projectilePool.take();
-        p.launch(shot, cfg, target, fromX, fromY, angleDeg, speed, tower.scale);
+        // tower.json "projectileScale" (Ballista 3.5): the projectile drawn bigger than the tower scale.
+        p.launch(shot, cfg, target, fromX, fromY, angleDeg, speed, tower.scale * (tower.def.projectileScale || 1));
         this.projectiles.push(p);
         if (!this.demo) G.main.playSfx('shoot_' + shot.towerId, 'shoot');
     }
@@ -392,7 +393,9 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
     applyDamage(e: Enemy, res: DamageResult) { return this.damage.applyDamage(e, res); }
 
     /** Damage left after the enemy's final damage reduction (at least 1). */
-    reduceFinal(e: Enemy, amount: number): number { return this.damage.reduceFinal(e, amount); }
+    reduceFinal(e: Enemy, amount: number, towerId = ''): number { return this.damage.reduceFinal(e, amount, towerId); }
+    /** DamagePipeline.ampSources */
+    ampSources(e: Enemy, towerId: string, type: DamageType) { return this.damage.ampSources(e, towerId, type); }
 
     // ------------------------------------------------------------------ skills (ISkillHost)
     /** Skill damage: true damage (no defense, no crit), counted under "Skills" in the wave statistics. */
@@ -430,9 +433,10 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         this.rm.add({ gold });
         if (e.boss) {
             // Bosses drop Energy Cores.
-            // waves.json "bossCoreDrop": base + floor(wave / perWaves) cores per boss (more in the later waves).
+            // waves.json "bossCoreDrop": base + floor(wave / perWaves) cores per boss (more in the later waves),
+            // + "bonus" [fromWave, cores] (+3 from wave 70). Every boss, the Lich King too.
             const drop = ConfigMgr.waves.bossCoreDrop || {};
-            const cores = typeof drop === 'number' ? drop : (drop.base || 0) + (drop.perWaves > 0 ? Math.floor(this.wave / drop.perWaves) : 0);
+            const cores = typeof drop === 'number' ? drop : (drop.base || 0) + (drop.perWaves > 0 ? Math.floor(this.wave / drop.perWaves) : 0) + WaveMgr.stepValue(drop.bonus || [], this.wave);
             if (cores > 0) {
                 this.coresFromKills += cores;
                 this.rm.add({ core: cores });
@@ -450,21 +454,34 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         G.main.playSfx('coin');
     }
 
-    /** Passives that act when an enemy dies: Prey (marks move on), Treasure Hunter and Spoils of War (bosses). */
+    /** Passives that act when an enemy dies: Arcane Rupture and Hemorrhage (bursts), Treasure Hunter and Spoils of War (bosses). */
     onKillPassives(e: Enemy) {
-        if (this.hasPassive('p_prey')) {
-            const m = e.deathStatuses.find(x => x.def.id === 'hunter_mark');
-            if (m && m.stacks >= Math.max(1, m.def.maxStacks || 1)) {
-                const p = passiveParams('p_prey');
-                let best = (p.range || 200) * (p.range || 200), next: Enemy | null = null;
-                for (const o of this.enemies) {
-                    if (o === e || !o.alive) continue;
-                    const d = (o.x - e.x) * (o.x - e.x) + (o.y - e.y) * (o.y - e.y);
-                    if (d <= best) { best = d; next = o; }
+        if (this.hasPassive('p_arcane_rupture')) {
+            // Arcane Rupture: an enemy dying with Arcane Vulnerability stacks bursts: (pctPerStack x stacks) % of the
+            // max HP to every enemy within `range` px (1/3 on bosses, no other limit), Crystal damage.
+            const m = e.deathStatuses.find(x => x.def.id === 'arcane_mark' && x.stacks > 0);
+            if (m) {
+                const p = passiveParams('p_arcane_rupture');
+                const range = p.range || 150, pct = (p.pctPerStack || 4) * m.stacks;
+                this.ringFxAt(e.x, e.y, range, '#b48cff');
+                for (const o of this.enemies.slice()) {
+                    if (o === e || !o.alive || (o.x - e.x) * (o.x - e.x) + (o.y - e.y) * (o.y - e.y) > range * range) continue;
+                    this.hitAsEffect(o, Math.max(1, Math.floor(o.maxHp * pct / 100 * this.percentHpMul(o))), 'arcane_rupture', 'Arcane Rupture (burst on death)', 'crystal', false);
                 }
-                if (next) {
-                    for (let i = 0; i < Math.min(p.stacks || 3, m.def.maxStacks || 1); i++) next.applyStatus(m.def, m.sourceUid);
-                    this.lineFx(e.x, e.y, next.x, next.y, '#ffffff');
+            }
+        }
+        if (this.hasPassive('p_hemorrhage')) {
+            // Hemorrhage: an enemy dying with Grievous Wound stacks bursts: (pctPerStack x stacks) % of the max HP to
+            // every enemy within `range` px (1/3 on bosses, no other limit), Crossbow damage.
+            const w = e.deathStatuses.find(x => x.def.type === 'bleed' && x.stacks > 0);
+            if (w) {
+                const p = passiveParams('p_hemorrhage');
+                const range = p.range || 150, pct = (p.pctPerStack || 7) * w.stacks;
+                this.ringFxAt(e.x, e.y, range, '#ff5a5a');
+                for (const o of this.enemies.slice()) {
+                    if (o === e || !o.alive || (o.x - e.x) * (o.x - e.x) + (o.y - e.y) * (o.y - e.y) > range * range) continue;
+                    const amount = Math.max(1, Math.floor(o.maxHp * pct / 100 * this.percentHpMul(o)));
+                    this.hitAsEffect(o, amount, 'hemorrhage', 'Hemorrhage (wound burst on death)', 'crossbow', false);
                 }
             }
         }
@@ -497,6 +514,9 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
      * Lightning from its 2nd jump): the explosion's enemies count as not hit yet when they are between `bandMin`
      * and `bandMax` px away (they were hit by the explosion, not by the lightning).
      */
+    /** TargetingService.piercePath */
+    piercePath(tower: TowerUnit, tx: number, ty: number, width: number, exclude: Enemy[]): Enemy[] { return this.targeting.piercePath(tower, tx, ty, width, exclude); }
+
     nextJump(hit: Enemy[], fromX: number, fromY: number, range: number, preferSlowed: boolean,
         exploded: Enemy[] | null = null, bandMin = 0, bandMax = 0): Enemy | null { return this.targeting.nextJump(hit, fromX, fromY, range, preferSlowed, exploded, bandMin, bandMax); }
 
@@ -507,15 +527,11 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
     heavyBonus(ef: any, shot: ShotInfo, e: Enemy): number { return this.effects.heavyBonus(ef, shot, e); }
 
     /** Rolls the status effects of a shot on one enemy (explosion targets, and pierced enemies with Skewer). */
-    rollStatuses(shot: ShotInfo, e: Enemy, statusCount: { [id: string]: number }, chance: (ef: any) => number, ready: (ef: any) => boolean, hitDamage: number) { return this.effects.rollStatuses(shot, e, statusCount, chance, ready, hitDamage); }
+    rollStatuses(shot: ShotInfo, e: Enemy, statusCount: { [id: string]: number }, chance: (ef: any) => number, ready: (ef: any) => boolean, hitDamage: number, skipHas = false, forced: string[] | null = null): string[] { return this.effects.rollStatuses(shot, e, statusCount, chance, ready, hitDamage, skipHas, forced); }
 
     /** Hemorrhage: an enemy whose Bleed just reached its full stacks spreads stacks to the enemies nearby. */
-    spreading = false;
-    /** EffectService.spreadBleed */
-    spreadBleed(e: Enemy, def: any, sourceUid: number, value: number, spread: { stacks: number; range: number }) { return this.effects.spreadBleed(e, def, sourceUid, value, spread); }
 
     /** Arcane Rupture: full Arcane Vulnerability stacks explode (max HP share with Mastery 3, flat before). */
-    arcaneRupture(e: Enemy, ef: any, shot: ShotInfo, hitDamage: number) { return this.effects.arcaneRupture(e, ef, shot, hitDamage); }
 
     /** Stun of a passive (Deep Freeze, Conductor): the Stun status for `seconds`, stun immunity still applies. */
     stunFor(e: Enemy, seconds: number, sourceUid: number, text = '') { return this.effects.stunFor(e, seconds, sourceUid, text); }
@@ -700,7 +716,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         if (shot.explosionRange >= 30) {
             // Ring that shows the real explosion radius. Almost no fill: many explosions at once must not hide
             // the enemies behind them.
-            const c = shot.damageTypes.length > 1 ? '#c8ff7a' : shot.damageTypes[0] === 'magic' ? '#9fe8ff' : '#ffffff';
+            const c = shot.ringColor || (shot.damageTypes.length > 1 ? '#c8ff7a' : shot.damageTypes[0] === 'magic' ? '#9fe8ff' : '#ffffff');
             this.addRing(x, y, shot.explosionRange, c, 8, 220, 0.28);
         }
     }

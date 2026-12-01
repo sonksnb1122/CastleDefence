@@ -223,7 +223,7 @@
       },
       "hp": 70,
       "damage": 12,
-      "damagePerWave": 1,
+      "damagePerWave": 0.5,
       "damageType": "magic",
       "physicDef": 6,
       "magicDef": 22,

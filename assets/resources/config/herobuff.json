@@ -142,7 +142,7 @@
     },
     {
       "key": "bleedDamage",
-      "name": "Bleed damage",
+      "name": "Grievous Wound damage",
       "unit": "%"
     },
     {
@@ -167,7 +167,7 @@
     },
     {
       "key": "effect:bleeding_bolt",
-      "name": "Bleeding Bolt chance",
+      "name": "Grievous Wound chance",
       "unit": "%"
     },
     {
@@ -292,7 +292,7 @@
     },
     {
       "key": "effectUnlock:bleeding_bolt",
-      "name": "Bleeding Bolt unlocked",
+      "name": "Grievous Wound unlocked",
       "unit": ""
     },
     {
@@ -337,7 +337,7 @@
     },
     {
       "key": "effectMastery:bleeding_bolt",
-      "name": "Bleeding Bolt mastery",
+      "name": "Grievous Wound mastery",
       "unit": ""
     },
     {
@@ -438,6 +438,21 @@
     {
       "key": "effectPlus:heavy_impact",
       "name": "Crushing Weight level",
+      "unit": ""
+    },
+    {
+      "key": "effectPlus:piercing_bolt",
+      "name": "Rending Bolt level",
+      "unit": ""
+    },
+    {
+      "key": "effectPlus:chain_lightning",
+      "name": "Storm Surge level",
+      "unit": ""
+    },
+    {
+      "key": "effectT4:heavy_impact",
+      "name": "Relentless Impact level",
       "unit": ""
     }
   ]

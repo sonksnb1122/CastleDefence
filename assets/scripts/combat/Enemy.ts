@@ -98,6 +98,10 @@ export class Enemy {
     frostHits = 0;
     /** Passive "Aftershock": seconds left of the extra damage taken after a Shockwave stun. */
     aftershock = 0;
+    /** Bitter Cold: seconds left of +50% damage taken from the Crystal effects (set again by every new slow). */
+    chilled = 0;
+    /** Heavy Impact hits that dealt their max HP share on this enemy (effects.json heavy_impact "hpHitsPerEnemy"). */
+    heavyHits = 0;
     /** Seconds left of the Exposed passive (+crit damage after an Armor Break). */
     exposed = 0;
     /** Flies (enemy.json "flying"): towers with "hitsFlying": false (Catapult) cannot hit it. */
@@ -182,7 +186,7 @@ export class Enemy {
         this.baseColor = mt && mt.tint ? hex(mt.tint) : Color.WHITE;
         this.immune = {};
         this.flash = 0; this.sprintTimer = 0; this.sprintLeft = 0;
-        this.frostHits = 0; this.aftershock = 0; this.exposed = 0; this.deathStatuses = [];
+        this.frostHits = 0; this.aftershock = 0; this.chilled = 0; this.heavyHits = 0; this.exposed = 0; this.deathStatuses = [];
         this.flying = !!def.flying;
         const rg = def.ranged;
         this.stopDist = rg && !rg.anyRange ? Math.max(0, (rg.range || 200) + (Math.random() * 2 - 1) * (rg.rangeSpread || 0)) : 0;
@@ -365,6 +369,14 @@ export class Enemy {
             if (s.def.towerIds && s.def.towerIds.indexOf(towerId) >= 0 && s.stacks >= Math.max(1, s.def.maxStacks || 1)) return s.def.atMaxStacks;
         }
         return null;
+    }
+
+    /** True when a mark of this tower (Hunter's Mark) is at its full stacks (Focus Takedown). */
+    markFull(towerId: string): boolean {
+        for (const s of this.statuses) {
+            if (s.def.type === 'mark' && s.def.towerIds && s.def.towerIds.indexOf(towerId) >= 0 && s.stacks >= Math.max(1, s.def.maxStacks || 1)) return true;
+        }
+        return false;
     }
 
     /** Removes every instance of a status (Bleed burst). */
@@ -732,6 +744,7 @@ export class Enemy {
         // Status effects: damage over time and expiry.
         for (const k in this.immune) if (this.immune[k] > 0) this.immune[k] -= dt;
         if (this.aftershock > 0) this.aftershock -= dt;
+        if (this.chilled > 0) this.chilled -= dt;
         if (this.exposed > 0) this.exposed -= dt;
         let changed = false;
         for (let i = this.statuses.length - 1; i >= 0; i--) {

@@ -86,7 +86,7 @@
     {
       "id": "crossbow",
       "name": "Crossbow",
-      "description": "Fast physical single-target tower. Explosion range is fixed.",
+      "description": "Fast physical single-target tower. Its explosion (red ring, the Crystal radius) deals no damage: Hunter's Mark and Grievous Wound that trigger on the target land on every enemy in it.",
       "damageTypes": [
         "physic"
       ],
@@ -107,7 +107,7 @@
           "damage": 75,
           "attackSpeed": 0.7,
           "attackRange": 384,
-          "explosionRange": 20,
+          "explosionRange": 40,
           "critRate": 5,
           "critDamage": 175,
           "upgradeCost": {
@@ -182,7 +182,7 @@
           "damage": 145,
           "attackSpeed": 1.45,
           "attackRange": 461,
-          "explosionRange": 20,
+          "explosionRange": 60,
           "critRate": 15,
           "critDamage": 200,
           "upgradeCost": {
@@ -258,7 +258,7 @@
           "damage": 200,
           "attackSpeed": 2.9,
           "attackRange": 553,
-          "explosionRange": 20,
+          "explosionRange": 80,
           "critRate": 25,
           "critDamage": 250,
           "upgradeCost": {
@@ -330,7 +330,9 @@
           }
         }
       ],
-      "smartRole": "closestToWall"
+      "smartRole": "closestToWall",
+      "statusArea": true,
+      "explosionColor": "#ff5050"
     },
     {
       "id": "crystal",
@@ -1022,7 +1024,7 @@
       "id": "ballista",
       "name": "Ballista",
       "kind": "ballista",
-      "description": "Siege bolt thrower behind the wall, made to kill mutants. Its bolt deals true damage: 100% of the max HP of an enemy (10% for a boss), through defense and final reduction (Gift from Death still applies to late bosses). Global range, slow (0.1 / 0.2 / 0.3 shots per s by level; attack speed buffs apply, Quick Hands at 20%: +0.01 per level). Aims at a boss that has done 2/3 of the way to the wall first, then the enemies an Undead Mage turned into mutants, then mutants, then bosses; never at other enemies, and two Ballistas never aim at the same enemy (except a boss). Built on the 3 fixed slots behind the defense area (no tower slot used); upgrades cost Crystals of Life and Energy Cores.",
+      "description": "Siege bolt thrower behind the wall, made to kill mutants. Its bolt deals true damage: 100% of the max HP of an enemy (10% for a boss), through defense and final reduction (Gift from Death still applies to late bosses). Global range, slow (0.1 / 0.2 / 0.3 shots per s by level; attack speed buffs apply, Quick Hands at 10%: +0.005 per level; no Halo Spire buff). Aims at a boss that has done 2/3 of the way to the wall first, then the enemies an Undead Mage turned into mutants, then mutants, then bosses; never at other enemies, and two Ballistas never aim at the same enemy (except a boss). Built on the 3 fixed slots behind the defense area (no tower slot used); upgrades cost Crystals of Life and Energy Cores.",
       "damageTypes": [],
       "explosionBuffable": false,
       "avoidOverkill": true,
@@ -1033,8 +1035,9 @@
       },
       "baseScale": 1.5,
       "weaponScale": 2.7,
+      "projectileScale": 2.5,
       "bossFirstFrom": 0.667,
-      "flatAttackSpeedShare": 0.2,
+      "flatAttackSpeedShare": 0.1,
       "targets": [
         "empowered",
         "mutant",
@@ -1057,7 +1060,7 @@
           "critRate": 0,
           "critDamage": 0,
           "maxHpPct": 100,
-          "bossMaxHpPct": 10,
+          "bossMaxHpPct": 6,
           "upgradeCost": {
             "gold": 5000,
             "material": 5000,
@@ -1122,7 +1125,7 @@
           "critRate": 0,
           "critDamage": 0,
           "maxHpPct": 100,
-          "bossMaxHpPct": 10,
+          "bossMaxHpPct": 6,
           "upgradeCost": {
             "crystal": 2,
             "core": 4
@@ -1186,7 +1189,7 @@
           "critRate": 0,
           "critDamage": 0,
           "maxHpPct": 100,
-          "bossMaxHpPct": 10,
+          "bossMaxHpPct": 6,
           "upgradeCost": {
             "crystal": 3,
             "core": 6
@@ -1247,5 +1250,6 @@
   "_docFlying": "Towers with \"hitsFlying\": false (Catapult) never target flying enemies (enemy.json \"flying\") and their explosions do not hit them.",
   "_docHalo": "Halo Spire (kind 'halo'): attackSpeed = activations per second (only while enemies are on the field); its first activation of a wave raises its shield: one shield per spire per wave (a broken one stays down until the next wave); the buff of the nearby towers and the mending go on. attackRange = shield radius (fixed, range research never changes it). Shield HP = shieldHpPct % of the wall max HP, shield defense = shieldDefPct % of the wall defense (90 at most), both + 10 per Warding Halo level (research 'haloShield'). Only enemy projectiles are stopped (boss ones too). 'shield': loop / collapse sheets (played in real time, whatever the game speed); only the right part of the bubble is drawn and blocks (the side of the enemies): cells of cellW x cellH px, bubble center 'centerX' px from the left of a cell, the part right of center + 'keepFrom' x radius (bubble radius 'ringRadius' px in a cell). Needs research to be built (unlockKey), for its buff ('aura') and wall mending (mendEvery activations -> mendPct % of the missing wall HP).",
   "_docImpact": "sprite.impact: the hit effect where a shot lands (none for the Crystal). Crossbow and Catapult use one effect for every level, and an enemy shows at most one at a time: a new one starts only when the last one on that enemy is over.",
-  "_docBallistaTower": "Ballista (kind 'ballista'): only attack speed buffs (research, heroes, Halo Spires, skills) change it; the flat attack speed of Quick Hands (attackSpeedFlat) counts at 'flatAttackSpeedShare' (0.2 = 20%). Its hit deals maxHpPct % of the target's max HP (bossMaxHpPct for a boss) as true damage (DamagePipeline.trueDamage). 'targets': the enemy kinds it shoots, in order of priority (empowered = made a mutant by an Undead Mage, mutant, boss); in each kind the one closest to the wall. 'bossFirstFrom': a boss past that share of the way to the wall (0 at the spawn, 1 at the wall) comes before all of them. Its upgrades (upgradeCost of levels 2 and 3) cost Crystals of Life and Energy Cores. baseScale / weaponScale: size of the base / weapon compared with the other towers."
+  "_docBallistaTower": "Ballista (kind 'ballista'): only attack speed buffs (research, heroes, Halo Spires, skills) change it; the flat attack speed of Quick Hands (attackSpeedFlat) counts at 'flatAttackSpeedShare' (0.1 = 10%); the Halo Spires never buff it. Its hit deals maxHpPct % of the target's max HP (bossMaxHpPct for a boss) as true damage (DamagePipeline.trueDamage). 'targets': the enemy kinds it shoots, in order of priority (empowered = made a mutant by an Undead Mage, mutant, boss); in each kind the one closest to the wall. 'bossFirstFrom': a boss past that share of the way to the wall (0 at the spawn, 1 at the wall) comes before all of them. Its upgrades (upgradeCost of levels 2 and 3) cost Crystals of Life and Energy Cores. baseScale / weaponScale: size of the base / weapon compared with the other towers.",
+  "_docStatusArea": "Crossbow 'statusArea': its explosion (explosionRange, the same as the Crystal; Volatile Payload raises it) deals no damage, only the target is hit; when Hunter's Mark or Grievous Wound triggers on the target it lands on every enemy in the radius too (each can resist). 'explosionColor': colour of the explosion ring."
 }

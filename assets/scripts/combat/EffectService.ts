@@ -39,7 +39,7 @@ export class EffectService {
      */
     explode(shot: ShotInfo, x: number, y: number, primary: Enemy | null, projCfg: any) {
         if (shot.maxHpPct) { this.ballistaHit(shot, x, y, primary); return; }
-        const hit: Enemy[] = [];
+        let hit: Enemy[] = [];
         const r2 = shot.explosionRange * shot.explosionRange;
         const noFlying = !this.cm.hitsFlying(shot.towerId);
         for (const e of this.cm.enemies) {
@@ -47,6 +47,10 @@ export class EffectService {
             const dx = e.x - x, dy = e.y - y;
             if (e === primary || dx * dx + dy * dy <= r2) hit.push(e);
         }
+        // "statusArea" (Crossbow): the explosion deals no damage; only the target is hit, the others in the radius
+        // only get the status effects that trigger on it (Hunter's Mark, Grievous Wound).
+        let area: Enemy[] = [];
+        if (shot.statusArea) { area = hit.filter(e => e !== primary); hit = primary && hit.indexOf(primary) >= 0 ? [primary] : hit.slice(0, 1); area = area.filter(e => hit.indexOf(e) < 0); }
         this.cm.impactFx(shot, x, y, primary);
         const tower = this.cm.towerByUid(shot.towerUid);
         const st = this.cm.demo ? null : this.cm.stats;
@@ -72,16 +76,17 @@ export class EffectService {
                     if (st) { st.trigger(ef.id, ef.name, shot.towerId, true); this.cm.ctxFlat.push({ key: ef.id, name: ef.name, amount: b }); }
                 }
             }
-            const mb = this.cm.markHpBonus(shot, e);
-            if (mb > 0) {
-                bonus += mb;
-                if (st) { st.trigger('hunter_full', "Hunter's Mark at full stacks (current HP)", shot.towerId, true); this.cm.ctxFlat.push({ key: 'hunter_full', name: "Hunter's Mark at full stacks (current HP)", amount: mb }); }
+            for (const mp of this.markHpParts(shot, e)) {
+                bonus += mp.amount;
+                if (st) { st.trigger(mp.key, mp.name, shot.towerId, true); this.cm.ctxFlat.push(mp); }
             }
             this.cm.applyDamage(e, this.cm.computeDamage(shot, e, 1, bonus));
             this.cm.ctxFlat.length = 0;
             if (!e.alive) continue;
             // Post-damage effects: status effects on the enemies that were hit.
-            this.cm.rollStatuses(shot, e, statusCount, chance, ready, hitDamage);
+            const procs = this.cm.rollStatuses(shot, e, statusCount, chance, ready, hitDamage);
+            // Crossbow: the effects that triggered on the target land on every enemy of the explosion radius too.
+            if (area.length && procs.length) for (const o of area) this.cm.rollStatuses(shot, o, {}, chance, ready, hitDamage, false, procs);
         }
         for (const ef of shot.effects) if (ef.kind === 'status' && statusCount[ef.id]) used(ef);
 
@@ -95,8 +100,12 @@ export class EffectService {
             let jumped = false;
             const lightning = ef.id === 'chain_lightning';
             const conductor = lightning && this.cm.hasPassive('p_conductor');
-            const overload = lightning && this.cm.hasPassive('p_overload') ? (passiveParams('p_overload').perJump || 10) : 0;
-            const skewer = ef.id === 'piercing_bolt' && this.cm.hasPassive('p_skewer');
+            // Overload: every jump deals jumpPct % more (its extra jumps come from EffectScaling).
+            const overload = lightning && this.cm.hasPassive('p_overload') ? (passiveParams('p_overload').jumpPct || 80) : 0;
+            // Arcane Storm (p_spell_weave): a jump on an enemy with Arcane Vulnerability also deals pctPerStack % of its max HP per stack.
+            const storm = lightning && this.cm.hasPassive('p_spell_weave') ? (passiveParams('p_spell_weave').pctPerStack || 4) : 0;
+            // Every enemy a Piercing Bolt goes through rolls the Crossbow's status effects too (was the Skewer passive).
+            const skewer = ef.id === 'piercing_bolt';
             // Arcane Vulnerability (technology under its Mastery): lands on the first jumps too, and the jumps hit harder.
             const arc = lightning ? shot.effects.find(x => x.id === 'arcane_vulnerability') : null;
             const arcTargets = arc && ready(arc) ? arc.chainTargets || 0 : 0;
@@ -108,22 +117,34 @@ export class EffectService {
             // From the 2nd jump, Chain Lightning can also jump back to an enemy of the explosion (not one it already
             // struck) between "explodedJumpMin" and "explodedJumpMax" px.
             const exploded = ef.explodedJumpMax ? hit.slice() : null;
+            // Piercing Bolt: the enemies on the path of the bolt (tower -> target -> end of its range), in order.
+            const path = skewer ? (tower ? this.cm.piercePath(tower, x, y, ef.pathWidth || 24, hit) : []) : null;
+            if (path && tower) { fromX = tower.cx; fromY = tower.cy; }
             for (let n = 0; n < (ef.maxTargets || 1); n++) {
-                const next = n > 0 && exploded
+                const next = path ? (path[n] || null) : n > 0 && exploded
                     ? this.cm.nextJump(hit, fromX, fromY, ef.range, conductor, exploded, ef.explodedJumpMin || 0, ef.explodedJumpMax)
                     : this.cm.nextJump(hit, fromX, fromY, n === 0 ? firstRange : ef.range, conductor);
                 if (!next) break;
                 hit.push(next);
-                this.cm.lineFx(fromX, fromY, next.x, next.y, shot.damageTypes[0] === 'magic' ? '#9fe8ff' : '#ffffff');
+                // Chain Lightning: a line from enemy to enemy. Piercing Bolt: none (the bolt itself flies along the path;
+                // a white line from the tower to every pierced enemy looked like stray rays).
+                if (!path) this.cm.lineFx(fromX, fromY, next.x, next.y, shot.damageTypes[0] === 'magic' ? '#9fe8ff' : '#ffffff');
                 fromX = next.x; fromY = next.y;
                 jumped = true;
                 // Flat damage (through defense, no crit), or a share of the hit with Mastery, whichever is bigger.
-                // Overload: every jump deals perJump % more (of the hit: + perJump points).
-                const k = (1 + overload * n / 100) * jumpMul;
+                // Overload: every jump deals `overload` % more.
+                const k = (1 + overload / 100) * jumpMul;
+                this.cm.ctxEffect = { key: ef.id, name: ef.name };   // before computeDamage: effect-only marks (Bitter Cold) count
                 const flat = this.cm.flatHit(next, ef.flat * k, shot.damageTypes);
-                const share = ef.hitPct > 0 ? this.cm.computeDamage(shot, next, (ef.hitPct + overload * n) / 100 * jumpMul, this.cm.markHpBonus(shot, next)) : null;
+                const share = ef.hitPct > 0 ? this.cm.computeDamage(shot, next, ef.hitPct / 100 * k, this.cm.markHpBonus(shot, next)) : null;
                 this.cm.ctxEffect = { key: ef.id, name: ef.name };
                 this.cm.applyDamage(next, share && share.amount > flat.amount ? share : flat);
+                // Mastery "hpPct": every jump / pierced enemy also loses that share of its max HP (x Overload, 1/3 on bosses).
+                if (ef.hpPct > 0 && next.alive) this.cm.hitAsEffect(next, Math.max(1, Math.floor(next.maxHp * ef.hpPct * k / 100 * this.cm.percentHpMul(next))), ef.id + '_hp', ef.name + ' (max HP)', shot.towerId, false);
+                if (storm > 0 && next.alive) {
+                    const stacks = next.stacksOf('arcane_mark');
+                    if (stacks > 0) this.cm.hitAsEffect(next, Math.max(1, Math.floor(next.maxHp * storm * stacks / 100 * this.cm.percentHpMul(next))), 'arcane_storm', 'Arcane Storm (max HP per Arcane stack)', shot.towerId, false);
+                }
                 this.cm.ctxEffect = null;
                 if (!next.alive) continue;
                 if (conductor && next.slowed) this.cm.stunFor(next, passiveParams('p_conductor').stun || 0.3, shot.towerUid);
@@ -132,9 +153,9 @@ export class EffectService {
                     const landed = this.cm.applyStatusFromTower(next, def, shot.towerUid, hitDamage);
                     if (st && landed === 'landed') st.trigger(arc.id, arc.name + ' (chain)', shot.towerId);
                 }
-                // Skewer: the pierced enemies can get the Crossbow's status effects too.
-                // (their own count: the shot's status limits are for the explosion targets).
-                if (skewer) this.cm.rollStatuses(shot, next, {}, chance, ready, hitDamage);
+                // Piercing Bolt: every pierced enemy rolls the Crossbow's status effects with its own chance (their own
+                // count: the shot's status limits are for the explosion targets), except the ones it already has.
+                if (skewer) this.cm.rollStatuses(shot, next, {}, chance, ready, hitDamage, true);
             }
             if (st && jumped) st.trigger(ef.id, ef.name, shot.towerId, true);
         }
@@ -151,34 +172,45 @@ export class EffectService {
         let pct = 0;
         // "bossMul" (Mastery levels / the technology under it): share of the HP part on bosses, instead of the default.
         const hpMul = e.boss && ef.bossMul !== undefined ? ef.bossMul : this.cm.percentHpMul(e);
-        // Crusher: on an enemy with Armor Break or stunned, the max HP share is doubled (3% -> 6%) and its limit
-        // goes up to 15 hits (skills.json p_crusher "hpMul" / "capHitMul").
+        // Crusher: on an enemy with Armor Break or stunned, the max HP share is doubled (1.8% -> 3.6%)
+        // (skills.json p_crusher "hpMul"; "capHitMul" raises the per-hit limit when one is set).
         const crush = (e.armorBroken || e.stunned) && this.cm.hasPassive('p_crusher') ? passiveParams('p_crusher') : null;
         const value = (ef.value || 0) * (crush ? crush.hpMul || 2 : 1);
         const capHits = ef.capHitMul ? Math.max(ef.capHitMul, crush ? crush.capHitMul || 15 : 0) : 0;
-        if (value > 0) pct = Math.min(capHits ? shot.damage * capHits : (ef.cap || Infinity), e.maxHp * value / 100 * hpMul);
+        // "hpHitsPerEnemy": only that many hits deal the max HP share on one enemy; after that only the flat bonus.
+        const hpOk = !(ef.hpHitsPerEnemy > 0) || e.heavyHits < ef.hpHitsPerEnemy;
+        if (value > 0 && hpOk) pct = Math.min(capHits ? shot.damage * capHits : (ef.cap || Infinity), e.maxHp * value / 100 * hpMul);
         // The flat bonus goes through defense (best of the shot's damage types) like the other flat effect damage;
         // the share of the max HP (Mastery) does not.
         const flat = ef.flat > 0 ? this.cm.flatHit(e, ef.flat, shot.damageTypes).amount : 0;
+        if (pct > flat) e.heavyHits++;
         let b = Math.max(flat, pct);
         if (e.boss && this.cm.hasPassive('p_giant_slayer')) b *= passiveParams('p_giant_slayer').bossMul || 1.5;
         return b;
     }
 
     /** Rolls the status effects of a shot on one enemy (explosion targets, and pierced enemies with Skewer). */
-    rollStatuses(shot: ShotInfo, e: Enemy, statusCount: { [id: string]: number }, chance: (ef: any) => number, ready: (ef: any) => boolean, hitDamage: number) {
+    /**
+     * Returns the ids of the effects that triggered (passed their chance). `skipHas` (pierced enemies): no new roll
+     * for an effect the enemy already has. `forced` (Crossbow explosion radius): only these effects, no chance roll.
+     */
+    rollStatuses(shot: ShotInfo, e: Enemy, statusCount: { [id: string]: number }, chance: (ef: any) => number, ready: (ef: any) => boolean, hitDamage: number, skipHas = false, forced: string[] | null = null): string[] {
         const st = this.cm.demo ? null : this.cm.stats;
+        const procs: string[] = [];
         for (const ef of shot.effects) {
             if (ef.kind !== 'status' || !ready(ef) || !e.alive) continue;
-            if ((statusCount[ef.id] || 0) >= (ef.maxTargets || 1)) continue;
-            if (Math.random() * 100 >= chance(ef)) continue;
+            if (forced && forced.indexOf(ef.id) < 0) continue;
+            if (skipHas && e.stacksOf(ef.statusId) > 0) continue;
+            if (!forced && (statusCount[ef.id] || 0) >= (ef.maxTargets || 1)) continue;
+            if (!forced && Math.random() * 100 >= chance(ef)) continue;
+            procs.push(ef.id);
             const def = ef.status || ConfigMgr.statusDef(ef.statusId);
             const wasSlowed = e.slowed;
-            // Bleed: flat damage per second per stack (+ a share of the hit with Mastery).
+            // Grievous Wound: flat damage per second per stack (+ a share of the hit when an effect gives hitPct).
             const value = def.type === 'bleed' ? (ef.flat || 0) + hitDamage * (ef.hitPct || 0) / 100 : undefined;
             const landed = this.cm.applyStatusFromTower(e, def, shot.towerUid, hitDamage, value);
             if (st) { if (landed === 'landed') st.trigger(ef.id, ef.name, shot.towerId); else if (landed === 'resisted') st.resist(ef.id, ef.name, shot.towerId); }
-            if (!statusCount[ef.id] && !this.cm.demo) this.cm.effectSfx(def.id);
+            if (!statusCount[ef.id] && !forced && !this.cm.demo) this.cm.effectSfx(def.id);
             statusCount[ef.id] = (statusCount[ef.id] || 0) + 1;
             if (landed === 'resisted') continue;
             if (def.type === 'stun') {
@@ -190,43 +222,16 @@ export class EffectService {
             // Exposed: 7 s of extra crit damage from every Armor Break that lands (new or refreshed).
             if (def.type === 'armorBreak' && landed === 'landed' && this.cm.hasPassive('p_exposed')) e.exposed = passiveParams('p_exposed').time || 7;
             if (landed !== 'landed' || !e.alive) continue;
+            // Bitter Cold: every slow that lands starts `time` s of extra damage from the Crystal effects.
+            if (def.id === 'slow' && this.cm.hasPassive('p_bitter_cold')) e.chilled = passiveParams('p_bitter_cold').time || 8;
             if (def.id === 'slow' && this.cm.hasPassive('p_deep_freeze')) {
                 // Deep Freeze: a slowed enemy hit by Frost again `hits` times is frozen.
                 const p = passiveParams('p_deep_freeze');
                 if (!wasSlowed) e.frostHits = 0;
                 else if (++e.frostHits >= (p.hits || 2)) { e.frostHits = 0; this.cm.stunFor(e, p.stun || 1, shot.towerUid, 'FROZEN'); }
             }
-            if (def.type === 'bleed' && ef.spread) this.cm.spreadBleed(e, def, shot.towerUid, value || 0, ef.spread);
-            if (def.id === 'arcane_mark' && this.cm.hasPassive('p_arcane_rupture') && e.stacksOf(def.id) >= Math.max(1, def.maxStacks || 1)) this.cm.arcaneRupture(e, ef, shot, hitDamage);
         }
-    }
-
-    spreadBleed(e: Enemy, def: any, sourceUid: number, value: number, spread: { stacks: number; range: number }) {
-        if (this.cm.spreading || e.stacksOf(def.id) < Math.max(1, def.maxStacks || 1)) return;
-        this.cm.spreading = true;
-        const r2 = spread.range * spread.range;
-        for (const o of this.cm.enemies) {
-            if (o === e || !o.alive) continue;
-            if ((o.x - e.x) * (o.x - e.x) + (o.y - e.y) * (o.y - e.y) > r2) continue;
-            for (let i = 0; i < spread.stacks && o.alive; i++) this.cm.applyStatusFromTower(o, def, sourceUid, 0, value);
-        }
-        this.cm.spreading = false;
-    }
-
-    /** Arcane Rupture: full Arcane Vulnerability stacks explode (max HP share with Mastery 3, flat before). */
-    arcaneRupture(e: Enemy, ef: any, shot: ShotInfo, hitDamage: number) {
-        const p = passiveParams('p_arcane_rupture');
-        const full = ef.mastery >= 3;
-        e.clearStatus('arcane_mark');
-        const r2 = (p.range || 100) * (p.range || 100);
-        this.cm.ringFxAt(e.x, e.y, p.range || 100, '#b48cff');
-        for (const o of this.cm.enemies.slice()) {
-            if (!o.alive || (o.x - e.x) * (o.x - e.x) + (o.y - e.y) * (o.y - e.y) > r2) continue;
-            const amount = full
-                ? Math.max(1, Math.floor(this.cm.capPercentHp(o.maxHp * (p.maxHpPct || 4) / 100 * this.cm.percentHpMul(o), hitDamage, shot.towerId)))
-                : this.cm.flatHit(o, ef.flat || 0, ['magic']).amount;
-            this.cm.hitAsEffect(o, amount, 'arcane_rupture', 'Arcane Rupture', shot.towerId);
-        }
+        return procs;
     }
 
     /** Stun of a passive (Deep Freeze, Conductor): the Stun status for `seconds`, stun immunity still applies. */
@@ -284,10 +289,27 @@ export class EffectService {
         return 'landed';
     }
 
-    /** Extra damage of a hit on an enemy whose mark from this tower is at full stacks (Hunter's Mark x5: 1% of current HP). */
+    /**
+     * Extra damage of a Crossbow hit from Hunter's Mark, by source: Hunter's Instinct (technology under the Mastery:
+     * a share of the current HP at full stacks, limited to the Crossbow's multiple of the hit) and Focus Takedown
+     * (p_open_season: maxHpPct % of the max HP per mark stack, no limit). 1/3 on bosses.
+     */
+    markHpParts(shot: ShotInfo, e: Enemy): Array<{ key: string; name: string; amount: number }> {
+        const out: Array<{ key: string; name: string; amount: number }> = [];
+        const hit = shot.damage * (1 + this.cm.buff('damage', shot.towerId) / 100);
+        const full = e.markFull(shot.towerId) ? e.fullMark(shot.towerId) : null;
+        if (full && full.currentHpPct) out.push({ key: 'hunter_full', name: "Hunter's Mark at full stacks (current HP)", amount: this.cm.capPercentHp(e.hp * full.currentHpPct / 100 * this.cm.percentHpMul(e), hit, shot.towerId) });
+        if (shot.towerId === 'crossbow' && this.cm.hasPassive('p_open_season')) {
+            const stacks = e.stacksOf('hunter_mark');
+            if (stacks > 0) out.push({ key: 'focus_takedown', name: 'Focus Takedown (max HP per mark stack)', amount: e.maxHp * (passiveParams('p_open_season').maxHpPct || 1) * stacks / 100 * this.cm.percentHpMul(e) });
+        }
+        return out;
+    }
+
+    /** Sum of markHpParts (a pierced enemy hit by a share of the shot). */
     markHpBonus(shot: ShotInfo, e: Enemy): number {
-        const full = e.fullMark(shot.towerId);
-        if (!full || !full.currentHpPct) return 0;
-        return this.cm.capPercentHp(e.hp * full.currentHpPct / 100 * this.cm.percentHpMul(e), shot.damage * (1 + this.cm.buff('damage', shot.towerId) / 100), shot.towerId);
+        let v = 0;
+        for (const p of this.markHpParts(shot, e)) v += p.amount;
+        return v;
     }
 }

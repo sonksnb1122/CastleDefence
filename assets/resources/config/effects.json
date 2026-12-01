@@ -3,7 +3,8 @@
   "bossPercentHpMul": 0.333,
   "percentHpCapHitMul": 4,
   "percentHpCapByTower": {
-    "crossbow": 10
+    "crossbow": 10,
+    "catapult": 0
   },
   "statusEffects": [
     {
@@ -43,24 +44,23 @@
     {
       "id": "bleed",
       "type": "bleed",
-      "name": "Bleed",
-      "description": "Physical damage every tick (only the first stack can be resisted): value % of the hit that caused it. At 5 stacks the stacks are removed and the enemy loses 4% of its max HP (1/3 on bosses, at most 10x the hit).",
-      "duration": 4,
+      "name": "Grievous Wound",
+      "description": "Physical damage every tick (only the first stack can be resisted): the flat damage of the effect per stack. Each stack also makes the enemy take physicTakenPct % more damage from the Crossbows, their effects included (Sky Hunter: x2 on flying enemies, x1.1 on bosses).",
+      "duration": 6,
       "value": 20,
       "tickInterval": 1,
       "damageType": "physic",
       "stacking": "StackValue",
-      "maxStacks": 5,
+      "maxStacks": 3,
       "visual": {
-        "label": "BLEED",
+        "label": "WOUND",
         "color": "#ff5a5a",
         "icon": "sprites/status/status_bleed"
       },
-      "percentOfHit": true,
-      "burstAtMaxStacks": {
-        "maxHpPct": 4
-      },
-      "resistFirstStackOnly": true
+      "percentOfHit": false,
+      "burstAtMaxStacks": null,
+      "resistFirstStackOnly": true,
+      "physicTakenPct": 1
     },
     {
       "id": "burn",
@@ -103,7 +103,7 @@
       "id": "hunter_mark",
       "type": "mark",
       "name": "Hunter's Mark",
-      "description": "Takes value % more damage from Crossbow towers per stack (shared by all Crossbows). With the technology under its Mastery, at full stacks every Crossbow hit also deals a share of the current HP (1/3 on bosses, at most 10x the hit).",
+      "description": "Takes value % more damage from Crossbow towers per stack, their effects included (shared by all Crossbows; only the first stack can be resisted). With the technology under its Mastery, at full stacks every Crossbow hit also deals a share of the current HP (1/3 on bosses, at most 10x the hit).",
       "duration": 5,
       "value": 50,
       "towerIds": [
@@ -115,13 +115,14 @@
         "label": "MARK",
         "color": "#ffffff",
         "icon": "sprites/status/status_mark"
-      }
+      },
+      "resistFirstStackOnly": true
     },
     {
       "id": "arcane_mark",
       "type": "mark",
       "name": "Arcane Vulnerability",
-      "description": "Takes value % more magic damage per stack (max 5).",
+      "description": "Takes value % more magic damage per stack (the Crystal effect damage too).",
       "duration": 4,
       "value": 30,
       "damageTypes": [
@@ -140,12 +141,12 @@
     {
       "id": "piercing_bolt",
       "name": "Piercing Bolt",
-      "description": "The bolt goes on to more enemies nearby: flat damage, or a share of the hit with Mastery.",
+      "description": "The bolt goes through the enemies on its path (the line from the tower through its target to the end of its range, pathWidth px on each side + the enemy size): flat damage, or a share of the hit with Mastery, plus a share of its max HP with the Tier 4 technology Rending Bolt (1/3 on bosses); each of them rolls the Crossbow's other effects with their own chance, unless it already has that effect. With Smart targeting the Crossbow aims where its bolt goes through the most enemies.",
       "trigger": "onHit",
       "kind": "chain",
       "chance": 25,
       "value": 100,
-      "range": 140,
+      "pathWidth": 24,
       "maxTargets": 4,
       "cooldown": 0,
       "targetType": "enemy",
@@ -161,22 +162,34 @@
         "mastery": [
           {
             "maxTargets": 3,
-            "hitPct": 50
-          },
-          {
-            "maxTargets": 4,
             "hitPct": 75
           },
           {
+            "maxTargets": 4,
             "hitPct": 100
+          },
+          {
+            "maxTargets": 5,
+            "hitPct": 125
+          }
+        ],
+        "plus": [
+          {
+            "hpPct": 1.5
+          },
+          {
+            "hpPct": 1.8
+          },
+          {
+            "hpPct": 2.1
           }
         ]
       }
     },
     {
       "id": "bleeding_bolt",
-      "name": "Bleeding Bolt",
-      "description": "Bleed: flat physical damage every second per stack (stacks). Mastery: more stacks, a share of the hit, then a burst at full stacks (4% max HP).",
+      "name": "Grievous Wound",
+      "description": "Grievous Wound: flat physical damage every second per stack, and every stack makes the enemy take more Crossbow damage, its effects included (+1% per research level, 3 stacks). Mastery: more stacks and more Crossbow damage taken per stack. Only the first stack can be resisted.",
       "trigger": "onHit",
       "kind": "status",
       "statusId": "bleed",
@@ -189,11 +202,15 @@
           8,
           80
         ],
+        "taken": [
+          1,
+          10
+        ],
         "base": {
           "hitPct": 0,
           "status": {
             "maxStacks": 3,
-            "duration": 3,
+            "duration": 6,
             "burstAtMaxStacks": null,
             "percentOfHit": false
           }
@@ -201,18 +218,23 @@
         "mastery": [
           {
             "status": {
-              "maxStacks": 5,
-              "duration": 4
+              "maxStacks": 4,
+              "duration": 8,
+              "physicTakenPct": 15
             }
           },
           {
-            "hitPct": 20
+            "status": {
+              "maxStacks": 5,
+              "duration": 8,
+              "physicTakenPct": 20
+            }
           },
           {
             "status": {
-              "burstAtMaxStacks": {
-                "maxHpPct": 4
-              }
+              "maxStacks": 6,
+              "duration": 8,
+              "physicTakenPct": 25
             }
           }
         ]
@@ -221,7 +243,7 @@
     {
       "id": "hunters_mark",
       "name": "Hunter's Mark",
-      "description": "The target takes more Crossbow damage per stack (shared by all Crossbows). Mastery: more stacks, longer, more per stack; the technology under it: a share of the current HP per hit at full stacks.",
+      "description": "The target takes more Crossbow damage per stack (shared by all Crossbows; only the first stack can be resisted). Mastery: more stacks, longer, more per stack; the technology under it: a share of the current HP per hit at full stacks.",
       "trigger": "onHit",
       "kind": "status",
       "statusId": "hunter_mark",
@@ -237,7 +259,7 @@
         "base": {
           "status": {
             "maxStacks": 1,
-            "duration": 2,
+            "duration": 4,
             "atMaxStacks": null
           }
         },
@@ -245,22 +267,22 @@
           {
             "status": {
               "maxStacks": 2,
-              "duration": 3,
+              "duration": 6,
               "value": 20
             }
           },
           {
             "status": {
               "maxStacks": 4,
-              "duration": 4,
-              "value": 35
+              "duration": 8,
+              "value": 30
             }
           },
           {
             "status": {
               "maxStacks": 6,
-              "duration": 5,
-              "value": 50
+              "duration": 10,
+              "value": 40
             }
           }
         ],
@@ -346,7 +368,7 @@
     {
       "id": "chain_lightning",
       "name": "Chain Lightning",
-      "description": "Lightning jumps to more enemies for flat damage, even when the shot hits no enemy. Mastery: more jumps and a share of the hit.",
+      "description": "Lightning jumps to more enemies for flat damage, even when the shot hits no enemy. Mastery: more jumps and a share of the hit; the Tier 4 technology Storm Surge: also a share of the max HP of each enemy struck (1/3 on bosses).",
       "trigger": "onHit",
       "kind": "chain",
       "chance": 25,
@@ -382,13 +404,24 @@
             "maxTargets": 5,
             "hitPct": 80
           }
+        ],
+        "plus": [
+          {
+            "hpPct": 1
+          },
+          {
+            "hpPct": 1.2
+          },
+          {
+            "hpPct": 1.4
+          }
         ]
       }
     },
     {
       "id": "arcane_vulnerability",
       "name": "Arcane Vulnerability",
-      "description": "Enemies hit take more magic damage per stack (not the Chain Lightning targets). Mastery: more stacks, longer, more per stack; the technology under it: it also lands on Chain Lightning targets, whose jumps hit harder.",
+      "description": "Enemies hit take more magic damage per stack, the Crystal effect damage too (not the Chain Lightning targets). Mastery: more stacks, longer, more per stack; the technology under it: it also lands on Chain Lightning targets, whose jumps hit harder.",
       "trigger": "onHit",
       "kind": "status",
       "statusId": "arcane_mark",
@@ -415,22 +448,22 @@
           {
             "status": {
               "maxStacks": 2,
-              "duration": 3,
-              "value": 10
+              "duration": 4,
+              "value": 30
             }
           },
           {
             "status": {
               "maxStacks": 3,
-              "duration": 4,
-              "value": 20
+              "duration": 6,
+              "value": 40
             }
           },
           {
             "status": {
               "maxStacks": 4,
-              "duration": 4,
-              "value": 30
+              "duration": 8,
+              "value": 50
             }
           }
         ],
@@ -506,15 +539,15 @@
     {
       "id": "heavy_impact",
       "name": "Heavy Impact",
-      "description": "Bonus damage on every hit: flat (through defense), or with Mastery a share of the max HP when that is more (at most a few normal hits, less on bosses).",
+      "description": "Bonus damage on every hit: flat (through defense), or with Mastery a share of the max HP when that is more (no limit, less on bosses; only the first hpHitsPerEnemy such hits on each enemy, 7 with Mastery, up to 11 with the Tier 4 technology Relentless Impact, then the flat bonus).",
       "trigger": "onHit",
       "kind": "bonusMaxHp",
       "chance": 100,
       "value": 6,
+      "hpHitsPerEnemy": 7,
       "maxTargets": 99,
       "cooldown": 0,
       "targetType": "enemy",
-      "capHitMul": 3,
       "scaling": {
         "flat": [
           8,
@@ -525,40 +558,45 @@
         },
         "mastery": [
           {
-            "value": 1,
+            "value": 0.6,
             "flatSet": 100,
-            "capHitMul": 3,
             "bossMul": 0.3
           },
           {
-            "value": 2,
+            "value": 1.2,
             "flatSet": 200
           },
           {
-            "value": 3,
+            "value": 1.8,
             "flatSet": 300
           }
         ],
         "plus": [
           {
-            "capHitMul": 4,
             "bossMul": 0.4
           },
           {
-            "capHitMul": 5,
             "bossMul": 0.55
           },
           {
-            "capHitMul": 6,
             "bossMul": 0.7
           },
           {
-            "capHitMul": 7,
             "bossMul": 0.85
           },
           {
-            "capHitMul": 8,
             "bossMul": 1.0
+          }
+        ],
+        "tier4": [
+          {
+            "hpHitsPerEnemy": 9
+          },
+          {
+            "hpHitsPerEnemy": 10
+          },
+          {
+            "hpHitsPerEnemy": 11
           }
         ]
       }
@@ -608,12 +646,13 @@
     }
   ],
   "effectScaling": {
-    "_doc": "Tower effects grow with their research. Effect level 1-10 = levels of the two chance technologies (Chance I + Chance II); Mastery 0-3 = the Mastery technology. At level L, [a, b] means a at level 1 up to b at level 10 (linear). 'flat' is damage, multiplied by towerLevelMul of the tower level, through defense, never crits. 'base' fields apply from level 1, each 'mastery' entry adds its fields on top (Mastery 3 = the full effect). 'hitPct': share of the hit (with crits) used when it beats the flat damage. 'status': fields of the status effect replaced for this effect (value there wins over the 'value' range). 'plus': one entry per level of the technology under the Mastery (full values of that level; needs the Mastery at max). 'flatSet': flat damage of a Mastery level instead of the research range (x towerLevelMul too).",
+    "_doc": "Tower effects grow with their research. Effect level 1-10 = levels of the two chance technologies (Chance I + Chance II); Mastery 0-3 = the Mastery technology. At level L, [a, b] means a at level 1 up to b at level 10 (linear). 'flat' is damage, multiplied by towerLevelMul of the tower level, through defense, never crits. 'base' fields apply from level 1, each 'mastery' entry adds its fields on top (Mastery 3 = the full effect). 'hitPct': share of the hit (with crits) used when it beats the flat damage. 'status': fields of the status effect replaced for this effect (value there wins over the 'value' range). 'plus': one entry per level of the technology under the Mastery (full values of that level; needs the Mastery at max). 'flatSet': flat damage of a Mastery level instead of the research range (x towerLevelMul too). 'taken' (Grievous Wound): Crossbow damage taken % per stack at level 1 / 10 (status physicTakenPct; a Mastery 'physicTakenPct' wins over it).",
     "levels": 10,
     "towerLevelMul": [
       1,
       1.5,
       2
     ]
-  }
+  },
+  "_docPercentHpCap": "percentHpCapHitMul: damage based on a share of the HP is limited to that many times the hit; percentHpCapByTower overrides it per tower (0 = no limit: Catapult). Heavy Impact has no limit."
 }

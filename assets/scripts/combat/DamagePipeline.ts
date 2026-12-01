@@ -29,20 +29,30 @@ export class DamagePipeline {
         if (Math.random() * 100 < e.abilityValue('dodge')) return { amount: 0, crit: false, dodged: true };
         const base = shot.damage * baseMul * (1 + this.cm.buff('damage', shot.towerId) / 100);
         let normal = -Infinity, amp = 0, ampType: DamageType = 'physic';
-        const open = this.cm.hasPassive('p_open_season') ? (passiveParams('p_open_season').share || 0.333) : 0;
+        let parts: Array<{ key: string; name: string; pct: number }> = [];
         for (const type of shot.damageTypes) {
             let d = base * this.cm.defenseMultiplier(e, type);
-            const mark = e.markBonus(shot.towerId, type, open) / 100;
+            const src = this.ampSources(e, shot.towerId, type);
+            let pct = 0;
+            for (const p of src) pct += p.pct;
+            const mark = pct / 100;
             d *= 1 + mark;
             if (type === 'physic') d *= 1 - e.abilityValue('physicDamageReduction') / 100;
-            if (d > normal) { normal = d; amp = mark > 0 ? d - d / (1 + mark) : 0; ampType = type; }
+            if (d > normal) { normal = d; amp = mark > 0 ? d - d / (1 + mark) : 0; ampType = type; parts = src; }
         }
         if (shot.isAoe) { const k = 1 - e.abilityValue('aoeReduction') / 100; normal *= k; amp *= k; }
         // Passives: Bitter Cold (Crystal vs slowed enemies), Aftershock (after a Shockwave stun).
         let more = 1;
-        if (shot.towerId === 'crystal' && e.slowed && this.cm.hasPassive('p_bitter_cold')) more += (passiveParams('p_bitter_cold').crystalDamage || 15) / 100;
         if (e.aftershock > 0 && this.cm.hasPassive('p_aftershock')) more += (passiveParams('p_aftershock').damage || 50) / 100;
         normal *= more; amp *= more;
+        // Crossbow: its marks (Hunter's Mark, Grievous Wound) raise the effect bonus of the hit too (Focus Takedown,
+        // Hunter's Instinct); the other towers' flat bonus (Heavy Impact) is not raised.
+        if (shot.towerId === 'crossbow' && flatBonus > 0 && parts.length) {
+            let pct = 0;
+            for (const p of parts) pct += p.pct;
+            amp += flatBonus * pct / 100;
+            flatBonus *= 1 + pct / 100;
+        }
         normal += flatBonus;
         const critRate = Math.max(0, Math.min(100, shot.critRate + this.cm.buff('critRate', shot.towerId)));
         let critDamage = shot.critDamage + this.cm.buff('critDamage', shot.towerId);
@@ -50,7 +60,54 @@ export class DamagePipeline {
         const crit = Math.random() * 100 < critRate;
         const mul = crit ? critDamage / 100 : 1;
         const final = normal * mul;
-        return { amount: Math.max(1, Math.floor(final + 1e-6)), crit, dodged: false, flat: Math.max(0, flatBonus * mul), amp: Math.max(0, amp * mul), ampType };
+        const ampAll = Math.max(0, amp * mul);
+        let sum = 0;
+        for (const p of parts) sum += p.pct;
+        const ampParts = sum > 0 ? parts.map(p => ({ key: p.key, name: p.name, amount: ampAll * p.pct / sum })) : undefined;
+        return { amount: Math.max(1, Math.floor(final + 1e-6)), crit, dodged: false, flat: Math.max(0, flatBonus * mul), amp: ampAll, ampType, ampParts };
+    }
+
+    /**
+     * Extra damage taken (%) by an enemy from a tower hit of one damage type, by source: Hunter's Mark and Grievous
+     * Wound (Crossbow damage, its effects too; Sky Hunter: wound x2 on flying enemies, x1.1 on bosses) and Arcane
+     * Vulnerability (magic).
+     */
+    ampSources(e: Enemy, towerId: string, type: DamageType): Array<{ key: string; name: string; pct: number }> {
+        const out: Array<{ key: string; name: string; pct: number }> = [];
+        let sky = 1;
+        if (this.cm.hasPassive('p_deep_cuts')) {
+            const p = passiveParams('p_deep_cuts');
+            sky = e.boss ? (p.bossMul || 1.1) : (e.def.flying ? (p.flyingMul || 2) : 1);
+        }
+        for (const s of e.statuses) {
+            if (s.def.type === 'mark') {
+                if (s.def.towerIds && s.def.towerIds.indexOf(towerId) >= 0) out.push({ key: 'amp_hunter_' + towerId, name: "Hunter's Mark (bonus damage)", pct: s.value * s.stacks });
+                else if (s.def.damageTypes && s.def.damageTypes.indexOf(type) >= 0) out.push({ key: 'amp_arcane_' + towerId, name: 'Arcane Vulnerability (bonus damage)', pct: s.value * s.stacks });
+            } else if (s.def.type === 'bleed' && towerId === 'crossbow' && s.def.physicTakenPct > 0) {
+                out.push({ key: 'amp_wound_crossbow', name: 'Grievous Wound (Crossbow damage taken)', pct: s.def.physicTakenPct * sky * s.stacks });
+            }
+        }
+        // Bitter Cold: a Crystal effect hit (ctxEffect set) on an enemy slowed in the last `time` s.
+        if (towerId === 'crystal' && this.cm.ctxEffect && e.chilled > 0 && this.cm.hasPassive('p_bitter_cold'))
+            out.push({ key: 'bitter_cold', name: 'Bitter Cold (Crystal effect damage taken)', pct: passiveParams('p_bitter_cold').effectDamage || 50 });
+        return out;
+    }
+
+    /**
+     * Points of the final damage reduction a hit ignores: Crossbow with Piercing Shot (p_long_shot "ignoreFinal")
+     * and Cull the Weak (p_prey "steps" [hp % under, points] on a normal enemy with little HP left).
+     */
+    finalIgnore(e: Enemy, towerId: string): number {
+        if (towerId !== 'crossbow') return 0;
+        let v = 0;
+        if (this.cm.hasPassive('p_long_shot')) v += passiveParams('p_long_shot').ignoreFinal || 20;
+        if (!e.boss && this.cm.hasPassive('p_prey')) {
+            let best = 0;
+            const hpPct = e.hp / Math.max(1, e.maxHp) * 100;
+            for (const [under, pts] of (passiveParams('p_prey').steps || [])) if (hpPct < under) best = Math.max(best, pts);
+            v += best;
+        }
+        return v;
     }
 
     /** 1 - EffectiveDefense / 100, where EffectiveDefense = def * 2 - reductions (not clamped). */
@@ -68,9 +125,13 @@ export class DamagePipeline {
         // Final damage reduction (late waves): every damage but the hero skills, which deal true damage.
         // The effect parts of the hit (Heavy Impact, Hunter's Instinct, mark bonus) shrink with it, so the wave
         // statistics still give them their share.
+        // Crossbow effect damage (Piercing Bolt flat, Hemorrhage, ...): raised by its marks like its hits
+        // (computeDamage results already are: they carry ampParts).
+        if ((this.cm.ctxTower === 'crossbow' || (this.cm.ctxTower === 'crystal' && this.cm.ctxEffect)) && !res.ampParts && !this.cm.ctxTrue && res.amount > 0) res = this.ampEffect(e, res, this.cm.ctxTower);
         if (e.finalReduce > 0 && this.cm.ctxTower !== 'skill' && !this.cm.ctxTrue) {
-            const amount = this.cm.reduceFinal(e, res.amount), k = res.amount > 0 ? amount / res.amount : 1;
-            res = { amount, crit: res.crit, dodged: false, flat: res.flat ? res.flat * k : res.flat, amp: res.amp ? res.amp * k : res.amp, ampType: res.ampType };
+            const amount = this.cm.reduceFinal(e, res.amount, this.cm.ctxTower), k = res.amount > 0 ? amount / res.amount : 1;
+            res = { amount, crit: res.crit, dodged: false, flat: res.flat ? res.flat * k : res.flat, amp: res.amp ? res.amp * k : res.amp, ampType: res.ampType,
+                ampParts: res.ampParts ? res.ampParts.map(p => ({ key: p.key, name: p.name, amount: p.amount * k })) : undefined };
         }
         if (!this.cm.demo && this.cm.ctxTower) this.cm.recordHit(e, res);
         const shielded = e.shieldHp > 0;
@@ -82,15 +143,28 @@ export class DamagePipeline {
         if (died) this.cm.onEnemyKilled(e);
     }
 
-    /** Damage left after the enemy's final damage reduction (at least 1). */
-    reduceFinal(e: Enemy, amount: number): number {
-        return e.finalReduce > 0 ? Math.max(1, Math.floor(amount * (1 - e.finalReduce / 100))) : amount;
+    /**
+     * An effect hit raised by the marks of its tower, with its parts: Crossbow (Hunter's Mark, Grievous Wound) or
+     * Crystal (Arcane Vulnerability, Bitter Cold).
+     */
+    ampEffect(e: Enemy, res: DamageResult, towerId: string): DamageResult {
+        const src = towerId === 'crystal' ? this.ampSources(e, 'crystal', 'magic') : this.ampSources(e, 'crossbow', 'physic').filter(p => p.key.indexOf('amp_arcane') < 0);
+        let pct = 0;
+        for (const p of src) pct += p.pct;
+        if (pct <= 0) return res;
+        const amount = Math.max(1, Math.floor(res.amount * (1 + pct / 100)));
+        const amp = amount - res.amount;
+        return { amount, crit: res.crit, dodged: res.dodged, flat: res.flat, amp, ampType: 'physic', ampParts: src.map(p => ({ key: p.key, name: p.name, amount: amp * p.pct / pct })) };
+    }
+
+    /** Damage left after the enemy's final damage reduction (at least 1), less the points this tower ignores. */
+    reduceFinal(e: Enemy, amount: number, towerId = ''): number {
+        const fr = Math.max(0, e.finalReduce - this.finalIgnore(e, towerId));
+        return fr > 0 ? Math.max(1, Math.floor(amount * (1 - fr / 100))) : amount;
     }
 
     /** Skill damage: true damage (no defense, no crit), counted under "Skills" in the wave statistics. */
     skillHit(e: Enemy, amount: number, skill: any) {
-        // Spell Weave: Arcane Vulnerability stacks raise skill damage by a share of their value.
-        if (this.cm.hasPassive('p_spell_weave')) amount = Math.floor(amount * (1 + e.markBonus('', 'magic') * (passiveParams('p_spell_weave').share || 0.5) / 100));
         amount = this.trueDamage(e, amount);
         const prevTower = this.cm.ctxTower, prevEffect = this.cm.ctxEffect;
         this.cm.ctxTower = 'skill';
@@ -122,14 +196,23 @@ export class DamagePipeline {
         if (eff <= 0) return;
         const st = this.cm.stats, tower = this.cm.ctxTower;
         st.damage(tower, eff);
-        if (this.cm.ctxEffect) { st.effectDamage(this.cm.ctxEffect.key, this.cm.ctxEffect.name, tower, eff); return; }
         const k = eff / res.amount;
+        if (this.cm.ctxEffect) {
+            // An effect hit: its mark bonus (Crossbow) counted apart.
+            let ampSum = 0;
+            if (res.ampParts) for (const p of res.ampParts) if (p.amount > 0) { st.effectDamage(p.key, p.name, tower, p.amount * k, false, true); ampSum += p.amount * k; }
+            st.effectDamage(this.cm.ctxEffect.key, this.cm.ctxEffect.name, tower, Math.max(0, eff - ampSum));
+            return;
+        }
         if (res.flat && this.cm.ctxFlat.length > 0) {
             let sum = 0;
             for (const f of this.cm.ctxFlat) sum += f.amount;
             for (const f of this.cm.ctxFlat) if (sum > 0) st.effectDamage(f.key, f.name, tower, res.flat * k * f.amount / sum);
         }
-        if (res.amp) {
+        if (res.ampParts) {
+            // Extra damage of the damage marks, by source (DamagePipeline.ampSources).
+            for (const p of res.ampParts) if (p.amount > 0) st.effectDamage(p.key, p.name, tower, p.amount * k, false, true);
+        } else if (res.amp) {
             // Extra damage of a damage mark: Hunter's Mark (Crossbow) or Arcane Vulnerability (magic).
             const hunter = res.ampType !== 'magic';
             st.effectDamage((hunter ? 'amp_hunter_' : 'amp_arcane_') + tower, hunter ? "Hunter's Mark (bonus damage)" : 'Arcane Vulnerability (bonus damage)', tower, res.amp * k, false, true);
@@ -140,17 +223,23 @@ export class DamagePipeline {
     applyDot(e: Enemy, rawDamage: number, type: DamageType, statusType: string, sourceUid = 0, statusId = '', currentHpPct = 0) {
         if (!e.alive) return;
         const buff = this.cm.buff(statusType === 'bleed' ? 'bleedDamage' : 'burnDamage');
-        // Hemorrhage (Bleeding Bolt Mastery 3): + a share of the current HP per tick, not reduced by defense.
+        // Status "currentHpPctPerTick": + a share of the current HP per tick, not reduced by defense (no effect uses it now).
         const extra = currentHpPct > 0 ? e.hp * currentHpPct / 100 * this.cm.percentHpMul(e) : 0;
-        const amount = this.cm.reduceFinal(e, Math.max(1, Math.floor(rawDamage * (1 + buff / 100) * this.cm.defenseMultiplier(e, type) + extra)));
+        const src = this.cm.towerByUid(sourceUid);
+        let raw: DamageResult = { amount: Math.max(1, Math.floor(rawDamage * (1 + buff / 100) * this.cm.defenseMultiplier(e, type) + extra)), crit: false, dodged: false };
+        // Crossbow damage over time (Grievous Wound): raised by its marks too.
+        if (src && src.save.id === 'crossbow') raw = this.ampEffect(e, raw, 'crossbow');
+        const amount = this.cm.reduceFinal(e, raw.amount, src ? src.save.id : '');
         if (!this.cm.demo) {
-            const src = this.cm.towerByUid(sourceUid);
             const tower = src ? src.save.id : 'other';
             if (!src) this.cm.stats.tower('other', 'Other');
             const def = ConfigMgr.statusDef(statusId);
             const eff = Math.min(amount, Math.max(0, e.hp));
             this.cm.stats.damage(tower, eff);
-            this.cm.stats.effectDamage('dot_' + (statusId || statusType), ((def && def.name) || statusType) + ' (damage over time)', tower, eff, false);
+            const k = raw.amount > 0 ? eff / raw.amount : 0;
+            let ampSum = 0;
+            if (raw.ampParts) for (const p of raw.ampParts) if (p.amount > 0) { this.cm.stats.effectDamage(p.key, p.name, tower, p.amount * k, false, true); ampSum += p.amount * k; }
+            this.cm.stats.effectDamage('dot_' + (statusId || statusType), ((def && def.name) || statusType) + ' (damage over time)', tower, Math.max(0, eff - ampSum), false);
         }
         const died = e.takeDamage(amount);
         this.cm.enemyFloat(e, String(amount), statusType === 'bleed' ? '#ff7a7a' : '#ffa64d', 13);
@@ -181,8 +270,9 @@ export class DamagePipeline {
      * the hit that caused it ("percentHpCapByTower" overrides it per tower) (before defense), so enemy HP keeps mattering in the late waves.
      */
     capPercentHp(amount: number, hitDamage: number, towerId = ''): number {
+        // A tower listed with 0 (Catapult) has no limit.
         const byTower = ConfigMgr.effects.percentHpCapByTower || {};
-        const k = byTower[towerId] > 0 ? byTower[towerId] : ConfigMgr.effects.percentHpCapHitMul;
+        const k = byTower[towerId] !== undefined ? byTower[towerId] : ConfigMgr.effects.percentHpCapHitMul;
         return k > 0 && hitDamage > 0 ? Math.min(amount, hitDamage * k) : amount;
     }
 

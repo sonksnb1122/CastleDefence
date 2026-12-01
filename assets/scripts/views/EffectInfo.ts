@@ -16,14 +16,14 @@ export function towerOfEffect(effectId: string): any {
 }
 
 /** Effect id of a research technology of the Tower Effects branch ("effectUnlock:x", "effect:x", "effectMastery:x"), or ''. */
-export function effectOfTech(t: any): { id: string; kind: 'unlock' | 'chance' | 'mastery' | 'plus' } | null {
-    const m = /^(effectUnlock|effect|effectMastery|effectPlus):(.+)$/.exec(String(t && t.buffKey));
+export function effectOfTech(t: any): { id: string; kind: 'unlock' | 'chance' | 'mastery' | 'plus' | 't4' } | null {
+    const m = /^(effectUnlock|effect|effectMastery|effectPlus|effectT4):(.+)$/.exec(String(t && t.buffKey));
     if (!m) return null;
-    return { id: m[2], kind: m[1] === 'effectUnlock' ? 'unlock' : m[1] === 'effect' ? 'chance' : m[1] === 'effectPlus' ? 'plus' : 'mastery' };
+    return { id: m[2], kind: m[1] === 'effectUnlock' ? 'unlock' : m[1] === 'effect' ? 'chance' : m[1] === 'effectPlus' ? 'plus' : m[1] === 'effectT4' ? 't4' : 'mastery' };
 }
 
-function resolve(id: string, level: number, mastery: number, towerLevel = 1, plus = rm().buff('effectPlus:' + id)): any {
-    return EffectScaling.resolve(ConfigMgr.towerEffectDef(id), { level, mastery, plus, towerLevel, has });
+function resolve(id: string, level: number, mastery: number, towerLevel = 1, plus = rm().buff('effectPlus:' + id), t4 = rm().buff('effectT4:' + id)): any {
+    return EffectScaling.resolve(ConfigMgr.towerEffectDef(id), { level, mastery, plus, t4, towerLevel, has });
 }
 
 /** Chance of an effect on a tower level: chance research (cap 50%) + effect-chance bonuses (Arcane Mastery, Attunement, heroes), 100% at most. */
@@ -91,6 +91,11 @@ export function techEffectLines(t: any): string[] {
         out.push(`Effect level ${level}/${EffectScaling.maxLevel}, Mastery ${mastery}/3, ${t.name} ${pl}/${t.maxLevel}.`);
         out.push(`Now (chance ${Math.round(pct)}%): ${EffectScaling.describe(resolve(fx.id, Math.max(level, 1), mastery, 1, pl))}`);
         if (!maxed) out.push(`At ${t.name} ${pl + 1} (chance ${Math.round(pct)}%): ${EffectScaling.describe(resolve(fx.id, Math.max(level, 1), Math.max(mastery, 3), 1, pl + 1))}`);
+    } else if (fx.kind === 't4') {
+        const k = rm().buff('effectT4:' + fx.id), pl = rm().buff('effectPlus:' + fx.id);
+        out.push(`Effect level ${level}/${EffectScaling.maxLevel}, Mastery ${mastery}/3, ${t.name} ${k}/${t.maxLevel}.`);
+        out.push(`Now (chance ${Math.round(pct)}%): ${EffectScaling.describe(resolve(fx.id, Math.max(level, 1), mastery, 1, pl, k))}`);
+        if (!maxed) out.push(`At ${t.name} ${k + 1} (chance ${Math.round(pct)}%): ${EffectScaling.describe(resolve(fx.id, Math.max(level, 1), Math.max(mastery, 3), 1, pl, k + 1))}`);
     } else {
         out.push(`Effect level ${level}/${EffectScaling.maxLevel}, Mastery ${mastery}/3.`);
         show('Now', level, mastery, pct);

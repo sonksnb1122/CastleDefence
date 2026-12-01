@@ -142,14 +142,14 @@ The Crossbow is strong early on. The Catapult starts weak but becomes the main d
 **Ballista** (tower.json `"ballista"`, kind `"ballista"`): unlocked by the research *Ballista* (Tier 4 - Crystal
 of Life). It is built only on the 3 fixed slots behind the defense area (`battlefield.ballistaSlots`; tap an empty
 slot, or pick it in the Build Tower list) and never counts against the tower limit; it cannot be moved. Its bolt
-deals **true damage**: 100% of the target's max HP (10% for a boss), through defense and final reduction (the
+deals **true damage**: 100% of the target's max HP (6% for a boss), through defense and final reduction (the
 Gift from Death of late bosses still applies). Global range, slow: **0.1 / 0.2 / 0.3 shots/s** (Lv 1 / 2 / 3), no limit of shots;
 the attack speed % buffs apply (research, heroes, skills; not the Halo Spires); the flat attack speed research Quick
-Hands counts at 20% (+0.01 shots/s per level, tower.json `"flatAttackSpeedShare"`).
+Hands counts at 10% (+0.005 shots/s per level, tower.json `"flatAttackSpeedShare"`).
 Its upgrades cost Crystals of Life and Energy Cores (Lv 2: 2 + 4, Lv 3: 3 + 6). It shoots only, in this order, a
 boss that has done 2/3 of the way to the wall (`"bossFirstFrom"` 0.667), the enemies an Undead Mage made mutants, the
 other mutants and the bosses, the one closest to the wall; no shot goes to
-an enemy the bolts in flight already kill, so two Ballistas never aim at the same enemy (a boss aside). Its base is drawn 1.5x and its weapon 2.7x the size of the other towers (`baseScale`, `weaponScale`).
+an enemy the bolts in flight already kill, so two Ballistas never aim at the same enemy (a boss aside). Its base is drawn 1.5x and its weapon 2.7x the size of the other towers (`baseScale`, `weaponScale`), its bolts 3.5x the Ballista size (`projectileScale`).
 
 **Halo Spire** (support, tower.json `"halo"`, kind `"halo"`): it has no target and deals no damage. It must be
 unlocked first (research *Halo Spire*, Fortification tier 3, needs Self-Mending Stone and Masonry Guild at max
@@ -200,6 +200,10 @@ level). While enemies are on the field it activates regularly; without a shield,
   - Area towers aim at groups: the Catapult picks the spot with the most enemies, a boss counts like any enemy
     until it has done half of the way to the wall; from there it comes first (`tower.json` `"smartBossFrom"` 0.5;
     `"smartBossBonus"` 0, above 0 a boss weighs more and more as it gets close to the wall).
+  - Crossbow explosion (`tower.json` `"statusArea"`, the Crystal radius 40 / 60 / 80, red ring): it deals no damage,
+    only the target is hit; a Hunter's Mark or Grievous Wound that triggers on the target lands on every enemy in it.
+  - A Crossbow with Piercing Bolt aims where its bolt path goes through the most enemies (up to its maximum), then
+    as before (Bats, the enemy closest to the wall).
   - Shots never waste damage on an enemy that is already going to die.
   - Enemies near the wall get priority.
   - A Crossbow with Smart mode hits the Flying Demons first when no standing Halo Spire shield covers their lane
@@ -231,14 +235,14 @@ The tower's *Info* window lists its three effects with their current chance and 
 
 | Tower | Effect | Level 1 to 10 | Mastery 1 / 2 / 3 |
 |---|---|---|---|
-| Crossbow | Piercing Bolt | 2 more enemies, 20 to 200 damage | 3 enemies, 50% of the hit / 4 enemies, 75% / 100% |
-| Crossbow | Bleeding Bolt | 8 to 80 damage per second per stack, 3 stacks, 3 s | 5 stacks, 4 s / +20% of the hit / bursts at 5 stacks (4% max HP) |
-| Crossbow | Hunter's Mark | +1.5% to +15% Crossbow damage, 1 stack, 2 s | 2 stacks, 3 s, +20% per stack / 4 stacks, 4 s, +35% / 6 stacks, 5 s, +50% |
+| Crossbow | Piercing Bolt | 2 more enemies on the bolt's path (the line tower -> target -> end of the range, 24 px on each side + the enemy size, also before the target), 20 to 200 damage; every pierced enemy rolls the Crossbow's effects with its own chance, unless it already has that effect | 3 more enemies, 75% of the hit / 4 more, 100% / 5 more, 125% (max HP share: Tier 4 *Rending Bolt*) |
+| Crossbow | Grievous Wound (was Bleeding Bolt) | 8 to 80 physical damage per second per stack and +1% to +10% Crossbow damage taken per stack (its effects too), 3 stacks, 6 s; only the first stack can be resisted | 4 stacks, +15% per stack / 5 stacks, +20% / 6 stacks, +25% (8 s) |
+| Crossbow | Hunter's Mark | +1.5% to +15% Crossbow damage (its effects too), 1 stack, 4 s; only the first stack can be resisted | 2 stacks, 6 s, +20% per stack / 4 stacks, 8 s, +30% / 6 stacks, 10 s, +40% |
 | Crystal | Frost Explosion | Slow 10% to 25%, 1.5 s | 2 s / 2.5 s / slow 35% |
-| Crystal | Chain Lightning | 2 jumps, 15 to 150 damage | 3 jumps, 40% of the hit / 4 jumps, 60% / 5 jumps, 80% |
-| Crystal | Arcane Vulnerability | +1% to +8% magic damage, 1 stack, 3 s (not on Chain Lightning targets) | 2 stacks, 3 s, +10% per stack / 3 stacks, 4 s, +20% / 4 stacks, 4 s, +30% |
+| Crystal | Chain Lightning | 2 jumps, 15 to 150 damage | 3 jumps, 40% of the hit / 4 jumps, 60% / 5 jumps, 80% (max HP share: Tier 4 *Storm Surge*) |
+| Crystal | Arcane Vulnerability | +1% to +8% magic damage (the Crystal effect damage too), 1 stack, 3 s (not on Chain Lightning targets) | 2 stacks, 4 s, +30% per stack / 3 stacks, 6 s, +40% / 4 stacks, 8 s, +50% |
 | Catapult | Shockwave | 15 to 150 damage, 0.1 s stun | 0.3 s stun / 2% max HP when immune to stun / 4% |
-| Catapult | Heavy Impact | +8 to +80 damage | +100 or 1% max HP / +200 or 2% / +300 or 3% (at most 3 hits, bosses 30%) |
+| Catapult | Heavy Impact | +8 to +80 damage | +100 or 0.6% max HP / +200 or 1.2% / +300 or 1.8% (no limit, bosses 30%); the max HP share only on the first 7 hits on each enemy (effects.json "hpHitsPerEnemy"; Tier 4 *Relentless Impact*: up to 11), then the flat bonus |
 | Catapult | Armor Break | -2 to -12 defense, 2 s | -20 defense 4 s / -30 5 s / -40 6 s |
 
 Where a Mastery level gives a share of the hit, the effect uses that share or the flat damage, whichever is bigger.
@@ -257,7 +261,10 @@ Three effects have one more technology under their Mastery (5 levels, `effects.j
 |---|---|---|
 | Hunter's Instinct | Hunter's Mark | at full stacks every Crossbow hit also deals 0.3 / 0.6 / 0.9 / 1.2 / 1.5% of the current HP |
 | Arcane Conduit | Arcane Vulnerability | also applies to the first 1 / 2 / 3 / 4 / 5 Chain Lightning targets; jumps deal +10 / 15 / 25 / 30 / 40% |
-| Crushing Weight | Heavy Impact | at most 4 / 5 / 6 / 7 / 8 hits; bosses take 40 / 55 / 70 / 85 / 100% |
+| Crushing Weight | Heavy Impact | bosses take 40 / 55 / 70 / 85 / 100% |
+| Rending Bolt (Tier 4: 3 / 5 / 7 crystals + 3 / 4 / 6 cores) | Piercing Bolt | every pierced enemy also loses 1.5 / 1.8 / 2.1% of its max HP (1/3 on bosses) |
+| Storm Surge (Tier 4: 3 / 5 / 7 crystals + 3 / 4 / 6 cores) | Chain Lightning | every jump also deals 1 / 1.2 / 1.4% of the max HP (x Overload, 1/3 on bosses) |
+| Relentless Impact (Tier 4: 3 / 5 / 7 crystals + 3 / 4 / 6 cores; below Crushing Weight, research "effectT4:heavy_impact", effects.json scaling "tier4") | Heavy Impact | the max HP share works on the first 9 / 10 / 11 hits of each enemy (7 with Mastery only) |
 
 ---
 
@@ -316,8 +323,8 @@ files of its own, it uses the Firebug death sound and the Catapult shot sound (e
 - **Damage** (`waves.json` "enemyDamage"): base damage of the enemy kind (enemy.json: 100 to 150 for the walking
   enemies) + a flat add that grows every wave: +6 per wave below wave 50, a jump of +200 at wave 50, +20 per wave below 100, +90 below 150,
   then +160 (wave 49: +288, wave 50: +488, wave 100: +1558, wave 150: +6128). The late steps are steep because the wall takes only 10% of a hit with Spirit
-  of Guardian and 90 defense (with +12 the bot never fell). The Flying Demon and the Lich get the add too
-  (enemy.json `"damagePerWave"` 1).
+  of Guardian and 90 defense (with +12 the bot never fell). The Flying Demon gets half of the add and the
+  Lich all of it (enemy.json `"damagePerWave"` 0.5 / 1).
   Bosses ×4 and mutants ×2 (up to ×4 at wave 130), add included. There is no wall hit cap any more (`_wallHitCapOff` keeps the old values).
 - **Mutants** (`waves.json` "mutants"): from wave 5, about 4% of the walking enemies (not bosses, not Flying
   Demons) are mutants: bigger (×1.35) and tinted red. For now there is one kind, the **Swift Mutant**: ×2.6 speed,
@@ -410,11 +417,14 @@ Every tower hit goes through one pipeline (`DamagePipeline.computeDamage`):
 3. **Effective defense** = enemy defense × 2 − reductions (*Armor / Spell Piercing*, Armor Break, heroes).
    It can go below 0: the enemy then takes more damage. Multiplier = 1 − effective defense / 100.
 4. **Damage types:** a tower with two types (Catapult) computes both and keeps the higher one.
-5. **Marks:** Hunter's Mark (Crossbow) and Arcane Vulnerability (magic) add their % per stack.
+5. **Marks:** Hunter's Mark and Grievous Wound (Crossbow damage, its effect damage too; Sky Hunter: wound x2 on flying
+   enemies, x1.1 on bosses) and Arcane Vulnerability (magic) add their % per stack; the wave statistics show each one apart.
 6. **Enemy abilities:** physical damage reduction, area damage reduction (area shots only).
-7. **Passives:** Bitter Cold (Crystal vs slowed enemies), Aftershock (7 s after a Shockwave stun).
+7. **Passives:** Aftershock (7 s after a Shockwave stun). Bitter Cold raises the Crystal effect damage (step 5, with
+   the Arcane Vulnerability stacks) for 8 s after a slow.
 8. **Effect bonus** is added: Heavy Impact (its flat bonus after defense, or its share of the max HP), Hunter's
-   Instinct (share of the current HP at full Hunter's Mark stacks).
+   Instinct (share of the current HP at full Hunter's Mark stacks), Focus Takedown (2% of the max HP per mark stack);
+   for the Crossbow this bonus is raised by its marks too.
 9. **Critical hit:** a roll on the crit rate; a crit multiplies everything by the crit damage
    (Exposed passive: +50% crit damage for 7 s after an Armor Break).
 10. Round down, at least 1.
@@ -426,13 +436,13 @@ Every tower hit goes through one pipeline (`DamagePipeline.computeDamage`):
 - **Effect damage** (Chain Lightning, Shockwave and other flat effect damage): goes through defense (best of the
   tower's damage types), never crits. The flat Heavy Impact bonus also goes through defense, then it is added to the
   hit (so it can crit with it). Flat effect damage is ×1.5 on Lv 2 towers and ×2 on Lv 3 towers.
-- **Damage over time** (Bleed, Burn): goes through defense, never crits.
-- **Damage based on HP** (Heavy Impact Mastery, Bleed burst, Hunter's Instinct, stun-immune hit, Arcane Rupture):
-  bosses take 1/3 of it (`effects.json` "bossPercentHpMul"), and it is never more than 4× the damage of the hit
-  that caused it (10× for the Crossbow; "percentHpCapHitMul" / "percentHpCapByTower"). That hit damage is the
+- **Damage over time** (Grievous Wound, Burn): goes through defense, never crits.
+- **Damage based on HP** (Heavy Impact Mastery, Hunter's Instinct, stun-immune hit; Focus Takedown, Hemorrhage,
+  Arcane Rupture and Arcane Storm have no limit): bosses take 1/3 of it (`effects.json` "bossPercentHpMul"), and it is never more than 4× the damage of the hit
+  that caused it (10× for the Crossbow, no limit for the Catapult; "percentHpCapHitMul" / "percentHpCapByTower"). That hit damage is the
   full tower damage before defense: base (level + flat research, Masterwork included) × Halo × damage %.
-  Heavy Impact Mastery is limited by its own "capHitMul" × the base damage (level + flat research, × Halo) and
-  uses its own boss share ("bossMul": 30%, up to 100% with Crushing Weight).
+  Heavy Impact Mastery has no limit (an effect "capHitMul" would limit it to that many base hits) and uses its own
+  boss share ("bossMul": 30%, up to 100% with Crushing Weight).
 - **Hero skills:** true damage, a share of the max HP (bosses take half), +*Arcane Amplifier* %; no defense,
   no final damage reduction, no crit. Their description says so ("True damage: ignores every defense and damage
   reduction").
@@ -455,7 +465,7 @@ stronger, refresh, or stack). Enemies may resist them:
 - some enemies resist some effects (`enemy.json` "statusEffectResistance");
 - from wave 60 every enemy gets +2.3% resistance per wave to stun, slow, bleed, marks and armor break (70% from
   wave 90, bosses +20% more, 95% at most in total; `waves.json` "statusResistance");
-- Bleed and Armor Break: only the first one can be resisted (an enemy that already has it gets every new stack or refresh). Stun: a short immunity follows every stun.
+- Grievous Wound, Hunter's Mark and Armor Break: only the first one can be resisted (an enemy that already has it gets every new stack or refresh). Stun: a short immunity follows every stun.
 - *Lingering Frost* / *Concussion* make slows / stuns last longer.
 
 ### Enemy defense
@@ -466,7 +476,7 @@ Enemy defense grows by +5 every 6 waves from wave 10 (70 at most, bosses +10 and
 ### Gold, cores and the end of a wave
 
 - **Gold per kill** = (enemy gold + flat kill gold) × (1 + kill gold %); bosses give ×8.
-- **Energy Cores:** each boss killed drops `2 + floor(wave / 50)`; the Base makes 1 after every wave. A boss that
+- **Energy Cores:** each boss killed (the Lich King too) drops `2 + floor(wave / 50)`, +3 from wave 70; the Base makes 1 after every wave. A boss that
   reaches the wall dies **without** dropping cores.
 - A wave ends when every enemy is dead or has reached the wall. After it: building production, wall regen
   (*Self-Mending Stone*, then the Halo Spires' out-of-combat mending), then the "Wave cleared" window: rewards, damage per tower type, and the damage sources
@@ -564,7 +574,7 @@ Research is a **tree** (`research.json`): 6 branches side by side, 3 tiers from 
 
 | Branch | Tier 1 (Lab Lv 1) | Tier 2 (Lab Lv 2) | Tier 3 (Lab Lv 3) |
 |---|---|---|---|
-| Offense | Flat bonuses: +10 damage, +0.05 attacks/s (Ballista 20%), +4 px range (10 levels each); Armor / Spell Piercing I | Damage % (+3%), Attack speed % (+3%), Range %, Crit rate (+2%), Explosion radius; Armor / Spell Piercing II | Aerodynamics, Smart Targeting, Crit damage; Armor / Spell Piercing III |
+| Offense | Flat bonuses: +10 damage, +0.05 attacks/s (Ballista 10%), +4 px range (10 levels each); Armor / Spell Piercing I | Damage % (+3%), Attack speed % (+3%), Range %, Crit rate (+2%), Explosion radius; Armor / Spell Piercing II | Aerodynamics, Smart Targeting, Crit damage; Armor / Spell Piercing III |
 | Economy | +25 food / material per building per wave, +150 gold per wave (only the Base makes gold), +5 gold per kill (4 levels each) | Food / material / gold production %, gold from kills % | One more % node for each, Scholarship (-4% research cost per level) |
 | Fortification | +500 wall HP per level (5 levels) | Wall HP %, Wall defense (+3 per level, half levels) | Spirit of Guardian (wall defense in %), Self-Mending Stone (+2% max HP back after each wave), Masonry Guild (-8% repair cost); Halo Spire (unlocks the tower, needs both at max), then Warding Halo (4 levels, shield HP and defense), then Empowering Halo (5 levels) and Mending Halo |
 | Tower Effects | - | Unlock each of the 9 effects, then its first 5 rate levels | 5 more rate levels per effect; Arcane Mastery; Crossbow / Crystal / Catapult Attunement under it (+5% effect chance per level for that tower, 5 levels); Tower Awakening, then the 9 effect Masteries (3 levels each) |
@@ -576,11 +586,11 @@ hidden with its row until the player owns a Crystal of Life (or has researched o
 Crystals of Life + Energy Cores (never discounted), are not needed by Tower Awakening and the Guide does not
 count them (`"outsideAwakening"`):
 *Armor Piercing IV* / *Spell Piercing IV* (-10 enemy def per level, 5 levels), *Ballista* (unlocks the tower),
-(level 1: 2 crystals + 4 cores for Piercing IV / Runic Plating, 4 + 8 for Ballista and Halo Overload),
+(every level costs Crystals of Life, which grow with the level like the cores: Piercing IV / Spell Piercing IV 2 / 3 / 4 / 6 / 8 crystals + 3 / 4 / 6 / 9 / 14 cores, Runic Plating 2 / 3 / 4 / 5 / 6 + 3 / 4 / 5 / 6 / 8, Ballista and Halo Overload 4 + 6, Halo Awakening 3 / 5 / 7 + 6 / 8 / 12, the three effect technologies 3 / 5 / 7 + 3 / 4 / 6; 134 crystals in all, the bot finishes the tier before wave 140),
 *Runic Plating* (+2 wall def per level above the max 80 of Wall Plating, 5 levels, 90 at most: building.json
 `wall.maxDefPlus`), *Halo Overload* (a Halo Spire shield broken by the enemies rises again once per wave, 5 s
 later, at full HP) and, below it, *Halo Awakening* (every Halo Spire shield +40% of the wall max HP per level, 3 levels:
-+40 / +80 / +120%; 4 crystals + 8 / 12 / 18 cores; icon to come, it uses the Halo Overload one). Their icons are the parent icons with a crystal badge (`tools/research/badge_icon.py`).
++40 / +80 / +120%; icon to come, it uses the Halo Overload one), and in the effects branch *Rending Bolt* / *Storm Surge* (below the Piercing Bolt / Chain Lightning Mastery: the max HP share of the pierced enemies / jumps, 3 levels) and *Relentless Impact* (below Crushing Weight: more Heavy Impact max HP hits per enemy); icons to come, they use their parent ones. Their icons are the parent icons with a crystal badge (`tools/research/badge_icon.py`).
 
 **Endless row** (Research Lab Lv 3, at the bottom of the tree; research.json tier 5): *Masterwork Ammunition* (+5 base damage per level,
 added before the % bonuses, under the Damage % node) and *Living Stone* (+5% wall HP per level, under the Wall HP % node) have no max level.
@@ -656,7 +666,8 @@ cancel); `<<` and `>>` go to the previous / next skill.
 
 ## Hero skills and Energy Cores
 
-**Energy Cores** drop from every boss: `2 + floor(wave / 50)` cores per boss (`waves.json` "bossCoreDrop"),
+**Energy Cores** drop from every boss (the Lich King too): `2 + floor(wave / 50)` cores per boss, +3 from wave 70
+(`waves.json` "bossCoreDrop", `"bonus"`),
 so later bosses give more, and the Base makes **1 Energy Core after every wave** (`building.json` base
 "production"). The cores of a wave are listed in the "Wave cleared" window.
 
@@ -685,21 +696,21 @@ that effect is unlocked. Numbers are in each passive's `"params"`.
 
 | Effect | Passive | What it does |
 |---|---|---|
-| Piercing Bolt | Skewer | Pierced enemies can also get the Crossbow's Bleed and Hunter's Mark. |
-| Piercing Bolt | Long Shot | 2 more enemies, jump range 140 to 200. |
-| Bleeding Bolt | Hemorrhage | At full Bleed stacks, enemies nearby (140) get 2 stacks. With Mastery 3 Bleed also deals 0.1% current HP per second per stack (before: +50% Bleed damage). |
-| Bleeding Bolt | Deep Cuts | With Mastery 3 the burst comes 1 stack earlier and deals 6% max HP (before: +50% Bleed damage). |
-| Hunter's Mark | Prey | When an enemy with full mark stacks dies, 3 stacks move to the closest enemy (200). |
-| Hunter's Mark | Open Season | The mark also counts for every other tower, at 1/3 of its value. |
+| Piercing Bolt | Skewer | Piercing Bolt goes through 4 enemies (flat damage) without Mastery, then 6 / 7 / 8 at 100 / 125 / 150% of the hit with Mastery 1 / 2 / 3. |
+| Piercing Bolt | Piercing Shot (id p_long_shot) | Crossbow damage ignores 20 points of the final damage reduction (70% -> 50%). |
+| Grievous Wound | Hemorrhage | An enemy dying with wound stacks bursts: every enemy within 150 px loses 5% of its max HP per stack (1/3 on bosses, no other limit). |
+| Grievous Wound | Sky Hunter (id p_deep_cuts) | Grievous Wound x2 on flying enemies (30 / 40 / 50% Crossbow damage taken per stack with Mastery), x1.1 on bosses. |
+| Hunter's Mark | Cull the Weak (id p_prey) | Crossbow damage ignores 5 / 10 / 20 points of the final damage reduction of a normal enemy under 50 / 30 / 10% HP. |
+| Hunter's Mark | Focus Takedown (id p_open_season) | Every Crossbow hit also deals 2% of the max HP per Hunter's Mark stack (1/3 on bosses, no other limit). |
 | Frost Explosion | Deep Freeze | A slowed enemy hit by Frost 2 more times is frozen (stunned) for 1 s. |
-| Frost Explosion | Bitter Cold | Slow +15%, slowed enemies take +15% damage from Crystals. |
+| Frost Explosion | Bitter Cold | Slow +35%; an enemy slowed takes +50% damage from the Crystal effects for 8 s (started again by every new slow). |
 | Chain Lightning | Conductor | Jumps to slowed enemies first and stuns them for 0.3 s. |
-| Chain Lightning | Overload | Every jump deals 10% more than the one before. |
-| Arcane Vulnerability | Arcane Rupture | At full stacks the enemy explodes (radius 100): 4% max HP with Mastery 3, flat damage before; the stacks are removed. |
-| Arcane Vulnerability | Spell Weave | Arcane stacks raise hero skill damage by half of their value. |
+| Chain Lightning | Overload | 3 more jumps, every jump deals +80%. |
+| Arcane Vulnerability | Arcane Rupture | An enemy dying with Arcane stacks bursts: every enemy within 150 px loses 3% of its max HP per stack (1/3 on bosses, no other limit). |
+| Arcane Vulnerability | Arcane Storm (id p_spell_weave) | A Chain Lightning jump on an enemy with Arcane stacks also deals 3% of its max HP per stack (1/3 on bosses, no other limit). |
 | Shockwave | Aftershock | A stunned enemy takes +50% damage for 7 s; every new stun starts the 7 s again. |
 | Shockwave | Tremor | Stun +0.2 s, stun-immune hit 4% to 6% max HP (before Mastery 2: +50% Shockwave damage). |
-| Heavy Impact | Crusher | On an enemy that has Armor Break or is stunned at that moment: Heavy Impact's max HP share x2 (3% -> 6%), limit 15 hits (instead of 3 / up to 8). |
+| Heavy Impact | Crusher | On an enemy that has Armor Break or is stunned at that moment: Heavy Impact's max HP share x2 (1.8% -> 3.6%). |
 | Heavy Impact | Giant Slayer | +50% on bosses. |
 | Armor Break | Sunder | Stacks up to 3 times. |
 | Armor Break | Exposed | An enemy that gets Armor Break takes +50% critical damage for 7 s; every new or refreshed Armor Break starts the 7 s again. |
@@ -781,16 +792,14 @@ Creator and are not in the repository; the editor recreates them the first time 
 ### Test saves
 
 For testing, **Load Game** also lists read-only saves under *Test saves (bot)*, taken at the start of waves 30, 50,
-80, 100, 120, 140 and 160 (when the run got there) from the best and the worst of the 3 bot seeds of the last
-balance run (v143). The bot builds and upgrades everything (4 Halo Spires next to the wall), recruits heroes, buys
-skill books and teaches them, promotes the heroes to 5 stars, casts the hero skills in battle, researches every
-technology and uses the Market.
-- "Test - Wave N (best)": seed 1, falls at wave 138 (waves 30 to 120). Awakening at 48, Ballista at 101, every
-  finite technology at 107.
-- "Test - Wave N (worst)": seed 3, falls at wave 132 (waves 30 to 120). Awakening at 49, Ballista at 105, every
-  finite technology at 111.
-- They are the files `assets/resources/presets/best_wave_<n>.json` and `worst_wave_<n>.json` and cannot be deleted
-  in the game; the list is `TEST_SAVES` in Main.ts (a missing file is skipped).
+80, 100, 120, 140 and 160 from the best of the 3 bot seeds of the last balance run (v159: towers built 10 Crossbow /
+10 Crystal / 12 Catapult, the 6 Crossbow + 4 Crystal passives + Crusher and Sunder given). The bot builds and upgrades
+everything (4 Halo Spires next to the wall), recruits heroes, buys skill books and teaches them, promotes the heroes
+to 5 stars, casts the hero skills in battle, researches every technology and uses the Market.
+- "Test - Wave N (best)": seed 2, falls at wave 163. Awakening at 46, Ballista at 101, Tier 4 and every finite
+  technology at 133.
+- They are the files `assets/resources/presets/best_wave_<n>.json` and cannot be deleted in the game; the list is
+  `TEST_SAVES` in Main.ts (a missing file is skipped).
 - Loading one starts a normal game from that point; the file itself is never changed.
 - To hide them, empty `TEST_SAVES` in `Main.ts`.
 
@@ -883,6 +892,9 @@ The `tools/` folder is outside the game assets.
     prints the wave where each game fell, the average milestones (Awakening, every tower built, every hero at
     5 stars...), and writes `sim_out/<time>.csv` (one row per game) and `.log` (the whole bot output).
     `--env STATS=1` adds the damage tables of every wave (share of each tower, effect and skill),
+    `--env PASSIVES=best` makes the bot take only the best hero passives for the damage towers (Crusher, Arcane Rupture,
+    Focus Takedown, Hawk's Gaze, Sunder, Bitter Cold, Cull the Weak, Giant Slayer, Overload, Piercing Shot, then Last Stand, Bulwark; or a comma list),
+    `--env FORCE_PASSIVES=p_skewer,...` gives those passive books for free once their effect is unlocked (test runs),
     `--env MINHP=1` adds the lowest wall HP inside every wave (and the Crystals of Life gained), the end report
     lists the wave each research tier / technology was completed (TECHDONE),
     `--env LOAD=assets/resources/presets/wave_90.json` starts from a save, `--tag name` names the output files.

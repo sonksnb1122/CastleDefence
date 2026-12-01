@@ -1,8 +1,14 @@
 {
   "bossCoreDrop": {
-    "_doc": "Energy Cores dropped by each boss: base + floor(wave / perWaves)",
+    "_doc": "Energy Cores dropped by each boss (the Lich King too): base + floor(wave / perWaves) + the 'bonus' [fromWave, cores] reached (+3 from wave 70).",
     "base": 2,
-    "perWaves": 50
+    "perWaves": 50,
+    "bonus": [
+      [
+        70,
+        3
+      ]
+    ]
   },
   "giftFromDeath": {
     "_doc": "From fromWave the bosses take less true damage (hero skills, Ballista): % linear between the points [wave, %]. A boss with it drops crystalDrop Crystals of Life (tier 4 research).",

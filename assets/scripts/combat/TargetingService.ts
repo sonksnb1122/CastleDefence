@@ -86,6 +86,28 @@ export class TargetingService {
         return Math.max(0, Math.min(1, 1 - (e.x - this.cm.wallRightX) / fieldW));
     }
 
+    /**
+     * Piercing Bolt path: the enemies (alive, on the field, not in `exclude`) on the straight line from the tower
+     * through (tx, ty) up to the end of its range, closer than `width` + their radius to the line, in the order the
+     * bolt meets them (from the tower). Enemies between the tower and its target are on the path too.
+     */
+    piercePath(tower: TowerUnit, tx: number, ty: number, width: number, exclude: Enemy[]): Enemy[] {
+        const dx = tx - tower.cx, dy = ty - tower.cy, len = Math.hypot(dx, dy);
+        if (len < 1) return [];
+        const ux = dx / len, uy = dy / len, reach = Math.max(len, tower.stats().range);
+        const ww = ConfigMgr.tower.battlefield.worldWidth;
+        const on: Array<{ e: Enemy; t: number }> = [];
+        for (const e of this.cm.enemies) {
+            if (!e.alive || e.x > ww || exclude.indexOf(e) >= 0) continue;
+            const ex = e.x - tower.cx, ey = e.y - tower.cy;
+            const t = ex * ux + ey * uy;
+            if (t < 0 || t > reach + e.radius) continue;
+            if (Math.abs(ex * uy - ey * ux) <= width + e.radius) on.push({ e, t });
+        }
+        on.sort((a, b) => a.t - b.t);
+        return on.map(o => o.e);
+    }
+
     isOverkill(tower: TowerUnit, e: Enemy | null): boolean {
         return !!e && !!tower.def.avoidOverkill && this.cm.doomed(e);
     }
@@ -170,8 +192,11 @@ export class TargetingService {
         // Crossbow: its job is the enemy closest to the wall (skipping the ones the shots in flight will kill).
         if (tower.def.smartRole === 'closestToWall') {
             // Flying casters (Bats) first when no standing Halo shield covers their lane: their fireballs would hit the wall.
-            if (e.def.ranged && !e.boss && !this.cm.shieldCovers(e.y)) return 20 - (e.x - this.cm.wallRightX) / fieldW;
-            return 10 - (e.x - this.cm.wallRightX) / fieldW;
+            const base = e.def.ranged && !e.boss && !this.cm.shieldCovers(e.y) ? 20 - (e.x - this.cm.wallRightX) / fieldW : 10 - (e.x - this.cm.wallRightX) / fieldW;
+            // With Piercing Bolt: the target whose bolt path goes through the most other enemies (up to its maximum) first.
+            const pb = tower.pierce ? tower.pierce() : null;
+            if (!pb) return base;
+            return 100 * Math.min(pb.maxTargets, this.piercePath(tower, e.x, e.y, pb.width, [e]).length) + base;
         }
         // Single target (Crystal): enemies close to the wall get a much higher priority
         // (x1 at the spawn, x5 at a quarter of the field, up to x9 at the wall), then damage dealt and distance.
@@ -190,12 +215,14 @@ export class TargetingService {
         let normal = -Infinity;
         for (const type of shot.damageTypes) {
             let d = base * this.cm.defenseMultiplier(e, type);
-            d *= 1 + e.markBonus(shot.towerId, type) / 100;
+            let pct = 0;
+            for (const p of this.cm.ampSources(e, shot.towerId, type)) pct += p.pct;
+            d *= 1 + pct / 100;
             if (type === 'physic') d *= 1 - e.abilityValue('physicDamageReduction') / 100;
             if (d > normal) normal = d;
         }
         if (shot.isAoe) normal *= 1 - e.abilityValue('aoeReduction') / 100;
-        return Math.max(1, Math.floor(normal * (1 - e.finalReduce / 100)));
+        return this.cm.reduceFinal(e, Math.max(1, normal), shot.towerId);
     }
 
     /**

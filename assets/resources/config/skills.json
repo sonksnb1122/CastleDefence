@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_doc": "Active skills. The skill circle has the diameter of the enemy lane (tower.json battlefield.enemyLaneY); \"areaScale\" is the zone diameter as a share of it. Damage is a share of the max HP of each enemy, \"bossDamageMul\" on bosses. vfx: sheet of cellW x cellH frames (8 per row), \"hitFrame\" = frame when the effect lands; placement: wall | path | area | towers | towerFront | contact; anchorX / anchorY: point of the sheet placed on the target (default 0.5); size: px width of one sprite (area: share of the zone diameter); extra: more sprites at [dx, dy] x zone diameter from the center. Passives (\"passives\"): work while a hero has learned them. \"buffs\": {key, value} like hero buffs; \"params\": numbers of the passive's own rule (see CombatManager / PassiveRules); \"requiresEffect\": the book is only sold once that tower effect is unlocked; \"cooldownWaves\": a passive that triggers, then recharges for that many waves.",
+  "_doc": "Active skills. The skill circle has the diameter of the enemy lane (tower.json battlefield.enemyLaneY); \"areaScale\" is the zone diameter as a share of it. Damage is a share of the max HP of each enemy, \"bossDamageMul\" on bosses. vfx: sheet of cellW x cellH frames (8 per row), \"hitFrame\" = frame when the effect lands; placement: wall | path | area | towers | towerFront | contact; anchorX / anchorY: point of the sheet placed on the target (default 0.5); size: px width of one sprite (area: share of the zone diameter); extra: more sprites at [dx, dy] x zone diameter from the center. Passives (\"passives\"): work while a hero has learned them. \"buffs\": {key, value} like hero buffs; \"params\": numbers of the passive's own rule (see CombatManager / PassiveRules); \"requiresEffect\": the book is only sold once that tower effect is unlocked; \"cooldownWaves\": a passive that triggers, then recharges for that many waves. Passive ids kept from older versions (saves): p_long_shot = Piercing Shot, p_deep_cuts = Sky Hunter, p_open_season = Focus Takedown, p_prey = Cull the Weak. p_spell_weave = Arcane Storm.",
   "bossDamageMul": 0.5,
   "trueDamageMaxHpPct": 100,
   "skills": [
@@ -632,64 +632,93 @@
     {
       "id": "p_skewer",
       "name": "Skewer",
-      "description": "Passive: enemies hit by Piercing Bolt can also get the Crossbow's Bleed and Hunter's Mark, like the first target.",
-      "requiresEffect": "piercing_bolt",
-      "buffs": []
-    },
-    {
-      "id": "p_long_shot",
-      "name": "Long Shot",
-      "description": "Passive: Piercing Bolt hits 2 more enemies and jumps farther (200 instead of 140).",
+      "description": "Passive: Piercing Bolt goes through more enemies and hits harder: 4 enemies (flat damage) without Mastery, then 6 / 7 / 8 enemies at 100 / 125 / 150% of the hit with Mastery 1 / 2 / 3.",
       "requiresEffect": "piercing_bolt",
       "buffs": [],
       "params": {
-        "extraTargets": 2,
-        "range": 200
+        "byMastery": [
+          {
+            "maxTargets": 4,
+            "hitPct": 0
+          },
+          {
+            "maxTargets": 6,
+            "hitPct": 100
+          },
+          {
+            "maxTargets": 7,
+            "hitPct": 125
+          },
+          {
+            "maxTargets": 8,
+            "hitPct": 150
+          }
+        ]
+      }
+    },
+    {
+      "id": "p_long_shot",
+      "name": "Piercing Shot",
+      "description": "Passive: Crossbow damage ignores 20 points of the enemies' final damage reduction (70% -> 50%).",
+      "requiresEffect": "piercing_bolt",
+      "buffs": [],
+      "params": {
+        "ignoreFinal": 20
       }
     },
     {
       "id": "p_hemorrhage",
       "name": "Hemorrhage",
-      "description": "Passive: when Bleed reaches its full stacks, enemies nearby get 2 Bleed stacks. With Bleeding Bolt Mastery 3, Bleed also deals 0.1% of the current HP per second per stack (before that: +50% Bleed damage).",
+      "description": "Passive: an enemy dying with Grievous Wound stacks bursts: every enemy within 150 px loses 5% of its max HP per stack (1/3 on bosses, no other limit), as Crossbow damage.",
       "requiresEffect": "bleeding_bolt",
       "buffs": [],
       "params": {
-        "spreadStacks": 2,
-        "spreadRange": 140,
-        "currentHpPctPerSec": 0.1,
-        "flatMul": 1.5
+        "range": 150,
+        "pctPerStack": 5
       }
     },
     {
       "id": "p_deep_cuts",
-      "name": "Deep Cuts",
-      "description": "Passive: with Bleeding Bolt Mastery 3, Bleed bursts 1 stack earlier and the burst deals 6% max HP (before that: +50% Bleed damage).",
+      "name": "Sky Hunter",
+      "description": "Passive: Grievous Wound is twice as strong on flying enemies (Crossbow damage taken per stack x2, e.g. 30 / 40 / 50% with Mastery), x1.1 on bosses.",
       "requiresEffect": "bleeding_bolt",
       "buffs": [],
       "params": {
-        "burstMaxHpPct": 6,
-        "flatMul": 1.5
+        "flyingMul": 2,
+        "bossMul": 1.1
       }
     },
     {
       "id": "p_prey",
-      "name": "Prey",
-      "description": "Passive: when an enemy with full Hunter's Mark stacks dies, 3 stacks move to the closest enemy.",
+      "name": "Cull the Weak",
+      "description": "Passive: Crossbow damage ignores part of the final damage reduction of a normal enemy (not bosses) with little HP left: 5 points under 50% HP, 10 under 30%, 20 under 10%.",
       "requiresEffect": "hunters_mark",
       "buffs": [],
       "params": {
-        "stacks": 3,
-        "range": 200
+        "steps": [
+          [
+            50,
+            5
+          ],
+          [
+            30,
+            10
+          ],
+          [
+            10,
+            20
+          ]
+        ]
       }
     },
     {
       "id": "p_open_season",
-      "name": "Open Season",
-      "description": "Passive: Hunter's Mark also makes the enemy take more damage from every other tower, at 1/3 of its value.",
+      "name": "Focus Takedown",
+      "description": "Passive: every Crossbow hit also deals 2% of the enemy's max HP per Hunter's Mark stack (1/3 on bosses, no other limit).",
       "requiresEffect": "hunters_mark",
       "buffs": [],
       "params": {
-        "share": 0.333
+        "maxHpPct": 2
       }
     },
     {
@@ -706,12 +735,13 @@
     {
       "id": "p_bitter_cold",
       "name": "Bitter Cold",
-      "description": "Passive: Frost Explosion slows 15% more, and slowed enemies take +15% damage from Crystal towers.",
+      "description": "Passive: Frost Explosion slows 35% more, and an enemy slowed takes +50% damage from the Crystal effects (Chain Lightning, Arcane Rupture, Arcane Storm...) for 8 s (started again by every new slow).",
       "requiresEffect": "frost_explosion",
       "buffs": [],
       "params": {
-        "slow": 15,
-        "crystalDamage": 15
+        "slow": 35,
+        "effectDamage": 50,
+        "time": 8
       }
     },
     {
@@ -727,32 +757,33 @@
     {
       "id": "p_overload",
       "name": "Overload",
-      "description": "Passive: every Chain Lightning jump deals +10% more than the one before.",
+      "description": "Passive: Chain Lightning jumps to 3 more enemies and every jump deals +80% damage.",
       "requiresEffect": "chain_lightning",
       "buffs": [],
       "params": {
-        "perJump": 10
+        "jumpPct": 80,
+        "extraTargets": 3
       }
     },
     {
       "id": "p_arcane_rupture",
       "name": "Arcane Rupture",
-      "description": "Passive: at full Arcane Vulnerability stacks the enemy explodes: the stacks are removed and it and the enemies nearby take magic damage (4% max HP with Arcane Vulnerability Mastery 3, flat damage before).",
+      "description": "Passive: an enemy dying with Arcane Vulnerability stacks bursts: every enemy within 150 px loses 3% of its max HP per stack (1/3 on bosses, no other limit), as Crystal damage.",
       "requiresEffect": "arcane_vulnerability",
       "buffs": [],
       "params": {
-        "maxHpPct": 4,
-        "range": 100
+        "pctPerStack": 3,
+        "range": 150
       }
     },
     {
       "id": "p_spell_weave",
-      "name": "Spell Weave",
-      "description": "Passive: Arcane Vulnerability stacks also raise the damage of hero skills by half of their value.",
+      "name": "Arcane Storm",
+      "description": "Passive: a Chain Lightning jump on an enemy with Arcane Vulnerability also deals 3% of its max HP per stack (1/3 on bosses, no other limit).",
       "requiresEffect": "arcane_vulnerability",
       "buffs": [],
       "params": {
-        "share": 0.5
+        "pctPerStack": 3
       }
     },
     {
@@ -781,12 +812,11 @@
     {
       "id": "p_crusher",
       "name": "Crusher",
-      "description": "Passive: on an enemy that has Armor Break or is stunned at that moment, Heavy Impact's max HP share is doubled (3% becomes 6%) and its limit goes up to 15 hits (instead of 3, or up to 8 with Crushing Weight).",
+      "description": "Passive: on an enemy that has Armor Break or is stunned at that moment, Heavy Impact's max HP share is doubled (1.8% becomes 3.6%).",
       "requiresEffect": "heavy_impact",
       "buffs": [],
       "params": {
-        "hpMul": 2,
-        "capHitMul": 15
+        "hpMul": 2
       }
     },
     {

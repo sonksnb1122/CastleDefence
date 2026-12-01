@@ -185,19 +185,19 @@ export class TowerUnit {
     private computeStats(): TowerStats {
         const id = this.save.id;
         if (this.isBallista) {
-            // The attack speed % buffs change the Ballista (research, heroes, Halo Spire, skills); the flat attack
-            // speed research would multiply its tiny base speed, so it counts only at a share of its value.
+            // The attack speed % buffs change the Ballista (research, heroes, skills; never the Halo Spires); the flat
+            // attack speed research would multiply its tiny base speed, so it counts only at a share of its value.
             const lv = this.lv, rm = ResourceMgr.inst, sk = TowerUnit.skillMul;
-            // Quick Hands (attackSpeedFlat) at a share of its value (tower.json "flatAttackSpeedShare", 20%).
+            // Quick Hands (attackSpeedFlat) at a share of its value (tower.json "flatAttackSpeedShare", 10%).
             const flat = this.demo ? 0 : rm.buff('attackSpeedFlat', this.save.id) * (this.def.flatAttackSpeedShare || 0);
-            const aspd = (lv.attackSpeed + flat) * (1 + this.halo.attackSpeedPct / 100) * (1 + (this.demo ? 0 : rm.buff('attackSpeed', this.save.id)) / 100) * sk.attackSpeed;
+            const aspd = (lv.attackSpeed + flat) * (1 + (this.demo ? 0 : rm.buff('attackSpeed', this.save.id)) / 100) * sk.attackSpeed;
             return { damage: 0, attackSpeed: aspd, interval: 1 / aspd, range: lv.attackRange, explosion: 0, critRate: 0, critDamage: 0 };
         }
         const rm = { buff: (k: string, t?: string) => (this.demo ? DemoBuffs.buff(k, t) : ResourceMgr.inst.buff(k, t)) };
         const sk = TowerUnit.skillMul;
         // Flat research bonuses (tier 1) are added to the level values, then the % buffs apply.
         const attackSpeed = (this.lv.attackSpeed + rm.buff('attackSpeedFlat', id)) * (1 + this.halo.attackSpeedPct / 100) * (1 + rm.buff('attackSpeed', id) / 100) * sk.attackSpeed;
-        const explosionBuff = this.def.explosionBuffable ? rm.buff('explosionRange', id) : 0;
+        const explosionBuff = this.def.explosionBuffable || this.def.statusArea ? rm.buff('explosionRange', id) : 0;
         return {
             damage: this.baseDamage() * (1 + rm.buff('damage', id) / 100) * sk.damage,
             attackSpeed,
@@ -231,6 +231,22 @@ export class TowerUnit {
         return Math.abs(x - this.save.x) <= 32 * this.scale && y >= this.save.y - 6 && y <= this.save.y + top;
     }
 
+    private pierceKey: any[] = [];
+    private pierceCache: { maxTargets: number; width: number } | null = null;
+    /**
+     * Piercing Bolt of this tower (Crossbow, once unlocked): how many enemies it goes through and the half width of
+     * its path (for the Smart targeting); null without it. Cached like the stats.
+     */
+    pierce(): { maxTargets: number; width: number } | null {
+        const rev = this.demo ? -1 - DemoBuffs.revision : ResourceMgr.inst.buffs.revision;
+        if (this.pierceKey[0] === rev && this.pierceKey[1] === this.lv) return this.pierceCache;
+        this.pierceKey = [rev, this.lv];
+        const has = (this.lv.effects || []).some((e: any) => e.id === 'piercing_bolt') && this.effectUnlocked('piercing_bolt');
+        const r = has ? this.resolvedEffect('piercing_bolt') : null;
+        this.pierceCache = r ? { maxTargets: r.maxTargets || 1, width: r.pathWidth || 24 } : null;
+        return this.pierceCache;
+    }
+
     /** The effect with its numbers for this tower (level, mastery, tower level, passives), see EffectScaling. */
     resolvedEffect(id: string): any {
         const def = ConfigMgr.towerEffectDef(id);
@@ -241,6 +257,7 @@ export class TowerUnit {
             level: Math.min(EffectScaling.maxLevel, b('lvl:effect:' + id)),
             mastery: b('effectMastery:' + id),
             plus: b('effectPlus:' + id),
+            t4: b('effectT4:' + id),
             towerLevel: this.save.level,
             has: (p: string) => b('passive:' + p) > 0,
         });
@@ -294,7 +311,7 @@ export class TowerUnit {
             // Active skill buffs (Angel Feather x2) multiply the damage of the shots fired while they last.
             damage: this.baseDamage() * TowerUnit.skillMul.damage, damageTypes: this.def.damageTypes,
             explosionRange: s.explosion, critRate: this.lv.critRate, critDamage: this.lv.critDamage,
-            effects, isAoe: !!this.def.explosionBuffable,
+            effects, isAoe: !!this.def.explosionBuffable, statusArea: !!this.def.statusArea, ringColor: this.def.explosionColor,
         } as ShotInfo;
     }
 

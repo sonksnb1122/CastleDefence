@@ -66,6 +66,8 @@ export interface DamageResult {
     flat?: number;
     /** Part of `amount` added by a damage mark (Hunter's Mark, Arcane Vulnerability), and which one. */
     amp?: number; ampType?: DamageType;
+    /** `amp` split by its sources (Hunter's Mark, Arcane Vulnerability, Grievous Wound, Hemorrhage moved stacks). */
+    ampParts?: Array<{ key: string; name: string; amount: number }>;
 }
 
 /** Snapshot of a tower's effective stats at the moment it fires. */
@@ -81,6 +83,12 @@ export interface ShotInfo {
     effects: any[];
     /** True for towers whose explosion counts as area damage. */
     isAoe: boolean;
+    /**
+     * tower.json "statusArea" (Crossbow): only the target takes the damage; when Hunter's Mark / Grievous Wound
+     * trigger on it they land on every enemy in the explosion radius too. ringColor: colour of its explosion ring.
+     */
+    statusArea?: boolean;
+    ringColor?: string;
     /** Ballista bolt: true damage, this % of the target's max HP (bossPct for a boss), only on its target. */
     maxHpPct?: { pct: number; bossPct: number };
 }

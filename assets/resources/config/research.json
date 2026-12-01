@@ -125,7 +125,7 @@
       "id": "r_aspd_flat",
       "name": "Quick Hands",
       "label": "SPD+",
-      "description": "+0.05 tower attacks per second per level (Ballista: 20% of it, +0.01)",
+      "description": "+0.05 tower attacks per second per level (Ballista: 10% of it, +0.005)",
       "branch": "offense",
       "tier": 1,
       "buffKey": "attackSpeedFlat",
@@ -275,7 +275,7 @@
       "id": "r_expl",
       "name": "Volatile Payload",
       "label": "EXPL",
-      "description": "+5% explosion range per level (not Crossbow)",
+      "description": "+5% explosion range per level (Crossbow: the area of its Hunter's Mark / Grievous Wound)",
       "branch": "offense",
       "tier": 2,
       "parent": "r_range_flat",
@@ -921,7 +921,7 @@
       "icon": "sprites/research/fxm_piercing_bolt",
       "name": "Piercing Bolt Mastery",
       "label": "PIERCE M",
-      "description": "Crossbow: Piercing Bolt gets stronger. Lv 1: 3 enemies, 50% of the hit. Lv 2: 4 enemies, 75%. Lv 3: 100% of the hit.",
+      "description": "Crossbow: Piercing Bolt gets stronger. Lv 1: 3 more enemies, 75% of the hit. Lv 2: 4 more enemies, 100%. Lv 3: 5 more enemies, 125%.",
       "branch": "effects",
       "tier": 3,
       "parent": "r_awaken",
@@ -939,9 +939,9 @@
     },
     {
       "id": "r_fxu_bleeding_bolt",
-      "name": "Bleeding Bolt: Unlock",
-      "label": "BLEED",
-      "description": "Crossbow towers gain the Bleeding Bolt effect (its chance comes from the next technologies)",
+      "name": "Grievous Wound: Unlock",
+      "label": "WOUND",
+      "description": "Crossbow towers gain the Grievous Wound effect (its chance comes from the next technologies)",
       "branch": "effects",
       "tier": 2,
       "buffKey": "effectUnlock:bleeding_bolt",
@@ -957,9 +957,9 @@
     },
     {
       "id": "r_fx_bleeding_bolt",
-      "name": "Bleeding Bolt",
-      "label": "BLEED%",
-      "description": "Crossbow: +5% Bleeding Bolt chance and +8 bleed damage per second per level (max 25% here)",
+      "name": "Grievous Wound",
+      "label": "WOUND%",
+      "description": "Crossbow: +5% Grievous Wound chance, +8 wound damage per second and +1% Crossbow damage taken (its effects too) per stack per level (3 stacks) (max 25% here)",
       "branch": "effects",
       "tier": 2,
       "parent": "r_fxu_bleeding_bolt",
@@ -976,9 +976,9 @@
     },
     {
       "id": "r_fx_bleeding_bolt_2",
-      "name": "Bleeding Bolt II",
-      "label": "BLEED2",
-      "description": "Crossbow: +5% Bleeding Bolt chance and +8 bleed damage per second per level (max 50% in total)",
+      "name": "Grievous Wound II",
+      "label": "WOUND2",
+      "description": "Crossbow: +5% Grievous Wound chance, +8 wound damage per second and +1% Crossbow damage taken (its effects too) per stack per level (3 stacks) (max 50% in total)",
       "branch": "effects",
       "tier": 3,
       "parent": "r_fx_bleeding_bolt",
@@ -996,9 +996,9 @@
     {
       "id": "r_fxm_bleeding_bolt",
       "icon": "sprites/research/fxm_bleeding_bolt",
-      "name": "Bleeding Bolt Mastery",
-      "label": "BLEED M",
-      "description": "Crossbow: Bleeding Bolt gets stronger. Lv 1: 5 stacks, 4 s. Lv 2: +20% of the hit per second. Lv 3: bursts at 5 stacks for 4% max HP.",
+      "name": "Grievous Wound Mastery",
+      "label": "WOUND M",
+      "description": "Crossbow: Grievous Wound gets stronger (8 s). Lv 1: 4 stacks, +15% Crossbow damage taken per stack (its effects too). Lv 2: 5 stacks, +20%. Lv 3: 6 stacks, +25%.",
       "branch": "effects",
       "tier": 3,
       "parent": "r_awaken",
@@ -1036,7 +1036,7 @@
       "id": "r_fx_hunters_mark",
       "name": "Hunter's Mark",
       "label": "MARK%",
-      "description": "Crossbow: +5% Hunter's Mark chance and +3% Crossbow damage per mark per level (max 25% here)",
+      "description": "Crossbow: +5% Hunter's Mark chance and +1.5% Crossbow damage per stack per level (1.5% at level 1, 15% at level 10) (max 25% here)",
       "branch": "effects",
       "tier": 2,
       "parent": "r_fxu_hunters_mark",
@@ -1055,7 +1055,7 @@
       "id": "r_fx_hunters_mark_2",
       "name": "Hunter's Mark II",
       "label": "MARK2",
-      "description": "Crossbow: +5% Hunter's Mark chance and +3% Crossbow damage per mark per level (max 50% in total)",
+      "description": "Crossbow: +5% Hunter's Mark chance and +1.5% Crossbow damage per stack per level (1.5% at level 1, 15% at level 10) (max 50% in total)",
       "branch": "effects",
       "tier": 3,
       "parent": "r_fx_hunters_mark",
@@ -1075,7 +1075,7 @@
       "icon": "sprites/research/fxm_hunters_mark",
       "name": "Hunter's Mark Mastery",
       "label": "MARK M",
-      "description": "Crossbow: Hunter's Mark gets stronger. Lv 1: 2 stacks, 3 s, +20% damage per stack. Lv 2: 4 stacks, 4 s, +35%. Lv 3: 6 stacks, 5 s, +50%.",
+      "description": "Crossbow: Hunter's Mark gets stronger (its effects are raised too). Lv 1: 2 stacks, 6 s, +20% damage per stack. Lv 2: 4 stacks, 8 s, +30%. Lv 3: 6 stacks, 10 s, +40%.",
       "branch": "effects",
       "tier": 3,
       "parent": "r_awaken",
@@ -1288,7 +1288,7 @@
       "id": "r_fx_arcane_vulnerability",
       "name": "Arcane Vulnerability",
       "label": "ARCANE%",
-      "description": "Crystal: +5% Arcane Vulnerability chance and +1.5% magic damage per stack per level (max 25% here)",
+      "description": "Crystal: +5% Arcane Vulnerability chance and about +0.8% magic damage taken per stack per level (1% at level 1, 8% at level 10) (max 25% here)",
       "branch": "effects",
       "tier": 2,
       "parent": "r_fxu_arcane_vulnerability",
@@ -1307,7 +1307,7 @@
       "id": "r_fx_arcane_vulnerability_2",
       "name": "Arcane Vulnerability II",
       "label": "ARCANE2",
-      "description": "Crystal: +5% Arcane Vulnerability chance and +1.5% magic damage per stack per level (max 50% in total)",
+      "description": "Crystal: +5% Arcane Vulnerability chance and about +0.8% magic damage taken per stack per level (1% at level 1, 8% at level 10) (max 50% in total)",
       "branch": "effects",
       "tier": 3,
       "parent": "r_fx_arcane_vulnerability",
@@ -1327,7 +1327,7 @@
       "icon": "sprites/research/fxm_arcane_vulnerability",
       "name": "Arcane Vulnerability Mastery",
       "label": "ARCANE M",
-      "description": "Crystal: Arcane Vulnerability gets stronger (on the enemies hit, not the Chain Lightning targets). Lv 1: 2 stacks, 3 s, +10% damage taken per stack. Lv 2: 3 stacks, 4 s, +20%. Lv 3: 4 stacks, 4 s, +30%.",
+      "description": "Crystal: Arcane Vulnerability gets stronger (on the enemies hit, not the Chain Lightning targets; it raises the Crystal effect damage too). Lv 1: 2 stacks, 4 s, +30% magic damage taken per stack. Lv 2: 3 stacks, 6 s, +40%. Lv 3: 4 stacks, 8 s, +50%.",
       "branch": "effects",
       "tier": 3,
       "parent": "r_awaken",
@@ -1481,7 +1481,7 @@
       "id": "r_fx_heavy_impact",
       "name": "Heavy Impact",
       "label": "HEAVY%",
-      "description": "Catapult: +5% Heavy Impact chance and +30 bonus damage per level (max 25% here)",
+      "description": "Catapult: +5% Heavy Impact chance and +8 bonus damage per level (8 at level 1, 80 at level 10) (max 25% here)",
       "branch": "effects",
       "tier": 2,
       "parent": "r_fxu_heavy_impact",
@@ -1500,7 +1500,7 @@
       "id": "r_fx_heavy_impact_2",
       "name": "Heavy Impact II",
       "label": "HEAVY2",
-      "description": "Catapult: +5% Heavy Impact chance and +30 bonus damage per level (max 50% in total)",
+      "description": "Catapult: +5% Heavy Impact chance and +8 bonus damage per level (8 at level 1, 80 at level 10) (max 50% in total)",
       "branch": "effects",
       "tier": 3,
       "parent": "r_fx_heavy_impact",
@@ -1520,7 +1520,7 @@
       "icon": "sprites/research/fxm_heavy_impact",
       "name": "Heavy Impact Mastery",
       "label": "HEAVY M",
-      "description": "Catapult: Heavy Impact gets stronger: +flat damage or a share of the max HP, whichever is more (at most 3 normal hits, 30% on bosses). Lv 1: +100 or 1% max HP. Lv 2: +200 or 2%. Lv 3: +300 or 3%.",
+      "description": "Catapult: Heavy Impact gets stronger: +flat damage or a share of the max HP, whichever is more (no limit, 30% on bosses). Lv 1: +100 or 0.6% max HP. Lv 2: +200 or 1.2%. Lv 3: +300 or 1.8%. The max HP share works on the first 7 hits on each enemy (more with the Tier 4 technology Relentless Impact), then only the flat bonus.",
       "branch": "effects",
       "tier": 3,
       "parent": "r_awaken",
@@ -1541,7 +1541,7 @@
       "icon": "sprites/research/fxp_heavy_impact",
       "name": "Crushing Weight",
       "label": "HEAVY+",
-      "description": "Catapult: the max HP share of Heavy Impact can reach more normal hits and hits bosses harder. Lv 1: 4 hits, 40% on bosses. Lv 2: 5, 55%. Lv 3: 6, 70%. Lv 4: 7, 85%. Lv 5: 8, 100%.",
+      "description": "Catapult: the max HP share of Heavy Impact hits bosses harder. Lv 1: 40% on bosses. Lv 2: 55%. Lv 3: 70%. Lv 4: 85%. Lv 5: 100%.",
       "branch": "effects",
       "tier": 3,
       "parent": "r_fxm_heavy_impact",
@@ -1917,11 +1917,12 @@
       "valuePerLevel": 10,
       "maxLevel": 5,
       "baseCost": {
-        "crystal": 2,
-        "core": 4
+        "crystal": 1.5,
+        "core": 2.66
       },
       "costGrowth": 1.5,
       "growthKeys": [
+        "crystal",
         "core"
       ],
       "icon": "sprites/research/off_pdef_4"
@@ -1938,11 +1939,12 @@
       "valuePerLevel": 10,
       "maxLevel": 5,
       "baseCost": {
-        "crystal": 2,
-        "core": 4
+        "crystal": 1.5,
+        "core": 2.66
       },
       "costGrowth": 1.5,
       "growthKeys": [
+        "crystal",
         "core"
       ],
       "icon": "sprites/research/off_mdef_4"
@@ -1951,7 +1953,7 @@
       "id": "r_ballista",
       "name": "Ballista",
       "label": "BALL",
-      "description": "Unlocks the Ballista: 3 fixed slots behind the defense area (no tower slot used). Its bolts deal 100% of a mutant's max HP (10% of a boss's) as true damage, at any range; 3 / 6 / 9 shots per wave by level (upgrades cost Crystals of Life and Energy Cores).",
+      "description": "Unlocks the Ballista: 3 fixed slots behind the defense area (no tower slot used). Its bolts deal 100% of a mutant's max HP (6% of a boss's) as true damage, at any range; 3 / 6 / 9 shots per wave by level (upgrades cost Crystals of Life and Energy Cores).",
       "branch": "offense",
       "tier": 4,
       "buffKey": "towerUnlock:ballista",
@@ -1959,7 +1961,7 @@
       "maxLevel": 1,
       "baseCost": {
         "crystal": 4,
-        "core": 8
+        "core": 5.33
       },
       "costGrowth": 1,
       "icon": "sprites/research/ballista"
@@ -1977,10 +1979,11 @@
       "maxLevel": 5,
       "baseCost": {
         "crystal": 2,
-        "core": 4
+        "core": 2.66
       },
       "costGrowth": 1.3,
       "growthKeys": [
+        "crystal",
         "core"
       ],
       "icon": "sprites/research/wall_def_2",
@@ -1999,7 +2002,7 @@
       "maxLevel": 1,
       "baseCost": {
         "crystal": 4,
-        "core": 8
+        "core": 5.33
       },
       "costGrowth": 1,
       "icon": "sprites/research/halo_overload",
@@ -2017,15 +2020,85 @@
       "valuePerLevel": 40,
       "maxLevel": 3,
       "baseCost": {
-        "crystal": 4,
-        "core": 8
+        "crystal": 3,
+        "core": 5.33
       },
       "costGrowth": 1.5,
       "growthKeys": [
+        "crystal",
         "core"
       ],
       "icon": "sprites/research/halo_overload",
       "column": "r_halo_aura"
+    },
+    {
+      "id": "r_fxp_piercing_bolt",
+      "name": "Rending Bolt",
+      "label": "PIERCE+",
+      "description": "Crossbow: every enemy a Piercing Bolt goes through also loses a share of its max HP (1/3 on bosses). Lv 1: 1.5%. Lv 2: 1.8%. Lv 3: 2.1%.",
+      "branch": "effects",
+      "tier": 4,
+      "parent": "r_fxm_piercing_bolt",
+      "column": "r_fx_piercing_bolt_2",
+      "buffKey": "effectPlus:piercing_bolt",
+      "valuePerLevel": 1,
+      "maxLevel": 3,
+      "baseCost": {
+        "crystal": 3,
+        "core": 2.66
+      },
+      "costGrowth": 1.5,
+      "growthKeys": [
+        "crystal",
+        "core"
+      ],
+      "icon": "sprites/research/fxm_piercing_bolt"
+    },
+    {
+      "id": "r_fxp_chain_lightning",
+      "name": "Storm Surge",
+      "label": "CHAIN+",
+      "description": "Crystal: every Chain Lightning jump also deals a share of the max HP of the enemy struck (x Overload, 1/3 on bosses). Lv 1: 1%. Lv 2: 1.2%. Lv 3: 1.4%.",
+      "branch": "effects",
+      "tier": 4,
+      "parent": "r_fxm_chain_lightning",
+      "column": "r_fx_chain_lightning_2",
+      "buffKey": "effectPlus:chain_lightning",
+      "valuePerLevel": 1,
+      "maxLevel": 3,
+      "baseCost": {
+        "crystal": 3,
+        "core": 2.66
+      },
+      "costGrowth": 1.5,
+      "growthKeys": [
+        "crystal",
+        "core"
+      ],
+      "icon": "sprites/research/fxm_chain_lightning"
+    },
+    {
+      "id": "r_fxt_heavy_impact",
+      "name": "Relentless Impact",
+      "label": "HEAVY4",
+      "description": "Catapult: Heavy Impact deals its max HP share on more hits of each enemy (Mastery: the first 7). Lv 1: 9 hits. Lv 2: 10. Lv 3: 11.",
+      "branch": "effects",
+      "tier": 4,
+      "parent": "r_fxp_heavy_impact",
+      "column": "r_fx_heavy_impact_2",
+      "buffKey": "effectT4:heavy_impact",
+      "valuePerLevel": 1,
+      "maxLevel": 3,
+      "baseCost": {
+        "crystal": 3,
+        "core": 2.66
+      },
+      "costGrowth": 1.5,
+      "growthKeys": [
+        "crystal",
+        "core"
+      ],
+      "icon": "sprites/research/fxp_heavy_impact"
     }
   ],
   "iconSize": 96,

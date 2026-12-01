@@ -47,14 +47,12 @@ const SAVE_KEY = 'castle_defense_save_';
 const SETTINGS_KEY = 'castle_defense_settings';
 /**
  * Test saves made by the progression bot (tools/sim/bot.js, "full" variant: all research, heroes and Market
- * trades), listed in Load Game (they cannot be deleted), saved at the start of the wave: the best and the worst of
- * the 3 seeds of the last balance run (assets/resources/presets/best_wave_<n>.json: seed 1, falls at wave 138;
- * worst_wave_<n>.json: seed 3, falls at wave 132), only the waves the run reached.
+ * trades), listed in Load Game (they cannot be deleted), saved at the start of the wave: the best of the 3 seeds
+ * of the last balance run (v159, assets/resources/presets/best_wave_<n>.json: seed 2, falls at wave 163).
  * Temporary, for testing: set to [] to hide them.
  */
 const TEST_SAVES: Array<{ file: string; wave: number; seed: number; label: string; fallsAt: number }> = [
-    ...[30, 50, 80, 100, 120].map(wave => ({ file: 'best_wave_' + wave, wave, seed: 1, label: 'best', fallsAt: 138 })),
-    ...[30, 50, 80, 100, 120].map(wave => ({ file: 'worst_wave_' + wave, wave, seed: 3, label: 'worst', fallsAt: 132 })),
+    ...[30, 50, 80, 100, 120, 140, 160].map(wave => ({ file: 'best_wave_' + wave, wave, seed: 2, label: 'best', fallsAt: 163 })),
 ];
 
 interface IScreen { root: Node; update(dt: number): void; destroy(): void; }

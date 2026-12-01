@@ -35,14 +35,16 @@ const NOHALO = !!process.env.NOHALO;
 const normalSpots = spots.filter(p => NOHALO || HALO_SPOTS.indexOf(p) < 0);
 // Mix by column: crossbow near the wall, then crystal, then catapult.
 let typeFor = i => { const c = Math.floor(i / 6); return ['crossbow', 'crystal', 'crossbow', 'crystal', 'catapult', 'catapult'][c] || 'catapult'; };
-// MIX=x,c,k : tower counts out of 30 (crossbow, crystal, catapult). Each new tower takes the type that is
+// MIX=x,c,k : tower ratio (crossbow, crystal, catapult), e.g. 10,10,12. From tower MIXFROM (default 14) each new tower takes the type that is
 // furthest below its share; crossbow / crystal take the free spot closest to the wall, catapult the furthest one.
 const MIX = process.env.MIX ? process.env.MIX.split(',').map(Number) : null;
 const TYPES = ['crossbow', 'crystal', 'catapult'];
-if (MIX) typeFor = () => {
-  const n = rm.data.towers.length + 1, have = TYPES.map(t => rm.data.towers.filter(x => x.id === t).length);
+const MIXFROM = +(process.env.MIXFROM || 14), typeDefault = typeFor;
+if (MIX) typeFor = (i) => {
+  if (i < MIXFROM) return typeDefault(i); // early towers: the default columns (Crossbow / Crystal first, fast early waves)
+  const have = TYPES.map(t => rm.data.towers.filter(x => x.id === t).length), n = have.reduce((x, y) => x + y, 0) + 1, tot = MIX.reduce((x, y) => x + y, 0);
   let best = 0, gap = -1e9;
-  TYPES.forEach((t, k) => { const g = MIX[k] / 30 * n - have[k]; if (g > gap + 1e-9) { gap = g; best = k; } });
+  TYPES.forEach((t, k) => { const g = MIX[k] / tot * n - have[k]; if (g > gap + 1e-9) { gap = g; best = k; } });
   return TYPES[best];
 };
 // Castle building spots.
@@ -117,6 +119,7 @@ function lab() {
 // Main technologies are bought stage by stage like before the tree (2 / 5 / 10 levels at Lab Lv 1 / 2 / 3).
 // Tier 1 parents are finished from Lab Lv 2 on (their tier 2 child needs them at max level).
 function keyTarget(id) { const t = ConfigMgr.techDef(id); return t.tier === 1 && rm.labLevel >= 2 ? rm.techCap(id) : Math.min(rm.techCap(id), rm.maxTechLevel); }
+const T4_EFFECTS = ['r_fxp_piercing_bolt', 'r_fxp_chain_lightning', 'r_fxt_heavy_impact'];
 function research(list) {
   if (variant === 'lazy') return false;
   let ids = list.filter(id => ConfigMgr.techDef(id) && !rm.techBlock(id) && (list !== KEY || rm.techLevel(id) < keyTarget(id)));
@@ -127,6 +130,14 @@ function research(list) {
   // Tier 4: the Ballista first; until it is researched the other Crystal of Life technologies wait (crystals saved).
   { const i = cands.findIndex(c => c.id === 'r_ballista');
     if (i >= 0) { const b = cands.splice(i, 1)[0]; if (rm.canAfford(b.cost)) cands.unshift(b); else for (let j = cands.length - 1; j >= 0; j--) if (cands[j].cost.crystal) cands.splice(j, 1); } }
+  // Then the Tier 4 tower effect technologies (Rending Bolt, Storm Surge, Relentless Impact), cheapest first; the other
+  // Crystal of Life technologies wait while one of them is available but not affordable yet.
+  if (rm.techLevel('r_ballista') > 0) {
+    const fx = cands.filter(c => T4_EFFECTS.indexOf(c.id) >= 0);
+    if (fx.length) { for (const f of fx) cands.splice(cands.indexOf(f), 1);
+      const ok = fx.filter(f => rm.canAfford(f.cost));
+      if (!ok.length) for (let j = cands.length - 1; j >= 0; j--) if (cands[j].cost.crystal) cands.splice(j, 1);
+      cands.unshift(...ok); } }
   if (process.env.SMARTFIRST || FULL) { const i = cands.findIndex(c => c.id === 'r_smart'); if (i >= 0) { if (!rm.canAfford(cands[i].cost)) return false; cands.unshift(cands.splice(i, 1)[0]); } }
   for (const c of cands) if (tryDo(() => rm.doResearch(c.id), c.cost, 'research')) return true;
   return false;
@@ -161,7 +172,14 @@ const SKILL_PREF = ['p_hawks_gaze', 'angel_feather', 'buff_arrow', 'p_giant_slay
   'p_spoils_of_war', 'holy_sword', 'p_arcane_rupture', 'p_tremor', 'fire_cast', 'ice_cast', 'lightning_cast', 'p_deep_cuts', 'p_hemorrhage',
   'shadow_cast', 'nature_cast', 'arcane_cast', 'p_overload', 'p_conductor', 'gravity_well', 'p_deep_freeze', 'p_sunder', 'fire_tornado',
   'p_long_shot', 'p_skewer', 'air_burst', 'p_prey', 'lightning_strike', 'rock_fall', 'void_rift', 'p_spell_weave'];
-const prefOf = id => { const i = SKILL_PREF.indexOf(id); return i < 0 ? 999 : i; };
+// PASSIVES=best (or a comma list): the hero passives are only these, best first (the other passive books are never
+// bought); BEST_PASSIVES = the strongest ones for the three damage towers, then the wall / crit ones.
+const BEST_PASSIVES = ['p_crusher', 'p_arcane_rupture', 'p_open_season', 'p_hawks_gaze', 'p_sunder', 'p_bitter_cold', 'p_prey',
+  'p_giant_slayer', 'p_overload', 'p_long_shot', 'p_last_stand', 'p_bulwark'];
+const FORCE_PASSIVES = process.env.FORCE_PASSIVES ? process.env.FORCE_PASSIVES.split(',') : [];
+const PASSIVES = !process.env.PASSIVES ? null : process.env.PASSIVES === 'best' ? BEST_PASSIVES : process.env.PASSIVES.split(',');
+const prefOf = id => { if (PASSIVES && isPassiveSkill(id)) { const j = PASSIVES.indexOf(id); return j < 0 ? 9999 : j - 100; }
+  const i = SKILL_PREF.indexOf(id); return i < 0 ? 999 : i; };
 const isPassiveSkill = id => !!ConfigMgr.passiveDef(id) && !ConfigMgr.skillDef(id);
 const skillLog = { bought: 0, learned: [], casts: {}, promoted: 0 };
 /** Free slots of the owned heroes, by kind ('any' for heroes below 5 stars with no skill yet). */
@@ -175,6 +193,7 @@ function learnSkills() {
   // Best owned book first; a 5-star hero takes it in its slot of that kind, else a hero with an "any" slot.
   const books = rm.skills.ownedBooks().sort((a, b) => prefOf(a) - prefOf(b));
   for (const id of books) {
+    if (prefOf(id) >= 9999) continue;
     const kind = isPassiveSkill(id) ? 'passive' : 'active';
     const heroes = rm.data.heroes.filter(h => rm.skills.learnableBooks(h).indexOf(id) >= 0)
       .sort((a, b) => (rm.heroes.stars(b) >= 5 ? 1 : 0) - (rm.heroes.stars(a) >= 5 ? 1 : 0));
@@ -186,14 +205,33 @@ function learnSkills() {
 }
 function buyBooks() {
   if (NOSKILL || !rm.skills.learnUnlocked) return false;
+  // FORCE_PASSIVES (comma list, test runs): these passive books are given for free as soon as their tower effect
+  // is unlocked and a passive slot can take them, so every run has them (books still bought as usual otherwise).
+  if (FORCE_PASSIVES.length) {
+    const learned = new Set([].concat(...Object.values(rm.data.heroSkills || {})));
+    const own = rm.skills.ownedBooks();
+    const capP = slotCapacity().passive, ownedP = own.filter(id => isPassiveSkill(id)).length;
+    let free = capP - ownedP;
+    for (const id of FORCE_PASSIVES) {
+      if (free <= 0) break;
+      if (learned.has(id) || own.indexOf(id) >= 0) continue;
+      const def = ConfigMgr.passiveDef(id);
+      if (!def || (def.requiresEffect && rm.buff('effectUnlock:' + def.requiresEffect) <= 0)) continue;
+      if (!rm.data.books) rm.data.books = {};
+      rm.data.books[id] = (rm.data.books[id] || 0) + 1; free--; skillLog.forced = (skillLog.forced || 0) + 1;
+    }
+  }
   const cap = slotCapacity();
   const owned = rm.skills.ownedBooks();
   const ownedKind = k => owned.filter(id => (isPassiveSkill(id) ? 'passive' : 'active') === k).length;
   // The better half of the books only (a hero keeps its skill for the whole game).
-  const offers = rm.skills.offers().filter(o => FULL || prefOf(o.skillId) < 30).sort((a, b) => prefOf(a.skillId) - prefOf(b.skillId));
+  const offers = rm.skills.offers().filter(o => (FULL || prefOf(o.skillId) < 30) && prefOf(o.skillId) < 9999).sort((a, b) => prefOf(a.skillId) - prefOf(b.skillId));
+  const learnedAll = new Set([].concat(...Object.values(rm.data.heroSkills || {})));
   for (const o of offers) {
     const k = isPassiveSkill(o.skillId) ? 'passive' : 'active';
     if (ownedKind(k) >= cap[k]) continue;
+    // A passive works once for the whole army: never a second copy.
+    if (k === 'passive' && (learnedAll.has(o.skillId) || owned.indexOf(o.skillId) >= 0)) continue;
     // Keep a repair reserve.
     const rep = rm.wallRepairCost();
     if (!rm.canAfford({ gold: o.price.gold + (rep.gold || 0) })) continue;
@@ -393,7 +431,7 @@ for (let w = startWave; w <= maxWave; w++) {
   const cast0 = Object.assign({}, skillLog.casts); let t = 0, ct = 0, mnHp = rm.data.wallHp, mnT = 0; while (rm.data.state === 'Combat' && !s.finished && t < 1500) { main.update(1 / 30); if (rm.data.wallHp < mnHp) { mnHp = rm.data.wallHp; mnT = t; } t += 1 / 30; if ((ct += 1 / 30) >= 0.25) { ct = 0; castSkills(s); } }
   if (process.env.STATS) { const st = s.combat.stats; const T = st.totalDamage;
     console.log('STATS w' + w, 'total', (T / 1e6).toFixed(0) + 'M', Object.values(st.towers).map(x => x.id + ':' + (x.damage / T * 100).toFixed(1) + '%').join(' '));
-    console.log('EFF', st.effectList(['crossbow', 'crystal', 'catapult']).filter(e => e.damage / T > 0.004).map(e => e.towerId.slice(0, 4) + '/' + e.name + ':' + (e.damage / T * 100).toFixed(1) + '%' + (e.partOfHit ? '(p)' : '')).join(' | '));
+    console.log('EFF', st.effectList(['crossbow', 'crystal', 'catapult']).filter(e => e.damage / T > 0.004).map(e => e.towerId.slice(0, 4) + '/' + e.name + ':' + (e.damage / T * 100).toFixed(1) + '%' + (e.partOfHit ? '(p)' : '') + (process.env.EFFT ? '#' + e.triggers : '')).join(' | '));
     console.log('CRUSH', JSON.stringify(crush), 'armorBroken/stunned share of Heavy Impact hits', crush.n ? (crush.on / crush.n * 100).toFixed(0) + '%' : '-');
     console.log('WALL', JSON.stringify(wallBy), 'casts', JSON.stringify(skillLog.casts), 'wallHP', Math.round(rm.data.wallHp), '/', maxHp, 'time', Math.round(t)); }
   if (process.env.MINHP) console.log('MINHP w=' + w, 'start=' + Math.round(before / maxHp * 100), 'min=' + Math.round(mnHp / maxHp * 100), 'max=' + maxHp, 'at=' + Math.round(mnT) + 's/' + Math.round(t) + 's', 'end=' + Math.round(rm.data.wallHp / maxHp * 100), 'cry=' + rm.data.resources.crystal + '(+' + (s.combat.crystalsFromKills || 0) + ')', 'casts=' + Object.keys(skillLog.casts).filter(k => skillLog.casts[k] !== (cast0[k] || 0)).map(k => k + ':' + (skillLog.casts[k] - (cast0[k] || 0))).join(','));

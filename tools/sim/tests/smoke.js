@@ -179,7 +179,7 @@ assert.strictEqual(world.position.x, -512 - 300);
 
 // ---------------------------------------------------------------- damage formula unit checks
 const cm = new CombatManager(new cc.Node(), new cc.Node(), new cc.Node(), { onWallChanged() { }, onWaveCleared() { }, onGameOver() { } });
-const fakeEnemy = (pd, md, red = 0) => ({ physicDef: pd, magicDef: md, defReduction: () => red, markBonus: () => 0, abilityValue: () => 0, alive: true, maxHp: 100 });
+const fakeEnemy = (pd, md, red = 0) => ({ physicDef: pd, magicDef: md, defReduction: () => red, markBonus: () => 0, abilityValue: () => 0, alive: true, maxHp: 100, statuses: [], def: {} });
 const savedBuff = rm.buff.bind(rm);
 rm.buff = () => 0;
 assert.strictEqual(+cm.defenseMultiplier(fakeEnemy(0, 15, 40), 'magic').toFixed(4), 1.1, 'spec example: def 15, reduction 40 -> x1.1');

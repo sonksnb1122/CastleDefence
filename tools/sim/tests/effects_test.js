@@ -70,6 +70,10 @@ function shot(towerId, effectIds, damage = 100, crit = 0) {
   return { towerUid: 0, towerId, level: 1, damage, damageTypes: t.damageTypes, explosionRange: 0, critRate: crit, critDamage: 200, effects, isAoe: false };
 }
 const lost = e => e.maxHp - e.hp;
+// A Crossbow for the Piercing Bolt tests (its path starts at the tower): shots with towerUid PIERCER come from it.
+const PIERCER = -77, PT = { uid: PIERCER, cx: 300, cy: 300, effectCooldowns: {}, save: { id: 'crossbow', level: 1 }, stats: () => ({ range: 1500 }) };
+{ const o = cm.towerByUid.bind(cm); cm.towerByUid = uid => uid === PIERCER ? PT : o(uid); }
+const pshot = (...a) => Object.assign(shot(...a), { towerUid: PIERCER });
 cm.wave = 1; cm.active = false;
 const WALLCAP = ConfigMgr.waves.wallHitCap; ConfigMgr.waves.wallHitCap = null;
 const BLESS = ConfigMgr.waves.blessing; ConfigMgr.waves.blessing = null;   // big test hits on wave 1 (blessing tested in 12)
@@ -78,32 +82,41 @@ const BLESS = ConfigMgr.waves.blessing; ConfigMgr.waves.blessing = null;   // bi
 {
   let r = resolve('piercing_bolt', 1, 0); ok(r.maxTargets === 2 && r.flat === 20 && r.hitPct === 0, 'pierce L1');
   r = resolve('piercing_bolt', 10, 0); ok(r.flat === 200, 'pierce L10 flat 200');
-  r = resolve('piercing_bolt', 10, 3); ok(r.maxTargets === 4 && r.hitPct === 100, 'pierce M3 = old strength');
+  r = resolve('piercing_bolt', 10, 1); ok(r.maxTargets === 3 && r.hitPct === 75, 'pierce M1: 3 more enemies, 75%');
+  r = resolve('piercing_bolt', 10, 2); ok(r.maxTargets === 4 && r.hitPct === 100, 'pierce M2: 4 more enemies, 100%');
+  r = resolve('piercing_bolt', 10, 3); ok(r.maxTargets === 5 && r.hitPct === 125, 'pierce M3: 5 more enemies, 125%');
   r = resolve('piercing_bolt', 4, 0, 3); ok(r.flat === 160, 'tower level 3 x2');
   r = resolve('piercing_bolt', 4, 0, 2); ok(r.flat === 120, 'tower level 2 x1.5');
-  r = resolve('bleeding_bolt', 10, 0); ok(r.flat === 80 && r.status.maxStacks === 3 && r.status.duration === 3 && !r.status.burstAtMaxStacks, 'bleed L10');
-  r = resolve('bleeding_bolt', 10, 3); ok(r.status.maxStacks === 5 && r.hitPct === 20 && r.status.burstAtMaxStacks.maxHpPct === 4, 'bleed M3');
+  r = resolve('bleeding_bolt', 10, 0); ok(r.flat === 80 && r.status.maxStacks === 3 && r.status.duration === 6 && r.status.physicTakenPct === 10 && !r.status.burstAtMaxStacks, 'wound L10: 3 stacks, 6 s, +10% physical taken per stack');
+  r = resolve('bleeding_bolt', 1, 0); ok(r.status.physicTakenPct === 1 && r.status.maxStacks === 3, 'wound L1: +1% per stack');
+  r = resolve('bleeding_bolt', 10, 1); ok(r.status.maxStacks === 4 && r.status.physicTakenPct === 15 && r.status.duration === 8, 'wound M1: 4 stacks, 15%, 8 s');
+  r = resolve('bleeding_bolt', 10, 3); ok(r.status.maxStacks === 6 && r.status.physicTakenPct === 25 && r.hitPct === 0 && !r.status.burstAtMaxStacks, 'wound M3: 6 stacks, 25%');
   r = resolve('hunters_mark', 10, 0); ok(r.status.value === 15 && r.status.maxStacks === 1 && !r.status.atMaxStacks, 'mark L10 (weaker than Mastery 1)');
-  r = resolve('hunters_mark', 1, 3); ok(r.status.value === 50 && r.status.maxStacks === 6 && r.status.duration === 5 && !r.status.atMaxStacks, 'mark M3: 6 stacks, 5 s, 50%');
-  r = resolve('hunters_mark', 1, 1); ok(r.status.value === 20 && r.status.maxStacks === 2 && r.status.duration === 3, 'mark M1: 2 stacks, 3 s, 20%');
+  r = resolve('hunters_mark', 1, 3); ok(r.status.value === 40 && r.status.maxStacks === 6 && r.status.duration === 10 && !r.status.atMaxStacks, 'mark M3: 6 stacks, 10 s, 40%');
+  r = resolve('hunters_mark', 1, 2); ok(r.status.value === 30 && r.status.maxStacks === 4 && r.status.duration === 8, 'mark M2: 4 stacks, 8 s, 30%');
+  r = resolve('hunters_mark', 1, 0); ok(r.status.duration === 4, 'mark base: 4 s');
+  r = resolve('hunters_mark', 1, 1); ok(r.status.value === 20 && r.status.maxStacks === 2 && r.status.duration === 6, 'mark M1: 2 stacks, 6 s, 20%');
   r = EffectScaling.resolve(ConfigMgr.towerEffectDef('hunters_mark'), { level: 1, mastery: 3, plus: 5, towerLevel: 1, has: () => false }); ok(r.status.atMaxStacks && r.status.atMaxStacks.currentHpPct === 1.5, "Hunter's Instinct 5: 1.5% current HP at full stacks");
   r = resolve('frost_explosion', 1, 0); ok(r.status.value === 10 && r.status.duration === 1.5, 'frost L1');
   r = resolve('frost_explosion', 10, 3); ok(r.status.value === 35 && r.status.duration === 2.5, 'frost M3');
-  r = resolve('chain_lightning', 10, 3); ok(r.maxTargets === 5 && r.hitPct === 80 && r.flat === 150, 'chain M3');
+  r = resolve('chain_lightning', 10, 3); ok(r.maxTargets === 5 && r.hitPct === 80 && !r.hpPct && r.flat === 150, 'chain M3 (no max HP share without Storm Surge)');
+  r = EffectScaling.resolve(ConfigMgr.towerEffectDef('chain_lightning'), { level: 10, mastery: 3, plus: 3, towerLevel: 1, has: () => false }); ok(r.hpPct === 1.4 && r.hitPct === 80, 'Storm Surge 3: +1.4% max HP per jump');
+  r = EffectScaling.resolve(ConfigMgr.towerEffectDef('piercing_bolt'), { level: 10, mastery: 3, plus: 1, towerLevel: 1, has: () => false }); ok(r.hpPct === 1.5 && r.hitPct === 125, 'Rending Bolt 1: +1.5% max HP per pierced enemy');
   r = resolve('arcane_vulnerability', 10, 0); ok(r.status.value === 8 && r.status.maxStacks === 1, 'arcane L10 (weaker than Mastery 1)');
-  r = resolve('arcane_vulnerability', 10, 3); ok(r.status.value === 30 && r.status.maxStacks === 4 && r.status.duration === 4, 'arcane M3: 4 stacks, 4 s, 30%');
+  r = resolve('arcane_vulnerability', 10, 3); ok(r.status.value === 50 && r.status.maxStacks === 4 && r.status.duration === 8, 'arcane M3: 4 stacks, 8 s, 50%');
+  r = resolve('arcane_vulnerability', 10, 1); ok(r.status.value === 30 && r.status.maxStacks === 2 && r.status.duration === 4, 'arcane M1: 2 stacks, 4 s, 30%');
   r = EffectScaling.resolve(ConfigMgr.towerEffectDef('arcane_vulnerability'), { level: 10, mastery: 3, plus: 3, towerLevel: 1, has: () => false }); ok(r.chainTargets === 3 && r.chainDmgPct === 25, 'Arcane Conduit 3: 3 chain targets, +25% jumps');
   r = resolve('shockwave', 1, 0); ok(r.status.duration === 0.1 && !r.status.immuneHit && r.flat === 15, 'shock L1');
   r = resolve('shockwave', 1, 3); ok(r.status.duration === 0.3 && r.status.immuneHit.maxHpPct === 4, 'shock M3');
   r = resolve('heavy_impact', 10, 0); ok(r.flat === 80 && r.value === 0, 'heavy L10: 80 flat (weaker than Mastery 1)');
-  r = resolve('heavy_impact', 10, 3); ok(r.value === 3 && r.flat === 300 && r.capHitMul === 3 && r.bossMul === 0.3, 'heavy M3: +300 or 3%, 3 hits, 30% on bosses');
-  r = EffectScaling.resolve(ConfigMgr.towerEffectDef('heavy_impact'), { level: 10, mastery: 3, plus: 5, towerLevel: 1, has: () => false }); ok(r.capHitMul === 8 && r.bossMul === 1, 'Crushing Weight 5: 8 hits, 100% on bosses');
+  r = resolve('heavy_impact', 10, 3); ok(r.value === 1.8 && r.flat === 300 && !r.capHitMul && r.bossMul === 0.3 && r.hpHitsPerEnemy === 7, 'heavy M3: +300 or 1.8%, no limit, 30% on bosses, first 7 hits per enemy');
+  r = EffectScaling.resolve(ConfigMgr.towerEffectDef('heavy_impact'), { level: 10, mastery: 3, plus: 5, towerLevel: 1, has: () => false }); ok(!r.capHitMul && r.bossMul === 1, 'Crushing Weight 5: 100% on bosses, no limit');
   r = resolve('armor_break', 1, 0); ok(r.status.value === 2 && r.status.duration === 2, 'armor L1');
   r = resolve('armor_break', 10, 0); ok(r.status.value === 12, 'armor L10');
   r = resolve('armor_break', 5, 1); ok(r.status.value === 20 && r.status.duration === 4, 'armor M1: -20 for 4 s');
   r = resolve('armor_break', 5, 2); ok(r.status.value === 30 && r.status.duration === 5, 'armor M2: -30 for 5 s');
   r = resolve('armor_break', 10, 3); ok(r.status.value === 40 && r.status.duration === 6, 'armor M3: -40 for 6 s');
-  ok(ConfigMgr.statusDef('bleed').maxStacks === 5 && ConfigMgr.statusDef('slow').value === 35, 'config defs untouched');
+  ok(ConfigMgr.statusDef('bleed').maxStacks === 3 && ConfigMgr.statusDef('slow').value === 35, 'config defs untouched');
   // effect level from research, through TowerUnit
   setResearch(Object.assign(lvl('piercing_bolt', 7, 2)));
   ok(rm.buff('lvl:effect:piercing_bolt') === 7 && rm.buff('effectMastery:piercing_bolt') === 2, 'level / mastery from research');
@@ -114,12 +127,25 @@ setPassives();
 {
   clearField();
   const a = enemy(600, 300), b = enemy(640, 300), c = enemy(680, 300), d = enemy(720, 300);
-  cm.explode(shot('crossbow', [['piercing_bolt', 5, 0]]), a.x, a.y, a, null);
+  cm.explode(pshot('crossbow', [['piercing_bolt', 5, 0]]), a.x, a.y, a, null);
   ok(lost(b) === 100 && lost(c) === 100 && lost(d) === 0, 'pierce L5: 2 enemies, 100 flat each (' + [lost(b), lost(c), lost(d)] + ')');
   clearField();
   const p = enemy(600, 300), q = enemy(640, 300);
-  cm.explode(shot('crossbow', [['piercing_bolt', 1, 3]], 1000), p.x, p.y, p, null);
-  ok(lost(q) === 1000, 'pierce M3: 100% of the hit beats the flat damage');
+  cm.explode(pshot('crossbow', [['piercing_bolt', 1, 3]], 1000), p.x, p.y, p, null);
+  ok(lost(q) === 1250, 'pierce M3: 125% of the hit beats the flat damage (' + lost(q) + ')');
+  { clearField(); const p2 = enemy(600, 300), q2 = enemy(640, 300);
+    cm.explode(pshot('crossbow', [['piercing_bolt', 1, 3, 1, 3]], 1000), p2.x, p2.y, p2, null);
+    ok(lost(q2) === 1250 + Math.floor(q2.maxHp * 0.021), 'Rending Bolt 3: + 2.1% max HP per pierced enemy (' + lost(q2) + ')'); }
+  // The path: enemies on the line tower -> target -> end of the range, also between the tower and the target;
+  // not the ones off the line (24 px + their size).
+  clearField();
+  const t = enemy(800, 300), before = enemy(500, 300), off = enemy(900, 300 + 24 + 60), after = enemy(1300, 310);
+  cm.explode(pshot('crossbow', [['piercing_bolt', 1, 3]], 1000), t.x, t.y, t, null);
+  ok(lost(before) === 1250 && lost(after) === 1250 && lost(off) === 0, 'Piercing Bolt path: before and after the target on the line, not off it (' + [lost(before), lost(after), lost(off)] + ')');
+  clearField();
+  const t2 = enemy(800, 300), far = enemy(1900, 300);   // the range ends at x 1800
+  cm.explode(pshot('crossbow', [['piercing_bolt', 1, 3]], 1000), t2.x, t2.y, t2, null);
+  ok(lost(far) === 0, 'Piercing Bolt path: stops at the end of the tower range');
 }
 {
   clearField();
@@ -132,9 +158,30 @@ setPassives();
   ok(before - e.hp === 240, 'bleed ticks 80 x 3 stacks (' + (before - e.hp) + ')');
   clearField();
   const f = enemy(600, 300);
-  const s3 = shot('crossbow', [['bleeding_bolt', 10, 3]], 100);
-  for (let i = 0; i < 5; i++) cm.explode(s3, f.x, f.y, f, null);
-  ok(f.stacksOf('bleed') === 0 && lost(f) === 500 + 400, 'bleed M3: bursts at 5 stacks, capped at 4 hits (' + lost(f) + ')');
+  const s3 = shot('crossbow', [['bleeding_bolt', 10, 3]], 1);
+  for (let i = 0; i < 7; i++) cm.explode(s3, f.x, f.y, f, null);
+  ok(f.stacksOf('bleed') === 6, 'wound M3: 6 stacks, no burst');
+  ok(cm.computeDamage(shot('crossbow', [], 100), f).amount === 250 && cm.computeDamage(shot('crystal', [], 100), f).amount === 100, 'wound M3: physical hits +150% (6 x 25%), magic hits not');
+  { const r0 = cm.computeDamage(shot('crossbow', [], 100), f); ok(r0.ampParts && r0.ampParts.length === 1 && r0.ampParts[0].key === 'amp_wound_crossbow' && Math.round(r0.ampParts[0].amount) === 150, 'wound: its bonus damage counted as Grievous Wound'); }
+  // Crossbow explosion (statusArea): no damage around the target; Hunter's Mark / Grievous Wound that trigger on the
+  // target land on every enemy in the radius
+  clearField();
+  { const t = enemy(600, 300), n1 = enemy(640, 300), n2 = enemy(600, 340), out = enemy(700, 300);
+    const sa = Object.assign(shot('crossbow', [['hunters_mark', 10, 3], ['bleeding_bolt', 10, 0]], 100), { explosionRange: 60, statusArea: true });
+    cm.explode(sa, t.x, t.y, t, null);
+    ok(lost(t) > 0 && lost(n1) === 0 && lost(n2) === 0, 'Crossbow explosion: only the target takes damage');
+    ok(n1.stacksOf('hunter_mark') === 1 && n2.stacksOf('bleed') === 1 && out.stacksOf('hunter_mark') === 0, 'Crossbow explosion: the triggered mark / wound land on every enemy in the radius'); }
+  // Grievous Wound raises the Crossbow's effect damage too (Piercing Bolt flat): 3 stacks x 10% = +30%
+  clearField();
+  { const a1 = enemy(600, 300), b1 = enemy(640, 300);
+    for (let i = 0; i < 3; i++) cm.explode(shot('crossbow', [['bleeding_bolt', 10, 0]], 1), b1.x, b1.y, b1, null);
+    const l0 = lost(b1); cm.explode(pshot('crossbow', [['piercing_bolt', 10, 0]], 1), a1.x, a1.y, a1, null);
+    ok(lost(b1) - l0 === Math.floor(200 * 1.3), 'Grievous Wound: Piercing Bolt flat 200 -> 260 on a wounded enemy (' + (lost(b1) - l0) + ')'); }
+  // Hunter's Mark: only the first stack can be resisted
+  clearField(); const mk = enemy(600, 300); const ms = shot('crossbow', [['hunters_mark', 10, 3]], 1);
+  cm.explode(ms, mk.x, mk.y, mk, null); mk.waveResist = { types: ['mark'], value: 95 };
+  for (let i = 0; i < 5; i++) cm.explode(ms, mk.x, mk.y, mk, null);
+  ok(mk.stacksOf('hunter_mark') === 6, "Hunter's Mark: a marked enemy takes every new stack, even at 95% resistance");
 }
 {
   clearField();
@@ -148,7 +195,12 @@ setPassives();
   clearField();
   const f = enemy(600, 300);
   cm.explode(shot('catapult', [['heavy_impact', 1, 3]], 100), f.x, f.y, f, null);
-  ok(lost(f) === 100 + 300, 'heavy M3: 3% max HP capped to 3 hits, or +300 (' + lost(f) + ')');
+  ok(Math.abs(lost(f) - 100 - Math.max(300, f.maxHp * 0.018)) <= 1, 'heavy M3: 1.8% max HP (no limit), or +300 (' + lost(f) + ')');
+  { const hs = shot('catapult', [['heavy_impact', 10, 3]], 100), hef = hs.effects[0], big = enemy(600, 300); big.maxHp = big.hp = 1e7;
+    const v = []; for (let i = 0; i < 8; i++) v.push(cm.heavyBonus(hef, hs, big));
+    ok(Math.abs(v[6] - 1e7 * 0.018 * cm.percentHpMul(big)) < 1 && v[7] < 1000 && big.heavyHits === 7, 'Heavy Impact: max HP share on the first 7 hits of an enemy, then only the flat bonus (' + Math.round(v[6]) + ' -> ' + Math.round(v[7]) + ')');
+    const r4 = EffectScaling.resolve(ConfigMgr.towerEffectDef('heavy_impact'), { level: 10, mastery: 3, plus: 5, t4: 3, towerLevel: 1, has: () => false }), r42 = EffectScaling.resolve(ConfigMgr.towerEffectDef('heavy_impact'), { level: 10, mastery: 3, t4: 2, towerLevel: 1, has: () => false });
+    ok(r4.hpHitsPerEnemy === 11 && r4.bossMul === 1 && r42.hpHitsPerEnemy === 10, 'Relentless Impact: 10 hits at Lv 2, 11 at Lv 3 (with Crushing Weight 5 too)'); }
 }
 {
   clearField();
@@ -173,10 +225,10 @@ setPassives();
   cm.explode(s, e.x, e.y, e, null); cm.explode(s, e.x, e.y, e, null);
   ok(e.stacksOf('hunter_mark') === 2, "Hunter's Instinct: full stacks at Mastery 1 (2)");
   const hp0 = e.hp; cm.explode(s, e.x, e.y, e, null);
-  ok(hp0 - e.hp >= 1 && hp0 - e.hp <= Math.min(10 * 1.4, hp0 * 0.015) + 2, "Hunter's Instinct: current-HP share capped to 10 hits (" + (hp0 - e.hp) + ')');
+  ok(hp0 - e.hp >= 1 && hp0 - e.hp <= Math.min(10 * 1.4, hp0 * 0.015) * 1.4 + 2, "Hunter's Instinct: current-HP share capped to 10 hits, then raised by the mark (" + (hp0 - e.hp) + ')');
   const s2 = shot('crossbow', [['hunters_mark', 10, 1, 1, 5]], 50);
   const hp1 = e.hp; cm.explode(s2, e.x, e.y, e, null);
-  ok(Math.abs(hp1 - e.hp - 50 * 1.4 - hp1 * 0.015) <= 2, "Hunter's Instinct 5: hit x1.4 (2 x 20%) + 1.5% of the current HP (" + (hp1 - e.hp) + ' of ' + hp1 + ')');
+  ok(Math.abs(hp1 - e.hp - (50 + hp1 * 0.015) * 1.4) <= 2, "Hunter's Instinct 5: (hit + 1.5% of the current HP) x1.4 (2 x 20%, the mark raises the effect bonus too) (" + (hp1 - e.hp) + ' of ' + hp1 + ')');
 
   clearField();
   const o = enemy(600, 300), j1 = enemy(640, 300), j2 = enemy(680, 300);
@@ -200,35 +252,58 @@ setPassives();
 // ---------------------------------------------------------------- 3. passives
 const P = (...ids) => setPassives(...ids);
 {
-  P('p_long_shot'); let r = resolve('piercing_bolt', 1, 0, 1, ['p_long_shot']); ok(r.maxTargets === 4 && r.range === 200, 'Long Shot');
-  P('p_skewer'); clearField();
+  // Piercing Shot (p_long_shot): Crossbow damage ignores 20 points of the final reduction
+  P('p_long_shot'); clearField();
+  { const e = enemy(600, 300); e.finalReduce = 70;
+    ok(cm.reduceFinal(e, 1000, 'crossbow') === 500 && cm.reduceFinal(e, 1000, 'crystal') === 300, 'Piercing Shot: Crossbow 70% -> 50% final reduction, other towers not'); }
+  // Skewer: 4 / 6 / 7 / 8 enemies, flat / 100 / 125 / 150% by Piercing Bolt Mastery
+  P('p_skewer');
+  { const t = m => resolve('piercing_bolt', 10, m, 1, ['p_skewer']);
+    ok(t(0).maxTargets === 4 && t(0).hitPct === 0 && t(1).maxTargets === 6 && t(1).hitPct === 100 && t(2).maxTargets === 7 && t(2).hitPct === 125 && t(3).maxTargets === 8 && t(3).hitPct === 150, 'Skewer: 4 / 6 / 7 / 8 enemies, flat / 100 / 125 / 150%'); }
+  P(); clearField();
+  let r;
   const a = enemy(600, 300), b = enemy(640, 300);
-  cm.explode(shot('crossbow', [['piercing_bolt', 1, 0], ['bleeding_bolt', 1, 0]]), a.x, a.y, a, null);
-  ok(b.stacksOf('bleed') === 1, 'Skewer: pierced enemy bleeds');
+  cm.explode(pshot('crossbow', [['piercing_bolt', 1, 0], ['bleeding_bolt', 1, 0]]), a.x, a.y, a, null);
+  ok(b.stacksOf('bleed') === 1, 'Piercing Bolt (no passive): the pierced enemy rolls Grievous Wound too');
+  cm.explode(pshot('crossbow', [['piercing_bolt', 1, 0], ['bleeding_bolt', 1, 0]]), a.x, a.y, a, null);
+  ok(b.stacksOf('bleed') === 1 && a.stacksOf('bleed') === 2, 'Piercing Bolt: no new roll on a pierced enemy that already has the effect (target 2 stacks, pierced 1)');
+  // Hemorrhage: an enemy dying with wound stacks bursts for 5% max HP per stack within 150 px (no limit)
   P('p_hemorrhage'); clearField();
-  const h = enemy(600, 300), n = enemy(650, 300), far = enemy(900, 300);
-  const sh = shot('crossbow', [['bleeding_bolt', 2, 0]]);
-  for (let i = 0; i < 3; i++) cm.explode(sh, h.x, h.y, h, null);
-  ok(n.stacksOf('bleed') === 2 && far.stacksOf('bleed') === 0, 'Hemorrhage: 2 stacks spread nearby');
-  ok(Math.round(h.statusOf('bleed').value) === 24, 'Hemorrhage before Mastery 3: +50% bleed (16 x 1.5)');
-  ok(resolve('bleeding_bolt', 1, 3, 1, ['p_hemorrhage']).status.currentHpPctPerTick === 0.1, 'Hemorrhage M3: 0.1% current HP / s / stack');
-  let r2 = resolve('bleeding_bolt', 10, 3, 1, ['p_deep_cuts']); r = r2; ok(r.status.burstAtMaxStacks.stacks === 4 && r.status.burstAtMaxStacks.maxHpPct === 6, 'Deep Cuts M3');
-  r = resolve('bleeding_bolt', 10, 0, 1, ['p_deep_cuts']); ok(r.flat === 120, 'Deep Cuts before M3: +50%');
+  { const h = enemy(600, 300, { hpMul: 1 }), n = enemy(700, 300), far = enemy(800, 300);
+    const sh = shot('crossbow', [['bleeding_bolt', 10, 0]], 1);
+    for (let i = 0; i < 3; i++) cm.explode(sh, h.x, h.y, h, null);
+    cm.stats.reset(1, []);
+    cm.explode(shot('crossbow', [], 99999), h.x, h.y, h, null);
+    const hm = cm.stats.effects.hemorrhage;
+    ok(!h.alive && lost(n) === Math.floor(n.maxHp * 0.15) && lost(far) === 0 && hm && hm.damage > 0, 'Hemorrhage: 3 stacks -> 15% max HP to the enemies within 150 px (' + lost(n) + ' of ' + n.maxHp + ')'); }
+  // Sky Hunter (p_deep_cuts): wound x2 on flying enemies, x1.1 on bosses
+  P('p_deep_cuts'); clearField();
+  { const fl = enemy(600, 300, { id: 'demon' }), gr = enemy(600, 400), bo = enemy(600, 500); bo.boss = true;
+    const sw = shot('crossbow', [['bleeding_bolt', 10, 0]], 1);
+    for (const x of [fl, gr, bo]) for (let i = 0; i < 3; i++) cm.explode(sw, x.x, x.y, x, null);
+    const d = x => cm.computeDamage(shot('crossbow', [], 100), x).amount;
+    ok(d(fl) === 160 && d(gr) === 130 && d(bo) === 133, 'Sky Hunter: wound x2 on flying (+60%), x1 on ground (+30%), x1.1 on bosses (+33%) (' + [d(fl), d(gr), d(bo)] + ')'); }
 }
 {
+  // Cull the Weak (p_prey): ignore 5 / 10 / 20 points of the final reduction under 50 / 30 / 10% HP (normal enemies, Crossbow)
   P('p_prey'); clearField();
-  const a = enemy(600, 300, { hpMul: 1 }), b = enemy(650, 300);
+  const c = enemy(600, 300); c.finalReduce = 70;
+  const at = pct => { c.hp = c.maxHp * pct / 100; return cm.reduceFinal(c, 1000, 'crossbow'); };
+  ok(at(60) === 300 && at(40) === 350 && at(20) === 400 && at(5) === 500, 'Cull the Weak: 70% / 65% / 60% / 50% final reduction at 60 / 40 / 20 / 5% HP');
+  c.boss = true; ok(at(5) === 300, 'Cull the Weak: not on bosses'); c.boss = false;
+  ok(cm.reduceFinal(c, 1000, 'catapult') === 300, 'Cull the Weak: Crossbow only');
+  // Focus Takedown (p_open_season): +2% of the max HP per Hunter's Mark stack on every Crossbow hit (no limit)
+  P('p_open_season'); clearField();
+  const a = enemy(600, 300);
   const s = shot('crossbow', [['hunters_mark', 10, 3]], 1);
-  for (let i = 0; i < 6; i++) cm.explode(s, a.x, a.y, a, null);
-  ok(a.stacksOf('hunter_mark') === 6, 'mark x6 (Mastery 3)');
-  cm.explode(shot('crossbow', [], 99999), a.x, a.y, a, null);
-  ok(!a.alive && b.stacksOf('hunter_mark') === 3, 'Prey: 3 stacks moved');
-  P('p_open_season');
-  ok(Math.abs(b.markBonus('crystal', 'magic', 0.333) - 50 * 3 * 0.333) < 0.01, 'Open Season: 1/3 of the mark for other towers');
-  clearField(); const c = enemy(600, 300);
-  for (let i = 0; i < 3; i++) cm.explode(s, c.x, c.y, c, null);
-  const hp0 = c.hp; cm.explode(shot('crystal', [], 100), c.x, c.y, c, null);
-  ok(hp0 - c.hp === Math.floor(100 * (1 + 1.5 * 0.333)), 'Open Season in combat (' + (hp0 - c.hp) + ')');
+  cm.explode(s, a.x, a.y, a, null);
+  ok(Math.abs(cm.markHpBonus(shot('crossbow', [], 1), a) - a.maxHp * 0.02) < 1, 'Focus Takedown: 1 stack -> 2% of the max HP, even on a 1-damage hit (no limit)');
+  for (let i = 0; i < 5; i++) cm.explode(s, a.x, a.y, a, null);
+  ok(a.stacksOf('hunter_mark') === 6 && Math.abs(cm.markHpBonus(shot('crossbow', [], 1), a) - a.maxHp * 0.12) < 1, 'Focus Takedown: 6 stacks -> 12%');
+  ok(cm.markHpBonus(shot('crystal', [], 1), a) === 0, 'Focus Takedown: Crossbow only');
+  // the mark raises the bonus of the hit too: (1 + 12% max HP) x (1 + 6 x 40%)
+  { a.hp = a.maxHp; const hp0 = a.hp; cm.explode(shot('crossbow', [], 1), a.x, a.y, a, null);
+    ok(Math.abs((hp0 - a.hp) - (1 + a.maxHp * 0.12) * 3.4) <= 2, 'Hunter\'s Mark raises the Focus Takedown bonus (' + (hp0 - a.hp) + ')'); }
 }
 {
   P('p_deep_freeze'); clearField();
@@ -236,10 +311,15 @@ const P = (...ids) => setPassives(...ids);
   cm.explode(s, e.x, e.y, e, null); ok(!e.stunned, 'first frost: slowed only');
   cm.explode(s, e.x, e.y, e, null); ok(!e.stunned, 'second frost');
   cm.explode(s, e.x, e.y, e, null); ok(e.stunned, 'Deep Freeze: frozen');
-  P('p_bitter_cold'); ok(resolve('frost_explosion', 10, 3, 1, ['p_bitter_cold']).status.value === 50, 'Bitter Cold: 35 + 15');
-  clearField(); const f = enemy(600, 300);
-  cm.explode(shot('crystal', [['frost_explosion', 1, 0]], 100), f.x, f.y, f, null);
-  const h0 = f.hp; cm.explode(shot('crystal', [], 100), f.x, f.y, f, null); ok(h0 - f.hp === 115, 'Bitter Cold: +15% Crystal vs slowed (' + (h0 - f.hp) + ' slowed ' + f.slowed + ')');
+  P('p_bitter_cold'); ok(resolve('frost_explosion', 10, 3, 1, ['p_bitter_cold']).status.value === 70, 'Bitter Cold: 35 + 35');
+  clearField(); const f = enemy(600, 300), fj = enemy(640, 300);
+  cm.explode(shot('crystal', [['frost_explosion', 1, 0]], 1), fj.x, fj.y, fj, null);
+  ok(Math.abs(fj.chilled - 8) < 0.01, 'Bitter Cold: 8 s after the slow');
+  const h0 = fj.hp; cm.explode(shot('crystal', [], 100), fj.x, fj.y, fj, null); ok(h0 - fj.hp === 100, 'Bitter Cold: Crystal normal hits not raised (' + (h0 - fj.hp) + ')');
+  { fj.hp = fj.maxHp; const sc = shot('crystal', [['chain_lightning', 10, 0]], 1); sc.effects[0].maxTargets = 1;
+    cm.explode(sc, f.x, f.y, f, null); ok(lost(fj) === Math.floor(150 * 1.5), 'Bitter Cold: Chain Lightning +50% on the chilled enemy (' + lost(fj) + ')'); }
+  for (let i = 0; i < 9 * 30; i++) fj.update(1 / 30, cm);
+  ok(fj.chilled <= 0, 'Bitter Cold: gone 8 s later');
 }
 {
   P('p_conductor'); clearField();
@@ -252,23 +332,29 @@ const P = (...ids) => setPassives(...ids);
   P('p_overload'); clearField();
   const o = enemy(600, 300), j1 = enemy(640, 300), j2 = enemy(680, 300);
   cm.explode(shot('crystal', [['chain_lightning', 10, 0]], 1), o.x, o.y, o, null);
-  ok(lost(j1) === 150 && lost(j2) === 165, 'Overload: +10% per jump (' + [lost(j1), lost(j2)] + ')');
+  ok(lost(j1) === 270 && lost(j2) === 270, 'Overload: +80% on every jump (' + [lost(j1), lost(j2)] + ')');
+  ok(resolve('chain_lightning', 10, 3, 1, ['p_overload']).maxTargets === 8, 'Overload: 3 more jumps (5 -> 8)');
 }
 {
+  // Arcane Rupture: an enemy dying with Arcane Vulnerability bursts for 4% max HP per stack within 150 px, raised by the
+  // marks of the enemies it hits (Crystal effect damage)
   P('p_arcane_rupture'); clearField();
-  const e = enemy(600, 300), n = enemy(650, 300);
-  const s = shot('crystal', [['arcane_vulnerability', 10, 0]], 1);
-  cm.explode(s, e.x, e.y, e, null);
-  ok(e.stacksOf('arcane_mark') === 0 && lost(n) === 100, 'Arcane Rupture before M3: flat 100 to the enemies nearby (' + lost(n) + ')');
-  clearField(); const m = enemy(600, 300);
-  const s3 = shot('crystal', [['arcane_vulnerability', 10, 3]], 1000);
-  for (let i = 0; i < 4; i++) cm.explode(s3, m.x, m.y, m, null);
-  ok(m.stacksOf('arcane_mark') === 0 && lost(m) >= m.maxHp * 0.04, 'Arcane Rupture M3: 4% max HP');
+  const e = enemy(600, 300, { hpMul: 1 }), n = enemy(700, 300), far = enemy(800, 300);
+  const s3 = shot('crystal', [['arcane_vulnerability', 10, 3]], 1);
+  for (let i = 0; i < 4; i++) cm.explode(s3, e.x, e.y, e, null);
+  ok(e.stacksOf('arcane_mark') === 4 && n.stacksOf('arcane_mark') === 0, 'no burst at full stacks any more');
+  cm.explode(shot('crystal', [], 99999), e.x, e.y, e, null);
+  ok(!e.alive && lost(n) === Math.floor(n.maxHp * 0.12) && lost(far) === 0, 'Arcane Rupture: 4 stacks -> 12% max HP within 150 px (' + lost(n) + ' of ' + n.maxHp + ')');
+  // Arcane Storm (p_spell_weave): a Chain Lightning jump on a marked enemy + 3% max HP per stack; the mark raises it (+2 x 50%)
   P('p_spell_weave'); clearField();
-  const w = enemy(600, 300);
-  for (let i = 0; i < 3; i++) cm.explode(shot('crystal', [['arcane_vulnerability', 10, 3]], 1), w.x, w.y, w, null);
-  const h0 = w.hp; cm.skillHit(w, 1000, { id: 'x', name: 'x' });
-  ok(h0 - w.hp === Math.floor(1000 * (1 + 90 * 0.5 / 100)), 'Spell Weave: +half of 3 x 30% (' + (h0 - w.hp) + ')');
+  const a0 = enemy(600, 300), w = enemy(640, 300);
+  for (let i = 0; i < 2; i++) cm.explode(s3, w.x, w.y, w, null);
+  { const sc = shot('crystal', [['chain_lightning', 10, 0]], 1); sc.effects[0].maxTargets = 1;
+    const h0 = w.hp; cm.explode(sc, a0.x, a0.y, a0, null);
+    ok(Math.abs((h0 - w.hp) - (Math.floor(150 * 2) + Math.floor(Math.floor(w.maxHp * 0.06) * 2))) <= 2, 'Arcane Storm: jump 150 + 6% max HP, both x2 by 2 x 50% (' + (h0 - w.hp) + ')'); }
+  P(); clearField();
+  { const sk = enemy(600, 300); for (let i = 0; i < 3; i++) cm.explode(s3, sk.x, sk.y, sk, null);
+    const h1 = sk.hp; cm.skillHit(sk, 1000, { id: 'x', name: 'x' }); ok(h1 - sk.hp === 1000, 'skills are not raised by Arcane Vulnerability any more (Spell Weave gone)'); }
 }
 {
   P('p_aftershock'); clearField();
@@ -285,10 +371,10 @@ const P = (...ids) => setPassives(...ids);
   cm.explode(shot('catapult', [['armor_break', 1, 0]], 1), c.x, c.y, c, null);
   const hs = shot('catapult', [['heavy_impact', 10, 3]], 100), hef = hs.effects[0];
   const withC = cm.heavyBonus(hef, hs, c);
-  ok(Math.abs(withC - Math.min(1500, c.maxHp * 0.06 * cm.percentHpMul(c))) < 1, 'Crusher vs armor broken: 6% max HP, limit 15 hits (' + Math.round(withC) + ', max HP ' + c.maxHp + ')');
+  ok(Math.abs(withC - c.maxHp * 0.036 * cm.percentHpMul(c)) < 1, 'Crusher vs armor broken: 3.6% max HP, no limit (' + Math.round(withC) + ', max HP ' + c.maxHp + ')');
   c.clearStatus('armor_break');
   const noC = cm.heavyBonus(hef, hs, c);
-  ok(Math.abs(noC - Math.max(Math.min(300, c.maxHp * 0.03), cm.flatHit(c, 300, ['physic', 'magic']).amount)) < 1, 'without Armor Break: 3% max HP, limit 3 hits (' + Math.round(noC) + ')');
+  ok(Math.abs(noC - Math.max(c.maxHp * 0.018, cm.flatHit(c, 300, ['physic', 'magic']).amount)) < 1, 'without Armor Break: 1.8% max HP, no limit (' + Math.round(noC) + ')');
   P('p_giant_slayer'); clearField();
   const g = enemy(600, 300, { boss: true });
   cm.explode(shot('catapult', [['heavy_impact', 10, 0]], 0.0001), g.x, g.y, g, null);
@@ -656,6 +742,13 @@ const P = (...ids) => setPassives(...ids);
   ok(cm.smartTarget(cb) === bat, 'Smart Crossbow: the Bat before the enemy at the wall');
   cm.shields.push({ x: 400, y: 300, r: 100, state: 'loop', cfg: {} });
   ok(cm.smartTarget(cb) === near, 'Smart Crossbow: a shield covers the Bat lane, the enemy at the wall first');
+  { cm.shields.length = 0; bat.kill(); for (let t = 0; t < 2; t += 1 / 30) cm.update(1 / 30);
+    const lone = enemy(cm.wallRightX + 60, 150);   // closest to the wall, alone on its line
+    const line = [0, 1, 2].map(i => enemy(1000 + i * 120, 420));   // three on one line (y 420) from the tower
+    const cp = Object.assign({}, cb, { cy: 420, pierce: () => ({ maxTargets: 4, width: 24 }) });
+    const t = cm.smartTarget(cp);
+    ok(line.indexOf(t) >= 0, 'Smart Crossbow with Piercing Bolt: the target whose path goes through the most enemies');
+    const nt = cm.smartTarget(cb); ok(nt === near || nt === lone, 'without Piercing Bolt: the enemy closest to the wall'); }
   cm.shields.length = 0; clearField();
   // Smart Catapult: the biggest crowd first, a boss only once it has done half of the way (smartBossFrom 0.5)
   { const boss = enemy(cm.wallRightX + 40, 300); boss.boss = true; boss.maxHp = boss.hp = 1e6;
@@ -726,7 +819,17 @@ const P = (...ids) => setPassives(...ids);
   rm.data.resources.crystal = 3;
   ok(!rm.research.hidden(t5), 'shown with a crystal');
   ok(!rm.research.missingForAll('r_awaken').some(t => rm.research.constructor.outsideAwakening(t)), 'Awakening does not need the Crystal of Life tier');
-  const c = rm.techCost('r_pdef_4'); ok(c.crystal === 2 && c.core === 4 && !c.gold, 'costs crystals + cores (' + JSON.stringify(c) + ')');
+  const c = rm.techCost('r_pdef_4'); ok(c.crystal === 2 && c.core === 3 && !c.gold, 'costs crystals + cores (' + JSON.stringify(c) + ')');
+  { const all = id => { const out = []; for (let l = 0; l < ConfigMgr.techDef(id).maxLevel; l++) { setResearch({ [id]: l }); const k = rm.techCost(id); out.push(k.crystal + '/' + k.core); } setResearch({}); return out.join(' '); };
+    ok(all('r_pdef_4') === '2/3 3/4 4/6 6/9 8/14', 'Piercing IV: crystals and cores x1.5 per level (' + all('r_pdef_4') + ')');
+    ok(all('r_fxt_heavy_impact') === '3/3 5/4 7/6', 'Relentless Impact: 3/5/7 crystals (' + all('r_fxt_heavy_impact') + ')');
+    ok(ConfigMgr.research.techs.filter(t => t.tier === 4).every(t => { for (let l = 0; l < t.maxLevel; l++) { setResearch({ [t.id]: l }); if (!(rm.techCost(t.id).crystal >= 1)) return false; } setResearch({}); return true; }), 'every Tier 4 level costs at least 1 Crystal of Life');
+    ok(all('r_ballista') === '4/6', 'Ballista: 4 crystals + 6 cores (' + all('r_ballista') + ')'); }
+  // Energy Cores of a boss: 2 + floor(wave / 50), +3 from wave 70 (the Lich King too)
+  { P(); const keep = cm.wave, c0 = rm.data.resources.core || 0;
+    const core = w => { cm.wave = w; const L = enemy(1500, 300, { id: 'lich' }); L.boss = true; const before = rm.data.resources.core || 0; cm.onEnemyKilled(L); return (rm.data.resources.core || 0) - before; };
+    ok(core(69) === 3 && core(70) === 6 && core(100) === 7, 'boss cores: 3 at wave 69, 6 at 70, 7 at 100 (Lich King)');
+    cm.wave = keep; rm.data.resources.core = c0; clearField(); }
   // Halo Awakening: +40% of the wall max HP per level on every Halo shield (HP only)
   { const hu = { lv: ConfigMgr.towerLevel('halo', 3) }; setResearch({});
     const p0 = cm.shieldPct(hu); setResearch({ r_halo_awakening: 3 }); const p3 = cm.shieldPct(hu);
@@ -751,18 +854,22 @@ const P = (...ids) => setPassives(...ids);
   ok(B1.shotsLeft === Infinity, 'no shot limit');
   ok(Math.abs(B1.stats().attackSpeed - 0.1) < 1e-9, 'Lv 1: 0.1 shot / s');
   setResearch({ r_ballista: 1, r_aspd: 10, r_aspd_flat: 10 }); B1.refresh && B1.refresh();
-  ok(Math.abs(B1.stats().attackSpeed - (0.1 + 0.05 * 10 * 0.2) * (1 + ConfigMgr.techDef('r_aspd').valuePerLevel * 10 / 100)) < 1e-9, 'attack speed % research applies, Quick Hands at 20% (+0.1 at Lv 10: ' + B1.stats().attackSpeed.toFixed(3) + ')');
+  ok(Math.abs(B1.stats().attackSpeed - (0.1 + 0.05 * 10 * 0.1) * (1 + ConfigMgr.techDef('r_aspd').valuePerLevel * 10 / 100)) < 1e-9, 'attack speed % research applies, Quick Hands at 10% (+0.05 at Lv 10: ' + B1.stats().attackSpeed.toFixed(3) + ')');
+  { const a0 = B1.stats().attackSpeed; B1.halo.attackSpeedPct = 50; B1.statCache = null; const a1 = B1.stats().attackSpeed; B1.halo.attackSpeedPct = 0; B1.statCache = null;
+    ok(Math.abs(a1 - a0) < 1e-12, 'Ballista: no Halo Spire attack speed buff'); }
+  { const st = CombatManager.spawnStats(WaveMgr.entryMaker(120).entry(0, 'demon', null, 1, false), 120, () => 0);
+    ok(st.damage === Math.round(ConfigMgr.enemyDef('demon').damage + WaveMgr.damageAdd(120) * 0.5), 'Flying Demon: half of the damage add (' + st.damage + ')'); }
   setResearch({ r_ballista: 1 });
   const n1 = enemy(1500, 300, { hpMul: 1000 }); n1.finalReduce = 70;
   ok(cm.selectTarget(B1) === null, 'no mutant / boss: the Ballista holds its shots');
   const mu = enemy(1700, 300, { hpMul: 1000 }); mu.mutant = 'swift'; mu.finalReduce = 70; mu.physicDef = 90;
   const bo = enemy(1200, 300, { hpMul: 50000, boss: true }); bo.gift = Math.round(WaveMgr.giftFromDeath(120, true)); bo.finalReduce = 70;
   ok(cm.selectTarget(B1) === mu, 'mutant first (even behind the boss)');
-  const shotOf = (t) => ({ towerUid: t.uid, towerId: 'ballista', level: 1, damage: 0, damageTypes: [], explosionRange: 0, critRate: 0, critDamage: 0, effects: [], isAoe: false, maxHpPct: { pct: 100, bossPct: 10 } });
+  const shotOf = (t) => ({ towerUid: t.uid, towerId: 'ballista', level: 1, damage: 0, damageTypes: [], explosionRange: 0, critRate: 0, critDamage: 0, effects: [], isAoe: false, maxHpPct: { pct: 100, bossPct: ConfigMgr.towerLevel('ballista', 1).bossMaxHpPct } });
   cm.explode(shotOf(B1), mu.x, mu.y, mu, null);
   ok(!mu.alive, 'a bolt kills a mutant (100% max HP, through DEF 90 and 70% final reduction)');
   const h0 = bo.hp; cm.explode(shotOf(B1), bo.x, bo.y, bo, null);
-  ok(h0 - bo.hp === Math.floor(bo.maxHp * 0.1 * (1 - bo.gift / 100)), 'boss: 10% max HP less the Gift ' + bo.gift + '% (' + (h0 - bo.hp) + ')');
+  ok(h0 - bo.hp === Math.floor(bo.maxHp * 0.06 * (1 - bo.gift / 100)), 'boss: 6% max HP less the Gift ' + bo.gift + '% (' + (h0 - bo.hp) + ')');
   ok(cm.selectTarget(B1) === bo, 'then the boss');
   { const fw = ConfigMgr.tower.battlefield.worldWidth - cm.wallRightX, bx = bo.x;
     const mu3 = enemy(cm.wallRightX + 100, 260); mu3.mutant = 'swift';
