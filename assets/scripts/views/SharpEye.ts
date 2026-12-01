@@ -48,11 +48,11 @@ export function sharpEyeWindow(parent: Node) {
     add(`${plan.name}${rm.isPreparation ? ' (next wave)' : ' (in progress)'}   -   ${random ? 'about ' : ''}${Math.round(total)} enemies`, 18, COLORS.accent, true);
     const fr = WaveMgr.finalReduce(wave, false), frBoss = WaveMgr.finalReduce(wave, true);
     const sr = WaveMgr.statusResist(wave, false);
-    const boost = WaveMgr.damageBoost(wave);
+    const guardian = rm.buff('wallGuardian') > 0;
     const wallP = rm.wallDef('physic'), wallM = rm.wallDef('magic');
     add([
-        `Final damage reduction: ${pct(fr)}${frBoss !== fr ? `  (boss ${pct(frBoss)})` : ''}    Wall damage boost (walking enemies): x${Math.round(boost * 100) / 100}`,
-        `Status resistance: ${sr.value > 0 ? `+${sr.value}% to ${sr.types.join(', ')}` : 'none yet'}    Your armor piercing: physic ${buff('enemyPhysicDefReduce')}, magic ${buff('enemyMagicDefReduce')}    Your wall DEF: ${wallP} / ${wallM}`,
+        `Final damage reduction: ${pct(fr)}${frBoss !== fr ? `  (boss ${pct(frBoss)})` : ''}    Enemy damage added by the waves: +${WaveMgr.damageAdd(wave)}`,
+        `Status resistance: ${sr.value > 0 ? `+${sr.value}% to ${sr.types.join(', ')}` : 'none yet'}    Your armor piercing: physic ${buff('enemyPhysicDefReduce')}, magic ${buff('enemyMagicDefReduce')}    Your wall DEF: ${wallP} / ${wallM} (${guardian ? '% of each hit, Spirit of Guardian' : 'points off each hit'})`,
     ].join('\n'), 14, '#cfc6e0');
     y -= 6;
 
@@ -70,7 +70,7 @@ export function sharpEyeWindow(parent: Node) {
         const kind = e.boss ? (def.ranged ? 'bossRanged' : 'boss') : e.mutant ? 'mutant' : def.ranged ? 'ranged' : '';
         const capPct = kind === 'boss' ? cap.bossPct : kind === 'bossRanged' ? (cap.bossRangedPct || cap.bossPct) : kind === 'mutant' ? cap.mutantPct : kind === 'ranged' ? (cap.rangedPct || cap.pct) : cap.pct;
         const type = def.damageType === 'magic' ? 'magic' : 'physic';
-        const hit = Math.floor(s.damage * (1 - rm.wallDef(type) / 100));
+        const hit = rm.wall.afterDef(s.damage, type);
         const capped = capPct > 0 ? Math.min(hit, Math.floor(wallMax * capPct / 100)) : hit;
         const lines: string[] = [];
         lines.push(`HP ${short(s.hp)}    Speed ${Math.round(s.moveSpeed)} px/s    Gold ${short(s.goldReward)} each    ${def.flying ? 'Flying (Catapult cannot hit it)' : 'Walking'}`);
@@ -104,7 +104,9 @@ export function sharpEyeWindow(parent: Node) {
         'Speed: pixels per second on the way to the wall (curses slow them down).',
         'DEF: physic / magic defense. Each point of DEF removes 2% of the damage of that type; your Armor / Spell Piercing removes 1% per point. "Your towers deal" is what is left (100% = no defense left; above 100% the piercing is more than the defense).',
         'Final reduction: from wave 10 every enemy takes this % less damage from the towers, after defense. Hero skills and the Ballista deal true damage and ignore it (and defense).',
-        'Wall damage: a walking enemy hits the wall once when it reaches it, then it is gone; ranged ones (Flying Demon, Lich) keep shooting from where they stop. Your wall DEF removes 1% per point; one hit never takes more than the cap of its kind (% of the wall max HP).',
+        'Damage: base damage of the enemy kind + a flat add that grows every wave (+6 per wave until wave 50, +200 at wave 50, +20 until 100, +90 until 150, then +160); bosses x4 and mutants x1 to x2 (waves 20-40), up to x4 at wave 130, add included.',
+        'Undead Mage (from wave 50): slow (2x the Lich King) but teleports forward, summons hasted minions immune to every status (every 50 s and when it dies, 2 to 4 times) and turns the nearest enemies into mutants; kill it before it reaches the others.',
+        'Wall damage: a walking enemy hits the wall once when it reaches it, then it is gone; ranged ones (Flying Demon, Lich) keep shooting from where they stop. Your wall DEF takes its points off each hit (damage - DEF); with Spirit of Guardian (research) it takes its % instead (damage x (1 - DEF / 100)).',
         'Status resistance: chance to ignore a status (stun, slow, bleed, mark, armor break) of the tower effects; it grows from wave 60.',
         'Mutant: a walking enemy that mutated (chance per enemy): much faster, tougher and stronger, but worth more gold. The Ballista is made to kill them.',
         'Gift from Death: from wave 100 the bosses take less true damage (hero skills, Ballista); each one drops Crystals of Life (Tier 4 research).',

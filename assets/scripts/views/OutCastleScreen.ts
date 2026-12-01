@@ -246,7 +246,7 @@ export class OutCastleScreen implements CombatEvents {
         if (lock) { toast(this.root, lock); return; }
         const slot = Placement.ballistaSlots()[i];
         const lv = def.levels[0];
-        confirm(this.root, 'Build Ballista', `Build a Ballista on this slot?\n${lv.shotsPerWave} shots per wave: ${lv.maxHpPct}% of a mutant's max HP (${lv.bossMaxHpPct}% for a boss) as true damage, any range. Does not use a tower slot.`, () => {
+        confirm(this.root, 'Build Ballista', `Build a Ballista on this slot?\n${lv.attackSpeed} shots / s: ${lv.maxHpPct}% of a mutant's max HP (${lv.bossMaxHpPct}% for a boss) as true damage, any range. Does not use a tower slot.`, () => {
             const err = rm.buildTower('ballista', slot.x, slot.y);
             toast(this.root, err || 'Ballista built', !err);
             if (!err) { G.main.playSfx('upgrade'); this.rebuildTowers(); }
@@ -286,9 +286,9 @@ export class OutCastleScreen implements CombatEvents {
         const cost = this.rm.towerUpgradeCost(t)!;
         const next = ConfigMgr.towerLevel(t.id, t.level + 1);
         const body = def.kind === 'halo'
-            ? `Upgrade to level ${t.level + 1}?\nShield ${next.shieldHpPct + this.rm.buff('haloShield')}% of the wall HP and defense, buffs ${next.buffTargets} towers, mends every ${next.mendEvery}`
+            ? `Upgrade to level ${t.level + 1}?\nShield ${next.shieldHpPct + this.rm.buff('haloShield') + this.rm.buff('haloShieldHp')}% of the wall HP, ${next.shieldDefPct + this.rm.buff('haloShield')}% of its defense, buffs ${next.buffTargets} towers, mends every ${next.mendEvery}`
             : def.kind === 'ballista'
-                ? `Upgrade to level ${t.level + 1}?\n${next.shotsPerWave} shots per wave, ${next.attackSpeed}/s`
+                ? `Upgrade to level ${t.level + 1}?\nAttack speed ${next.attackSpeed}/s (base)`
                 : `Upgrade to level ${t.level + 1}?\nDamage ${next.damage}, ${next.attackSpeed}/s, range ${next.attackRange}`;
         confirm(this.root, `Upgrade ${def.name}`, body, () => {
             const err = this.rm.upgradeTower(uid);
@@ -341,20 +341,18 @@ export class OutCastleScreen implements CombatEvents {
     private ballistaInfoWindow(unit: TowerUnit) {
         const lv = unit.lv, def = unit.def;
         const r1 = (v: number) => Math.round(v * 100) / 100;
-        const left = this.combat.active ? unit.shotsLeft : lv.shotsPerWave;
         const lines: InfoLine[] = [
             def.description, '',
             `Level: ${unit.save.level} / ${def.levels.length}`,
-            `Shots per wave: ${lv.shotsPerWave}${this.combat.active ? `   (${left} left in this wave)` : ''}`,
-            `Attack speed: ${r1(lv.attackSpeed)} / s (no buff changes it)`,
+            `Attack speed: ${r1(unit.stats().attackSpeed)} / s (base ${lv.attackSpeed}; attack speed % buffs apply)`,
             `Range: the whole battlefield`,
             `Damage: ${lv.maxHpPct}% of the target's max HP (${lv.bossMaxHpPct}% for a boss), true damage: no defense, no final reduction; Gift from Death of the late bosses still applies`,
-            `Targets: ${(def.targets || []).join(' first, then ')} (closest to the wall); it never shoots other enemies`,
+            `Targets: ${(def.targets || []).map((k: string) => k === 'empowered' ? 'enemies an Undead Mage made mutants' : k + 's').join(' first, then ')} (closest to the wall); it never shoots other enemies`,
         ];
         const cost = this.rm.towerUpgradeCost(unit.save);
         if (cost) {
             const n = ConfigMgr.towerLevel(unit.save.id, unit.save.level + 1);
-            lines.push('', `Next level: ${n.shotsPerWave} shots per wave, ${n.attackSpeed}/s`);
+            lines.push('', `Next level: ${n.attackSpeed} shots / s (base)`);
         }
         lines.push(cost ? { label: 'Upgrade cost:', cost } : 'Max level reached');
         infoWindow(this.root, def.name, lines);
@@ -370,7 +368,8 @@ export class OutCastleScreen implements CombatEvents {
         const ward = rm.buff('haloShield');
         return `Stops the enemy projectiles (boss ones too): ${hp} HP (${pct.hp}% of the wall max HP), defense ${def('physic')} / ${def('magic')} (${pct.def}% of the wall defense).`
             + (sh ? ` Now ${Math.ceil(sh.hp)} / ${sh.max} HP.` : ' One shield per wave: raised at the first activation of the wave; once broken it stays down until the next wave.')
-            + (ward > 0 ? ` Warding Halo Lv ${ward / 10}: +${ward}%.` : ' Warding Halo (research): +10% per level (4 levels).');
+            + (ward > 0 ? ` Warding Halo Lv ${ward / 10}: +${ward}%.` : ' Warding Halo (research): +10% per level (4 levels).')
+            + (rm.buff('haloShieldHp') > 0 ? ` Halo Awakening: +${rm.buff('haloShieldHp')}% of the wall max HP.` : '');
     }
 
     private haloInfoWindow(unit: TowerUnit) {
@@ -396,7 +395,7 @@ export class OutCastleScreen implements CombatEvents {
         const cost = rm.towerUpgradeCost(unit.save);
         if (cost) {
             const n = ConfigMgr.towerLevel(unit.save.id, unit.save.level + 1);
-            lines.push('', `Next level: ${n.attackSpeed}/s, shield ${n.shieldHpPct + rm.buff('haloShield')}% of the wall HP and defense, buffs ${n.buffTargets} towers, mends every ${n.mendEvery} (+${n.mendPct}%)`);
+            lines.push('', `Next level: ${n.attackSpeed}/s, shield ${n.shieldHpPct + rm.buff('haloShield') + rm.buff('haloShieldHp')}% of the wall HP, ${n.shieldDefPct + rm.buff('haloShield')}% of its defense, buffs ${n.buffTargets} towers, mends every ${n.mendEvery} (+${n.mendPct}%)`);
         }
         lines.push(cost ? { label: 'Upgrade cost:', cost } : 'Max level reached');
         infoWindow(this.root, unit.def.name, lines);

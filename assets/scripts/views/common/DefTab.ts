@@ -4,7 +4,7 @@ import { ResourceMgr } from '../../core/ResourceMgr';
 import { WaveMgr } from '../../combat/WaveMgr';
 import { DefTabView } from '../items/DefTabView';
 import { FillBar, PrefabUi } from './PrefabUi';
-import { COLORS, hex } from './UIKit';
+import { COLORS, hex, mk, panel, text } from './UIKit';
 
 /**
  * Small tab in the top left corner (prefabs/items/DefTab): how much enemy defense
@@ -24,6 +24,9 @@ export class DefTab {
     private top = 0;
     /** Shared by every screen, so the tab stays the way the player left it. */
     private static collapsed = false;
+    /** Blessing of Goddess strip (under the expanded tab, before wave 30). */
+    private blessing: Node | null = null;
+    private blessingText: Label | null = null;
 
     /** (x, y) is the top left corner of the tab. */
     constructor(parent: Node, x: number, y: number) {
@@ -108,6 +111,16 @@ export class DefTab {
             else parts.push(next ? `DEF up at wave ${next}` : 'DEF at max');
             v.footer!.string = parts.join('   ');
         }
+        // Blessing of Goddess (new players, waves.json "blessing"): a strip under the expanded tab while it lasts.
+        const bl = WaveMgr.blessingPct(wave);
+        if (bl > 0 && !this.blessing) {
+            const size = PrefabUi.size(v.expanded!);
+            this.blessing = mk('Blessing', v.expanded!, 0, -size.height / 2 - 13);
+            panel(this.blessing, 0, 0, size.width, 24, '#3a3018', '#e8c66a', 230);
+            this.blessingText = text(this.blessing, '', 11, 0, 0, { color: '#ffe9a8', bold: true });
+        }
+        if (this.blessing) this.blessing.active = bl > 0;
+        if (bl > 0 && this.blessingText) this.blessingText.string = `Blessing of Goddess: wall hit max ${bl}% HP (until wave ${ConfigMgr.waves.blessing.untilWave})`;
     }
 
     destroy() {

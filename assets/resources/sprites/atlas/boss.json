@@ -14,8 +14,8 @@
    132
   ],
   "sprites/bosses/lich_impact": [
-   1538,
-   643,
+   2148,
+   822,
    290,
    58
   ],
@@ -38,8 +38,8 @@
    205
   ],
   "sprites/bosses/lich_soulbolt": [
-   1830,
-   643,
+   2732,
+   822,
    306,
    33
   ],
@@ -51,7 +51,7 @@
   ],
   "sprites/bosses/lich_summoncircle": [
    0,
-   643,
+   740,
    1536,
    80
   ],
@@ -72,6 +72,54 @@
    368,
    963,
    137
+  ],
+  "sprites/bosses/undeadmage_attack": [
+   847,
+   643,
+   1358,
+   83
+  ],
+  "sprites/bosses/undeadmage_dead": [
+   0,
+   822,
+   1128,
+   79
+  ],
+  "sprites/bosses/undeadmage_impact": [
+   2440,
+   822,
+   290,
+   58
+  ],
+  "sprites/bosses/undeadmage_move": [
+   1708,
+   822,
+   438,
+   76
+  ],
+  "sprites/bosses/undeadmage_summon": [
+   0,
+   643,
+   845,
+   95
+  ],
+  "sprites/bosses/undeadmage_summoncircle": [
+   1538,
+   740,
+   1536,
+   80
+  ],
+  "sprites/bosses/undeadmage_teleportIn": [
+   1130,
+   822,
+   576,
+   77
+  ],
+  "sprites/bosses/undeadmage_teleportOut": [
+   2207,
+   643,
+   576,
+   82
   ]
  }
 }

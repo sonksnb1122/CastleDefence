@@ -140,13 +140,16 @@ From Lv 2 the Catapult throws its 2 loaded stones together: they fly side by sid
 The Crossbow is strong early on. The Catapult starts weak but becomes the main damage dealer late in the game.
 
 **Ballista** (tower.json `"ballista"`, kind `"ballista"`): unlocked by the research *Ballista* (Tier 4 - Crystal
-of Life). It is built only on the 2 fixed slots behind the defense area (`battlefield.ballistaSlots`; tap an empty
+of Life). It is built only on the 3 fixed slots behind the defense area (`battlefield.ballistaSlots`; tap an empty
 slot, or pick it in the Build Tower list) and never counts against the tower limit; it cannot be moved. Its bolt
 deals **true damage**: 100% of the target's max HP (10% for a boss), through defense and final reduction (the
-Gift from Death of late bosses still applies). Global range, very slow (0.2 / 0.25 / 0.33 shots/s) and only
-**5 / 10 / 20 shots per wave** (Lv 1 / 2 / 3). It shoots only mutants (first) and bosses, the one closest to the
-wall, and no shot goes to an enemy the bolts in flight already kill. No research, hero, Halo or skill buff changes
-it. Its base is drawn 1.5x and its weapon 1.8x the size of the other towers (`baseScale`, `weaponScale`).
+Gift from Death of late bosses still applies). Global range, slow: **0.1 / 0.2 / 0.3 shots/s** (Lv 1 / 2 / 3), no limit of shots;
+the attack speed % buffs apply (research, heroes, skills; not the Halo Spires); the flat attack speed research Quick
+Hands counts at 20% (+0.01 shots/s per level, tower.json `"flatAttackSpeedShare"`).
+Its upgrades cost Crystals of Life and Energy Cores (Lv 2: 2 + 4, Lv 3: 3 + 6). It shoots only, in this order, a
+boss that has done 2/3 of the way to the wall (`"bossFirstFrom"` 0.667), the enemies an Undead Mage made mutants, the
+other mutants and the bosses, the one closest to the wall; no shot goes to
+an enemy the bolts in flight already kill, so two Ballistas never aim at the same enemy (a boss aside). Its base is drawn 1.5x and its weapon 2.7x the size of the other towers (`baseScale`, `weaponScale`).
 
 **Halo Spire** (support, tower.json `"halo"`, kind `"halo"`): it has no target and deals no damage. It must be
 unlocked first (research *Halo Spire*, Fortification tier 3, needs Self-Mending Stone and Masonry Guild at max
@@ -166,7 +169,8 @@ level). While enemies are on the field it activates regularly; without a shield,
 - **Shield** (always): an enemy projectile (Flying Demon fireball, Lich Soul Bolt: boss ones too) that reaches the
   bubble is stopped there. Its damage, minus the shield defense, comes off the shield HP (blue number). At 0 HP
   the shield breaks ("collapse" animation; that projectile is still stopped) and stays down until the next wave
-  (with *Halo Overload*: it rises again once, at full HP, at the first activation 5 s later);
+  (with *Halo Overload*: it rises again once, at full HP, at the first activation 5 s later; *Halo Awakening*: +40% of
+  the wall max HP per level on its HP);
   the spire still buffs the nearby towers and mends the wall. Enemies on foot are not stopped. The shields go down when a wave ends; the Info
   window of the spire shows its shield HP now.
 - **Warding Halo** (research under *Halo Spire*, 4 levels): +10% of the wall HP and +10% of the wall defense for
@@ -193,8 +197,9 @@ level). While enemies are on the field it activates regularly; without a shield,
 - **First:** the enemy closest to the wall.
 - **Lowest HP**, **Highest HP**, **Nearest** (to the tower).
 - **Smart:** unlocked by research. The tower picks the target where its damage is most useful.
-  - Area towers aim at groups. The Catapult also goes for the boss, more and more as it gets close to the wall
-    (`"smartBossBonus"` in `tower.json`).
+  - Area towers aim at groups: the Catapult picks the spot with the most enemies, a boss counts like any enemy
+    until it has done half of the way to the wall; from there it comes first (`tower.json` `"smartBossFrom"` 0.5;
+    `"smartBossBonus"` 0, above 0 a boss weighs more and more as it gets close to the wall).
   - Shots never waste damage on an enemy that is already going to die.
   - Enemies near the wall get priority.
   - A Crossbow with Smart mode hits the Flying Demons first when no standing Halo Spire shield covers their lane
@@ -234,7 +239,7 @@ The tower's *Info* window lists its three effects with their current chance and 
 | Crystal | Arcane Vulnerability | +1% to +8% magic damage, 1 stack, 3 s (not on Chain Lightning targets) | 2 stacks, 3 s, +10% per stack / 3 stacks, 4 s, +20% / 4 stacks, 4 s, +30% |
 | Catapult | Shockwave | 15 to 150 damage, 0.1 s stun | 0.3 s stun / 2% max HP when immune to stun / 4% |
 | Catapult | Heavy Impact | +8 to +80 damage | +100 or 1% max HP / +200 or 2% / +300 or 3% (at most 3 hits, bosses 30%) |
-| Catapult | Armor Break | -2 to -12 defense, 2 s | 3 s / 4 s / -20 defense |
+| Catapult | Armor Break | -2 to -12 defense, 2 s | -20 defense 4 s / -30 5 s / -40 6 s |
 
 Where a Mastery level gives a share of the hit, the effect uses that share or the flat damage, whichever is bigger.
 
@@ -261,7 +266,7 @@ Three effects have one more technology under their Mastery (5 levels, `effects.j
 **Sharp Eye** (button under *Enter Castle*, outside): a window with every enemy kind of the next wave (the running
 one during a battle) and its numbers against your research: count (exact, or the average "~" of a random wave),
 HP, speed, gold, defense and the share of damage your towers deal through it, final reduction, wall hit (after the
-wall defense and the hit cap), ranged attack, status resistance, spells, mutant multipliers, Gift from Death and a
+wall defense), ranged attack, status resistance, spells, mutant multipliers, Gift from Death and a
 Ballista bolt; then what each number means (`views/SharpEye.ts`, `WaveMgr.preview`: no random roll).
 
 | Enemy | Role | HP | Wall damage | Speed | Phys / Magic def | Gold |
@@ -271,7 +276,8 @@ Ballista bolt; then what each number means (`views/SharpEye.ts`, `WaveMgr.previe
 | **Clampbeetle** (Tank) | High HP and physical defense, resists stun | 240 | 25 physical | 25 | 20 / 5 | 12 |
 | **Magma Crab** (Juggernaut) | Slow, tough, resists stun and slow | 210 | 50 magic | 20 (boss ×0.5) | 15 / 15 | 25 |
 | **Flying Demon** (Caster) | Flies, fast, attacks from range (a fireball every 1.3 s) | 70 | 6 magic per fireball | 68 | 6 / 22 | 14 |
-| **Lich King** (boss from wave 50) | Floats, very slow, Soul Bolt from anywhere, spells below 30% HP | 450 (x4 as boss) | 40 magic per Soul Bolt (x2) | 5 | 25 / 25 | 30 (x8) |
+| **Lich King** (boss from wave 50) | Floats, Soul Bolt from anywhere, spells below 30% HP | 450 (x4 as boss) | 60 magic per Soul Bolt (x4) | 10 (boss ×0.5, like the Magma Crab boss) | 25 / 25 | 30 (x8) |
+| **Undead Mage** (from wave 50) | Small Lich: teleports, summons minions, makes mutants | 180 | 130 magic (on the wall) | 20 (2x the Lich King) | 15 / 25 | 30 |
 
 Values are for wave 1. All stats grow with the wave number.
 
@@ -280,8 +286,8 @@ at them, and their explosions pass under them. Crossbows, Crystals and hero skil
 
 **Lich King** (boss from wave 50; enemy.json `"lich"`): it floats a little above the ground but is not a flying
 enemy (Catapult stones hit it). It is half size at wave 50 and grows at every boss wave after it (+0.1, up to 1.2;
-waves.json `bossRule.byWave` "scale", "scaleGrowth", "maxScale"). It moves very slowly and walks to the wall like
-the other bosses (it hits the wall when it gets there), but:
+waves.json `bossRule.byWave` "scale", "scaleGrowth", "maxScale"). It moves as fast as the Magma Crab boss and walks
+to the wall like the other bosses (it hits the wall when it gets there), but:
 - **Soul Bolt** every 5 s (first after 3 s), from anywhere on the field: the bolt always reaches the wall
   (enemy.json `"ranged"."anyRange"`).
 - **Teleport** every 30 s (first after 5 s): it vanishes and appears 150 px closer to the wall.
@@ -301,16 +307,18 @@ dead. A stun stops its attacks; a knockback (Air Burst) pushes it back and it fl
 files of its own, it uses the Firebug death sound and the Catapult shot sound (enemy.json `"sfx"`).
 
 **How waves scale:**
-- **Enemy count:** starts at 24 and grows by 2 every wave. A new enemy every 0.18 s (0.15 s at least): the field
-  outside the wall is long (worldWidth 2350 px), so the waves arrive as a stream.
+- **Enemy count:** starts at 24 and grows by 2 every wave. A new enemy every 0.18 s (0.15 s at least; x1.5 from
+  wave 100, waves.json `"spawnIntervalMul"`): the field outside the wall is long (worldWidth 2350 px), so the waves
+  arrive as a stream.
 - **Stats:** HP follows a curve tuned by segments (`waves.json` "hpCurve", written by `tools/balance/set_curve.py`):
   about ×2 at wave 1, ×12 at 10, ×200 at 20, ×1,100 at 30, ×2,000 at 40, ×3,300 at 50, ×13,500 at 70 and
-  ×55,000 at 70, ×74,000 at 100 and ×82,000 at 120, with the *final damage reduction* (below, 70% at most) on top. Damage (×1.1), speed and gold grow every 3 waves.
-- **Damage boost** (`waves.json` "damageBoost"): from wave 30 the damage of the walking enemies (not the Flying
-  Demons and the Lich, who keep shooting while they live) is multiplied once more, ×1.5 at
-  wave 55, ×2.5 at wave 100 and ×3.5 from wave 130 (linear in between): late enemies that reach the wall hurt.
-- **Wall hit cap** (`waves.json` "wallHitCap"): one hit, after the wall defense, takes at most 2% of the wall max HP
-  (Flying Demon fireballs 1.5%, mutants 4%, Lich Soul Bolts 5%, a boss reaching the wall 25%), so a handful of enemies cannot bring the wall down on their own.
+  ×55,000 at 70, ×74,000 at 100 and ×82,000 at 120, with the *final damage reduction* (below, 70% at most) on top. Speed (x1.025, was x1.03) and gold grow every 3 waves.
+- **Damage** (`waves.json` "enemyDamage"): base damage of the enemy kind (enemy.json: 100 to 150 for the walking
+  enemies) + a flat add that grows every wave: +6 per wave below wave 50, a jump of +200 at wave 50, +20 per wave below 100, +90 below 150,
+  then +160 (wave 49: +288, wave 50: +488, wave 100: +1558, wave 150: +6128). The late steps are steep because the wall takes only 10% of a hit with Spirit
+  of Guardian and 90 defense (with +12 the bot never fell). The Flying Demon and the Lich get the add too
+  (enemy.json `"damagePerWave"` 1).
+  Bosses ×4 and mutants ×2 (up to ×4 at wave 130), add included. There is no wall hit cap any more (`_wallHitCapOff` keeps the old values).
 - **Mutants** (`waves.json` "mutants"): from wave 5, about 4% of the walking enemies (not bosses, not Flying
   Demons) are mutants: bigger (×1.35) and tinted red. For now there is one kind, the **Swift Mutant**: ×2.6 speed,
   ×6 HP, ×2 damage, ×4 gold. They are the main source of wall damage: tough and fast, some of them get through, but
@@ -325,8 +333,25 @@ files of its own, it uses the Firebug death sound and the Catapult shot sound (e
   | from 50 | Flying Demons join (about 1/6 of the wave; they attack the wall from range) |
 
 - **Wave 5, "Swarm":** a special wave with many weak Firebugs and Scorpions.
-- **Bosses:** every 10th wave adds a giant Magma Crab boss with ×4 HP, ×3 damage and ×8 gold. From wave 50 the
-  boss is the **Lich King** instead (×4 HP, ×2 damage, ×8 gold; waves.json `bossRule.byWave`).
+- **Bosses:** every 10th wave adds a giant Magma Crab boss with ×4 HP, ×4 damage and ×8 gold. From wave 50 the
+  boss is the **Lich King** instead (×4 HP, ×4 damage, ×8 gold; waves.json `bossRule.byWave`). From wave 100
+  (`bossRule.late`) every other wave is a boss wave (100, 102, 104...), with one more boss every 20 waves (1 until
+  119, 2 from 120, 3 from 140...; milestone waves keep their own count). From 3 bosses they come spread over the
+  whole wave instead of together in its middle.
+- **Undead Mage** (enemy.json `"undeadmage"`, waves.json `"undeadMage"`; the Blood palette of the Lich pack, 60%
+  size, `tools/boss/prepare_lich.py --palette Blood --prefix undeadmage --scale 0.6`): replaces 2% of the normal
+  enemies from wave 50, 4% from 70, 8% from 115, anywhere in the stream; from wave 110 a fixed number more, spread
+  over the wave: +2 at 110, +4 at 115, +6 at 120... Slow: always
+  twice the speed of the Lich King boss (20, both grow with the waves); it walks to the wall and hits it (no Soul Bolt). Its spells (one at a time, it stops to cast):
+  - **Teleport** as soon as it enters the field, then every 30 s: 225 px forward (1.5x the Lich King's jump).
+  - **Summon** every 50 s (first after 50 s) and when it is killed, at most 2 / 3 / 4 times per mage before
+    wave 70 / 100 / after (the one on death included, enemy.json `"maxCastsByWave"`) (summon animation, then its death): 5 / 10 / 15 minions (from
+    wave 50 / 70 / 100), random normal enemies (never an Undead Mage), x2 speed, immune to every status, half gold.
+  - **Mutate** every 20 s (first after 10 s): the 1 / 2 / 3 nearest walking enemies become Swift Mutants (blood
+    burst on them); the Ballista shoots them before everything else.
+- **Mutants:** damage x1 until wave 20, up evenly to x2 at wave 40, x2 until wave 110, then up evenly to x4 at wave 130 (waves.json `mutants.types[].damageMulPoints`).
+- **Blessing of Goddess** (new players, waves.json `"blessing"`): before wave 30 one wall hit takes at most 4% of the
+  wall max HP; every hit shows the Barrier Block effect on the wall. Shown under the enemy armor tab while it lasts.
 - **Milestones:** waves 10, 30 and 70 are sieges with more enemies and extra bosses.
   - Wave 10: **Siege**
   - Wave 30: **Great Siege**
@@ -450,17 +475,19 @@ Enemy defense grows by +5 every 6 waves from wave 10 (70 at most, bosses +10 and
 
 ### The wall
 
-- **HP:** 1000, + *Stone Blocks* (+100 per level), then × (1 + wall HP %) (*Reinforced Wall*, *Living Stone*,
+- **HP:** 2500, + *Stone Blocks* (+500 per level), then × (1 + wall HP %) (*Reinforced Wall*, *Living Stone*,
   heroes). Raising the max HP also gives the new HP.
-- **Defense:** physical and magic, from *Wall Plating* and heroes, 70 at most, + *Runic Plating* (Crystal of Life
-  research) up to 80 (Bulwark passive: ×3, 90 at most).
-- **Damage taken** = enemy damage × (1 − wall defense / 100), rounded down.
+- **Defense:** physical and magic, 50 base + *Wall Plating* (+3 per level) and heroes, 80 at most, + *Runic Plating*
+  (Crystal of Life research) up to 90 (Bulwark passive: ×3, 90 at most).
+- **Damage taken** = enemy damage − wall defense (points). With *Spirit of Guardian* (Fortification tier 3, under
+  Wall Plating) = enemy damage × (1 − wall defense / 100) instead. Rounded down, never below 0. The Halo Spire
+  shields use the same rule with their own defense.
   - An enemy that touches the wall hits it once (its damage, + abilities like more damage at low HP or vs walls)
     and dies.
   - Ranged enemies (Flying Demon, Lich) shoot projectiles at it from afar; a Halo Spire shield stops them (boss
     ones too) until it breaks. Barrier Block stops whole hits.
   - Last Stand passive: the wall stays at 1 HP for a while instead of falling.
-- **Repair** (preparation only): missing HP × (0.5 gold + 0.5 material) × 1 / 3 / 8 (Base Lv 1 / 2 / 3)
+- **Repair** (preparation only): missing HP × (0.2 gold + 0.2 material), the same at every Base level
   × (1 − *Masonry Guild* discount).
 - **Mending:** *Self-Mending Stone* gives back 2% of the max HP per level after each wave; *Mending Halo*
   heals during the wave.
@@ -537,23 +564,25 @@ Research is a **tree** (`research.json`): 6 branches side by side, 3 tiers from 
 
 | Branch | Tier 1 (Lab Lv 1) | Tier 2 (Lab Lv 2) | Tier 3 (Lab Lv 3) |
 |---|---|---|---|
-| Offense | Flat bonuses: +10 damage, +0.05 attacks/s, +4 px range (10 levels each); Armor / Spell Piercing I | Damage % (+3%), Attack speed % (+3%), Range %, Crit rate (+2%), Explosion radius; Armor / Spell Piercing II | Aerodynamics, Smart Targeting, Crit damage; Armor / Spell Piercing III |
+| Offense | Flat bonuses: +10 damage, +0.05 attacks/s (Ballista 20%), +4 px range (10 levels each); Armor / Spell Piercing I | Damage % (+3%), Attack speed % (+3%), Range %, Crit rate (+2%), Explosion radius; Armor / Spell Piercing II | Aerodynamics, Smart Targeting, Crit damage; Armor / Spell Piercing III |
 | Economy | +25 food / material per building per wave, +150 gold per wave (only the Base makes gold), +5 gold per kill (4 levels each) | Food / material / gold production %, gold from kills % | One more % node for each, Scholarship (-4% research cost per level) |
-| Fortification | +100 wall HP per level (5 levels) | Wall HP %, Wall defense (half levels) | Self-Mending Stone (+2% max HP back after each wave), Masonry Guild (-8% repair cost); Halo Spire (unlocks the tower, needs both at max), then Warding Halo (4 levels, shield HP and defense), then Empowering Halo (5 levels) and Mending Halo |
+| Fortification | +500 wall HP per level (5 levels) | Wall HP %, Wall defense (+3 per level, half levels) | Spirit of Guardian (wall defense in %), Self-Mending Stone (+2% max HP back after each wave), Masonry Guild (-8% repair cost); Halo Spire (unlocks the tower, needs both at max), then Warding Halo (4 levels, shield HP and defense), then Empowering Halo (5 levels) and Mending Halo |
 | Tower Effects | - | Unlock each of the 9 effects, then its first 5 rate levels | 5 more rate levels per effect; Arcane Mastery; Crossbow / Crystal / Catapult Attunement under it (+5% effect chance per level for that tower, 5 levels); Tower Awakening, then the 9 effect Masteries (3 levels each) |
 | Heroes | - | Hero Scholarship (heroes can learn skills) | Ascension (hero promotion), Battle Tactics, Twin Cast, Arcane Amplifier |
 | Curses | - | Weakening Hex, Withering Curse, Slow / Stun duration (half levels) | (full levels) |
 
-**Tier 4 - Crystal of Life** (Research Lab Lv 3, the last row; research.json tier 5, `"hiddenUntil": "crystal"`):
+**Tier 4 - Crystal of Life** (Research Lab Lv 3, the row above the endless row; research.json tier 4, `"hiddenUntil": "crystal"`):
 hidden with its row until the player owns a Crystal of Life (or has researched one of its nodes). Its nodes cost
 Crystals of Life + Energy Cores (never discounted), are not needed by Tower Awakening and the Guide does not
 count them (`"outsideAwakening"`):
-*Armor Piercing IV* / *Spell Piercing IV* (-10 enemy def per level, 3 levels), *Ballista* (unlocks the tower),
-*Runic Plating* (+2 wall def per level above the max 70 of Wall Plating, 5 levels, 80 at most: building.json
-`wall.maxDefPlus`) and *Halo Overload* (a Halo Spire shield broken by the enemies rises again once per wave, 5 s
-later, at full HP). Their icons are the parent icons with a crystal badge (`tools/research/badge_icon.py`).
+*Armor Piercing IV* / *Spell Piercing IV* (-10 enemy def per level, 5 levels), *Ballista* (unlocks the tower),
+(level 1: 2 crystals + 4 cores for Piercing IV / Runic Plating, 4 + 8 for Ballista and Halo Overload),
+*Runic Plating* (+2 wall def per level above the max 80 of Wall Plating, 5 levels, 90 at most: building.json
+`wall.maxDefPlus`), *Halo Overload* (a Halo Spire shield broken by the enemies rises again once per wave, 5 s
+later, at full HP) and, below it, *Halo Awakening* (every Halo Spire shield +40% of the wall max HP per level, 3 levels:
++40 / +80 / +120%; 4 crystals + 8 / 12 / 18 cores; icon to come, it uses the Halo Overload one). Their icons are the parent icons with a crystal badge (`tools/research/badge_icon.py`).
 
-**Endless row** (Research Lab Lv 3, at the bottom of the tree): *Masterwork Ammunition* (+5 base damage per level,
+**Endless row** (Research Lab Lv 3, at the bottom of the tree; research.json tier 5): *Masterwork Ammunition* (+5 base damage per level,
 added before the % bonuses, under the Damage % node) and *Living Stone* (+5% wall HP per level, under the Wall HP % node) have no max level.
 
 **Tower Awakening** (Tower Effects, tier 3, 1 level, `"requiresAll"`): the last step of the tree, below a line of
@@ -587,7 +616,7 @@ in waves and kept in the save.
 
 **Gift from Death** (`waves.json` "giftFromDeath"): because the hero skills killed the late bosses too easily,
 from wave 100 every boss takes less true damage: 20% at wave 100, up to 70% at wave 125 and after (linear). Its
-value floats over the boss when it comes. A boss with Gift from Death drops **3 Crystals of Life** (`crystalDrop`).
+value floats over the boss when it comes. A boss with Gift from Death drops **6 Crystals of Life** (`crystalDrop`).
 
 **Crystal of Life:** the fifth resource, only dropped by bosses with Gift from Death; it pays the tier 4 research.
 It cannot be traded, and the top bar shows it only once the player has one (icon `sprites/ui/icon_crystal`).
@@ -751,15 +780,17 @@ Creator and are not in the repository; the editor recreates them the first time 
 
 ### Test saves
 
-For testing, **Load Game** also lists ten read-only saves under *Test saves (bot)*: the game as the bot (seed 1)
-played it up to wave 10, 20, 30, …, 100 with the current balance. The bot builds and upgrades everything (4 Halo
-Spires next to the wall), recruits heroes, buys skill books and teaches them, promotes the heroes to 5 stars, casts
-the hero skills in battle, researches every technology (every building at max at wave 37, Tower Awakening at wave
-50, every finite technology by wave 65, all 12 heroes at 5 stars at wave 67 with their 24 skills at wave 68) and
-uses the Market. It falls at wave 130 (the two other test seeds at 100 and 90).
-Below them, nine more saves of the weaker **seed 3** run (fewer good heroes) at waves 10 to 90
-(`presets/seed3_wave_<n>.json`, "Test - Wave N (seed 3)"): it falls at wave 90, the Lich wave.
-- They are the files `assets/resources/presets/wave_<n>.json` and `seed3_wave_<n>.json` and cannot be deleted in the game.
+For testing, **Load Game** also lists read-only saves under *Test saves (bot)*, taken at the start of waves 30, 50,
+80, 100, 120, 140 and 160 (when the run got there) from the best and the worst of the 3 bot seeds of the last
+balance run (v143). The bot builds and upgrades everything (4 Halo Spires next to the wall), recruits heroes, buys
+skill books and teaches them, promotes the heroes to 5 stars, casts the hero skills in battle, researches every
+technology and uses the Market.
+- "Test - Wave N (best)": seed 1, falls at wave 138 (waves 30 to 120). Awakening at 48, Ballista at 101, every
+  finite technology at 107.
+- "Test - Wave N (worst)": seed 3, falls at wave 132 (waves 30 to 120). Awakening at 49, Ballista at 105, every
+  finite technology at 111.
+- They are the files `assets/resources/presets/best_wave_<n>.json` and `worst_wave_<n>.json` and cannot be deleted
+  in the game; the list is `TEST_SAVES` in Main.ts (a missing file is skipped).
 - Loading one starts a normal game from that point; the file itself is never changed.
 - To hide them, empty `TEST_SAVES` in `Main.ts`.
 
@@ -852,6 +883,8 @@ The `tools/` folder is outside the game assets.
     prints the wave where each game fell, the average milestones (Awakening, every tower built, every hero at
     5 stars...), and writes `sim_out/<time>.csv` (one row per game) and `.log` (the whole bot output).
     `--env STATS=1` adds the damage tables of every wave (share of each tower, effect and skill),
+    `--env MINHP=1` adds the lowest wall HP inside every wave (and the Crystals of Life gained), the end report
+    lists the wave each research tier / technology was completed (TECHDONE),
     `--env LOAD=assets/resources/presets/wave_90.json` starts from a save, `--tag name` names the output files.
   - `node tools/sim/bot.js <maxWave> [variant] [seed]`: one game (variants: `good` the normal bot, `full` buys every
     technology and promotes the heroes, `lazy`, `slow`, `heroes`); its environment options are listed in the file.

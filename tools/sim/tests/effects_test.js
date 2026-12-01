@@ -10,6 +10,7 @@ const { ResourceMgr } = require(B + 'core/ResourceMgr.js');
 const { ConfigMgr } = require(B + 'core/ConfigMgr.js');
 const { EffectScaling } = require(B + 'combat/EffectScaling.js');
 const { SaveCodec } = require(B + 'core/state/SaveCodec.js');
+const { CombatManager } = require(B + 'combat/CombatManager.js');
 const assert = require('assert');
 
 const canvas = new cc.Node('Canvas');
@@ -70,7 +71,8 @@ function shot(towerId, effectIds, damage = 100, crit = 0) {
 }
 const lost = e => e.maxHp - e.hp;
 cm.wave = 1; cm.active = false;
-const WALLCAP = ConfigMgr.waves.wallHitCap; ConfigMgr.waves.wallHitCap = null;   // big test hits on the wall (cap tested in 11)
+const WALLCAP = ConfigMgr.waves.wallHitCap; ConfigMgr.waves.wallHitCap = null;
+const BLESS = ConfigMgr.waves.blessing; ConfigMgr.waves.blessing = null;   // big test hits on wave 1 (blessing tested in 12)
 
 // ---------------------------------------------------------------- 1. resolved numbers (levels, Mastery, tower level)
 {
@@ -98,7 +100,9 @@ const WALLCAP = ConfigMgr.waves.wallHitCap; ConfigMgr.waves.wallHitCap = null;  
   r = EffectScaling.resolve(ConfigMgr.towerEffectDef('heavy_impact'), { level: 10, mastery: 3, plus: 5, towerLevel: 1, has: () => false }); ok(r.capHitMul === 8 && r.bossMul === 1, 'Crushing Weight 5: 8 hits, 100% on bosses');
   r = resolve('armor_break', 1, 0); ok(r.status.value === 2 && r.status.duration === 2, 'armor L1');
   r = resolve('armor_break', 10, 0); ok(r.status.value === 12, 'armor L10');
-  r = resolve('armor_break', 10, 3); ok(r.status.value === 20 && r.status.duration === 4, 'armor M3');
+  r = resolve('armor_break', 5, 1); ok(r.status.value === 20 && r.status.duration === 4, 'armor M1: -20 for 4 s');
+  r = resolve('armor_break', 5, 2); ok(r.status.value === 30 && r.status.duration === 5, 'armor M2: -30 for 5 s');
+  r = resolve('armor_break', 10, 3); ok(r.status.value === 40 && r.status.duration === 6, 'armor M3: -40 for 6 s');
   ok(ConfigMgr.statusDef('bleed').maxStacks === 5 && ConfigMgr.statusDef('slow').value === 35, 'config defs untouched');
   // effect level from research, through TowerUnit
   setResearch(Object.assign(lvl('piercing_bolt', 7, 2)));
@@ -378,6 +382,7 @@ const P = (...ids) => setPassives(...ids);
   cm.spawnDemo('demon', 1, 1);
   const d = cm.enemies[cm.enemies.length - 1];
   d.x = 700; d.y = 300; d.waveResist = { types: [], value: 0 };
+  d.damage = rm.wallDef('magic') + 30;   // above the wall's base defense (50): damage - DEF
   ok(d.flying && d.def.ranged, 'demon is flying and ranged');
   const cat = { def: ConfigMgr.towerDef('catapult'), cx: 300, cy: 300, save: { id: 'catapult', targetMode: 'First' }, stats: () => ({ range: 2000 }) };
   const cross = { def: ConfigMgr.towerDef('crossbow'), cx: 300, cy: 300, save: { id: 'crossbow', targetMode: 'First' }, stats: () => ({ range: 2000 }) };
@@ -439,7 +444,7 @@ const P = (...ids) => setPassives(...ids);
   ok(L.shieldHp === 0 && cm.enemies.length === n0, 'no shield, no summon above 30% HP');
   ok(L.x < x0 - 150, 'still walking / teleporting to the wall');
   // below 30%: shield, then summon, once each
-  L.x = 900; L.hp = Math.floor(L.maxHp * 0.29);
+  L.x = 1500; L.hp = Math.floor(L.maxHp * 0.29);
   let shieldAt = -1, summonAt = -1;
   for (let t = 0; t < 6; t += 1 / 30) {
     cm.update(1 / 30);
@@ -449,7 +454,7 @@ const P = (...ids) => setPassives(...ids);
   ok(shieldAt > 0 && shieldAt < 1.5, 'shield at < 30% HP (' + shieldAt.toFixed(2) + ' s)');
   ok(summonAt > shieldAt && summonAt < 4, 'then summon (' + summonAt.toFixed(2) + ' s)');
   const minions = cm.enemies.filter(e => e !== L && e.alive);
-  ok(minions.length === 4 && minions.every(m => m.hasteTime > 0 && m.hastePct === 40), '4 minions, hasted');
+  ok(minions.length === 4 && minions.every(m => m.hasteTime > 0 && m.hastePct === 40), '4 minions, hasted (' + minions.map(m => m.def.id + ':' + Math.round(m.x) + ':' + m.hasteTime.toFixed(1)) + ')');
   for (const m of minions) m.kill();
   L.shieldHp = 0; L.hp = Math.floor(L.maxHp * 0.1); L.x = 1400;
   const n1 = cm.enemies.filter(e => e.alive).length;
@@ -549,15 +554,15 @@ const P = (...ids) => setPassives(...ids);
   const p3 = cm.shieldPct(H);
   ok(p3.hp === 100 && p3.def === 100, 'Lv 3 + Warding Halo 4: 100% of the wall HP and defense');
   H.save.level = 1; H.refresh();
-  // over 30 s, demon fireballs: the spire keeps the wall safe while its shield stands
-  setResearch(Object.assign({}, RS, { r_repaircost: 5, r_halo: 1 }));
+  // over 30 s, demon fireballs: the spire keeps the wall safe while its shield stands (Spirit of Guardian: DEF in %)
+  setResearch(Object.assign({}, RS, { r_repaircost: 5, r_halo: 1, r_wall_guardian: 1 }));
   clearField(); cm.shields.length = 0; cm.shieldRaised.clear(); cm.enemyShots.length = 0; cm.active = true;
   rm.data.wallHp = rm.wallMaxHp();
   cm.spawnDemo('demon', 1e6, 0);
   const dm = cm.enemies[cm.enemies.length - 1];
   dm.x = cm.wallRightX + 150; dm.y = H.cy; dm.waveResist = { types: [], value: 0 };
   delete dm.wallDamage;   // pooled enemy: drop the override of the Last Stand test
-  dm.damage = 8;   // Bats now throw a fireball every 0.65 s: small hits, so the shield holds for the whole test
+  dm.damage = 8;   // Bats throw a fireball every 0.65 s: small hits, so the shield holds for the whole test
   let hits = 0;
   for (let t = 0; t < 30; t += 1 / 30) { const w = rm.data.wallHp; cm.update(1 / 30); if (rm.data.wallHp < w) { hits++; } }
   const keep = cm.towers.splice(cm.towers.indexOf(H), 1);
@@ -652,14 +657,26 @@ const P = (...ids) => setPassives(...ids);
   cm.shields.push({ x: 400, y: 300, r: 100, state: 'loop', cfg: {} });
   ok(cm.smartTarget(cb) === near, 'Smart Crossbow: a shield covers the Bat lane, the enemy at the wall first');
   cm.shields.length = 0; clearField();
+  // Smart Catapult: the biggest crowd first, a boss only once it has done half of the way (smartBossFrom 0.5)
+  { const boss = enemy(cm.wallRightX + 40, 300); boss.boss = true; boss.maxHp = boss.hp = 1e6;
+    const crowd = [0, 1, 2, 3].map(i => enemy(cm.wallRightX + 700 + i * 10, 250 + i * 10));
+    const cp = { def: ConfigMgr.towerDef('catapult'), cx: 300, cy: 300, save: { id: 'catapult', targetMode: 'Smart' }, stats: () => ({ range: 5000, explosion: 80 }), baseDamage: () => 10 };
+    const t = cm.smartTarget(cp);
+    ok(t === boss, 'Smart Catapult: a boss past half of the way before the crowd');
+    boss.x = cm.wallRightX + (ConfigMgr.tower.battlefield.worldWidth - cm.wallRightX) * 0.6;   // 40% of the way done
+    ok(crowd.indexOf(cm.smartTarget(cp)) >= 0, 'Smart Catapult: a boss before half of the way counts as one enemy, the crowd first'); clearField(); }
+  // Undead Mage: always 2x the speed of the Lich King boss
+  { const plan = WaveMgr.preview(120); const L = plan.rows.find(r => r.entry.boss && r.entry.enemyId === 'lich'), M = plan.rows.find(r => r.entry.enemyId === 'undeadmage');
+    const sp = r => CombatManager.spawnStats(r.entry, 120, () => 0).moveSpeed;
+    ok(L && M && Math.abs(sp(M) - 2 * sp(L)) < 0.01, 'Undead Mage speed = 2x the Lich boss at wave 120 (' + (M && sp(M)).toFixed(1) + ' / ' + (L && sp(L)).toFixed(1) + ')'); }
 }
 // ---------------------------------------------------------------- 10. Halo Spire mending out of combat
 {
   const keepT = rm.data.towers; const keepR = Object.assign({}, rm.data.research);
   rm.data.towers = [{ uid: 9901, id: 'halo', level: 3, x: 400, y: 200 }, { uid: 9902, id: 'halo', level: 1, x: 400, y: 300 }];
   rm.data.research.r_halo_mend = 1; rm.buffs.invalidate();
-  const max = rm.wallMaxHp(); rm.data.wallHp = max - 500; rm.wall.haloMendAfterWave();
-  ok(rm.data.wallHp === max - 500 + Math.floor(max * 0.15) + Math.floor(max * 0.05), 'out of combat: Lv 3 +15% of the max HP, Lv 1 +5% (' + (rm.data.wallHp - max) + ')');
+  const max = rm.wallMaxHp(); rm.data.wallHp = max - Math.floor(max / 2); rm.wall.haloMendAfterWave();
+  ok(rm.data.wallHp === max - Math.floor(max / 2) + Math.floor(max * 0.15) + Math.floor(max * 0.05), 'out of combat: Lv 3 +15% of the max HP, Lv 1 +5% (' + (rm.data.wallHp - max) + ')');
   rm.data.research.r_halo_mend = 0; rm.buffs.invalidate(); rm.data.wallHp = max - 500; rm.wall.haloMendAfterWave();
   ok(rm.data.wallHp === max - 500, 'no Mending Halo research: no mending');
   rm.data.towers = keepT; rm.data.research = keepR; rm.buffs.invalidate(); rm.data.wallHp = max;
@@ -674,9 +691,25 @@ const P = (...ids) => setPassives(...ids);
   setPassives(); setResearch({}); clearField(); ConfigMgr.waves.wallHitCap = WALLCAP;
   cm.active = true; cm.lastStandTime = 0; cm.bulwarkTime = 0; cm.barrierCharges = 0;
   const max = rm.wallMaxHp(); rm.data.wallHp = max;
-  cm.wallHit(1e6, 'physic', 300, ''); ok(max - rm.data.wallHp === Math.floor(max * WALLCAP.pct / 100), 'wall hit cap: a normal hit takes at most ' + WALLCAP.pct + '%');
-  rm.data.wallHp = max; cm.wallHit(1e6, 'physic', 300, 'mutant'); ok(max - rm.data.wallHp === Math.floor(max * WALLCAP.mutantPct / 100), 'mutant hit at most ' + WALLCAP.mutantPct + '%');
-  rm.data.wallHp = max; cm.wallHit(1e6, 'physic', 300, 'boss'); ok(max - rm.data.wallHp === Math.floor(max * WALLCAP.bossPct / 100), 'boss hit at most ' + WALLCAP.bossPct + '%');
+  if (WALLCAP) {
+    cm.wallHit(1e6, 'physic', 300, ''); ok(max - rm.data.wallHp === Math.floor(max * WALLCAP.pct / 100), 'wall hit cap: a normal hit takes at most ' + WALLCAP.pct + '%');
+    rm.data.wallHp = max; cm.wallHit(1e6, 'physic', 300, 'mutant'); ok(max - rm.data.wallHp === Math.floor(max * WALLCAP.mutantPct / 100), 'mutant hit at most ' + WALLCAP.mutantPct + '%');
+    rm.data.wallHp = max; cm.wallHit(1e6, 'physic', 300, 'boss'); ok(max - rm.data.wallHp === Math.floor(max * WALLCAP.bossPct / 100), 'boss hit at most ' + WALLCAP.bossPct + '%');
+  }
+  // wall defense: DEF points off each hit, DEF % with Spirit of Guardian
+  setResearch({ r_walldef: 5 }); rm.data.wallHp = max;
+  cm.wallHit(300, 'physic', 300, ''); ok(max - rm.data.wallHp === 300 - 65, 'DEF 50 + 15: a hit of 300 takes 235 (' + (max - rm.data.wallHp) + ')');
+  setResearch({ r_walldef: 5, r_wall_guardian: 1 }); rm.data.wallHp = max;
+  cm.wallHit(300, 'physic', 300, ''); ok(max - rm.data.wallHp === 105, 'Spirit of Guardian: DEF 65 = -65%, 300 -> 105 (' + (max - rm.data.wallHp) + ')');
+  setResearch({});
+  // enemy damage: base + flat add per wave (+6 below 50, +200 at 50, +20 below 100, +90 below 150, +160 after), boss x4, mutant x1 -> x2 (waves 20-40)
+  { const add = WaveMgr.damageAdd; ok(add(1) === 0 && add(2) === 6 && add(49) === 288 && add(50) === 488 && add(51) === 508 && add(100) === 1558 && add(150) === 6128, 'damage add: 0 / 6 / 288 / +200 at 50 / 508 / 1558 / 6128 (' + [add(2), add(100), add(150)] + ')');
+    const st = (e) => CombatManager.spawnStats(e, 50, () => 0);
+    const plan = WaveMgr.preview(50); const b = plan.rows.find(r => r.entry.enemyId === 'berserker' && !r.entry.mutant), m = plan.rows.find(r => r.entry.mutant), bo = plan.rows.find(r => r.entry.boss);
+    const base = (id) => ConfigMgr.enemyDef(id).damage;
+    ok(st(b.entry).damage === base('berserker') + 488, 'wave 50 Berserker: ' + st(b.entry).damage);
+    ok(st(m.entry).damage === (base(m.entry.enemyId) + 488) * 2, 'wave 50 mutant x2 (x1 -> x2 over waves 20-40, add included): ' + st(m.entry).damage);
+    ok(st(bo.entry).damage === Math.round((base('lich') + 488 * ConfigMgr.enemyDef('lich').damagePerWave) * 4), 'Lich boss x4 with its share of the add: ' + st(bo.entry).damage); }
   rm.data.wallHp = max; cm.active = false;
 }
 // ---------------------------------------------------------------- 12. Crystal of Life tier, Ballista, Halo Overload, Runic Plating
@@ -692,11 +725,15 @@ const P = (...ids) => setPassives(...ids);
   ok(rm.research.hidden(t5) && /Crystal of Life/.test(rm.techBlock('r_ballista') || ''), 'Tier 4 hidden without a crystal (' + rm.techBlock('r_ballista') + ')');
   rm.data.resources.crystal = 3;
   ok(!rm.research.hidden(t5), 'shown with a crystal');
-  ok(!rm.research.missingForAll('r_awaken').some(t => t.tier === 5), 'Awakening does not need the Crystal of Life tier');
-  const c = rm.techCost('r_pdef_4'); ok(c.crystal === 1 && c.core === 2 && !c.gold, 'costs crystals + cores (' + JSON.stringify(c) + ')');
+  ok(!rm.research.missingForAll('r_awaken').some(t => rm.research.constructor.outsideAwakening(t)), 'Awakening does not need the Crystal of Life tier');
+  const c = rm.techCost('r_pdef_4'); ok(c.crystal === 2 && c.core === 4 && !c.gold, 'costs crystals + cores (' + JSON.stringify(c) + ')');
+  // Halo Awakening: +40% of the wall max HP per level on every Halo shield (HP only)
+  { const hu = { lv: ConfigMgr.towerLevel('halo', 3) }; setResearch({});
+    const p0 = cm.shieldPct(hu); setResearch({ r_halo_awakening: 3 }); const p3 = cm.shieldPct(hu);
+    ok(p3.hp - p0.hp === 120 && p3.def === p0.def, 'Halo Awakening Lv 3: shield +120% of the wall HP, same defense (' + p0.hp + ' -> ' + p3.hp + ')'); setResearch({}); }
   // Runic Plating: wall def above 70, at most 80
   setResearch({ r_walldef: 10, r_walldef_2: 5 });
-  ok(rm.wallDef('physic') === 80, 'Wall Plating 70 + Runic Plating 10 = 80 (' + rm.wallDef('physic') + ')');
+  ok(rm.wallDef('physic') === 90, 'Wall Plating 80 + Runic Plating 10 = 90 (' + rm.wallDef('physic') + ')');
   // Ballista: unlock, slots only, outside the tower limit, 2 at most, no Move
   rm.data.state = 'Preparation'; rm.data.towers = []; rm.add({ gold: 1e7, material: 1e7, food: 1e7 });
   const slots = ConfigMgr.tower.battlefield.ballistaSlots;
@@ -704,14 +741,18 @@ const P = (...ids) => setPassives(...ids);
   setResearch({ r_ballista: 1 });
   ok(rm.buildTower('ballista', 300, 250) === 'Build it on a free Ballista slot', 'not in the defense area');
   ok(rm.buildTower('ballista', slots[0].x, slots[0].y) === null && rm.buildTower('ballista', slots[1].x + 2, slots[1].y) === null, '2 Ballistas on the slots');
-  ok(rm.buildTower('ballista', slots[0].x, slots[0].y) === 'Build it on a free Ballista slot', 'no third one');
-  ok(rm.towerCount === 0 && rm.data.towers.length === 2, 'not counted in the tower limit');
+  ok(rm.buildTower('ballista', slots[2].x, slots[2].y) === null && rm.buildTower('ballista', slots[0].x, slots[0].y) === 'Build it on a free Ballista slot', '3 slots, no fourth one');
+  ok(rm.towerCount === 0 && rm.data.towers.length === 3, 'not counted in the tower limit');
   ok(rm.moveTower(rm.data.towers[0].uid, slots[1].x, slots[1].y + 50) === 'A Ballista stays on its slot', 'cannot be moved');
   // combat: mutant first, true damage 100% max HP (final reduction ignored), boss 10% less the Gift, shots per wave
   const B1 = new TowerUnit(new cc.Node(), rm.data.towers[0]);
-  ok(Math.abs(B1.scale - ConfigMgr.tower.battlefield.towerScale * 1.5) < 1e-9 && Math.abs(B1.weaponScale - 1.2) < 1e-9, 'base x1.5, weapon x1.8 of the other towers');
+  ok(Math.abs(B1.scale - ConfigMgr.tower.battlefield.towerScale * 1.5) < 1e-9 && Math.abs(B1.weaponScale - 1.8) < 1e-9, 'base x1.5, weapon x2.7 of the other towers');
   cm.towers.push(B1); cm.wave = 120; cm.active = true; cm.startWave(120); cm.queue.length = 0;
-  ok(B1.shotsLeft === 5, 'Lv 1: 5 shots per wave');
+  ok(B1.shotsLeft === Infinity, 'no shot limit');
+  ok(Math.abs(B1.stats().attackSpeed - 0.1) < 1e-9, 'Lv 1: 0.1 shot / s');
+  setResearch({ r_ballista: 1, r_aspd: 10, r_aspd_flat: 10 }); B1.refresh && B1.refresh();
+  ok(Math.abs(B1.stats().attackSpeed - (0.1 + 0.05 * 10 * 0.2) * (1 + ConfigMgr.techDef('r_aspd').valuePerLevel * 10 / 100)) < 1e-9, 'attack speed % research applies, Quick Hands at 20% (+0.1 at Lv 10: ' + B1.stats().attackSpeed.toFixed(3) + ')');
+  setResearch({ r_ballista: 1 });
   const n1 = enemy(1500, 300, { hpMul: 1000 }); n1.finalReduce = 70;
   ok(cm.selectTarget(B1) === null, 'no mutant / boss: the Ballista holds its shots');
   const mu = enemy(1700, 300, { hpMul: 1000 }); mu.mutant = 'swift'; mu.finalReduce = 70; mu.physicDef = 90;
@@ -723,7 +764,65 @@ const P = (...ids) => setPassives(...ids);
   const h0 = bo.hp; cm.explode(shotOf(B1), bo.x, bo.y, bo, null);
   ok(h0 - bo.hp === Math.floor(bo.maxHp * 0.1 * (1 - bo.gift / 100)), 'boss: 10% max HP less the Gift ' + bo.gift + '% (' + (h0 - bo.hp) + ')');
   ok(cm.selectTarget(B1) === bo, 'then the boss');
+  { const fw = ConfigMgr.tower.battlefield.worldWidth - cm.wallRightX, bx = bo.x;
+    const mu3 = enemy(cm.wallRightX + 100, 260); mu3.mutant = 'swift';
+    bo.x = cm.wallRightX + fw * 0.5; ok(cm.selectTarget(B1) === mu3, 'Ballista: a boss at half of the way after the mutants');
+    bo.x = cm.wallRightX + fw * 0.3; ok(cm.selectTarget(B1) === bo, 'Ballista: a boss past 2/3 of the way before the mutants');
+    bo.x = bx; mu3.kill(); }
   B1.shotsLeft = 0; ok(cm.selectTarget(B1) === null, 'no shot left: no target');
+  B1.shotsLeft = Infinity;
+  // Two Ballistas aim at the same mutant: the first bolt reserves its kill, the second one shoots another target
+  { clearField(); cm.projectiles.length = 0;
+    rm.data.towers.push({ uid: 9951, id: 'ballista', level: 1, x: slots[1].x, y: slots[1].y });
+    const B2 = new TowerUnit(new cc.Node(), rm.data.towers[rm.data.towers.length - 1]); cm.towers.push(B2);
+    const m1 = enemy(1500, 300), m2 = enemy(1700, 250); m1.mutant = 'swift'; m2.mutant = 'swift'; m1.baseSpeed = m2.baseSpeed = 0;
+    B1.target = B2.target = m1; B1.cooldown = B2.cooldown = 0;
+    let n = 0; for (let t = 0; t < 4 && n < 2; t += 1 / 30) { B1.update(1 / 30, cm); B2.update(1 / 30, cm); n = cm.projectiles.length; }
+    const at = cm.projectiles.map(p => p.target);
+    ok(n === 2 && at.indexOf(m1) >= 0 && at.indexOf(m2) >= 0, 'two Ballistas aiming at one mutant: one bolt each on two mutants (' + at.map(e => e === m1 ? 'm1' : e === m2 ? 'm2' : '?') + ')');
+    cm.projectiles.length = 0; cm.towers.splice(cm.towers.indexOf(B2), 1); rm.data.towers.pop(); clearField(); }
+  // Undead Mage: "mutate" turns the nearest walking enemies into mutants (x4 damage after wave 100), Ballista shoots them first
+  { clearField(); cm.active = true;
+    const mage = enemy(1500, 300, { id: 'undeadmage' }); mage.baseSpeed = 0;
+    const near = enemy(1520, 300, { id: 'berserker' }), far = enemy(1900, 300, { id: 'berserker' }), mu2 = enemy(1300, 300, { id: 'tank' });
+    mu2.mutant = 'swift'; const d0 = near.damage, h0n = near.maxHp;
+    const sp = mage.def.spells.find(x => x.type === 'mutate');
+    cm.wave = 120; cm.mutateSpell(mage, sp);
+    ok(near.empowered && near.mutant === 'swift' && near.damage === Math.round(d0 * 3) && near.maxHp === h0n * 6, 'mutate: nearest Berserker -> mutant, damage x3 at wave 120 (' + near.damage + ')');
+    ok(far.empowered && !mage.mutant, 'wave 120: 3 enemies (here the 2 Berserkers; never itself, never a mutant already)');
+    ok(cm.selectTarget(B1) === near, 'Ballista: the empowered enemy closest to the wall before the other mutant');
+    // summon on death: summon animation, then the spell, then death; minions x2 speed, immune to every status
+    const n0 = cm.enemies.length; mage.kill();
+    for (let t = 0; t < 3; t += 1 / 30) cm.update(1 / 30);
+    const minions = cm.enemies.filter(e => e.immuneAll);   // the fast Firebugs may already be on the wall
+    ok(minions.length === 15, 'on death at wave 120: 15 minions (' + minions.length + ')');
+    ok(minions.every(e => e.def.id !== 'undeadmage' && e.isImmune('stun') && e.isImmune('slow')), 'minions: no Undead Mage, immune to every status');
+    { const si = mage.def.spells.findIndex(x => x.type === 'summon');
+      const mx = w => CombatManager.spawnStats(WaveMgr.entryMaker(w).entry(0, 'undeadmage', null, 1, false), w, () => 0).spellMax[si];
+      ok(mx(60) === 2 && mx(69) === 2 && mx(70) === 3 && mx(99) === 3 && mx(100) === 4 && mx(130) === 4, 'summons per Undead Mage: 2 / 3 / 4 before wave 70 / 100 / after');
+      for (const m of minions) m.kill(); for (let t = 0; t < 2; t += 1 / 30) cm.update(1 / 30);
+      const m2 = enemy(1500, 300, { id: 'undeadmage' }); m2.baseSpeed = 0; m2.spellMax[si] = 2; m2.spellCasts[si] = 2; m2.kill();
+      for (let t = 0; t < 3; t += 1 / 30) cm.update(1 / 30);
+      ok(!cm.enemies.some(e => e.immuneAll && e.alive), 'a mage that used all its summons summons nothing on death'); }
+    ok(WaveMgr.mageShare(49) === 0 && WaveMgr.mageShare(50) === 2 && WaveMgr.mageShare(70) === 4 && WaveMgr.mageShare(114) === 4 && WaveMgr.mageShare(115) === 8 && WaveMgr.mageShare(130) === 8, 'Undead Mage share 2 / 4 / 8 % from wave 50 / 70 / 115');
+    ok(WaveMgr.mageExtra(109) === 0 && WaveMgr.mageExtra(110) === 2 && WaveMgr.mageExtra(114) === 2 && WaveMgr.mageExtra(115) === 4, 'from wave 110: +2 Undead Mages, +2 more every 5 waves (fixed number)');
+    { const id = ConfigMgr.waves.undeadMage.enemyId, r = Math.random; Math.random = () => 0.99;   // no random Mage, no mutant
+      const n = WaveMgr.build(116).entries.filter(e => e.enemyId === id).length; Math.random = r;
+      ok(n === 4, 'wave 116 without the random share: 4 extra Undead Mages (' + n + ')'); }
+    { const mm = w => WaveMgr.mutantDamageMul(WaveMgr.mutantDef('swift'), w);
+      ok(mm(10) === 1 && mm(20) === 1 && mm(30) === 1.5 && mm(40) === 2 && mm(70) === 2 && mm(100) === 2 && mm(110) === 2 && mm(120) === 3 && mm(130) === 4 && mm(150) === 4, 'mutant damage x1 until 20, x2 at 40, x2 until 110, x3 at 120, x4 from 130'); }
+    ConfigMgr.waves.blessing = BLESS;
+    ok(WaveMgr.blessingPct(29) === 4 && WaveMgr.blessingPct(30) === 0, 'Blessing of Goddess: 4% until wave 29');
+    { const w0 = cm.wave, max = rm.wallMaxHp(); cm.wave = 20; rm.data.wallHp = max; cm.lastStandTime = 0; cm.bulwarkTime = 0; cm.barrierCharges = 0;
+      cm.wallHit(1e6, 'physic', 300, 'boss'); ok(max - rm.data.wallHp === Math.floor(max * 0.04), 'wave 20: a huge hit takes 4% of the wall (' + (max - rm.data.wallHp) + ')');
+      cm.wave = 30; rm.data.wallHp = max; cm.wallHit(1e6, 'physic', 300, 'boss'); ok(rm.data.wallHp < max * 0.5 || cm.lastStandTime > 0, 'wave 30: no blessing');
+      cm.wave = w0; rm.data.wallHp = max; cm.lastStandTime = 0; }
+    ConfigMgr.waves.blessing = null;
+    ok(WaveMgr.isBossWave(90) && !WaveMgr.isBossWave(95) && WaveMgr.isBossWave(100) && !WaveMgr.isBossWave(101) && WaveMgr.isBossWave(102), 'boss waves: every 10, from wave 100 every 2');
+    ok(WaveMgr.bossCount(102, null) === 1 && WaveMgr.bossCount(120, null) === 2 && WaveMgr.bossCount(140, null) === 3, 'bosses: +1 every 20 waves from 100');
+    const p = WaveMgr.build(140), bt = p.entries.filter(e => e.boss).map(e => e.time), last = Math.max(...p.entries.map(e => e.time));
+    ok(bt.length === 3 && bt[0] < last * 0.25 && bt[2] > last * 0.75, '3 bosses spread over the wave (' + bt.map(Math.round) + ' / ' + Math.round(last) + ')');
+    clearField(); cm.enemyShots.length = 0; cm.summons.length = 0; }   // minion fireballs still flying
   // Halo Overload: a broken shield rises again once per wave, 5 s later
   setResearch({ r_repaircost: 5, r_halo: 1, r_halo_overload: 1 });
   const H = new TowerUnit(new cc.Node(), { uid: 9950, id: 'halo', level: 1, x: 420, y: 250, targetMode: 'First' });
@@ -750,8 +849,8 @@ const P = (...ids) => setPassives(...ids);
     const raw = JSON.parse(JSON.stringify(rm.data)); raw.saveVersion = 7;
     raw.towers = [{ uid: 501, id: 'crossbow', level: 1, x: 200, y: 250, targetMode: 'First' }];
     const d7 = SaveCodec.parse(raw).data; ok(d7.towers[0].x === 340, 'v7 save: tower x 200 -> 340 (' + d7.towers[0].x + ')');
-    raw.saveVersion = 8; raw.towers = [{ uid: 502, id: 'ballista', level: 2, x: slots[1].x, y: slots[1].y }, { uid: 503, id: 'ballista', level: 1, x: 0, y: 0 }, { uid: 504, id: 'ballista', level: 1, x: 0, y: 0 }];
-    const d8 = SaveCodec.parse(raw).data.towers; ok(d8.length === 2 && d8[0].y === slots[1].y && d8[1].y === slots[0].y, 'Ballistas loaded on free slots, a third one dropped');
+    raw.saveVersion = 8; raw.towers = [{ uid: 502, id: 'ballista', level: 2, x: slots[1].x, y: slots[1].y }, { uid: 503, id: 'ballista', level: 1, x: 0, y: 0 }, { uid: 504, id: 'ballista', level: 1, x: 0, y: 0 }, { uid: 505, id: 'ballista', level: 1, x: 0, y: 0 }];
+    const d8 = SaveCodec.parse(raw).data.towers; ok(d8.length === 3 && d8[0].y === slots[1].y && d8[1].y === slots[0].y && d8[2].y === slots[2].y, 'Ballistas loaded on free slots, a fourth one dropped');
     bf.constructionArea.x = 115; bf.wall.x = 469; }
   rm.data.towers = keepT; rm.data.buildings = keepB; rm.data.research = keepR; rm.data.resources.crystal = keepC; rm.buffs.invalidate(); rm.data.wallHp = rm.wallMaxHp();
 }

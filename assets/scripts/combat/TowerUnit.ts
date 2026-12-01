@@ -78,7 +78,7 @@ export class TowerUnit {
     readonly weaponScale: number;
     private body: Node;
     /** Ballista: shots left in this wave (tower.json level "shotsPerWave", reset by CombatManager.startWave). */
-    shotsLeft = 0;
+    shotsLeft = Infinity;
 
     /** `demo`: main menu background tower, ignores research / hero buffs. */
     constructor(parent: Node, public save: TowerSave, private demo = false) {
@@ -120,8 +120,8 @@ export class TowerUnit {
     /** Ballista (tower.json "kind": "ballista"): true damage on mutants / bosses, a few shots per wave, fixed slot. */
     get isBallista(): boolean { return this.def.kind === 'ballista'; }
 
-    /** Ballista: refill its shots for a new wave. */
-    resetShots() { this.shotsLeft = this.lv.shotsPerWave || 0; }
+    /** Ballista: refill its shots for a new wave ("shotsPerWave" of its level; none = no limit). */
+    resetShots() { this.shotsLeft = this.lv.shotsPerWave || Infinity; }
     /** Center of the weapon in world coordinates (origin of range and shots). */
     get cx(): number { return this.save.x; }
     get cy(): number { return this.save.y + this.lv.sprite.weaponY * this.scale; }
@@ -185,9 +185,13 @@ export class TowerUnit {
     private computeStats(): TowerStats {
         const id = this.save.id;
         if (this.isBallista) {
-            // No research, hero, Halo or skill buff changes the Ballista: its level values only.
-            const lv = this.lv;
-            return { damage: 0, attackSpeed: lv.attackSpeed, interval: 1 / lv.attackSpeed, range: lv.attackRange, explosion: 0, critRate: 0, critDamage: 0 };
+            // The attack speed % buffs change the Ballista (research, heroes, Halo Spire, skills); the flat attack
+            // speed research would multiply its tiny base speed, so it counts only at a share of its value.
+            const lv = this.lv, rm = ResourceMgr.inst, sk = TowerUnit.skillMul;
+            // Quick Hands (attackSpeedFlat) at a share of its value (tower.json "flatAttackSpeedShare", 20%).
+            const flat = this.demo ? 0 : rm.buff('attackSpeedFlat', this.save.id) * (this.def.flatAttackSpeedShare || 0);
+            const aspd = (lv.attackSpeed + flat) * (1 + this.halo.attackSpeedPct / 100) * (1 + (this.demo ? 0 : rm.buff('attackSpeed', this.save.id)) / 100) * sk.attackSpeed;
+            return { damage: 0, attackSpeed: aspd, interval: 1 / aspd, range: lv.attackRange, explosion: 0, critRate: 0, critDamage: 0 };
         }
         const rm = { buff: (k: string, t?: string) => (this.demo ? DemoBuffs.buff(k, t) : ResourceMgr.inst.buff(k, t)) };
         const sk = TowerUnit.skillMul;

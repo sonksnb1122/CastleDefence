@@ -46,14 +46,15 @@ const PREFABS = [
 const SAVE_KEY = 'castle_defense_save_';
 const SETTINGS_KEY = 'castle_defense_settings';
 /**
- * Test saves made by the progression bot (tools/harness/prog.js, "full" variant: all research, heroes and Market
- * trades), listed in Load Game (they cannot be deleted): seed 1 (assets/resources/presets/wave_<n>.json, falls at
- * wave 130) and seed 3 (seed3_wave_<n>.json, a weaker run that falls at wave 90).
+ * Test saves made by the progression bot (tools/sim/bot.js, "full" variant: all research, heroes and Market
+ * trades), listed in Load Game (they cannot be deleted), saved at the start of the wave: the best and the worst of
+ * the 3 seeds of the last balance run (assets/resources/presets/best_wave_<n>.json: seed 1, falls at wave 138;
+ * worst_wave_<n>.json: seed 3, falls at wave 132), only the waves the run reached.
  * Temporary, for testing: set to [] to hide them.
  */
-const TEST_SAVES: Array<{ file: string; wave: number; seed: number }> = [
-    ...[10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(wave => ({ file: 'wave_' + wave, wave, seed: 1 })),
-    ...[10, 20, 30, 40, 50, 60, 70, 80, 90].map(wave => ({ file: 'seed3_wave_' + wave, wave, seed: 3 })),
+const TEST_SAVES: Array<{ file: string; wave: number; seed: number; label: string; fallsAt: number }> = [
+    ...[30, 50, 80, 100, 120].map(wave => ({ file: 'best_wave_' + wave, wave, seed: 1, label: 'best', fallsAt: 138 })),
+    ...[30, 50, 80, 100, 120].map(wave => ({ file: 'worst_wave_' + wave, wave, seed: 3, label: 'worst', fallsAt: 132 })),
 ];
 
 interface IScreen { root: Node; update(dt: number): void; destroy(): void; }
@@ -290,23 +291,23 @@ export class Main extends Component implements IMain {
         return { exists: true, wave: parsed.data.currentWave, savedAt: parsed.data.savedAt, valid: true };
     }
 
-    testSaves: Array<{ wave: number; seed: number; data: any }> = [];
+    testSaves: Array<{ wave: number; seed: number; label: string; fallsAt: number; data: any }> = [];
 
     /** Read the bot test saves; a missing file is skipped. */
     private loadTestSaves(done: () => void) {
         let left = TEST_SAVES.length;
         if (left === 0) { done(); return; }
-        const found: Array<{ wave: number; seed: number; data: any }> = [];
-        for (const t of TEST_SAVES) {
+        const found: Array<{ order: number; wave: number; seed: number; label: string; fallsAt: number; data: any }> = [];
+        TEST_SAVES.forEach((t, order) => {
             Assets.loadJson('presets/' + t.file, (err, data) => {
                 if (err) console.warn('[Main] test save missing: ' + err);
-                else found.push({ wave: t.wave, seed: t.seed, data });
+                else found.push({ order, wave: t.wave, seed: t.seed, label: t.label, fallsAt: t.fallsAt, data });
                 if (--left === 0) {
-                    this.testSaves = found.sort((a, b) => a.seed - b.seed || a.wave - b.wave);
+                    this.testSaves = found.sort((a, b) => a.order - b.order);
                     done();
                 }
             });
-        }
+        });
     }
 
     /** Start from a test save. The file itself is never changed. */

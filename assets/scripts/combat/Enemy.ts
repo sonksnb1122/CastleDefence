@@ -40,7 +40,9 @@ export interface EnemyStats { hp: number; damage: number; moveSpeed: number; gol
     /** Mutant type (waves.json "mutants"): bigger, tinted, with its own multipliers. */
     mutant?: string;
     /** Gift from Death (%): less true damage taken (hero skills, Ballista); bosses from wave 100. */
-    gift?: number; }
+    gift?: number;
+    /** Casts allowed per spell (enemy.json "maxCastsByWave"; Infinity without it), death cast included. */
+    spellMax?: number[]; }
 
 /**
  * A monster walking from right to left toward the castle wall.
@@ -79,6 +81,12 @@ export class Enemy {
     mutant = '';
     /** Gift from Death (%): this boss takes that much less true damage and drops Crystals of Life. */
     gift = 0;
+    /** Made a mutant by an Undead Mage ("mutate" spell): the Ballista shoots it first. */
+    empowered = false;
+    /** Minion of an Undead Mage: no status effect can be applied to it. */
+    immuneAll = false;
+    /** Spell cast while dying (enemy.json spell "onDeath": the Undead Mage's summon), before the death animation. */
+    private deathCast: { spell: any; fired: boolean } | null = null;
     private baseColor: Color = Color.WHITE;
     /** Seconds left during which a status type cannot be applied again (status "immunityAfter"). */
     private immune: { [type: string]: number } = {};
@@ -106,6 +114,9 @@ export class Enemy {
     private spellTimers: number[] = [];
     /** Spells with "hpBelowPct" are cast once, the first time the HP falls below that share. */
     private spellsUsed: boolean[] = [];
+    /** Casts of each spell so far, and how many are allowed (EnemyStats.spellMax). */
+    private spellCasts: number[] = [];
+    private spellMax: number[] = [];
     /** Size factor of the sprite (enemy.json "scale" x spawn scale, e.g. bosses). */
     get scale(): number { return this.spriteComp.node.scale.x; }
     /** Spell shield (boss): damage it still absorbs, seconds left, and its picture. */
@@ -166,6 +177,7 @@ export class Enemy {
         this.finalReduce = stats.finalReduce || 0;
         this.mutant = stats.mutant || '';
         this.gift = stats.gift || 0;
+        this.empowered = false; this.immuneAll = false; this.deathCast = null;
         const mt = this.mutant ? WaveMgr.mutantDef(this.mutant) : null;
         this.baseColor = mt && mt.tint ? hex(mt.tint) : Color.WHITE;
         this.immune = {};
@@ -178,6 +190,8 @@ export class Enemy {
         this.action = null; this.inPosition = false;
         this.spellTimers = (def.spells || []).map((sp: any) => sp.firstDelay || 0);
         this.spellsUsed = (def.spells || []).map(() => false);
+        this.spellCasts = (def.spells || []).map(() => 0);
+        this.spellMax = (def.spells || []).map((_: any, i: number) => (stats.spellMax && stats.spellMax[i] !== undefined) ? stats.spellMax[i] : Infinity);
         this.shieldHp = 0; this.shieldMax = 0; this.shieldTime = 0; this.shieldCollapsing = false;
         if (this.shieldSprite) this.shieldSprite.node.active = false;
         this.hastePct = 0; this.hasteTime = 0;
@@ -300,7 +314,28 @@ export class Enemy {
     }
 
     /** True while the enemy cannot get this status type again (see "immunityAfter"). */
-    isImmune(type: string): boolean { return (this.immune[type] || 0) > 0; }
+    isImmune(type: string): boolean { return this.immuneAll || (this.immune[type] || 0) > 0; }
+
+    /**
+     * Turned into a mutant during the battle (Undead Mage "mutate"): the multipliers of the mutant type (damage
+     * by wave), bigger and tinted; `empowered` puts it first in the Ballista's targets.
+     */
+    mutateInto(t: any, damageMul: number) {
+        if (this.mutant || this.boss || !this.alive) return;
+        this.mutant = t.id;
+        this.empowered = true;
+        const hpMul = t.hpMul || 1;
+        this.maxHp *= hpMul; this.hp *= hpMul;
+        this.damage = Math.round(this.damage * damageMul);
+        this.baseSpeed *= t.speedMul || 1;
+        this.goldReward = Math.round(this.goldReward * (t.goldMul || 1));
+        const k = t.scale || 1;
+        const sc = this.spriteComp.node.scale.x * k;
+        this.spriteComp.node.setScale(sc, sc, 1);
+        this.radius *= k;
+        this.baseColor = t.tint ? hex(t.tint) : this.baseColor;
+        if (this.flash <= 0) this.spriteComp.color = this.baseColor;
+    }
 
     private slowPercent(): number {
         let v = 0;
@@ -560,9 +595,11 @@ export class Enemy {
                 if (this.spellsUsed[i] || this.hpPercent >= sp.hpBelowPct) continue;
                 this.spellsUsed[i] = true;
             } else if (this.spellTimers[i] > 0) continue;
+            if (this.spellCasts[i] >= this.spellMax[i]) continue;
             if (sp.type === 'shield' && this.shieldHp > 0 && sp.hpBelowPct === undefined) continue;
             if (sp.type === 'teleport' && (this.inPosition || this.x - this.stopX(host) < (sp.distance || 120) * 0.5)) continue;
             this.spellTimers[i] = sp.cooldown || 10;
+            this.spellCasts[i]++;
             if (sp.type === 'teleport') {
                 this.action = { kind: 'tpOut', spell: sp, fired: false };
                 if (!this.playAnim(anims.teleportOut, false)) { this.action = { kind: 'tpOut', spell: sp, fired: false }; this.anim.finished = true; }
@@ -640,8 +677,11 @@ export class Enemy {
         if (this.shieldCollapsing && (ended || this.shieldAnim!.finished)) { this.shieldSprite.node.active = false; this.shieldCollapsing = false; }
     }
 
-    /** Stop moving, drop every status effect and play the death animation. */
-    kill() {
+    /**
+     * Stop moving, drop every status effect and play the death animation. `atWall`: it died on the wall (no
+     * spell on death); otherwise an "onDeath" spell (Undead Mage summon) is cast first, with its own animation.
+     */
+    kill(atWall = false) {
         if (!this.alive) return;
         this.alive = false;
         this.deathStatuses = this.statuses.slice();
@@ -652,13 +692,30 @@ export class Enemy {
         this.spriteComp.color = this.baseColor;
         this.action = null;
         if (this.shieldHp > 0) this.breakShield();
-        if (!this.playAnim(this.def.animationPaths.dead, false)) this.removed = true;
+        const di = atWall ? -1 : (this.def.spells || []).findIndex((sp: any, i: number) => sp.onDeath && this.spellCasts[i] < this.spellMax[i]);
+        const ds = di >= 0 ? this.def.spells[di] : null;
+        if (ds) this.spellCasts[di]++;
+        if (ds && this.playAnim(this.def.animationPaths[ds.anim] || this.def.animationPaths.attack, false)) { this.deathCast = { spell: ds, fired: false }; return; }
+        if (ds) this.deathCast = { spell: ds, fired: false };   // no animation: cast at the first update
+        if (!this.playAnim(this.def.animationPaths.dead, false) && !ds) this.removed = true;
     }
 
     // ------------------------------------------------------------------ update
     update(dt: number, host: IEnemyHost) {
         if (!this.alive) {
             this.updateShield(dt);
+            const dc = this.deathCast;
+            if (dc) {
+                // Spell on death: its animation, the spell at its cast frame, then the death animation.
+                const ended = this.anim.update(dt) || this.anim.finished;
+                if (!dc.fired && (this.anim.index >= (dc.spell.castFrame || 0) || ended)) { dc.fired = true; host.bossSpell(this, dc.spell); }
+                if (ended) {
+                    this.deathCast = null;
+                    if (!dc.fired) host.bossSpell(this, dc.spell);
+                    if (!this.playAnim(this.def.animationPaths.dead, false)) this.removed = true;
+                }
+                return;
+            }
             if (!this.removed && (this.anim.update(dt) || this.anim.finished)) this.removed = true;
             return;
         }
@@ -730,7 +787,7 @@ export class Enemy {
         if (!this.reachedWall && this.x - this.radius <= host.wallRightX) {
             this.reachedWall = true;
             host.onEnemyReachedWall(this);
-            this.kill();
+            this.kill(true);
         }
     }
 }

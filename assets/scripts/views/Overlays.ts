@@ -126,8 +126,8 @@ export class SaveLoadOverlay implements IOverlay {
             const r = PrefabUi.view('items/SaveSlot', host, SaveSlotView);
             r.node.setPosition(0, y, 0);
             y -= 34;
-            r.slotName!.string = `Test - Wave ${t.wave}` + (t.seed !== 1 ? ` (seed ${t.seed})` : '');
-            r.desc!.string = `Bot seed ${t.seed} up to wave ${t.wave}` + (t.seed === 3 ? ' (falls at 90)' : '') + '  -  read only';
+            r.slotName!.string = `Test - Wave ${t.wave} (${t.label})`;
+            r.desc!.string = `Bot seed ${t.seed}, start of wave ${t.wave} (falls at ${t.fallsAt})  -  read only`;
             slotButton(r.actionButton, 'Load', { color: COLORS.buttonOk, fontSize: 16, onClick: () => this.loadTest(i) });
         });
         list.setContentHeight(-y + 4);

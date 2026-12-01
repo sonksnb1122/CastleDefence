@@ -17,6 +17,17 @@ export class WallService {
         return Math.min(w.maxDefPlus || w.maxDef, Math.min(w.maxDef, base + this.rm.buff('wallDef')) + this.rm.buff('wallDefPlus'));
     }
 
+    /**
+     * Damage left of a hit on the wall (or a Halo shield) with this defense: DEF points come off the damage
+     * (damage - DEF); with the research Spirit of Guardian ("wallGuardian") DEF is a % (damage x (1 - DEF / 100)).
+     */
+    static afterDef(raw: number, def: number, guardian: boolean): number {
+        return Math.max(0, Math.floor(guardian ? raw * (1 - def / 100) : raw - def));
+    }
+
+    /** Damage a hit of `raw` would leave on the wall now (player's defense and Spirit of Guardian). */
+    afterDef(raw: number, type: DamageType): number { return WallService.afterDef(raw, this.def(type), this.rm.buff('wallGuardian') > 0); }
+
     /** Apply damage to the wall. Returns true when the wall is destroyed. */
     damage(amount: number): boolean {
         const d = this.rm.data;

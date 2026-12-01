@@ -548,19 +548,19 @@
    4
   ],
   "sprites/research/tree_node_bg": [
-   1726,
+   1824,
    392,
    52,
    52
   ],
   "sprites/research/tree_node_frame": [
-   1666,
+   1764,
    392,
    58,
    58
   ],
   "sprites/research/tree_white": [
-   1780,
+   1878,
    392,
    6,
    6
@@ -577,36 +577,42 @@
    96,
    96
   ],
-  "sprites/research/wall_hp": [
+  "sprites/research/wall_guardian": [
    1176,
    392,
    96,
    96
   ],
-  "sprites/research/wall_hp_flat": [
+  "sprites/research/wall_hp": [
    1274,
    392,
    96,
    96
   ],
-  "sprites/research/wall_hp_inf": [
+  "sprites/research/wall_hp_flat": [
    1372,
    392,
    96,
    96
   ],
-  "sprites/research/wall_regen": [
+  "sprites/research/wall_hp_inf": [
    1470,
    392,
    96,
    96
   ],
-  "sprites/research/wall_repair": [
+  "sprites/research/wall_regen": [
    1568,
+   392,
+   96,
+   96
+  ],
+  "sprites/research/wall_repair": [
+   1666,
    392,
    96,
    96
   ]
  },
  "linear": true
-}
+}

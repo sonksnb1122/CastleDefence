@@ -1,6 +1,7 @@
 import { Node, Graphics, UIOpacity, UITransform, isValid, Color, Sprite } from 'cc';
 import { DemoBuffs } from './DemoBuffs';
 import { Assets } from '../core/Assets';
+import { WallService } from '../core/services/WallService';
 import { ConfigMgr } from '../core/ConfigMgr';
 import { Display } from '../core/Display';
 import { DamageResult, DamageType, ShotInfo } from '../core/GameTypes';
@@ -179,7 +180,9 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         // Consistent rounding: HP / damage / gold are rounded to integers, speed keeps decimals.
         return {
             hp: Math.max(1, Math.round(def.hp * entry.hpMul * (1 - Math.min(90, buff('enemyHpReduce')) / 100))),
-            damage: Math.max(0, Math.round(def.damage * entry.damageMul * (1 - Math.min(90, buff('enemyDamageReduce')) / 100))),
+            // Base damage + the wave's flat add (x "damagePerWave" of the enemy), times boss / mutant multipliers.
+            damage: Math.max(0, Math.round((def.damage + (entry.damageAdd || 0) * (def.damagePerWave === undefined ? 1 : def.damagePerWave))
+                * entry.damageMul * (1 - Math.min(90, buff('enemyDamageReduce')) / 100))),
             moveSpeed: Math.max(0, def.moveSpeed * entry.speedMul * (1 - Math.min(90, buff('enemyMoveSpeedReduce')) / 100)),
             goldReward: Math.round(def.goldReward * entry.goldMul),
             scale: entry.scale,
@@ -190,6 +193,8 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
             finalReduce: demo ? 0 : WaveMgr.finalReduce(wave, entry.boss),
             mutant: entry.mutant,
             gift: demo ? 0 : Math.round(WaveMgr.giftFromDeath(wave, !!entry.boss)),
+            // enemy.json spell "maxCastsByWave" [wave, n] (Undead Mage summon): casts per enemy at this wave.
+            spellMax: (def.spells || []).map((sp: any) => sp.maxCastsByWave ? WaveMgr.stepValue(sp.maxCastsByWave, wave) : Infinity),
         };
     }
 
@@ -578,13 +583,21 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         const type: DamageType = damageType === 'magic' ? 'magic' : 'physic';
         // Bulwark: the wall defense is multiplied while it lasts (at most 90).
         const def = this.bulwarkTime > 0 ? Math.min(90, this.rm.wallDef(type) * (passiveParams('p_bulwark').mul || 3)) : this.rm.wallDef(type);
-        let amount = Math.max(0, Math.floor(raw * (1 - def / 100)));
+        // Wall defense: DEF points off the hit, or DEF % with Spirit of Guardian (WallService.afterDef).
+        let amount = WallService.afterDef(raw, def, this.buff('wallGuardian') > 0);
         // waves.json "wallHitCap": one hit never takes more than this % of the wall max HP (bosses, mutants, others),
         // so a handful of enemies cannot bring the wall down on their own.
         const cap = ConfigMgr.waves.wallHitCap;
         if (cap) {
             const pct = kind === 'boss' ? cap.bossPct : kind === 'bossRanged' ? (cap.bossRangedPct || cap.bossPct) : kind === 'mutant' ? cap.mutantPct : kind === 'ranged' ? (cap.rangedPct || cap.pct) : cap.pct;
             if (pct > 0) amount = Math.min(amount, Math.floor(this.rm.wallMaxHp() * pct / 100));
+        }
+        // Blessing of Goddess (new players): before wave 30 a hit takes at most 3% of the wall max HP, with the
+        // Barrier Block effect where it lands.
+        const bless = WaveMgr.blessingPct(this.wave);
+        if (bless > 0) {
+            amount = Math.min(amount, Math.floor(this.rm.wallMaxHp() * bless / 100));
+            this.skills.barrierHit(y);
         }
         // Last Stand: the wall stays at 1 HP for a while instead of falling.
         if (this.rm.data.wallHp - amount < 1 && this.lastStandTime <= 0 && this.passiveReady('p_last_stand')) {
@@ -734,10 +747,13 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
 
     haloActive(): boolean { return this.active && this.enemies.some(e => e.alive); }
 
-    /** Shield HP and defense of a spire, in % of the wall max HP / defense: level value + Warding Halo. */
+    /**
+     * Shield HP and defense of a spire, in % of the wall max HP / defense: level value + Warding Halo; the HP also
+     * + Halo Awakening (Crystal of Life research "haloShieldHp": +40% of the wall max HP per level).
+     */
     shieldPct(t: TowerUnit): { hp: number; def: number } {
         const ward = this.buff('haloShield');
-        return { hp: (t.lv.shieldHpPct || 0) + ward, def: (t.lv.shieldDefPct || 0) + ward };
+        return { hp: (t.lv.shieldHpPct || 0) + ward + this.buff('haloShieldHp'), def: (t.lv.shieldDefPct || 0) + ward };
     }
 
     /** True when a standing Halo shield lies on the way of a projectile thrown at the wall at this height. */
@@ -822,7 +838,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
             this.fxPool.impact.release(s.f);
             const type: DamageType = s.type === 'magic' ? 'magic' : 'physic';
             const def = Math.min(90, (this.demo ? DEMO_WALL.def : this.rm.wallDef(type)) * sh.defPct / 100);
-            const amount = Math.max(0, Math.floor(s.damage * (1 - def / 100)));
+            const amount = WallService.afterDef(s.damage, def, this.buff('wallGuardian') > 0);
             sh.hp -= amount;
             sh.t.flashHalo();
             this.float('-' + amount, tipX, s.y + 14, '#8fd8ff', 15, true);
@@ -930,7 +946,29 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
                 this.enemyFloat(e, 'HASTE', '#ffe08a', 16);
             }
         }
+        if (sp.type === 'mutate' && sp.mutate) this.mutateSpell(e, sp);
         if (!this.demo && sp.sfx) G.main.playSfx(sp.sfx);
+    }
+
+    /**
+     * Undead Mage "mutate": the nearest normal walking enemies ("countByWave", within "radius") become mutants of
+     * "type" (damage multiplier of the wave), with the spell's "targetVfx" on each of them.
+     */
+    mutateSpell(e: Enemy, sp: any) {
+        const m = sp.mutate;
+        const t = WaveMgr.mutantDef(m.type || 'swift');
+        if (!t) return;
+        const n = m.countByWave ? WaveMgr.stepValue(m.countByWave, this.wave) : (m.count || 1);
+        const r2 = (m.radius || 600) * (m.radius || 600);
+        const list = this.enemies.filter(o => o !== e && o.alive && !o.boss && !o.mutant && !o.def.ranged && !o.def.flying && !o.def.spells
+            && (o.x - e.x) * (o.x - e.x) + (o.y - e.y) * (o.y - e.y) <= r2);
+        list.sort((a, b) => ((a.x - e.x) ** 2 + (a.y - e.y) ** 2) - ((b.x - e.x) ** 2 + (b.y - e.y) ** 2));
+        const mul = WaveMgr.mutantDamageMul(t, this.wave);
+        for (const o of list.slice(0, Math.max(0, n))) {
+            o.mutateInto(t, mul);
+            this.groundFx(o, sp.targetVfx);
+            this.enemyFloat(o, 'MUTATE', '#ff9070', 14);
+        }
     }
 
     updateSummons(dt: number) {
@@ -940,19 +978,26 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
             if (m.t > 0) continue;
             this.summons.splice(i, 1);
             const sm = m.spell.summon || {};
-            const ids: string[] = (sm.enemyIds || []).filter((id: string) => ConfigMgr.enemyDef(id));
+            // "normal": every enemy kind that spawns in the waves (spawnWeight), the casters aside.
+            const ids: string[] = (sm.enemyIds === 'normal'
+                ? ConfigMgr.enemy.enemies.filter((d: any) => d.spawnWeight > 0 && !d.spells).map((d: any) => d.id)
+                : (sm.enemyIds || [])).filter((id: string) => ConfigMgr.enemyDef(id));
             if (ids.length === 0) continue;
-            // Stats of a normal enemy of this wave (the first normal entry of the wave plan).
-            const tpl = (this.plan && this.plan.entries.find(x => !x.boss)) || { hpMul: 1, damageMul: 1, speedMul: 1, goldMul: 1, defAdd: 0 } as any;
+            // Stats of a normal enemy of this wave (the first normal, not mutant entry of the wave plan).
+            const tpl = (this.plan && this.plan.entries.find(x => !x.boss && !x.mutant)) || { hpMul: 1, damageMul: 1, speedMul: 1, goldMul: 1, defAdd: 0 } as any;
             const bf = ConfigMgr.tower.battlefield;
             const r = sm.radius || 80;
-            for (let k = 0; k < (sm.count || 3); k++) {
+            const count = sm.countByWave ? WaveMgr.stepValue(sm.countByWave, this.wave) : (sm.count || 3);
+            for (let k = 0; k < count; k++) {
                 const id = ids[Math.floor(Math.random() * ids.length)];
                 const x = Math.min(bf.spawnX, m.x + 20 + Math.random() * r);
                 const y = Math.max(bf.enemyLaneY[0], Math.min(bf.enemyLaneY[1], m.y + (Math.random() * 2 - 1) * r));
                 this.spawn(Object.assign({}, tpl, { time: 0, enemyId: id, boss: false, scale: 1, goldMul: tpl.goldMul * (sm.goldMul === undefined ? 1 : sm.goldMul) }), { x, y });
                 const n = this.enemies[this.enemies.length - 1];
                 if (m.spell.haste) { n.hastePct = m.spell.haste.speedPct || 30; n.hasteTime = m.spell.haste.duration || 5; }
+                // Undead Mage minions: faster ("speedMul") and immune to every status ("immuneAll").
+                if (sm.speedMul) n.baseSpeed *= sm.speedMul;
+                if (sm.immuneAll) n.immuneAll = true;
             }
         }
     }

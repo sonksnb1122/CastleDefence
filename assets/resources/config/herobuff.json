@@ -406,9 +406,19 @@
       "unit": ""
     },
     {
+      "key": "wallGuardian",
+      "name": "Spirit of Guardian (wall DEF in %)",
+      "unit": ""
+    },
+    {
       "key": "haloOverload",
       "name": "Halo Overload (shield rises again after, s)",
       "unit": "s"
+    },
+    {
+      "key": "haloShieldHp",
+      "name": "Halo Awakening (shield HP, % of the wall max HP)",
+      "unit": "%"
     },
     {
       "key": "towerAwakening",
@@ -431,4 +441,4 @@
       "unit": ""
     }
   ]
-}
+}

@@ -104,6 +104,7 @@ export class ConfigMgr {
             if (e.ranged && e.ranged.impact) out.push(e.ranged.impact.path);
             for (const sp of (e.spells || [])) {
                 if (sp.vfx) out.push(sp.vfx.path);
+                if (sp.targetVfx) out.push(sp.targetVfx.path);
                 if (sp.shield && sp.shield.loop) out.push(sp.shield.loop.path);
                 if (sp.shield && sp.shield.collapse) out.push(sp.shield.collapse.path);
             }
@@ -285,10 +286,12 @@ export class ConfigMgr {
                 num('enemy.json', e, 'goldReward', e.id); num('enemy.json', e, 'spawnWeight', e.id);
                 if (!e.animationPaths || !e.animationPaths.move || !e.animationPaths.dead) E.push(`enemy.json: "${e.id}" needs animationPaths.move and animationPaths.dead`);
                 for (const sp of (e.spells || [])) {
-                    if (['shield', 'summon', 'teleport'].indexOf(sp.type) < 0) E.push(`enemy.json: "${e.id}" spell type "${sp.type}" is unknown (shield, summon, teleport)`);
+                    if (['shield', 'summon', 'teleport', 'mutate'].indexOf(sp.type) < 0) E.push(`enemy.json: "${e.id}" spell type "${sp.type}" is unknown (shield, summon, teleport, mutate)`);
                     if (sp.anim && !e.animationPaths[sp.anim]) E.push(`enemy.json: "${e.id}" spell "${sp.type}" uses missing animation "${sp.anim}"`);
                     if (sp.type === 'teleport' && (!e.animationPaths.teleportOut || !e.animationPaths.teleportIn)) E.push(`enemy.json: "${e.id}" teleport needs animationPaths.teleportOut and teleportIn`);
-                    for (const id of ((sp.summon && sp.summon.enemyIds) || [])) if (!ConfigMgr.enemyDef(id)) E.push(`enemy.json: "${e.id}" summons unknown enemy "${id}"`);
+                    // "normal": every enemy kind of the waves (spawnWeight), see CombatManager.updateSummons.
+                    const ids = sp.summon && sp.summon.enemyIds;
+                    for (const id of (Array.isArray(ids) ? ids : [])) if (!ConfigMgr.enemyDef(id)) E.push(`enemy.json: "${e.id}" summons unknown enemy "${id}"`);
                 }
                 if (e.ranged) {
                     if (!e.ranged.anyRange) num('enemy.json', e.ranged, 'range', e.id + '.ranged', 0);

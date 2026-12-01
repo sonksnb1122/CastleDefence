@@ -60,20 +60,30 @@ export class TargetingService {
      * instead of wasting shots; the Catapult does not, its big explosion hits the enemies around it too.
      */
     /**
-     * Ballista: only the enemy kinds of tower.json "targets" (mutant, boss), in that order of priority, the one
-     * closest to the wall first; none once its shots of the wave are spent.
+     * Ballista: only the enemy kinds of tower.json "targets" (empowered = made a mutant by an Undead Mage, mutant,
+     * boss), in that order of priority, the one closest to the wall first; none once its shots of the wave are spent
+     * (no limit without "shotsPerWave"). An enemy another bolt already kills is skipped (two Ballistas never aim at it).
      */
     ballistaTarget(tower: TowerUnit): Enemy | null {
         if (tower.shotsLeft <= 0) return null;
         const kinds: string[] = tower.def.targets || ['mutant', 'boss'];
+        // tower.json "bossFirstFrom" (2/3): a boss past that share of the way to the wall comes before everything.
+        const bossFirst = tower.def.bossFirstFrom;
         let best: Enemy | null = null, bestRank = Infinity, bestX = Infinity;
         for (const e of this.cm.enemies) {
             if (!this.cm.isValidTarget(tower, e) || this.cm.isOverkill(tower, e)) continue;
-            const rank = kinds.findIndex(k => (k === 'mutant' && !!e.mutant) || (k === 'boss' && e.boss));
-            if (rank < 0) continue;
+            const rank = bossFirst !== undefined && e.boss && this.wayDone(e) >= bossFirst ? -2   // -1 = not a target kind
+                : kinds.findIndex(k => (k === 'empowered' && e.empowered) || (k === 'mutant' && !!e.mutant) || (k === 'boss' && e.boss));
+            if (rank === -1) continue;
             if (rank < bestRank || (rank === bestRank && e.x < bestX)) { best = e; bestRank = rank; bestX = e.x; }
         }
         return best;
+    }
+
+    /** Share of the way from the right end of the field to the wall an enemy has done (0 at the spawn, 1 at the wall). */
+    wayDone(e: Enemy): number {
+        const fieldW = ConfigMgr.tower.battlefield.worldWidth - this.cm.wallRightX;
+        return Math.max(0, Math.min(1, 1 - (e.x - this.cm.wallRightX) / fieldW));
     }
 
     isOverkill(tower: TowerUnit, e: Enemy | null): boolean {
@@ -134,6 +144,10 @@ export class TargetingService {
             return Math.min(d, left) / en.maxHp + (d >= left ? 0.5 : 0);
         };
         if (s.explosion > 40 && tower.def.explosionBuffable) {
+            // tower.json "smartBossFrom" (Catapult 0.5): a boss past that share of the way to the wall comes first
+            // (the one closest to the wall), before any crowd.
+            const from = tower.def.smartBossFrom;
+            if (from !== undefined && e.boss && this.wayDone(e) >= from) return 1e6 + this.wayDone(e);
             // Area towers: total useful damage of the explosion centred on this enemy.
             const r2 = s.explosion * s.explosion;
             let total = 0;

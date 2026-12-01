@@ -27,19 +27,19 @@
     "food": 600
   },
   "wall": {
-    "hp": 1000,
-    "physicDef": 0,
-    "magicDef": 0,
-    "maxDef": 70,
-    "maxDefPlus": 80,
+    "hp": 2500,
+    "physicDef": 50,
+    "magicDef": 50,
+    "maxDef": 80,
+    "maxDefPlus": 90,
     "repairCostPerHp": {
-      "gold": 0.5,
-      "material": 0.5
+      "gold": 0.2,
+      "material": 0.2
     },
     "repairCostMul": [
       1,
-      3,
-      8
+      1,
+      1
     ]
   },
   "buildings": [
@@ -416,4 +416,4 @@
     ],
     "fluctuation": 20
   }
-}
+}

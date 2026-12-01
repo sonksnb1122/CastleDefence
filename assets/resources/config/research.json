@@ -51,17 +51,17 @@
     {
       "tier": 4,
       "labLevel": 3,
-      "name": "Endless - Research Lab Lv 3",
-      "short": "END"
-    },
-    {
-      "tier": 5,
-      "labLevel": 3,
       "name": "Tier 4 - Crystal of Life (Research Lab Lv 3)",
       "short": "T4",
       "hiddenUntil": "crystal",
       "outsideAwakening": true,
       "_doc": "Hidden (with its row) until the player owns a Crystal of Life (bosses with Gift from Death drop them) or has researched one of its technologies. Its technologies cost Crystals of Life and Energy Cores (never discounted), are not needed by the Tower Awakening and are not counted by the Guide."
+    },
+    {
+      "tier": 5,
+      "labLevel": 3,
+      "name": "Endless - Research Lab Lv 3",
+      "short": "END"
     }
   ],
   "techs": [
@@ -108,7 +108,7 @@
       "label": "DMG∞",
       "description": "+5 tower base damage per level (added before the % bonuses). Endless.",
       "branch": "offense",
-      "tier": 4,
+      "tier": 5,
       "parent": "r_damage",
       "buffKey": "damageFlat",
       "valuePerLevel": 5,
@@ -125,7 +125,7 @@
       "id": "r_aspd_flat",
       "name": "Quick Hands",
       "label": "SPD+",
-      "description": "+0.05 tower attacks per second per level",
+      "description": "+0.05 tower attacks per second per level (Ballista: 20% of it, +0.01)",
       "branch": "offense",
       "tier": 1,
       "buffKey": "attackSpeedFlat",
@@ -649,11 +649,11 @@
       "id": "r_wallhp_flat",
       "name": "Stone Blocks",
       "label": "HP+",
-      "description": "+100 wall HP per level",
+      "description": "+500 wall HP per level",
       "branch": "wall",
       "tier": 1,
       "buffKey": "wallHpFlat",
-      "valuePerLevel": 100,
+      "valuePerLevel": 500,
       "maxLevel": 5,
       "baseCost": {
         "gold": 5,
@@ -688,7 +688,7 @@
       "label": "HP∞",
       "description": "+5% wall HP per level. Endless.",
       "branch": "wall",
-      "tier": 4,
+      "tier": 5,
       "parent": "r_wallhp",
       "buffKey": "wallHp",
       "valuePerLevel": 5,
@@ -705,12 +705,12 @@
       "id": "r_walldef",
       "name": "Wall Plating",
       "label": "DEF",
-      "description": "+7 wall physic & magic def per level (max 70)",
+      "description": "+3 wall physic & magic def per level (base 50, max 80)",
       "branch": "wall",
       "tier": 2,
       "parent": "r_wallhp_flat",
       "buffKey": "wallDef",
-      "valuePerLevel": 7,
+      "valuePerLevel": 3,
       "maxLevel": 10,
       "baseCost": {
         "gold": 15,
@@ -720,6 +720,25 @@
       "costGrowth": 1.42,
       "halfCap": true,
       "icon": "sprites/research/wall_def"
+    },
+    {
+      "id": "r_wall_guardian",
+      "name": "Spirit of Guardian",
+      "label": "GUARD",
+      "description": "Changes how the wall defense works: a hit loses DEF % of its damage (damage x (1 - DEF / 100)) instead of DEF points (damage - DEF). Also for the Halo Spire shields.",
+      "branch": "wall",
+      "tier": 3,
+      "parent": "r_walldef",
+      "buffKey": "wallGuardian",
+      "valuePerLevel": 1,
+      "maxLevel": 1,
+      "baseCost": {
+        "gold": 600,
+        "material": 900,
+        "food": 700
+      },
+      "costGrowth": 1,
+      "icon": "sprites/research/wall_guardian"
     },
     {
       "id": "r_wallregen",
@@ -1581,7 +1600,7 @@
       "icon": "sprites/research/fxm_armor_break",
       "name": "Armor Break Mastery",
       "label": "BREAK M",
-      "description": "Catapult: Armor Break gets stronger. Lv 1: lasts 3 s. Lv 2: 4 s. Lv 3: -20 defense.",
+      "description": "Catapult: Armor Break gets stronger. Lv 1: -20 defense for 4 s. Lv 2: -30 for 5 s. Lv 3: -40 for 6 s.",
       "branch": "effects",
       "tier": 3,
       "parent": "r_awaken",
@@ -1892,14 +1911,14 @@
       "label": "PHY-4",
       "description": "-10 enemy physic def per level",
       "branch": "offense",
-      "tier": 5,
+      "tier": 4,
       "parent": "r_pdef_3",
       "buffKey": "enemyPhysicDefReduce",
       "valuePerLevel": 10,
-      "maxLevel": 3,
+      "maxLevel": 5,
       "baseCost": {
-        "crystal": 1,
-        "core": 2
+        "crystal": 2,
+        "core": 4
       },
       "costGrowth": 1.5,
       "growthKeys": [
@@ -1913,14 +1932,14 @@
       "label": "MAG-4",
       "description": "-10 enemy magic def per level",
       "branch": "offense",
-      "tier": 5,
+      "tier": 4,
       "parent": "r_mdef_3",
       "buffKey": "enemyMagicDefReduce",
       "valuePerLevel": 10,
-      "maxLevel": 3,
+      "maxLevel": 5,
       "baseCost": {
-        "crystal": 1,
-        "core": 2
+        "crystal": 2,
+        "core": 4
       },
       "costGrowth": 1.5,
       "growthKeys": [
@@ -1932,15 +1951,15 @@
       "id": "r_ballista",
       "name": "Ballista",
       "label": "BALL",
-      "description": "Unlocks the Ballista: 2 fixed slots behind the defense area (no tower slot used). Its bolts deal 100% of a mutant's max HP (10% of a boss's) as true damage, at any range; 5 / 10 / 20 shots per wave by level.",
+      "description": "Unlocks the Ballista: 3 fixed slots behind the defense area (no tower slot used). Its bolts deal 100% of a mutant's max HP (10% of a boss's) as true damage, at any range; 3 / 6 / 9 shots per wave by level (upgrades cost Crystals of Life and Energy Cores).",
       "branch": "offense",
-      "tier": 5,
+      "tier": 4,
       "buffKey": "towerUnlock:ballista",
       "valuePerLevel": 1,
       "maxLevel": 1,
       "baseCost": {
-        "crystal": 2,
-        "core": 4
+        "crystal": 4,
+        "core": 8
       },
       "costGrowth": 1,
       "icon": "sprites/research/ballista"
@@ -1949,22 +1968,23 @@
       "id": "r_walldef_2",
       "name": "Runic Plating",
       "label": "DEF+",
-      "description": "+2 wall physic & magic def per level, above the max 70 of Wall Plating (max 80)",
+      "description": "+2 wall physic & magic def per level, above the max 80 of Wall Plating (max 90)",
       "branch": "wall",
-      "tier": 5,
+      "tier": 4,
       "parent": "r_walldef",
       "buffKey": "wallDefPlus",
       "valuePerLevel": 2,
       "maxLevel": 5,
       "baseCost": {
-        "crystal": 1,
-        "core": 2
+        "crystal": 2,
+        "core": 4
       },
       "costGrowth": 1.3,
       "growthKeys": [
         "core"
       ],
-      "icon": "sprites/research/wall_def_2"
+      "icon": "sprites/research/wall_def_2",
+      "column": "r_walldef"
     },
     {
       "id": "r_halo_overload",
@@ -1972,19 +1992,42 @@
       "label": "OVLD",
       "description": "A Halo Spire shield broken by the enemies rises again once per wave, 5 s later (full HP).",
       "branch": "wall",
-      "tier": 5,
+      "tier": 4,
       "parent": "r_halo",
       "buffKey": "haloOverload",
       "valuePerLevel": 5,
       "maxLevel": 1,
       "baseCost": {
-        "crystal": 2,
-        "core": 4
+        "crystal": 4,
+        "core": 8
       },
       "costGrowth": 1,
-      "icon": "sprites/research/halo_overload"
+      "icon": "sprites/research/halo_overload",
+      "column": "r_halo_aura"
+    },
+    {
+      "id": "r_halo_awakening",
+      "name": "Halo Awakening",
+      "label": "H-AWK",
+      "description": "Every Halo Spire shield gets more HP: +40% of the wall max HP per level (+40 / +80 / +120%).",
+      "branch": "wall",
+      "tier": 4,
+      "parent": "r_halo_overload",
+      "buffKey": "haloShieldHp",
+      "valuePerLevel": 40,
+      "maxLevel": 3,
+      "baseCost": {
+        "crystal": 4,
+        "core": 8
+      },
+      "costGrowth": 1.5,
+      "growthKeys": [
+        "core"
+      ],
+      "icon": "sprites/research/halo_overload",
+      "column": "r_halo_aura"
     }
   ],
   "iconSize": 96,
   "_docAwakening": "'requiresAll': the node needs every finite technology at max level, except itself, the nodes below it and the 'afterAwakening' ones. The tree draws it below a line of its own at the end of tier 3, the 'afterAwakening' nodes in the rows under it ('column': take the column of that technology)."
-}
+}

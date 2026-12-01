@@ -566,7 +566,7 @@
     {
       "id": "armor_break",
       "name": "Armor Break",
-      "description": "Enemies hit lose defense for a short time. Mastery: longer, then 20 defense.",
+      "description": "Enemies hit lose defense for a short time. Mastery: -20 defense for 4 s, -30 for 5 s, -40 for 6 s.",
       "trigger": "onHit",
       "kind": "status",
       "statusId": "armor_break",
@@ -587,17 +587,20 @@
         "mastery": [
           {
             "status": {
-              "duration": 3
-            }
-          },
-          {
-            "status": {
+              "value": 20,
               "duration": 4
             }
           },
           {
             "status": {
-              "value": 20
+              "value": 30,
+              "duration": 5
+            }
+          },
+          {
+            "status": {
+              "value": 40,
+              "duration": 6
             }
           }
         ]
@@ -613,4 +616,4 @@
       2
     ]
   }
-}
+}

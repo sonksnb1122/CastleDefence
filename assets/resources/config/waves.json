@@ -7,8 +7,17 @@
   "giftFromDeath": {
     "_doc": "From fromWave the bosses take less true damage (hero skills, Ballista): % linear between the points [wave, %]. A boss with it drops crystalDrop Crystals of Life (tier 4 research).",
     "fromWave": 100,
-    "points": [[100, 20], [125, 70]],
-    "crystalDrop": 3
+    "points": [
+      [
+        100,
+        20
+      ],
+      [
+        125,
+        70
+      ]
+    ],
+    "crystalDrop": 6
   },
   "version": 2,
   "enemyCountBase": 24,
@@ -16,12 +25,45 @@
   "spawnInterval": 0.18,
   "spawnIntervalDecayPerWave": 0.0007,
   "minSpawnInterval": 0.15,
+  "spawnIntervalMul": [
+    [
+      100,
+      1.5
+    ]
+  ],
+  "_docSpawnIntervalMul": "[fromWave, x]: the time between two spawns of a normal wave (spawnInterval, its decay and minimum) is multiplied by x from that wave (x1.5 from wave 100: the late crowds come more slowly).",
   "growth": {
     "everyWaves": 3,
     "hp": 1.08,
-    "damage": 1.1,
-    "moveSpeed": 1.03,
+    "moveSpeed": 1.025,
     "goldReward": 1.05
+  },
+  "enemyDamage": {
+    "_doc": "Enemy damage of a wave = (enemy.json damage + add x enemy.json damagePerWave) x the entry multipliers (boss x4: bossRule statMul.damage, mutant x2: mutants types damageMul). add grows from wave 2: each wave adds the perWave of the first band [untilWave, perWave] it is below, the last band after them; a wave listed in 'steps' [wave, add] adds that instead (one jump). Replaces the old damage growth and damage boost.",
+    "bands": [
+      [
+        50,
+        6
+      ],
+      [
+        100,
+        20
+      ],
+      [
+        150,
+        90
+      ],
+      [
+        9999,
+        160
+      ]
+    ],
+    "steps": [
+      [
+        50,
+        200
+      ]
+    ]
   },
   "tiers": [
     {
@@ -89,7 +131,7 @@
     "count": 1,
     "statMul": {
       "hp": 4.0,
-      "damage": 3,
+      "damage": 4,
       "goldReward": 8,
       "moveSpeed": 0.5
     },
@@ -102,14 +144,27 @@
         "enemyId": "lich",
         "statMul": {
           "hp": 4.0,
-          "damage": 2,
+          "damage": 4,
           "goldReward": 8
         },
         "scale": 0.5,
         "scaleGrowth": 0.1,
         "maxScale": 1.2
       }
-    ]
+    ],
+    "late": {
+      "_doc": "From 'fromWave': a boss wave every 'every' waves (one normal wave, one boss wave); 'count' + 'countAdd' bosses every 'countEvery' waves; from 'spreadFrom' bosses they come spread over the whole wave instead of together in its middle.",
+      "fromWave": 100,
+      "every": 2,
+      "countEvery": 20,
+      "countAdd": 1,
+      "spreadFrom": 3
+    }
+  },
+  "blessing": {
+    "_doc": "Blessing of Goddess (new players): before wave 'untilWave' one wall hit takes at most 'maxHitPct' % of the wall max HP, with the Barrier Block effect on the wall. Shown in the enemy armor tab.",
+    "untilWave": 30,
+    "maxHitPct": 4
   },
   "overrides": [
     {
@@ -313,29 +368,8 @@
     ],
     "bossBonus": 0
   },
-  "damageBoost": {
-    "_doc": "Extra enemy damage (x) on top of growth.damage, not for the ranged enemies (Flying Demon, Lich): linear between the 'points' [wave, x], 1 before the first one, the last value after the last one.",
-    "points": [
-      [
-        30,
-        1
-      ],
-      [
-        55,
-        1.5
-      ],
-      [
-        100,
-        2.5
-      ],
-      [
-        130,
-        3.5
-      ]
-    ]
-  },
   "mutants": {
-    "_doc": "Mutant enemies: from 'fromWave', 'chancePct' % of the walking enemies (not bosses, not flying / ranged) mutate into one of the 'types' (by 'weight'): bigger ('scale'), tinted ('tint'), with their own HP / damage / speed / gold multipliers. Their wall hits are capped by wallHitCap.mutantPct.",
+    "_doc": "Mutant enemies: from 'fromWave', 'chancePct' % of the walking enemies (not bosses, not flying / ranged) mutate into one of the 'types' (by 'weight'): bigger ('scale'), tinted ('tint'), with their own HP / damage / speed / gold multipliers. 'damageMulPoints' [wave, x]: damage multiplier, linear between the points (x1 at wave 20 up to x2 at 40, x2 until 110, up to x4 at 130; the Undead Mage's 'mutate' uses the same).",
     "fromWave": 5,
     "chancePct": 4,
     "types": [
@@ -348,11 +382,50 @@
         "speedMul": 2.6,
         "damageMul": 2,
         "hpMul": 6,
-        "goldMul": 4
+        "goldMul": 4,
+        "damageMulPoints": [
+          [
+            20,
+            1
+          ],
+          [
+            40,
+            2
+          ],
+          [
+            110,
+            2
+          ],
+          [
+            130,
+            4
+          ]
+        ]
       }
     ]
   },
-  "wallHitCap": {
+  "undeadMage": {
+    "_doc": "Undead Mage (enemy.json 'undeadmage'): replaces this share (%) of the normal enemies of a wave, anywhere in its stream ('sharePct' steps [fromWave, %]); plus a fixed number on top, spread over the stream: 'addCount' at 'addFrom', 'addCount' more every 'addEvery' waves (+2 at 110, +4 at 115...).",
+    "enemyId": "undeadmage",
+    "sharePct": [
+      [
+        50,
+        2
+      ],
+      [
+        70,
+        4
+      ],
+      [
+        115,
+        8
+      ]
+    ],
+    "addFrom": 110,
+    "addEvery": 5,
+    "addCount": 2
+  },
+  "_wallHitCapOff": {
     "_doc": "One wall hit (after the wall defense) never takes more than this % of the wall max HP: 'pct' normal enemies, 'rangedPct' Flying Demon fireballs, 'mutantPct' mutants, 'bossPct' a boss reaching the wall, 'bossRangedPct' boss projectiles (Lich Soul Bolt). A handful of enemies cannot bring the wall down on their own.",
     "pct": 2,
     "mutantPct": 4,
@@ -360,4 +433,4 @@
     "rangedPct": 1.5,
     "bossRangedPct": 5
   }
-}
+}

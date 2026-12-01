@@ -124,6 +124,9 @@ function research(list) {
   if (FULL) { const fin = ids.filter(id => ConfigMgr.techDef(id).maxLevel > 0); if (fin.length) ids = fin; }
   const cands = ids.map(id => ({ id, cost: rm.techCost(id) }));
   cands.sort((p, q) => goldOf(p.cost) - goldOf(q.cost));
+  // Tier 4: the Ballista first; until it is researched the other Crystal of Life technologies wait (crystals saved).
+  { const i = cands.findIndex(c => c.id === 'r_ballista');
+    if (i >= 0) { const b = cands.splice(i, 1)[0]; if (rm.canAfford(b.cost)) cands.unshift(b); else for (let j = cands.length - 1; j >= 0; j--) if (cands[j].cost.crystal) cands.splice(j, 1); } }
   if (process.env.SMARTFIRST || FULL) { const i = cands.findIndex(c => c.id === 'r_smart'); if (i >= 0) { if (!rm.canAfford(cands[i].cost)) return false; cands.unshift(cands.splice(i, 1)[0]); } }
   for (const c of cands) if (tryDo(() => rm.doResearch(c.id), c.cost, 'research')) return true;
   return false;
@@ -323,9 +326,11 @@ if (process.env.LOAD) { const raw = JSON.parse(require('fs').readFileSync(proces
   if (process.env.READYALL) for (const h in raw.skillReady) raw.skillReady[h] = Math.min(raw.skillReady[h], raw.currentWave);
   if (process.env.RESSWAP) { const o = JSON.parse(require('fs').readFileSync(process.env.RESSWAP)); raw.research = o.research; }
   rm.apply(ResourceMgr.parse(raw).data); startWave = rm.data.currentWave; }
-// Wall damage by source (melee hits and ranged shots, before the wall defense), per wave.
+// Wall damage by source (melee hits and ranged shots, after the wall defense), per wave.
 const { CombatManager } = require(B + 'combat/CombatManager.js');
 const crush = { n: 0, on: 0, after: 0, exp: 0 };
+// Wall damage of a hit after the wall defense (what the wall would lose without shields / caps).
+const hitAfterDef = e => rm.wall.afterDef(e.wallDamage(), e.def.damageType === 'magic' ? 'magic' : 'physic');
 let wallBy = {}, spawned = 0, reached = 0, mutants = 0, skillTot = 0, dmgTot = 0;
 // CALIB=1: the enemy HP of every wave is multiplied by K, adjusted after each wave so the share of the enemies that
 // reach the wall moves toward the target (6% before wave 50, 10% before 70, 14% after); the wall never falls.
@@ -345,10 +350,10 @@ if (CALIB) {
 }
 { const P = CombatManager.prototype, oR = P.onEnemyReachedWall, oS = P.enemyShoot;
   const oSp = P.spawn; P.spawn = function (entry, at) { spawned++; if (entry.mutant) mutants++; return oSp.call(this, entry, at); };
-  P.onEnemyReachedWall = function (e) { reached++; const k = e.boss ? 'B:' + e.def.id : e.mutant ? 'M:' + e.def.id : e.def.id; wallBy[k] = (wallBy[k] || 0) + e.wallDamage(); return oR.call(this, e); };
+  P.onEnemyReachedWall = function (e) { reached++; const k = e.boss ? 'B:' + e.def.id : e.mutant ? 'M:' + e.def.id : e.def.id; wallBy[k] = (wallBy[k] || 0) + hitAfterDef(e); return oR.call(this, e); };
   if (process.env.STATS) { const oH = P.heavyBonus; P.heavyBonus = function (ef, shot, e) { crush.n++; if (e.armorBroken || e.stunned) crush.on++; if (e.aftershock > 0) crush.after++; if (e.exposed > 0) crush.exp++; return oH.call(this, ef, shot, e); }; }
   if (process.env.IMMORTAL) { const oW = P.wallHit; P.wallHit = function (raw, t, y) { wallBy.total = (wallBy.total || 0) + raw; }; }
-  P.enemyShoot = function (e) { const k = (e.boss ? 'B:' : '') + e.def.id + '*'; wallBy[k] = (wallBy[k] || 0) + e.wallDamage(); return oS.call(this, e); }; }
+  P.enemyShoot = function (e) { const k = (e.boss ? 'B:' : '') + e.def.id + '*'; wallBy[k] = (wallBy[k] || 0) + hitAfterDef(e); return oS.call(this, e); }; }
 for (let w = startWave; w <= maxWave; w++) {
   if (process.env.SMARTAT && w === +process.env.SMARTAT) { rm.data.research.r_smart = 1; rm.notify(); for (const t of rm.data.towers) t.targetMode = 'Smart'; }
   prep();
@@ -357,6 +362,8 @@ for (let w = startWave; w <= maxWave; w++) {
     const finite = ConfigMgr.research.techs.filter(t => t.maxLevel > 0);
     if (!log.allFinite && finite.every(t => rm.techLevel(t.id) >= t.maxLevel)) log.allFinite = w;
     if (!log.allHeroes && rm.data.heroes.length >= 12) log.allHeroes = w;
+    log.techDone = log.techDone || {}; for (const t of finite) if (!log.techDone[t.id] && rm.techLevel(t.id) >= t.maxLevel) log.techDone[t.id] = w;
+    log.tierDone = log.tierDone || {}; for (const tr of [1, 2, 3, 4, 5]) { const ts = finite.filter(t => t.tier === tr); if (ts.length && !log.tierDone[tr] && ts.every(t => rm.techLevel(t.id) >= t.maxLevel)) log.tierDone[tr] = w; }
     if (!log.smartAt && rm.techLevel('r_smart') > 0) log.smartAt = w;
     if (!log.haloAt && rm.data.towers.some(t => t.id === 'halo')) log.haloAt = w;
     if (!log.ballistaAt && rm.data.towers.some(t => t.id === 'ballista')) log.ballistaAt = w;
@@ -383,12 +390,13 @@ for (let w = startWave; w <= maxWave; w++) {
   const res0 = Object.assign({}, rm.data.resources);
   main.goto('outCastle');
   const s = main.screen; s.beginCombat();
-  let t = 0, ct = 0; while (rm.data.state === 'Combat' && !s.finished && t < 1500) { main.update(1 / 30); t += 1 / 30; if ((ct += 1 / 30) >= 0.25) { ct = 0; castSkills(s); } }
+  const cast0 = Object.assign({}, skillLog.casts); let t = 0, ct = 0, mnHp = rm.data.wallHp, mnT = 0; while (rm.data.state === 'Combat' && !s.finished && t < 1500) { main.update(1 / 30); if (rm.data.wallHp < mnHp) { mnHp = rm.data.wallHp; mnT = t; } t += 1 / 30; if ((ct += 1 / 30) >= 0.25) { ct = 0; castSkills(s); } }
   if (process.env.STATS) { const st = s.combat.stats; const T = st.totalDamage;
     console.log('STATS w' + w, 'total', (T / 1e6).toFixed(0) + 'M', Object.values(st.towers).map(x => x.id + ':' + (x.damage / T * 100).toFixed(1) + '%').join(' '));
     console.log('EFF', st.effectList(['crossbow', 'crystal', 'catapult']).filter(e => e.damage / T > 0.004).map(e => e.towerId.slice(0, 4) + '/' + e.name + ':' + (e.damage / T * 100).toFixed(1) + '%' + (e.partOfHit ? '(p)' : '')).join(' | '));
     console.log('CRUSH', JSON.stringify(crush), 'armorBroken/stunned share of Heavy Impact hits', crush.n ? (crush.on / crush.n * 100).toFixed(0) + '%' : '-');
     console.log('WALL', JSON.stringify(wallBy), 'casts', JSON.stringify(skillLog.casts), 'wallHP', Math.round(rm.data.wallHp), '/', maxHp, 'time', Math.round(t)); }
+  if (process.env.MINHP) console.log('MINHP w=' + w, 'start=' + Math.round(before / maxHp * 100), 'min=' + Math.round(mnHp / maxHp * 100), 'max=' + maxHp, 'at=' + Math.round(mnT) + 's/' + Math.round(t) + 's', 'end=' + Math.round(rm.data.wallHp / maxHp * 100), 'cry=' + rm.data.resources.crystal + '(+' + (s.combat.crystalsFromKills || 0) + ')', 'casts=' + Object.keys(skillLog.casts).filter(k => skillLog.casts[k] !== (cast0[k] || 0)).map(k => k + ':' + (skillLog.casts[k] - (cast0[k] || 0))).join(','));
   const loss = (before - rm.data.wallHp) / maxHp; lastLoss = loss;
   const reach = spawned ? reached / spawned : 0;
   if (CALIB) K *= Math.max(0.8, Math.min(1.25, Math.sqrt((calibTarget(w) + 0.01) / (reach + 0.01))));
@@ -414,5 +422,6 @@ console.log('SKILLS', JSON.stringify({ scholarAt: log.scholarAt, bought: skillLo
 if (CALIB) console.log('CALIBK', JSON.stringify(Ks));
 console.log('SKILLSHARE', JSON.stringify({ total: dmgTot ? Math.round(skillTot / dmgTot * 1000) / 10 : 0 }));
 console.log('MILESTONES', JSON.stringify({ awaken: log.awakenAt, buildMax: log.buildMax, allHeroes: log.allHeroes, heroes5: log.heroes5, skills24: log.skills24, allFinite: log.allFinite, everything: log.everything, dead, lastWave: rows.length }));
-console.log('FULLLOG', JSON.stringify({ ballistaAt: log.ballistaAt, ballistas: rm.data.towers.filter(t => t.id === 'ballista').map(t => t.level).join(','), crystal: rm.data.resources.crystal, tier4: ConfigMgr.research.techs.filter(t => t.tier === 5).map(t => t.id + ':' + rm.techLevel(t.id)).join(' '), awakenOpen: log.awakenOpen, awakenAt: log.awakenAt, leftByWave: log.left, haloAt: log.haloAt, halos: rm.data.towers.filter(t => t.id === 'halo').map(t => t.level).join(','), allFinite: log.allFinite, allHeroes: log.allHeroes, smartAt: log.smartAt, dmgInf: rm.techLevel('r_damage_inf'), hpInf: rm.techLevel('r_wallhp_inf'), missing: ConfigMgr.research.techs.filter(t => t.maxLevel > 0 && rm.techLevel(t.id) < t.maxLevel).map(t => t.id + ':' + rm.techLevel(t.id)) }));
+console.log('FULLLOG', JSON.stringify({ ballistaAt: log.ballistaAt, ballistas: rm.data.towers.filter(t => t.id === 'ballista').map(t => t.level).join(','), crystal: rm.data.resources.crystal, tier4: ConfigMgr.research.techs.filter(t => t.tier === 4).map(t => t.id + ':' + rm.techLevel(t.id)).join(' '), awakenOpen: log.awakenOpen, awakenAt: log.awakenAt, leftByWave: log.left, haloAt: log.haloAt, halos: rm.data.towers.filter(t => t.id === 'halo').map(t => t.level).join(','), allFinite: log.allFinite, allHeroes: log.allHeroes, smartAt: log.smartAt, dmgInf: rm.techLevel('r_damage_inf'), hpInf: rm.techLevel('r_wallhp_inf'), missing: ConfigMgr.research.techs.filter(t => t.maxLevel > 0 && rm.techLevel(t.id) < t.maxLevel).map(t => t.id + ':' + rm.techLevel(t.id)) }));
+console.log('TECHDONE', JSON.stringify({ tiers: log.tierDone, techs: log.techDone, infinite: ConfigMgr.research.techs.filter(t => !(t.maxLevel > 0)).map(t => t.id + ':' + rm.techLevel(t.id)).join(' ') }));
 console.log('RESULT', JSON.stringify({ variant, seed, dead, lastWave: rows.length, stageDone: log.stage, baseReached: log.base, spentOn, recruits: log.recruits, research: rm.data.research }));
