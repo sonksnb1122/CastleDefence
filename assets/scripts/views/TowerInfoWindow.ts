@@ -37,7 +37,9 @@ export interface TowerInfoData {
     cost: Cost | null;
 }
 
-const TAG_H = 22;
+const TAG_H = 24;
+/** Space between the text of a card and its frame. */
+const PAD = 18;
 
 /** Width of a tag for its text (no layout pass in the tests: estimated from the length). */
 function tagWidth(s: string, size: number): number { return Math.round(s.length * size * 0.62) + 20; }
@@ -95,7 +97,7 @@ export function towerInfoPopup(parent: Node, d: TowerInfoData): TowerInfoView {
             v.tags.addChild(n);
             n.active = true;
             const l = PrefabUi.child(n, 'Label', Label);
-            const tw = tagWidth(t.text, l ? l.fontSize : 12);
+            const tw = tagWidth(t.text, l ? l.fontSize : 13);
             PrefabUi.setSize(n, tw, TAG_H);
             sizeBg(n.getChildByName('Bg'), tw, TAG_H);
             const bg = PrefabUi.child(n, 'Bg', Sprite);
@@ -120,13 +122,13 @@ export function towerInfoPopup(parent: Node, d: TowerInfoData): TowerInfoView {
 
     // Cost / max level.
     if (v.cost) {
-        if (d.cost) costRow(v.cost, d.cost, 0, 0, { label: L('STR_UPGRADE_COST'), size: 22, fontSize: 15, bold: true });
+        if (d.cost) costRow(v.cost, d.cost, 0, 0, { label: L('STR_UPGRADE_COST'), size: 24, fontSize: 16, bold: true });
         else {
             const n = new Node('MaxLevel');
             v.cost.addChild(n);
             n.addComponent(UITransform).setAnchorPoint(0, 0.5);
             const l = n.addComponent(Label);
-            l.string = L('STR_MAX_LEVEL'); l.fontSize = 15; l.lineHeight = 19; l.isBold = true; l.color = hex('#8fe07e');
+            l.string = L('STR_MAX_LEVEL'); l.fontSize = 17; l.lineHeight = 21; l.isBold = true; l.color = hex('#8fe07e');
         }
     }
 
@@ -165,14 +167,16 @@ export function towerInfoPopup(parent: Node, d: TowerInfoData): TowerInfoView {
             if (name) {
                 name.string = s.name;
                 const room = PrefabUi.size(tile).width - (name.node.position.x + PrefabUi.size(tile).width / 2) - 4;
-                if (s.name.length * name.fontSize * 0.55 > room) { name.fontSize = 10; name.lineHeight = 13; }
+                const fit = Math.floor(room / (s.name.length * 0.56));
+                if (fit < name.fontSize) { name.fontSize = Math.max(10, fit); name.lineHeight = name.fontSize + 3; }
             }
             if (value) {
                 value.string = s.value;
                 value.color = hex(s.color || '#f4efe6');
                 // Long values (words) use a smaller font so they stay inside the tile.
                 const room = PrefabUi.size(tile).width - (value.node.position.x + PrefabUi.size(tile).width / 2) - 6;
-                if (s.value.length * value.fontSize * 0.58 > room) { value.fontSize = 14; value.lineHeight = 18; }
+                const fit = Math.floor(room / (s.value.length * 0.6));
+                if (fit < value.fontSize) { value.fontSize = Math.max(14, fit); value.lineHeight = value.fontSize + 4; }
             }
         });
     }
@@ -198,25 +202,26 @@ export function towerInfoPopup(parent: Node, d: TowerInfoData): TowerInfoView {
                 tag.active = !!r.tag;
                 if (r.tag) {
                     const tl = PrefabUi.child(tag, 'Label', Label);
-                    const tw = tagWidth(r.tag, tl ? tl.fontSize : 11);
-                    PrefabUi.setSize(tag, tw, 20);
-                    sizeBg(tag.getChildByName('Bg'), tw, 20);
+                    const tw = tagWidth(r.tag, tl ? tl.fontSize : 12);
+                    PrefabUi.setSize(tag, tw, 22);
+                    sizeBg(tag.getChildByName('Bg'), tw, 22);
                     const bg = PrefabUi.child(tag, 'Bg', Sprite);
                     if (bg) bg.color = hex(r.dim ? '#6b6680' : (r.tagColor || '#4a6fa5'));
                     if (tl) tl.string = r.tag;
-                    tag.setPosition(-rw / 2 + 12 + tw / 2, tag.position.y, 0);
-                    if (name) name.node.setPosition(-rw / 2 + 12 + tw + 8, name.node.position.y, 0);
-                } else if (name) name.node.setPosition(-rw / 2 + 12, name.node.position.y, 0);
+                    tag.setPosition(-rw / 2 + PAD + tw / 2, tag.position.y, 0);
+                    if (name) name.node.setPosition(-rw / 2 + PAD + tw + 8, name.node.position.y, 0);
+                } else if (name) name.node.setPosition(-rw / 2 + PAD, name.node.position.y, 0);
             }
-            if (name) { name.string = r.name; name.color = hex(r.dim ? '#a8a2b8' : '#f4efe6'); }
+            if (name) { name.string = r.name; name.color = hex(r.dim ? '#c4c0d4' : '#ffffff'); }
             const chance = PrefabUi.child(n, 'Chance', Label);
             if (chance) { chance.string = r.chance || ''; chance.color = hex(r.chanceColor || '#f2c14e'); }
             const body = PrefabUi.child(n, 'Body', Label);
-            let h = 34;
+            // Header (tag + name) is 50 px from the top edge; the text starts at its prefab place, PAD under it.
+            let h = 50;
             if (body) {
                 body.string = r.lines.join('\n');
                 body.node.active = r.lines.length > 0;
-                if (r.lines.length) h = 34 + PrefabUi.labelHeight(body) + 8;
+                if (r.lines.length) h = (35 - body.node.position.y) + PrefabUi.labelHeight(body) + PAD;
             }
             // Row from the top: its children are placed from the top edge of a 70 px row.
             const top0 = 35;
@@ -225,7 +230,7 @@ export function towerInfoPopup(parent: Node, d: TowerInfoData): TowerInfoView {
             const bgNode = n.getChildByName('Bg');
             if (bgNode) bgNode.setPosition(0, top0 - h / 2, 0);
             n.setPosition(0, -y - top0 - 2, 0);
-            y += h + 6;
+            y += h + 8;
         }
         if (d.note) {
             const n = new Node('Note');
@@ -234,7 +239,7 @@ export function towerInfoPopup(parent: Node, d: TowerInfoData): TowerInfoView {
             ui.setAnchorPoint(0, 1);
             ui.setContentSize(rw - 16, 20);
             const l = n.addComponent(Label);
-            l.string = d.note; l.fontSize = 12; l.lineHeight = 16; l.color = hex('#a8a2b8');
+            l.string = d.note; l.fontSize = 13; l.lineHeight = 18; l.isBold = true; l.color = hex('#b8b4c8');
             l.overflow = Label.Overflow.RESIZE_HEIGHT; l.enableWrapText = true;
             l.horizontalAlign = Label.HorizontalAlign.LEFT;
             n.setPosition(-rw / 2 + 8, -y - 2, 0);

@@ -77,7 +77,7 @@ function label(w, parent, name, str, x, y, size, o = {}) {
   const lh = o.lineHeight || Math.round(size * 1.25);
   const n = w.node(name, parent, { x, y, w: o.width || 0, h: lh, ax, ay, active: o.active });
   const align = o.align != null ? o.align : (ax === 0 ? 0 : ax === 1 ? 2 : 1);
-  w.label(n, str, { size, bold: o.bold, color: hex(o.color || C.text), align, lineHeight: lh, overflow: o.width ? 3 : 0, wrap: !!o.width });
+  w.label(n, str, { size, bold: o.bold, color: hex(o.color || C.text), align, lineHeight: lh, overflow: o.width ? 3 : 0, wrap: !!o.width, outline: o.outline });
   return n;
 }
 const lab = (w, n) => w.compOf(n, 'cc.Label');
@@ -330,64 +330,67 @@ function towerInfoPopup() {
   const p = popup(w, 'TowerInfo', 'Tower', W, H);
   const refs = p.refs, b = p.box;
   refs.veil = w.objs[p.root]._children.map(r => r.__id__).find(i => w.objs[i]._name === 'Veil');
-  const tile = { path: 'sprites/ui/info_tile', scale: 2 };
+  const tile = { path: 'sprites/ui/info_tile', scale: 1 };
   const tag = { path: 'sprites/ui/info_tag', scale: 1 };
-  const GOLD = '#f2c14e', DIM = '#b5adc4';
+  const GOLD = '#f2c14e', SOFT = '#e6e9f5';
+  const OUT = { color: hex('#131549'), width: 2 };          // dark outline: text on the light tiles
   // Level badge (top right): "Lv 2/3" or "MAX LEVEL".
-  refs.levelBadge = sliced(w, b, 'LevelBadge', { path: 'sprites/ui/info_badge', scale: 1.5 }, W / 2 - 96, H / 2 - 34, 138, 30, hex('#9fc3d6'));
-  refs.levelText = lab(w, label(w, b, 'LevelText', 'MAX LEVEL', W / 2 - 96, H / 2 - 34, 14, { bold: true, color: '#131549' }));
+  refs.levelBadge = sliced(w, b, 'LevelBadge', { path: 'sprites/ui/info_badge', scale: 1.5 }, W / 2 - 100, H / 2 - 34, 150, 32, hex('#9fc3d6'));
+  refs.levelText = lab(w, label(w, b, 'LevelText', 'MAX LEVEL', W / 2 - 100, H / 2 - 34, 15, { bold: true, color: '#131549' }));
   // Left column: portrait, subtitle, tags, description.
-  const L0 = -W / 2 + 30, LW = 300;
-  refs.portrait = w.node('Portrait', b, { x: L0 + 48, y: 168, w: 96, h: 108 });
+  const L0 = -W / 2 + 34, LW = 296;
+  refs.portrait = w.node('Portrait', b, { x: L0 + 48, y: 166, w: 96, h: 108 });
   sliced(w, refs.portrait, 'Bg', { path: 'sprites/ui/hero_list_bg', scale: 2 }, 0, 0, 96, 108);
   const icon = w.node('Icon', refs.portrait, { w: 36, h: 72 });
   refs.icon = w.sprite(icon, null);
-  refs.subtitle = lab(w, label(w, b, 'Subtitle', 'Physical tower', L0 + 108, 206, 17, { ax: 0, bold: true, color: GOLD }));
-  refs.tags = w.node('Tags', b, { x: L0 + 108, y: 174, w: LW - 108, h: 24, ax: 0 });
-  refs.tagTemplate = w.node('Tag', refs.tags, { x: 36, w: 72, h: 22 });
-  sliced(w, refs.tagTemplate, 'Bg', tag, 0, 0, 72, 22, hex('#4a6fa5'));
-  label(w, refs.tagTemplate, 'Label', 'Physical', 0, 0, 12, { bold: true });
-  refs.mode = lab(w, label(w, b, 'Mode', 'Target: Nearest', L0 + 108, 140, 13, { ax: 0, color: DIM }));
-  const desc = label(w, b, 'Description', 'Description of the tower.', L0, 100, 13, { ax: 0, ay: 1, width: LW, align: 0, color: '#d8d2e4', lineHeight: 17 });
+  refs.subtitle = lab(w, label(w, b, 'Subtitle', 'Physical tower', L0 + 110, 204, 19, { ax: 0, bold: true, color: GOLD }));
+  refs.tags = w.node('Tags', b, { x: L0 + 110, y: 172, w: LW - 110, h: 24, ax: 0 });
+  refs.tagTemplate = w.node('Tag', refs.tags, { x: 40, w: 80, h: 24 });
+  sliced(w, refs.tagTemplate, 'Bg', tag, 0, 0, 80, 24, hex('#4a6fa5'));
+  label(w, refs.tagTemplate, 'Label', 'Physical', 0, 0, 13, { bold: true });
+  refs.mode = lab(w, label(w, b, 'Mode', 'Target: Nearest\nBase damage: 200', L0 + 110, 134, 14, { ax: 0, bold: true, color: '#c9cfe6', lineHeight: 18 }));
+  const desc = label(w, b, 'Description', 'Description of the tower.', L0, 96, 15, { ax: 0, ay: 1, width: LW, align: 0, color: SOFT, lineHeight: 20, bold: true });
   refs.description = lab(w, desc);
   // Halo Spire bonus (hidden when the tower has none).
-  refs.bonus = w.node('Bonus', b, { x: L0 + LW / 2, y: -124, w: LW, h: 76 });
-  sliced(w, refs.bonus, 'Bg', tile, 0, 0, LW, 76, hex('#c8d4ff'));
-  refs.bonusTitle = lab(w, label(w, refs.bonus, 'Title', 'HALO SPIRE BONUS', -LW / 2 + 14, 24, 12, { ax: 0, bold: true, color: GOLD }));
-  refs.bonusNames = lab(w, label(w, refs.bonus, 'Names', 'Base damage\nBase attack speed', -LW / 2 + 14, 12, 13, { ax: 0, ay: 1, align: 0, lineHeight: 19 }));
-  refs.bonusValues = lab(w, label(w, refs.bonus, 'Values', '+30%\n+20%', LW / 2 - 14, 12, 14, { ax: 1, ay: 1, align: 2, bold: true, color: '#7bd66a', lineHeight: 19 }));
+  refs.bonus = w.node('Bonus', b, { x: L0 + LW / 2, y: -122, w: LW, h: 92 });
+  sliced(w, refs.bonus, 'Bg', tile, 0, 0, LW, 92);
+  refs.bonusTitle = lab(w, label(w, refs.bonus, 'Title', 'HALO SPIRE BONUS', -LW / 2 + 20, 26, 14, { ax: 0, bold: true, color: GOLD, outline: OUT }));
+  refs.bonusNames = lab(w, label(w, refs.bonus, 'Names', 'Base damage\nBase attack speed', -LW / 2 + 20, 13, 15, { ax: 0, ay: 1, align: 0, lineHeight: 21, bold: true, outline: OUT }));
+  refs.bonusValues = lab(w, label(w, refs.bonus, 'Values', '+30%\n+20%', LW / 2 - 20, 13, 16, { ax: 1, ay: 1, align: 2, bold: true, color: '#8ff07e', lineHeight: 21, outline: OUT }));
   // Upgrade cost line (code draws the cost with icons in it).
-  refs.cost = w.node('Cost', b, { x: L0, y: -190, w: LW, h: 28, ax: 0 });
+  refs.cost = w.node('Cost', b, { x: L0, y: -192, w: LW, h: 28, ax: 0 });
   // Right column: stat tiles, then the special effects.
   const R0 = -W / 2 + 350, RW = W / 2 - 30 - R0;
   const section = (name, text, y) => {
-    const t = label(w, b, name, text, R0, y, 15, { ax: 0, bold: true, color: GOLD });
-    box(w, b, name + 'Line', R0 + RW / 2, y - 13, RW, 2, hex(GOLD, 110));
+    const t = label(w, b, name, text, R0, y, 17, { ax: 0, bold: true, color: GOLD });
+    box(w, b, name + 'Line', R0 + RW / 2, y - 14, RW, 2, hex(GOLD, 110));
     return lab(w, t);
   };
-  refs.statsTitle = section('StatsTitle', 'COMBAT STATS', 210);
-  refs.stats = w.node('Stats', b, { x: R0 + RW / 2, y: 136, w: RW, h: 120 });
-  const TW = Math.floor((RW - 16) / 3), TH = 56;
+  refs.statsTitle = section('StatsTitle', 'COMBAT STATS', 212);
+  const TW = Math.floor((RW - 16) / 3), TH = 66;
+  refs.stats = w.node('Stats', b, { x: R0 + RW / 2, y: 128, w: RW, h: TH * 2 + 8 });
   for (let i = 0; i < 6; i++) {
-    const x = -RW / 2 + TW / 2 + (i % 3) * (TW + 8), y = i < 3 ? 31 : -31;
+    const x = -RW / 2 + TW / 2 + (i % 3) * (TW + 8), y = i < 3 ? (TH + 8) / 2 : -(TH + 8) / 2;
     const t = w.node('Tile' + i, refs.stats, { x, y, w: TW, h: TH });
     sliced(w, t, 'Bg', tile, 0, 0, TW, TH);
-    const ic = w.node('Icon', t, { x: -TW / 2 + 22, y: 0, w: 16, h: 16, sx: 2 });
+    const ic = w.node('Icon', t, { x: -TW / 2 + 25, y: 0, w: 16, h: 16, sx: 1.75 });
     w.sprite(ic, frameUuid('sprites/ui/stat_damage'));
-    label(w, t, 'Name', 'Damage', -TW / 2 + 40, 11, 12, { ax: 0, color: DIM });
-    label(w, t, 'Value', '1450.8', -TW / 2 + 40, -9, 19, { ax: 0, bold: true });
+    label(w, t, 'Name', 'Damage', -TW / 2 + 42, 12, 13, { ax: 0, bold: true, color: '#e8ecff', outline: OUT });
+    label(w, t, 'Value', '1450.8', -TW / 2 + 42, -10, 21, { ax: 0, bold: true, outline: OUT });
   }
-  refs.effectsTitle = section('EffectsTitle', 'SPECIAL EFFECTS', 58);
-  refs.effectsArea = w.node('EffectsArea', b, { x: R0 + RW / 2, y: -74, w: RW, h: 236 });
-  const row = w.node('EffectRow', refs.effectsArea, { y: 80, w: RW - 10, h: 70, active: false });
+  refs.effectsTitle = section('EffectsTitle', 'SPECIAL EFFECTS', 40);
+  refs.effectsArea = w.node('EffectsArea', b, { x: R0 + RW / 2, y: -86, w: RW, h: 220 });
+  // Effect card: children placed from the top edge of a 70 px row (code grows Bg downwards).
+  const RWW = RW - 10, top = 35, pad = 18;
+  const row = w.node('EffectRow', refs.effectsArea, { y: 80, w: RWW, h: 70, active: false });
   refs.effectRow = row;
-  sliced(w, row, 'Bg', tile, 0, 0, RW - 10, 70);
-  const tg = w.node('Tag', row, { x: -(RW - 10) / 2 + 12 + 30, y: 35 - 18, w: 60, h: 20 });
-  sliced(w, tg, 'Bg', tag, 0, 0, 60, 20, hex('#b0413e'));
-  label(w, tg, 'Label', 'MARK', 0, 0, 11, { bold: true });
-  label(w, row, 'Name', "Hunter's Mark", -(RW - 10) / 2 + 82, 35 - 18, 15, { ax: 0, bold: true });
-  label(w, row, 'Chance', '20%', (RW - 10) / 2 - 12, 35 - 18, 13, { ax: 1, bold: true, color: GOLD });
-  label(w, row, 'Body', 'Effect text.', -(RW - 10) / 2 + 12, 35 - 32, 12, { ax: 0, ay: 1, width: RW - 34, align: 0, color: '#d8d2e4', lineHeight: 16 });
+  sliced(w, row, 'Bg', tile, 0, 0, RWW, 70);
+  const tg = w.node('Tag', row, { x: -RWW / 2 + pad + 32, y: top - 24, w: 64, h: 22 });
+  sliced(w, tg, 'Bg', tag, 0, 0, 64, 22, hex('#b0413e'));
+  label(w, tg, 'Label', 'MARK', 0, 0, 12, { bold: true });
+  label(w, row, 'Name', "Hunter's Mark", -RWW / 2 + pad + 72, top - 24, 17, { ax: 0, bold: true, outline: OUT });
+  label(w, row, 'Chance', '20%', RWW / 2 - pad, top - 24, 16, { ax: 1, bold: true, color: GOLD, outline: OUT });
+  label(w, row, 'Body', 'Effect text.', -RWW / 2 + pad, top - 42, 14, { ax: 0, ay: 1, width: RWW - pad * 2, align: 0, color: '#f4f6ff', lineHeight: 19, bold: true, outline: OUT });
   // Pictures used by code (stat icons), not shown.
   const icons = w.node('Icons', b, { active: false });
   for (const k of ['damage', 'speed', 'range', 'explosion', 'crit', 'critdmg', 'shield', 'heal', 'aura', 'target']) {

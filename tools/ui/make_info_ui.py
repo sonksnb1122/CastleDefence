@@ -1,9 +1,10 @@
 """
 Pictures of the tower Info window (prefabs/popups/TowerInfo) in assets/resources/sprites/ui:
-- info_tile / info_tag / info_badge: 9-slice frames of "Tiny RPG - Dragon Regalia GUI" by Gabriel 'tiopalada' Lima
-  (CC0), recolored (9SlicesC dark navy, 9SlicesE and HeaderB in light grey so the code can tint them);
+- info_tile: the user's "20250420manaSoul9SlicesE-Sheet.png" (96 x 96, 9-slice borders 24), copied as is;
+- info_tag / info_badge: 9-slice frames of "Tiny RPG - Dragon Regalia GUI" by Gabriel 'tiopalada' Lima (CC0),
+  recolored (9SlicesE and HeaderB in light grey so the code can tint them);
 - stat_*.png: 16 x 16 stat icons drawn here (damage, speed, range, explosion, crit, critdmg, shield, heal, aura, target).
-Usage: python make_info_ui.py <unzipped Dragon Regalia GUI folder> <project assets dir>
+Usage: python make_info_ui.py <unzipped Dragon Regalia GUI folder> <project assets dir> <manaSoul9SlicesE png>
 New pictures then need a meta: python tools/prefab/new_ui_meta.py <assets> <names...> (9-slice borders: see ui_frames.json).
 """
 import os, sys
@@ -165,8 +166,7 @@ if __name__ == '__main__':
     pack, assets = sys.argv[1], sys.argv[2]
     ui = os.path.join(assets, 'resources/sprites/ui')
     src = lambda n: os.path.join(pack, '2024' + n)
-    recolor(src('0707dragon9SlicesC.png'), os.path.join(ui, 'info_tile.png'),
-            {(168, 227, 208): (88, 106, 152), (132, 189, 194): (42, 52, 90), (107, 105, 155): (62, 74, 118), (77, 71, 131): (30, 34, 64)})
+    Image.open(sys.argv[3]).convert('RGBA').save(os.path.join(ui, 'info_tile.png'))
     recolor(src('0707dragon9SlicesE.png'), os.path.join(ui, 'info_tag.png'),
             {(242, 184, 190): (255, 255, 255), (215, 145, 169): (225, 225, 225), (191, 91, 86): (170, 170, 170), (77, 71, 131): (120, 120, 130)})
     recolor(src('0707dragonHeaderB.png'), os.path.join(ui, 'info_badge.png'),

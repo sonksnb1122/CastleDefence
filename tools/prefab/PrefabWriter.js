@@ -99,7 +99,7 @@ class PrefabWriter {
       _string: str, _horizontalAlign: o.align == null ? 1 : o.align, _verticalAlign: 1, _actualFontSize: size, _fontSize: size,
       _fontFamily: 'Arial', _lineHeight: o.lineHeight || Math.round(size * 1.25), _overflow: o.overflow || 0, _enableWrapText: !!o.wrap,
       _font: null, _isSystemFontUsed: true, _spacingX: 0, _isItalic: false, _isBold: !!o.bold, _isUnderline: false, _underlineHeight: 2,
-      _cacheMode: o.cacheMode || 0, _enableOutline: false, _enableShadow: false,
+      _cacheMode: o.cacheMode || 0, _enableOutline: !!o.outline, _outlineColor: color(o.outline ? o.outline.color : [0, 0, 0, 255]), _outlineWidth: o.outline ? o.outline.width : 2, _enableShadow: false,
     });
   }
 
