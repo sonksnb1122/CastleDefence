@@ -42,7 +42,7 @@ const PREFABS = [
     'popups/NewHero', 'popups/TowerInfo', 'popups/TechInfo', 'popups/BaseInfo',
     'items/TopBar', 'items/DefTab', 'items/SaveSlot', 'items/BuildRow', 'items/HeroCard',
     'items/LevelTag', 'items/ArcButton', 'items/Toast', 'items/SkillCard', 'items/Tower',
-    'items/TutorialFrame', 'popups/Tutorials', 'items/GuideStage', 'items/GuideRow', 'items/GuideButton',
+    'items/TutorialFrame', 'popups/Tutorials', 'items/GuideButton', 'popups/GuideWindow',
 ];
 const SAVE_KEY = 'castle_defense_save_';
 const SETTINGS_KEY = 'castle_defense_settings';
@@ -218,7 +218,7 @@ export class Main extends Component implements IMain {
             case 'settings': o = new SettingsOverlay(this.overlayLayer); break;
             case 'load': o = new SaveLoadOverlay(this.overlayLayer, 'load'); break;
             case 'save': o = new SaveLoadOverlay(this.overlayLayer, 'save'); break;
-            case 'research': o = new ResearchOverlay(this.overlayLayer); break;
+            case 'research': o = new ResearchOverlay(this.overlayLayer, _arg); break;
             case 'tutorials': o = new TutorialsOverlay(this.overlayLayer); break;
             case 'guide': o = new GuideOverlay(this.overlayLayer); break;
         }

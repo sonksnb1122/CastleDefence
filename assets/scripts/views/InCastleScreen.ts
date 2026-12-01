@@ -143,6 +143,19 @@ export class InCastleScreen {
         this.world.setPosition(-G.main.W / 2 - this.camX, -G.main.H / 2 - this.camY, 0);
     }
 
+    /**
+     * Guide: a building id selects the lowest-level building of that kind and moves the camera to it (its arc menu
+     * opens); '' or a building the castle does not have yet opens the Build menu.
+     */
+    guideFocus(id: string) {
+        const list = this.rm.data.buildings.filter(b => b.id === id).sort((p, q) => p.level - q.level);
+        if (!id || !list.length) { this.openBuildMenu(); return; }
+        const b = list[0];
+        this.selectedUid = b.uid;
+        this.setCamera(b.x * this.zoom - G.main.W / 2, b.y * this.zoom - G.main.H / 2);
+        this.rebuild();
+    }
+
     private centerOnBase() {
         const c = ResourceMgr.castleCenter();
         this.setCamera(c.x * this.zoom - G.main.W / 2, c.y * this.zoom - G.main.H / 2);

@@ -84,7 +84,7 @@
       ]
     }
   ],
-  "_doc_guide": "Guide (views/Guide.ts, castle button at the bottom right): the goals of a game by stage. A stage lasts until its 'until' wave (0 = every wave, null = after the last stage). 'priority' 1-5 is shown as stars (5 = do it first). Goal ids: armor, wall, base, farms, workshops, lab, buildings, towers, towerLevel, scholarship, research (target = technologies at max level), researchAll, smart, heroes (target), skills (perHero 1, or 'full' = every slot), halo, awaken, masteries, treeRest, promote, endless (tech, target level). Unfinished goals of a past stage move to the current one (marked late).",
+  "_doc_guide": "Guide (views/Guide.ts, castle button at the bottom right): the goals of a game by stage. A stage lasts until its 'until' wave (0 = every wave, null = after the last stage). 'priority' 1-5 is shown as stars (5 = do it first). Goal ids: armor, wall, base, farms, workshops, lab, buildings, towers, towerLevel, scholarship, research (target = technologies at max level), researchAll, smart, heroes (target), skills (perHero 1, or 'full' = every slot), halo, awaken, masteries, treeRest, promote, endless (tech, target level), crystals (own a Crystal of Life), crystalTech (tech, step = order of the Tier 4 purchases, why = reason text STR_G_T4_WHY_<why>). Tapping a goal opens what it needs (research node, building, battlefield, heroes). Unfinished goals of a past stage move to the current one (marked late).",
   "stages": [
     { "until": 0, "title": "Every wave", "goals": [
         {"id": "armor", "priority": 5},
@@ -121,6 +121,18 @@
     { "until": 90, "title": "Endless research", "goals": [
         {"id": "endless", "tech": "r_damage_inf", "target": 50, "priority": 5},
         {"id": "endless", "tech": "r_wallhp_inf", "target": 50, "priority": 4}
+    ] },
+    { "until": 140, "title": "Crystals of Life (Tier 4)", "goals": [
+        {"id": "crystals", "priority": 5},
+        {"id": "crystalTech", "tech": "r_ballista", "step": 1, "why": "ballista", "priority": 5},
+        {"id": "crystalTech", "tech": "r_fxp_piercing_bolt", "step": 2, "why": "effects", "priority": 4},
+        {"id": "crystalTech", "tech": "r_fxp_chain_lightning", "step": 2, "why": "effects", "priority": 4},
+        {"id": "crystalTech", "tech": "r_fxt_heavy_impact", "step": 2, "why": "effects", "priority": 4},
+        {"id": "crystalTech", "tech": "r_halo_overload", "step": 3, "why": "halo", "priority": 3},
+        {"id": "crystalTech", "tech": "r_halo_awakening", "step": 3, "why": "halo", "priority": 3},
+        {"id": "crystalTech", "tech": "r_pdef_4", "step": 4, "why": "armor", "priority": 3},
+        {"id": "crystalTech", "tech": "r_mdef_4", "step": 4, "why": "armor", "priority": 3},
+        {"id": "crystalTech", "tech": "r_walldef_2", "step": 5, "why": "wall", "priority": 2}
     ] },
     { "until": null, "title": "Hold as long as you can", "goals": [
         {"id": "endless", "tech": "r_damage_inf", "target": 70, "priority": 5},

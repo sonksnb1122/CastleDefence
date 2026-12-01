@@ -6,7 +6,7 @@ declare module 'cc' {
   export class Size { constructor(...a: number[]); width: number; height: number }
   export class Color { constructor(r?: number, g?: number, b?: number, a?: number); r: number; g: number; b: number; a: number; static WHITE: Color; static RED: Color; set(...a: any[]): Color }
   export class Component { node: Node; enabled: boolean; scheduleOnce(fn: () => void, delay?: number): void; getComponent<T extends Component>(c: new (...a: any[]) => T): T | null; }
-  export class Node {
+  export class Node { readonly worldPosition: Vec3;
     constructor(name?: string);
     static EventType: { TOUCH_START: string; TOUCH_MOVE: string; TOUCH_END: string; TOUCH_CANCEL: string; MOUSE_MOVE: string; MOUSE_WHEEL: string; ACTIVE_IN_HIERARCHY_CHANGED: string };
     readonly activeInHierarchy: boolean;

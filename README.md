@@ -75,14 +75,19 @@ the goals of a game by stage, in the order a good player reaches them (like the 
 | Before wave 50: Finish the research tree | Every technology above the Awakening line, Tower Awakening (5); 12 heroes, 4 Halo Spires, Smart Targeting (4); a skill for every hero (3) |
 | Before wave 70: Masteries and 5-star heroes | Effect Masteries (5); 5-star heroes, rest of the tree (4); every skill slot (3); endless research Lv 20 (2) |
 | Before wave 90: Endless research | Masterwork Ammunition Lv 50 (5), Living Stone Lv 50 (4) |
-| After wave 90 | Masterwork Ammunition Lv 70 (5), Living Stone Lv 70 (4) |
+| Before wave 140: Crystals of Life (Tier 4) | Collect Crystals of Life (5); the order to spend them: step 1 Ballista (5), step 2 Rending Bolt / Storm Surge / Relentless Impact (4), step 3 Halo Overload / Halo Awakening (3), step 4 Armor / Spell Piercing IV (3), step 5 Runic Plating (2) |
+| After wave 140 | Masterwork Ammunition Lv 70 (5), Living Stone Lv 70 (4) |
 
 The priority 1-5 is shown as stars (5 = do it first). The current stage is marked *now*; when all its goals are
 reached early, the next stage becomes the current one. Unfinished goals of a past stage move to the current stage,
 marked *late*. Reached goals are greyed out with a tick; a red dot marks the goals of the current and past stages
 that can be done right now (not the future ones), and the castle button gets a red dot when there is at least one.
-The window is a PopupTemplate (see below); prefabs `items/GuideStage` (stage title), `items/GuideRow` (one goal,
-with its stars) and `items/GuideButton` (castle button). Stages, goals and priorities are tuned in guide.json.
+The window is `popups/GuideWindow`: overall progress bar (goals of every stage up to the current one), then each stage
+as a section that a tap on its head collapses / expands (past stages start collapsed), its goals in a card. A tap on a
+goal closes the Guide and opens what it needs: the research tree centred on the technology with its window open, the
+castle building (selected) or the Build menu, the battlefield (with the Build Tower menu) or the heroes
+(`GuideItem.target`, `Guide.go`). A tap on the stars shows what the priority means. `items/GuideButton` is the
+castle button. Stages, goals and priorities are tuned in guide.json.
 
 **Popup and button templates**: `prefabs/popups/PopupTemplate` (`views/common/PopupTemplate.ts`) is the one prefab of
 every simple popup (confirm, message, info windows, wave statistics, learn a skill, the build menus, the tutorial

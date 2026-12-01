@@ -31,6 +31,7 @@ class Node {
   on(type, cb, target) { (this._l[type] = this._l[type] || []).push({ cb, target }); }
   off(type) { delete this._l[type]; }
   get worldScale() { let s = 1, n = this; while (n) { s *= n._scale.x; n = n.parent; } return s; }
+  get worldPosition() { return new Vec3(this.worldX, this.worldY, 0); }
   get worldX() { return this.parent ? this.parent.worldX + this._pos.x * this.parent.worldScale : this._pos.x; }
   get worldY() { return this.parent ? this.parent.worldY + this._pos.y * this.parent.worldScale : this._pos.y; }
   get activeInHierarchy() { let n = this; while (n) { if (!n.active || n._destroyed) return false; n = n.parent; } return true; }

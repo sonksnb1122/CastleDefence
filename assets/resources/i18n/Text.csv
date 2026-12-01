@@ -339,8 +339,6 @@ STR_REQUIRES_ALL_DONE,Requires: every technology above the awakening line at max
 STR_MAX_LEVEL_DOT,Max level reached.,Đã đạt cấp tối đa.
 STR_NEXT_LEVEL_COST,Next level cost:,Giá cấp sau:
 STR_RESEARCH_COMPLETE,Research complete,Nghiên cứu hoàn tất
-STR_G_AFTER_WAVE,After wave {n}: {title},Sau đợt {n}: {title}
-STR_G_BEFORE_WAVE,Before wave {n}: {title},Trước đợt {n}: {title}
 STR_G_ARMOR,Enemy armor of wave {n}: Armor / Spell Piercing,Giáp địch ở đợt {n}: Xuyên giáp / Xuyên phép
 STR_G_ARMOR_STATE,Physic {p} / {pn}    Magic {m} / {mn},Vật lý {p} / {pn}    Phép {m} / {mn}
 STR_G_UPGRADE_LAB,   (upgrade the Research Lab),   (nâng cấp Phòng nghiên cứu)
@@ -391,10 +389,7 @@ STR_G_PROMOTE_STATE,{n} / {max} heroes at 5 stars,{n} / {max} anh hùng 5 sao
 STR_G_ENDLESS,Research {name} to Lv {n},Nghiên cứu {name} lên Cấp {n}
 STR_G_ENDLESS_STATE,"Lv {lv} / {max}   (endless technology, {label})","Cấp {lv} / {max}   (công nghệ vô hạn, {label})"
 STR_GUIDE,Guide,Chỉ dẫn
-STR_G_HEADER,Goals by stage.  ★ = priority (5 = do it first).  Red dot: you can do it now.,Mục tiêu theo giai đoạn.  ★ = độ ưu tiên (5 = làm trước).  Chấm đỏ: có thể làm ngay.
 STR_G_NOW,   (now),   (hiện tại)
-STR_G_DONE,   (done),   (đã xong)
-STR_G_REACHED,{n} / {max} reached,Đạt {n} / {max}
 STR_G_LATE,   (late),   (trễ)
 STR_FX_LV,Lv {lv}: ,Cấp {lv}: 
 STR_FX_LV_M,"Lv {lv}, Mastery {m}: ","Cấp {lv}, Tinh thông {m}: "
@@ -702,6 +697,26 @@ STR_BI_SHORT_GOLD,Gold,Vàng
 STR_BI_SHORT_CORE,Cores,Lõi
 STR_BI_SHORT_FOOD,Food,Lương thực
 STR_BI_SHORT_MATERIAL,Material,Vật liệu
+STR_G_WINDOW,Kingdom Guide,Cẩm nang Vương quốc
+STR_G_PROGRESS,OVERALL PROGRESS,TIẾN ĐỘ CHUNG
+STR_G_COMPLETED,Completed,Đã xong
+STR_G_BEFORE_WAVE_SHORT,Before wave {n},Trước đợt {n}
+STR_G_AFTER_WAVE_SHORT,After wave {n},Sau đợt {n}
+STR_G_PRIORITY_5,"Priority 5 / 5: do it first, it matters the most now.","Ưu tiên 5 / 5: làm trước tiên, quan trọng nhất lúc này."
+STR_G_PRIORITY_4,"Priority 4 / 5: very useful, right after the 5-star goals.","Ưu tiên 4 / 5: rất hữu ích, làm ngay sau các mục 5 sao."
+STR_G_PRIORITY_3,"Priority 3 / 5: useful, when the more important goals are done.","Ưu tiên 3 / 5: hữu ích, khi các mục quan trọng hơn đã xong."
+STR_G_PRIORITY_2,"Priority 2 / 5: nice to have, when resources are left.","Ưu tiên 2 / 5: nên có, khi còn dư tài nguyên."
+STR_G_PRIORITY_1,Priority 1 / 5: optional.,Ưu tiên 1 / 5: không bắt buộc.
+STR_G_CRYSTALS,Collect Crystals of Life,Thu thập Pha lê Sự sống
+STR_G_CRYSTALS_STATE,Bosses with Gift from Death drop them (after wave 100) - you have {n},Boss có Món quà Tử thần làm rơi (sau đợt 100) - bạn có {n}
+STR_G_T4_STEP,Step {n}: {name},Bước {n}: {name}
+STR_G_T4_STATE,Lv {lv} / {max},Cấp {lv} / {max}
+STR_G_T4_COST,"next level {c} crystal(s), you have {have}","cấp sau {c} pha lê, bạn có {have}"
+STR_G_T4_WHY_BALLISTA,first: kills mutants and hits bosses,trước tiên: diệt quái đột biến và đánh boss
+STR_G_T4_WHY_EFFECTS,max HP damage of the tower effects,sát thương theo HP tối đa của hiệu ứng tháp
+STR_G_T4_WHY_HALO,stronger Halo shields,khiên Halo mạnh hơn
+STR_G_T4_WHY_ARMOR,enemy armor of the late waves,giáp địch ở các đợt cuối
+STR_G_T4_WHY_WALL,wall defense above the max,thủ tường vượt mức tối đa
 building.buildings.base.name,Base,Căn cứ
 building.buildings.base.description,Heart of the castle. Produces gold and 1 Energy Core after each wave and limits other buildings.,"Trái tim của lâu đài. Sản xuất vàng và 1 Lõi Năng lượng sau mỗi đợt, đồng thời giới hạn cấp các công trình khác."
 building.buildings.farm.name,Farm,Nông trại
@@ -1296,4 +1311,5 @@ guide.stages.1.title,Build the castle,Xây dựng lâu đài
 guide.stages.2.title,Finish the research tree,Hoàn thành cây nghiên cứu
 guide.stages.3.title,Masteries and 5-star heroes,Tinh thông và anh hùng 5 sao
 guide.stages.4.title,Endless research,Nghiên cứu vô hạn
-guide.stages.5.title,Hold as long as you can,Trụ lâu nhất có thể
+guide.stages.5.title,Crystals of Life (Tier 4),Pha lê Sự sống (Bậc 4)
+guide.stages.6.title,Hold as long as you can,Trụ lâu nhất có thể

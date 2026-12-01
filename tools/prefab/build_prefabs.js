@@ -549,6 +549,61 @@ function baseInfoPopup() {
   save(w, 'popups/BaseInfo', p.root, 'BaseInfoView', 'popups', refs);
 }
 
+/**
+ * Guide window (castle "i" button, popups/GuideWindow), filled by views/Guide.ts: overall progress bar, then a scroll
+ * list (ListArea) built from the inactive templates: StageHead (arrow, title, note, count tag; tap = collapse /
+ * expand), Card (goal card background), GoalRow (check box + tick, title, detail, priority stars, red dot,
+ * divider; tap = go to the building / tower / research), Tooltip (priority stars explanation).
+ */
+function guideWindowPopup() {
+  const W = 800, H = 540;
+  const w = new PrefabWriter('GuideWindow');
+  const p = popup(w, 'GuideWindow', 'Kingdom Guide', W, H);
+  const refs = p.refs, b = p.box;
+  const tile = { path: 'sprites/ui/info_tile', scale: 1 };
+  const GOLD = '#f2c14e';
+  const OUT = { color: hex('#131549'), width: 2 };
+  const L0 = -W / 2 + 34, LW = W - 68;
+  refs.progressLabel = lab(w, label(w, b, 'ProgressLabel', 'OVERALL PROGRESS', L0, 214, 14, { ax: 0, bold: true, color: '#c9cfe6' }));
+  refs.progressText = lab(w, label(w, b, 'ProgressText', '14 / 14', L0 + LW, 214, 15, { ax: 1, bold: true, color: GOLD }));
+  refs.progressBar = fillBar(w, b, 'ProgressBar', 0, 194, LW, 10, '#7bd66a');
+  refs.listArea = w.node('ListArea', b, { y: -8, w: LW + 12, h: 380 });
+  const tpl = w.node('Templates', b, { active: false });
+  refs.templates = tpl;
+  const RW = LW - 12;
+  // Stage head.
+  const head = w.node('StageHead', tpl, { w: RW, h: 46 });
+  label(w, head, 'Arrow', '▼', -RW / 2 + 8, 6, 14, { bold: true, color: GOLD });
+  label(w, head, 'Title', 'BEFORE WAVE 30', -RW / 2 + 26, 6, 17, { ax: 0, bold: true, color: GOLD });
+  label(w, head, 'Note', 'Build the castle', -RW / 2 + 26, -13, 13, { ax: 0, bold: true, color: '#c9cfe6' });
+  const ct = w.node('Count', head, { x: RW / 2 - 40, y: 4, w: 80, h: 22 });
+  sliced(w, ct, 'Bg', { path: 'sprites/ui/info_tag', scale: 1 }, 0, 0, 80, 22, hex('#3f8f5b'));
+  label(w, ct, 'Label', '10 / 10', 0, 0, 13, { bold: true });
+  // Card background (code sizes it; y = top edge).
+  const card = w.node('Card', tpl, { w: RW, h: 10 });
+  sliced(w, card, 'Bg', tile, 0, -40, RW, 80);
+  // Goal row (inside a card, y = row centre).
+  const RH = 58, IW = RW - 36;
+  const row = w.node('GoalRow', tpl, { w: IW, h: RH });
+  const chk = box(w, row, 'Check', -IW / 2 + 12, 0, 22, 22, hex('#e8ecff'));
+  box(w, chk, 'Inner', 0, 0, 18, 18, hex('#2b3352'));
+  w.sprite(w.node('Tick', chk, { w: 20, h: 20 }), frameUuid('sprites/ui/check_tick'));
+  label(w, row, 'Title', 'Enemy armor of wave 143', -IW / 2 + 38, 10, 16, { ax: 0, bold: true, outline: OUT });
+  label(w, row, 'Detail', 'Physical 157/100 - Magic 163/100', -IW / 2 + 38, -12, 13, { ax: 0, bold: true, color: '#e0e4f4', outline: OUT });
+  const stars = w.node('Stars', row, { x: IW / 2 - 50, w: 100, h: 30 });
+  label(w, stars, 'Label', '*****', 0, 0, 17, { bold: true, color: '#ffd35a', outline: OUT });
+  w.sprite(w.node('Dot', row, { x: -IW / 2 + 22, y: 10, w: 14, h: 14 }), frameUuid('sprites/ui/red_dot'));
+  box(w, row, 'Divider', 0, -RH / 2, IW, 2, hex('#c9d2ec', 90));
+  // Tooltip of the priority stars.
+  const tip = w.node('Tooltip', tpl, { w: 300, h: 60 });
+  box(w, tip, 'Border', 0, 0, 300, 60, hex(GOLD));
+  box(w, tip, 'Fill', 0, 0, 296, 56, hex('#1b1f3f'));
+  label(w, tip, 'Label', 'Priority 5 / 5: do it first.', -138, 20, 14, { ax: 0, ay: 1, width: 276, align: 0, bold: true, lineHeight: 18 });
+  refs.buttonBar = w.node('ButtonBar', b, { y: -H / 2 + 36, w: W - 40, h: 44 });
+  w.widget(refs.buttonBar, { left: 20, right: 20, bottom: 14 });
+  save(w, 'popups/GuideWindow', p.root, 'GuideWindowView', 'popups', refs);
+}
+
 // ------------------------------------------------------------------ items
 
 function topBarItem() {
@@ -980,7 +1035,8 @@ function guideButtonItem() {
 const ALL = [pausePopup, settingsPopup, saveLoadPopup, researchTreePopup, heroInfoPopup, popupTemplate, buttonTemplate, newHeroPopup,
   topBarItem, defTabItem, saveSlotItem, buildRowItem, heroCardItem, skillCardItem, towerItem, levelTagItem, arcButtonItem, toastItem,
   loadingScreen, mainMenuScreen, inCastleScreen, outCastleScreen, heroRecruitScreen, tradeScreen,
-  tutorialFrameItem, tutorialsPopup, guideStageItem, guideRowItem, guideButtonItem, towerInfoPopup, techInfoPopup, baseInfoPopup];
+  tutorialFrameItem, tutorialsPopup, guideButtonItem, towerInfoPopup, techInfoPopup, baseInfoPopup, guideWindowPopup];
+// guideStageItem / guideRowItem: the old Guide list items (replaced by popups/GuideWindow in v171), kept for reference.
 // "--only=a,b": only these generator functions (e.g. new prefabs), so the prefabs tuned in the editor are not overwritten.
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 (only.length ? ALL.filter(f => only.indexOf(f.name) >= 0) : ALL).forEach(f => f());

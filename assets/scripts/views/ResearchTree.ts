@@ -84,7 +84,8 @@ export class ResearchOverlay implements IOverlay {
     private unsubscribe: () => void;
     private tmp = new Vec3();
 
-    constructor(parent: Node) {
+    /** `focus`: a technology id (Guide) to centre and open; otherwise the first open technology is centred. */
+    constructor(parent: Node, focus?: string) {
         // Almost the whole screen; the top bar (resources) stays visible above it.
         const W = G.main.W - 24, H = G.main.H - 46;
         const v = PrefabUi.view('popups/ResearchTree', parent, ResearchTreeView);
@@ -137,9 +138,12 @@ export class ResearchOverlay implements IOverlay {
         this.zoomMin = Math.min(0.6, (this.viewH - 6) / this.treeH);
         this.zoom = Math.max(this.zoomMin, Math.min(1, (this.viewH - 6) / this.treeH));
         this.unsubscribe = this.rm.onChange(() => this.refresh());
-        const first = this.nodes.find(n => !this.rm.techBlock(n.id)) || this.nodes[0];
+        const want = focus ? this.nodes.find(n => n.id === focus) : null;
+        const first = want || this.nodes.find(n => !this.rm.techBlock(n.id)) || this.nodes[0];
         if (first) { this.selected = first.id; this.centerOn(first); } else this.panTo(0, 0);
         this.refresh();
+        // A technology asked by the Guide: its window opens at once (a hidden Tier 4 node is not in the tree).
+        if (want) this.select(want.id);
         Tutorial.show('research', { tree: () => v.treeArea, tabs: () => v.tabs, cap: () => v.capLabel ? v.capLabel.node : null, zoom: () => v.zoomInButton });
     }
 

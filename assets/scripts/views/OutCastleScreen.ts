@@ -513,6 +513,11 @@ export class OutCastleScreen implements CombatEvents {
     }
 
     /** Build popup (PopupTemplate): one row (prefabs/items/BuildRow) per tower of tower.json. */
+    /** Guide: 'towerBuild' opens the Build Tower menu (preparation only). */
+    guideFocus(what: string) {
+        if (what === 'towerBuild' && this.rm.isPreparation) this.openTowerBuildMenu();
+    }
+
     private openTowerBuildMenu() {
         const rm = this.rm;
         const defs: any[] = ConfigMgr.tower.towers;

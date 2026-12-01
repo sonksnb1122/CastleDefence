@@ -83,5 +83,7 @@
   "script:TechInfoView": "2a3d68f8-f87a-4e8d-8a36-aa5e279a6083",
   "prefab:popups/TechInfo": "cc7a88a6-7070-40be-a10a-dd24da7e9fe8",
   "script:BaseInfoView": "93492b42-4702-4c18-98b9-18cf791bfa75",
-  "prefab:popups/BaseInfo": "42201382-c720-4c8e-8984-1ecde9750fd7"
+  "prefab:popups/BaseInfo": "42201382-c720-4c8e-8984-1ecde9750fd7",
+  "script:GuideWindowView": "62756290-5853-412d-be38-2417dad76790",
+  "prefab:popups/GuideWindow": "7996734f-b46f-4548-9cb5-72fedb77f662"
 }
