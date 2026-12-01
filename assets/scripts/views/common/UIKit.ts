@@ -196,10 +196,27 @@ export class ScrollList {
         const view = mk('View', this.node, 0, 0, w - 6, h - 6);
         view.addComponent(Mask);
         this.content = mk('Content', view, 0, (h - 6) / 2, 0, 0, 0.5, 1);
-        this.node.on(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; }, this);
-        this.node.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => { e.propagationStopped = true; this.scrollBy(e.getUIDelta().y); }, this);
+        this.node.on(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; this.moved = 0; }, this);
+        this.node.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => {
+            e.propagationStopped = true;
+            const d = e.getUIDelta();
+            this.moved += Math.abs(d.x) + Math.abs(d.y);
+            this.scrollBy(d.y);
+        }, this);
         this.node.on(Node.EventType.MOUSE_WHEEL, (e: EventMouse) => { this.scrollBy(-e.getScrollY() * 0.4); }, this);
     }
+    /** Pixels dragged since the touch started (a tap moves less than TAP_SLOP). */
+    moved = 0;
+    static readonly TAP_SLOP = 10;
+
+    /**
+     * A tappable node inside the list: unlike a Button it lets the drags through to the list (a Button swallows
+     * the touch, so the list could only be scrolled between the items); a touch that moved is a drag, not a tap.
+     */
+    tap(node: Node, cb: () => void) {
+        node.on(Node.EventType.TOUCH_END, () => { if (this.moved < ScrollList.TAP_SLOP) cb(); }, this);
+    }
+
     setContentHeight(h: number) { this.contentHeight = h; this.scrollBy(0); }
     clear() { this.content.destroyAllChildren(); this.offset = 0; this.setContentHeight(0); }
     scrollBy(dy: number) {

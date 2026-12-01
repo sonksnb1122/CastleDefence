@@ -604,6 +604,79 @@ function guideWindowPopup() {
   save(w, 'popups/GuideWindow', p.root, 'GuideWindowView', 'popups', refs);
 }
 
+/**
+ * Sharp Eye (battlefield button, popups/SharpEye), filled by views/SharpEye.ts: status badge, role line, wave title,
+ * summary card (Cell0..4: Caption / Value), roster title with sort tags (Sort0..3), roster list (RosterArea, scroll
+ * list made in code) from the inactive templates: EnemyCard (Bg, IconFrame/Icon, Name, Sub, Hp, Gold, Tag, Arrow,
+ * Details with Stat0..3) and Section (Head, Body) for the expanded card / the help card.
+ */
+function sharpEyePopup() {
+  const W = 800, H = 540;
+  const w = new PrefabWriter('SharpEye');
+  const p = popup(w, 'SharpEye', 'Sharp Eye', W, H);
+  const refs = p.refs, b = p.box;
+  refs.veil = w.objs[p.root]._children.map(r => r.__id__).find(i => w.objs[i]._name === 'Veil');
+  const tile = { path: 'sprites/ui/info_tile', scale: 1 };
+  const tag = { path: 'sprites/ui/info_tag', scale: 1 };
+  const GOLD = '#f2c14e';
+  const OUT = { color: hex('#131549'), width: 2 };
+  refs.statusBadge = sliced(w, b, 'StatusBadge', { path: 'sprites/ui/info_badge', scale: 1.5 }, W / 2 - 100, H / 2 - 34, 150, 32, hex('#ff9a8a'));
+  refs.statusText = lab(w, label(w, b, 'StatusText', 'NEXT WAVE', W / 2 - 100, H / 2 - 34, 15, { bold: true, color: '#131549' }));
+  refs.role = lab(w, label(w, b, 'Role', 'BATTLE INTELLIGENCE', 0, H / 2 - 50, 13, { bold: true, color: '#d9c38a' }));
+  const L0 = -W / 2 + 34, LW = W - 68;
+  refs.waveTitle = lab(w, label(w, b, 'WaveTitle', 'WAVE 143', L0, 200, 19, { ax: 0, bold: true, color: GOLD }));
+  // Summary card: 5 cells side by side.
+  refs.summary = w.node('Summary', b, { x: 0, y: 150, w: LW, h: 70 });
+  sliced(w, refs.summary, 'Bg', tile, 0, 0, LW, 70);
+  const CW = (LW - 30) / 5;
+  for (let i = 0; i < 5; i++) {
+    const c = w.node('Cell' + i, refs.summary, { x: -LW / 2 + 15 + i * CW, w: CW, h: 60, ax: 0 });
+    label(w, c, 'Caption', 'Final damage reduction', 6, 13, 12, { ax: 0, bold: true, color: '#e8ecff', outline: OUT });
+    label(w, c, 'Value', '70%', 6, -10, 21, { ax: 0, bold: true, outline: OUT });
+  }
+  refs.rosterTitle = lab(w, label(w, b, 'RosterTitle', 'ENEMY ROSTER', L0, 96, 17, { ax: 0, bold: true, color: GOLD }));
+  box(w, b, 'RosterLine', 0, 82, LW, 2, hex(GOLD, 110));
+  refs.sort = w.node('Sort', b, { x: L0 + LW - 2 * 92, y: 98, w: 4 * 92, h: 24 });
+  for (let i = 0; i < 4; i++) {
+    const t = w.node('Sort' + i, refs.sort, { x: -2 * 92 + 44 + i * 92, w: 86, h: 22 });
+    sliced(w, t, 'Bg', tag, 0, 0, 86, 22, hex('#4a5580'));
+    label(w, t, 'Label', 'COUNT', 0, 0, 12, { bold: true });
+    w.button(t);
+  }
+  refs.rosterArea = w.node('RosterArea', b, { y: -66, w: LW + 12, h: 282 });
+  // Templates.
+  const tpl = w.node('Templates', b, { active: false });
+  refs.templates = tpl;
+  const RW = LW - 12;
+  const card = w.node('EnemyCard', tpl, { w: RW, h: 76 });            // y = top edge
+  sliced(w, card, 'Bg', tile, 0, -38, RW, 76);
+  const fr = w.node('IconFrame', card, { x: -RW / 2 + 46, y: -38, w: 58, h: 58 });
+  sliced(w, fr, 'Bg', { path: 'sprites/ui/hero_list_bg', scale: 1 }, 0, 0, 58, 58);
+  w.sprite(w.node('Icon', fr, { w: 50, h: 50 }), null);
+  label(w, card, 'Name', 'Undead Mage', -RW / 2 + 86, -18, 17, { ax: 0, bold: true, outline: OUT });
+  label(w, card, 'Sub', '~39 enemies - Walking', -RW / 2 + 86, -38, 13, { ax: 0, bold: true, color: '#e8ecff', outline: OUT });
+  label(w, card, 'Hp', 'HP 6.8M', -RW / 2 + 86, -57, 13, { ax: 0, bold: true, color: '#ffb3a8', outline: OUT });
+  label(w, card, 'Gold', 'Gold 282', RW / 2 - 50, -57, 13, { ax: 1, bold: true, color: '#ffd76a', outline: OUT });
+  const tg = w.node('Tag', card, { x: RW / 2 - 110, y: -20, w: 100, h: 22 });
+  sliced(w, tg, 'Bg', tag, 0, 0, 100, 22, hex('#b0413e'));
+  label(w, tg, 'Label', 'DANGEROUS', 0, 0, 12, { bold: true });
+  label(w, card, 'Arrow', '▼', RW / 2 - 24, -38, 15, { bold: true, color: GOLD, outline: OUT });
+  const det = w.node('Details', card, { y: -76, w: RW, h: 10, active: false });   // y = top edge of the expanded part
+  box(w, det, 'Line', 0, -2, RW - 36, 2, hex('#c9d2ec', 90));
+  const SW = (RW - 36) / 4;
+  for (let i = 0; i < 4; i++) {
+    const c = w.node('Stat' + i, det, { x: -(RW - 36) / 2 + i * SW, y: -28, w: SW, h: 44, ax: 0 });
+    label(w, c, 'Value', '6.8M', 0, 8, 20, { ax: 0, bold: true, outline: OUT });
+    label(w, c, 'Caption', 'HP', 0, -13, 12, { ax: 0, bold: true, color: '#e8ecff', outline: OUT });
+  }
+  const sec = w.node('Section', tpl, { w: RW - 36, h: 20 });          // y = top edge
+  label(w, sec, 'Head', 'DEFENSE', -(RW - 36) / 2, -9, 14, { ax: 0, bold: true, color: GOLD, outline: OUT });
+  label(w, sec, 'Body', 'Physical 70', -(RW - 36) / 2, -22, 14, { ax: 0, ay: 1, width: RW - 36, align: 0, bold: true, lineHeight: 19, outline: OUT });
+  refs.buttonBar = w.node('ButtonBar', b, { y: -H / 2 + 36, w: W - 40, h: 44 });
+  w.widget(refs.buttonBar, { left: 20, right: 20, bottom: 14 });
+  save(w, 'popups/SharpEye', p.root, 'SharpEyeView', 'popups', refs);
+}
+
 // ------------------------------------------------------------------ items
 
 function topBarItem() {
@@ -1035,7 +1108,7 @@ function guideButtonItem() {
 const ALL = [pausePopup, settingsPopup, saveLoadPopup, researchTreePopup, heroInfoPopup, popupTemplate, buttonTemplate, newHeroPopup,
   topBarItem, defTabItem, saveSlotItem, buildRowItem, heroCardItem, skillCardItem, towerItem, levelTagItem, arcButtonItem, toastItem,
   loadingScreen, mainMenuScreen, inCastleScreen, outCastleScreen, heroRecruitScreen, tradeScreen,
-  tutorialFrameItem, tutorialsPopup, guideButtonItem, towerInfoPopup, techInfoPopup, baseInfoPopup, guideWindowPopup];
+  tutorialFrameItem, tutorialsPopup, guideButtonItem, towerInfoPopup, techInfoPopup, baseInfoPopup, guideWindowPopup, sharpEyePopup];
 // guideStageItem / guideRowItem: the old Guide list items (replaced by popups/GuideWindow in v171), kept for reference.
 // "--only=a,b": only these generator functions (e.g. new prefabs), so the prefabs tuned in the editor are not overwritten.
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);

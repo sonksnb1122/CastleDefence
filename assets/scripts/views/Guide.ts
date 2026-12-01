@@ -1,4 +1,4 @@
-import { Node, Sprite, Label, Button, BlockInputEvents, instantiate, isValid } from 'cc';
+import { Node, Sprite, Label, BlockInputEvents, instantiate, isValid } from 'cc';
 import { L } from '../core/Loc';
 import { WaveMgr } from '../combat/WaveMgr';
 import { ResearchService } from '../core/services/ResearchService';
@@ -327,8 +327,7 @@ export class GuideOverlay implements IOverlay {
                 const bg = PrefabUi.child(count, 'Bg', Sprite);
                 if (bg) bg.color = hex(own.length && reached >= own.length ? '#3f8f5b' : s.current || s.until === 0 ? '#b0802a' : '#5a6385');
             }
-            head.addComponent(Button);
-            head.on(Button.EventType.CLICK, () => { GuideOverlay.collapsed[key] = !GuideOverlay.collapsed[key]; G.main.playSfx('click'); this.render(); }, this);
+            list.tap(head, () => { GuideOverlay.collapsed[key] = !GuideOverlay.collapsed[key]; G.main.playSfx('click'); this.render(); });
             if (closed) { y -= 6; continue; }
             // Goal card.
             const card = instantiate(cardT);
@@ -365,15 +364,16 @@ export class GuideOverlay implements IOverlay {
                     sl.string = '★'.repeat(it.priority) + '☆'.repeat(5 - it.priority);
                     sl.color = hex(it.done ? '#c9b98a' : '#ffd35a');
                 }
+                // (a tap on the stars shows the tooltip instead of following the goal)
+                let onStars = false;
                 if (stars) {
-                    stars.addComponent(Button);
-                    stars.on(Button.EventType.CLICK, () => this.showTip(stars, it.priority), this);
+                    stars.on(Node.EventType.TOUCH_START, () => { onStars = true; }, this);
+                    list.tap(stars, () => this.showTip(stars, it.priority));
                 }
                 // Tap the goal: go where it can be done.
                 if (it.target) {
-                    row.addComponent(Button);
                     const target = it.target;
-                    row.on(Button.EventType.CLICK, () => { G.main.playSfx('click'); Guide.go(target); }, this);
+                    list.tap(row, () => { const stars = onStars; onStars = false; if (stars) return; G.main.playSfx('click'); Guide.go(target); });
                 }
             });
             y -= ch + 10;

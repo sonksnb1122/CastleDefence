@@ -267,17 +267,9 @@ STR_COL_EFFECT,Effect,Hiệu ứng
 STR_COL_TRIGGERED,Triggered,Kích hoạt
 STR_COL_RESISTED,Resisted,Bị kháng
 STR_STATS_NOTE,"Damage = HP removed (overkill not counted). The shares add up to 100%; (in brackets): mark bonus, part of the normal hits.","Sát thương = HP bị trừ (không tính sát thương thừa). Tổng tỷ lệ là 100%; (trong ngoặc): phần tăng từ dấu ấn, nằm trong đòn thường."
-STR_SE_HEAD,{name}{when}   -   {n} enemies,{name}{when}   -   {n} quái
-STR_SE_HEAD_ABOUT,{name}{when}   -   about {n} enemies,{name}{when}   -   khoảng {n} quái
-STR_SE_NEXT_WAVE, (next wave), (đợt tới)
-STR_SE_IN_PROGRESS, (in progress), (đang diễn ra)
-STR_SE_FINAL,Final damage reduction: {fr}{boss}    Enemy damage added by the waves: +{add},Giảm sát thương cuối: {fr}{boss}    Sát thương địch cộng thêm theo đợt: +{add}
 STR_SE_FINAL_BOSS,  (boss {n}),  (boss {n})
-STR_SE_RESIST,"Status resistance: {res}    Your armor piercing: physic {phy}, magic {mag}    Your wall DEF: {wp} / {wm} ({how})","Kháng hiệu ứng: {res}    Xuyên giáp của bạn: vật lý {phy}, phép {mag}    DEF tường: {wp} / {wm} ({how})"
 STR_SE_RESIST_TO,+{n}% to {list},+{n}% với {list}
 STR_SE_NONE_YET,none yet,chưa có
-STR_SE_GUARDIAN,"% of each hit, Spirit of Guardian","% mỗi đòn, Linh hồn Hộ vệ"
-STR_SE_POINTS,points off each hit,trừ thẳng điểm mỗi đòn
 STR_STATUS_STUN,stun,choáng
 STR_STATUS_SLOW,slow,làm chậm
 STR_STATUS_BLEED,bleed,vết thương
@@ -285,7 +277,6 @@ STR_STATUS_MARK,mark,dấu ấn
 STR_STATUS_ARMORBREAK,armor break,phá giáp
 STR_SE_BOSS,BOSS  ,BOSS  
 STR_SE_CHANCE,{n}% chance,tỷ lệ {n}%
-STR_SE_STATS,HP {hp}    Speed {speed} px/s    Gold {gold} each    {move},HP {hp}    Tốc độ {speed} px/giây    Vàng {gold} mỗi con    {move}
 STR_SE_FLYING,Flying (Catapult cannot hit it),Bay (Máy bắn đá không bắn trúng)
 STR_SE_WALKING,Walking,Đi bộ
 STR_SE_DEF,"DEF physic {p} / magic {m}  ->  your towers deal {tp}% (physic) / {tm}% (magic), then -{fr} final reduction","DEF vật lý {p} / phép {m}  ->  tháp của bạn gây {tp}% (vật lý) / {tm}% (phép), sau đó -{fr} giảm sát thương cuối"
@@ -293,7 +284,6 @@ STR_SE_RANGED,Ranged {type} attack: {dmg} per shot every {every} s from {from} -
 STR_SE_ANYWHERE,anywhere,mọi nơi
 STR_SE_CAPPED, (capped at {n}% of its max HP), (tối đa {n}% HP tối đa của tường)
 STR_SE_MELEE,Reaches the wall: {dmg} {type} damage once -> {wall} after your wall DEF{cap},Chạm tường: gây {dmg} sát thương {type} một lần -> {wall} sau DEF tường{cap}
-STR_SE_OWN_RESIST,Own status resistance: {list},Kháng hiệu ứng riêng: {list}
 STR_SE_SPELL,Spell: {name},Phép: {name}
 STR_SPELL_SHIELD,shield,khiên
 STR_SPELL_SUMMON,summon,triệu hồi
@@ -717,6 +707,36 @@ STR_G_T4_WHY_EFFECTS,max HP damage of the tower effects,sát thương theo HP t�
 STR_G_T4_WHY_HALO,stronger Halo shields,khiên Halo mạnh hơn
 STR_G_T4_WHY_ARMOR,enemy armor of the late waves,giáp địch ở các đợt cuối
 STR_G_T4_WHY_WALL,wall defense above the max,thủ tường vượt mức tối đa
+STR_SE_ROLE,Battle intelligence,Tình báo chiến trường
+STR_SE_TAG_NEXT,NEXT WAVE,ĐỢT TỚI
+STR_SE_TAG_NOW,IN PROGRESS,ĐANG DIỄN RA
+STR_SE_C_ENEMIES,Upcoming enemies,Số quái
+STR_SE_C_FINAL,Final damage reduction,Giảm sát thương cuối
+STR_SE_C_ADDED,Enemy damage added,Sát thương địch cộng thêm
+STR_SE_C_RESIST,Status resistance,Kháng hiệu ứng
+STR_SE_C_WALL,Wall DEF (phy / mag),Thủ tường (lý / phép)
+STR_SE_ROSTER,ENEMY ROSTER,DANH SÁCH QUÁI
+STR_SE_SORT_COUNT,COUNT,SỐ LƯỢNG
+STR_SE_SORT_HP,HP,HP
+STR_SE_SORT_SPEED,SPEED,TỐC ĐỘ
+STR_SE_SORT_DAMAGE,DAMAGE,SÁT THƯƠNG
+STR_SE_SUB,{n} enemies · {move},{n} con · {move}
+STR_SE_FLY_SHORT,Flying,Bay
+STR_SE_HP,HP {n},HP {n}
+STR_SE_GOLD,Gold {n},Vàng {n}
+STR_SE_TAG_BOSS,BOSS,BOSS
+STR_SE_TAG_ELITE,ELITE,TINH NHUỆ
+STR_SE_TAG_DANGER,DANGEROUS,NGUY HIỂM
+STR_SE_TAG_FLYING,FLYING,BAY
+STR_SE_D_HP,HP,HP
+STR_SE_D_SPEED,Speed px/s,Tốc độ px/giây
+STR_SE_D_GOLD,Gold,Vàng
+STR_SE_D_WALL,Wall hit (after DEF),Đòn vào tường (sau DEF)
+STR_SE_S_DEFENSE,DEFENSE,PHÒNG THỦ
+STR_SE_S_WALL,WALL DAMAGE,SÁT THƯƠNG LÊN TƯỜNG
+STR_SE_S_ABILITIES,ABILITIES,KỸ NĂNG
+STR_SE_S_RESIST,STATUS RESISTANCE,KHÁNG HIỆU ỨNG
+STR_SE_TAP_READ,Tap to read,Chạm để đọc
 building.buildings.base.name,Base,Căn cứ
 building.buildings.base.description,Heart of the castle. Produces gold and 1 Energy Core after each wave and limits other buildings.,"Trái tim của lâu đài. Sản xuất vàng và 1 Lõi Năng lượng sau mỗi đợt, đồng thời giới hạn cấp các công trình khác."
 building.buildings.farm.name,Farm,Nông trại
