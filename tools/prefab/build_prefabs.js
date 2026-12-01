@@ -402,6 +402,79 @@ function towerInfoPopup() {
   save(w, 'popups/TowerInfo', p.root, 'TowerInfoView', 'popups', refs);
 }
 
+/**
+ * Technology window (tap a node of the research tree, popups/TechInfo), filled by views/TechInfoWindow.ts:
+ * status badge, "where" line and level badge at the top; left: research progression (Segment copies),
+ * requirements card (ReqRow copies), lock reason, cost; right: research effect card (icon, name, up to 3 values,
+ * note) and the effect details card (scrolling text). Same pictures as popups/TowerInfo.
+ */
+function techInfoPopup() {
+  const W = 800, H = 540;
+  const w = new PrefabWriter('TechInfo');
+  const p = popup(w, 'TechInfo', 'Technology', W, H);
+  const refs = p.refs, b = p.box;
+  refs.veil = w.objs[p.root]._children.map(r => r.__id__).find(i => w.objs[i]._name === 'Veil');
+  const tile = { path: 'sprites/ui/info_tile', scale: 1 };
+  const badge = { path: 'sprites/ui/info_badge', scale: 1.5 };
+  const GOLD = '#f2c14e';
+  const OUT = { color: hex('#131549'), width: 2 };
+  refs.statusBadge = sliced(w, b, 'StatusBadge', badge, -W / 2 + 110, H / 2 - 34, 150, 32, hex('#8fe07e'));
+  refs.statusText = lab(w, label(w, b, 'StatusText', 'COMPLETED', -W / 2 + 110, H / 2 - 34, 15, { bold: true, color: '#131549' }));
+  refs.levelBadge = sliced(w, b, 'LevelBadge', badge, W / 2 - 100, H / 2 - 34, 150, 32, hex('#9fc3d6'));
+  refs.levelText = lab(w, label(w, b, 'LevelText', 'LEVEL 5 / 5', W / 2 - 100, H / 2 - 34, 15, { bold: true, color: '#131549' }));
+  refs.where = lab(w, label(w, b, 'Where', 'TOWER EFFECTS - TIER 3 - RESEARCH LAB LV 3', 0, H / 2 - 50, 13, { bold: true, color: '#d9c38a' }));
+  const section = (name, text, x, y, width) => {
+    const t = label(w, b, name, text, x, y, 17, { ax: 0, bold: true, color: GOLD });
+    box(w, b, name + 'Line', x + width / 2, y - 14, width, 2, hex(GOLD, 110));
+    return lab(w, t);
+  };
+  // Left column.
+  const L0 = -W / 2 + 34, LW = 330;
+  refs.progressTitle = section('ProgressTitle', 'RESEARCH PROGRESSION', L0, 200, LW);
+  refs.progressText = lab(w, label(w, b, 'ProgressText', '5 / 5', L0 + LW, 200, 16, { ax: 1, bold: true, color: GOLD }));
+  refs.progress = w.node('Progress', b, { x: L0 + LW / 2, y: 166, w: LW, h: 14 });
+  refs.segment = box(w, refs.progress, 'Segment', -LW / 2 + 30, 0, 60, 14, hex('#4a5580'));
+  box(w, refs.segment, 'Fill', 0, 0, 56, 10, hex('#e3b341'));
+  refs.progressNote = lab(w, label(w, b, 'ProgressNote', 'Your Research Lab allows Lv 3 for now', L0, 144, 13, { ax: 0, bold: true, color: '#ff9a8a' }));
+  refs.reqTitle = section('ReqTitle', 'REQUIREMENTS', L0, 116, LW);
+  // Requirement card: Bg grows with the rows (code), rows from the top edge.
+  refs.requirements = w.node('Requirements', b, { x: L0 + LW / 2, y: 94, w: LW, h: 10 });
+  sliced(w, refs.requirements, 'Bg', tile, 0, -40, LW, 80);
+  refs.reqRow = w.node('ReqRow', refs.requirements, { y: -22, w: LW - 40, h: 26, active: false });
+  label(w, refs.reqRow, 'Name', 'Research Lab Lv 3', -(LW - 40) / 2, 0, 15, { ax: 0, bold: true, outline: OUT });
+  label(w, refs.reqRow, 'State', '3 / 5', (LW - 40) / 2 - 26, 0, 14, { ax: 1, bold: true, color: '#ffb3a8', outline: OUT });
+  const tick = w.node('Tick', refs.reqRow, { x: (LW - 40) / 2 - 9, w: 18, h: 18 });
+  w.sprite(tick, frameUuid('sprites/ui/check_tick'));
+  refs.block = lab(w, label(w, b, 'Block', 'Needs Research Lab Lv 2', L0, -60, 14, { ax: 0, ay: 1, width: LW, align: 0, bold: true, color: '#ff8a80', lineHeight: 19 }));
+  refs.cost = w.node('Cost', b, { x: L0, y: -192, w: LW, h: 28, ax: 0 });
+  // Right column.
+  const R0 = L0 + LW + 26, RW = W / 2 - 30 - R0;
+  refs.effectTitle = section('EffectTitle', 'RESEARCH EFFECT', R0, 200, RW);
+  refs.effectCard = w.node('EffectCard', b, { x: R0 + RW / 2, y: 105, w: RW, h: 150 });
+  sliced(w, refs.effectCard, 'Bg', tile, 0, 0, RW, 150);
+  refs.iconFrame = w.node('IconFrame', refs.effectCard, { x: -RW / 2 + 48, y: 38, w: 56, h: 56 });
+  sliced(w, refs.iconFrame, 'Bg', { path: 'sprites/ui/hero_list_bg', scale: 1 }, 0, 0, 56, 56);
+  refs.icon = w.sprite(w.node('Icon', refs.iconFrame, { w: 44, h: 44 }), null);
+  refs.effectName = lab(w, label(w, refs.effectCard, 'Name', 'Grievous Wound', -RW / 2 + 86, 52, 18, { ax: 0, bold: true, outline: OUT }));
+  refs.effectSub = lab(w, label(w, refs.effectCard, 'Sub', 'Crossbow towers', -RW / 2 + 86, 40, 13, { ax: 0, ay: 1, width: RW - 106, align: 0, lineHeight: 16, bold: true, color: '#e8ecff', outline: OUT }));
+  const CW = (RW - 40) / 3;
+  refs.values = w.node('Values', refs.effectCard, { y: -24, w: RW - 40, h: 44 });
+  for (let i = 0; i < 3; i++) {
+    const c = w.node('Value' + i, refs.values, { x: -(RW - 40) / 2 + i * CW, w: CW, h: 44, ax: 0 });
+    label(w, c, 'Value', '+5%', 0, 8, 22, { ax: 0, bold: true, color: '#8ff07e', outline: OUT });
+    label(w, c, 'Caption', 'Per level', 0, -14, 13, { ax: 0, bold: true, color: '#e8ecff', outline: OUT });
+  }
+  refs.effectNote = lab(w, label(w, refs.effectCard, 'Note', 'Per stack - 3 stacks', -RW / 2 + 20, -56, 13, { ax: 0, bold: true, color: GOLD, outline: OUT }));
+  refs.detailsTitle = section('DetailsTitle', 'EFFECT DETAILS', R0, 14, RW);
+  refs.detailsArea = w.node('DetailsArea', b, { x: R0 + RW / 2, y: -106, w: RW, h: 200 });
+  sliced(w, refs.detailsArea, 'Bg', tile, 0, 0, RW, 200);
+  refs.detailsHead = lab(w, label(w, refs.detailsArea, 'Head', 'How it works', -RW / 2 + 18, 0, 16, { ax: 0, bold: true, outline: OUT, active: false }));
+  refs.detailsBody = lab(w, label(w, refs.detailsArea, 'Body', 'Effect text.', -RW / 2 + 18, 0, 14, { ax: 0, ay: 1, width: RW - 36, align: 0, bold: true, color: '#f4f6ff', lineHeight: 19, outline: OUT, active: false }));
+  refs.buttonBar = w.node('ButtonBar', b, { y: -H / 2 + 36, w: W - 40, h: 44 });
+  w.widget(refs.buttonBar, { left: 20, right: 20, bottom: 14 });
+  save(w, 'popups/TechInfo', p.root, 'TechInfoView', 'popups', refs);
+}
+
 // ------------------------------------------------------------------ items
 
 function topBarItem() {
@@ -833,7 +906,7 @@ function guideButtonItem() {
 const ALL = [pausePopup, settingsPopup, saveLoadPopup, researchTreePopup, heroInfoPopup, popupTemplate, buttonTemplate, newHeroPopup,
   topBarItem, defTabItem, saveSlotItem, buildRowItem, heroCardItem, skillCardItem, towerItem, levelTagItem, arcButtonItem, toastItem,
   loadingScreen, mainMenuScreen, inCastleScreen, outCastleScreen, heroRecruitScreen, tradeScreen,
-  tutorialFrameItem, tutorialsPopup, guideStageItem, guideRowItem, guideButtonItem, towerInfoPopup];
+  tutorialFrameItem, tutorialsPopup, guideStageItem, guideRowItem, guideButtonItem, towerInfoPopup, techInfoPopup];
 // "--only=a,b": only these generator functions (e.g. new prefabs), so the prefabs tuned in the editor are not overwritten.
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 (only.length ? ALL.filter(f => only.indexOf(f.name) >= 0) : ALL).forEach(f => f());

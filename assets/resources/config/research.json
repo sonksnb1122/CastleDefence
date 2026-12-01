@@ -845,7 +845,7 @@
       "icon": "sprites/research/halo_aura",
       "name": "Empowering Halo",
       "label": "AURA",
-      "description": "Halo Spires add +6% of the base damage and +4% of the base attack speed per level to every tower in the defense area, before the % buffs. No stacking between halos.",
+      "description": "Halo Spires add +6% of the base damage and +4% of the base attack speed per level to towers of the defense area (2 / 4 / 8 per spire by Halo Spire level, the closest ones that no other spire buffs yet), before the % buffs. No stacking between halos.",
       "branch": "wall",
       "tier": 3,
       "parent": "r_halo_block",

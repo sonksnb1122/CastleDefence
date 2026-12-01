@@ -1,6 +1,6 @@
 """
 Pictures of the tower Info window (prefabs/popups/TowerInfo) in assets/resources/sprites/ui:
-- info_tile: the user's "20250420manaSoul9SlicesE-Sheet.png" (96 x 96, 9-slice borders 24), copied as is;
+- info_tile: the user's "20250420manaSoul9SlicesE-Sheet.png" (96 x 96, 9-slice borders 24), a little greyer;
 - info_tag / info_badge: 9-slice frames of "Tiny RPG - Dragon Regalia GUI" by Gabriel 'tiopalada' Lima (CC0),
   recolored (9SlicesE and HeaderB in light grey so the code can tint them);
 - stat_*.png: 16 x 16 stat icons drawn here (damage, speed, range, explosion, crit, critdmg, shield, heal, aura, target).
@@ -166,7 +166,16 @@ if __name__ == '__main__':
     pack, assets = sys.argv[1], sys.argv[2]
     ui = os.path.join(assets, 'resources/sprites/ui')
     src = lambda n: os.path.join(pack, '2024' + n)
-    Image.open(sys.argv[3]).convert('RGBA').save(os.path.join(ui, 'info_tile.png'))
+    # info_tile: the picture made a little greyer and darker (35% toward grey, x0.86) so white text stands out;
+    # the dark outline (17, 19, 67) is kept.
+    tile = Image.open(sys.argv[3]).convert('RGBA'); px = tile.load()
+    for y in range(tile.size[1]):
+        for x in range(tile.size[0]):
+            r, g, b, a = px[x, y]
+            if a == 0 or (r, g, b) == (17, 19, 67): continue
+            l = 0.299 * r + 0.587 * g + 0.114 * b
+            px[x, y] = tuple(int((c * 0.65 + l * 0.35) * 0.86) for c in (r, g, b)) + (a,)
+    tile.save(os.path.join(ui, 'info_tile.png'))
     recolor(src('0707dragon9SlicesE.png'), os.path.join(ui, 'info_tag.png'),
             {(242, 184, 190): (255, 255, 255), (215, 145, 169): (225, 225, 225), (191, 91, 86): (170, 170, 170), (77, 71, 131): (120, 120, 130)})
     recolor(src('0707dragonHeaderB.png'), os.path.join(ui, 'info_badge.png'),

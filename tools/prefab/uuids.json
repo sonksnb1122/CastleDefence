@@ -79,5 +79,7 @@
   "script:TowerView": "1d873882-f737-4fa3-a629-b5e12caa65aa",
   "prefab:items/Tower": "7e7097ca-54a0-4286-b84f-452bf2d1116a",
   "script:TowerInfoView": "b08c908e-9eed-4c4b-b626-c76e91495c2a",
-  "prefab:popups/TowerInfo": "d296ac58-a53f-4e92-942d-d9d4c2aafced"
+  "prefab:popups/TowerInfo": "d296ac58-a53f-4e92-942d-d9d4c2aafced",
+  "script:TechInfoView": "2a3d68f8-f87a-4e8d-8a36-aa5e279a6083",
+  "prefab:popups/TechInfo": "cc7a88a6-7070-40be-a10a-dd24da7e9fe8"
 }

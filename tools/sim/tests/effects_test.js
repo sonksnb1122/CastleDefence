@@ -591,7 +591,7 @@ const P = (...ids) => setPassives(...ids);
   cm.assignHalos();
   const buffed = C.filter(c => c.halo.damagePct > 0);
   const far = C.find(c => c.save.x === 160);
-  ok(buffed.length === 3 && far.halo.damagePct > 0, 'the spire buffs every tower of the defense area (the far one too)');
+  ok(buffed.length === 2 && far.halo.damagePct === 0, 'Lv 1 spire buffs its 2 closest towers (not the far one)');
   const dmgPct = rm.buff('damage', 'crossbow');
   const c0 = buffed[0];
   const flatD = rm.buff('damageFlat', 'crossbow'), flatS = rm.buff('attackSpeedFlat', 'crossbow');

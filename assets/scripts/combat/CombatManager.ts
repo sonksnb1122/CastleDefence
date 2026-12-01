@@ -912,23 +912,30 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
     }
 
     /**
-     * Halo Spire buffs (research "Empowering Halo", "haloAura" levels): with at least one spire, every tower of the
-     * defense area (not the spires, not the Ballistas behind the area) gets "aura" % of its base damage / attack
-     * speed per level. Several spires do not stack (the strongest counts; "from" = that spire).
+     * Halo Spire buffs (research "Empowering Halo", "haloAura" levels): each spire buffs up to its "buffTargets" towers
+     * of the defense area (not spires, not the Ballistas behind the area) with "aura" % of their base damage / attack
+     * speed per level, wherever they stand: the closest pairs (spire, tower) first, and a tower already buffed by a
+     * spire is never buffed by another one (no stacking), so 4 Lv 3 spires buff 32 different towers.
      */
     assignHalos() {
         for (const t of this.towers) { t.halo.damagePct = 0; t.halo.attackSpeedPct = 0; t.halo.from = 0; }
         const level = this.buff('haloAura');
         if (level <= 0) return;
         const others = this.towers.filter(t => !t.isHalo && !t.isBallista);
+        const pairs: Array<{ h: TowerUnit; t: TowerUnit; d: number }> = [];
         for (const h of this.towers) {
             if (!h.isHalo) continue;
+            for (const t of others) pairs.push({ h, t, d: (t.save.x - h.save.x) ** 2 + (t.save.y - h.save.y) ** 2 });
+        }
+        pairs.sort((a, b) => a.d - b.d || a.h.uid - b.h.uid);
+        const used = new Map<number, number>();
+        for (const { h, t } of pairs) {
+            if (t.halo.from) continue;
+            const n = used.get(h.uid) || 0;
+            if (n >= (h.lv.buffTargets || 0)) continue;
             const a = h.def.aura || {};
-            const dmg = (a.damagePctPerLevel || 0) * level, spd = (a.attackSpeedPctPerLevel || 0) * level;
-            for (const t of others) {
-                if (dmg + spd <= t.halo.damagePct + t.halo.attackSpeedPct) continue;
-                t.halo.damagePct = dmg; t.halo.attackSpeedPct = spd; t.halo.from = h.uid;
-            }
+            t.halo.damagePct = (a.damagePctPerLevel || 0) * level; t.halo.attackSpeedPct = (a.attackSpeedPctPerLevel || 0) * level; t.halo.from = h.uid;
+            used.set(h.uid, n + 1);
         }
     }
 

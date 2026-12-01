@@ -359,7 +359,7 @@ export class OutCastleScreen implements CombatEvents {
         const cost = this.rm.towerUpgradeCost(t)!;
         const next = ConfigMgr.towerLevel(t.id, t.level + 1);
         const body = def.kind === 'halo'
-            ? L('STR_UPGRADE_HALO_ASK', { lv: t.level + 1, hp: next.shieldHpPct + this.rm.buff('haloShield') + this.rm.buff('haloShieldHp'), def: next.shieldDefPct + this.rm.buff('haloShield'), mend: next.mendEvery })
+            ? L('STR_UPGRADE_HALO_ASK', { lv: t.level + 1, hp: next.shieldHpPct + this.rm.buff('haloShield') + this.rm.buff('haloShieldHp'), def: next.shieldDefPct + this.rm.buff('haloShield'), n: next.buffTargets, mend: next.mendEvery })
             : def.kind === 'ballista'
                 ? L('STR_UPGRADE_BALLISTA_ASK', { lv: t.level + 1, speed: next.attackSpeed })
                 : L('STR_UPGRADE_TOWER_ASK', { lv: t.level + 1, dmg: next.damage, speed: next.attackSpeed, range: next.attackRange });
@@ -490,7 +490,7 @@ export class OutCastleScreen implements CombatEvents {
         d.stats = [
             { icon: 'speed', name: L('STR_TI_ACTIVATIONS'), value: L('STR_TI_PER_S', { n: r1(s.attackSpeed) }) },
             { icon: 'range', name: L('STR_TI_RADIUS'), value: L('STR_TI_PX', { n: Math.round(s.range) }) },
-            { icon: 'aura', name: L('STR_TI_BUFFED'), value: buffed + ' / ' + this.combat.towers.filter(t => !t.isHalo && !t.isBallista).length, color: aura > 0 ? undefined : '#a8a2b8' },
+            { icon: 'aura', name: L('STR_TI_BUFFED'), value: buffed + ' / ' + lv.buffTargets, color: aura > 0 ? undefined : '#a8a2b8' },
             { icon: 'shield', name: L('STR_TI_SHIELD_HP'), value: L('STR_TI_PCT', { n: pct.hp }) },
             { icon: 'shield', name: L('STR_TI_SHIELD_DEF'), value: L('STR_TI_PCT', { n: pct.def }) },
             { icon: 'heal', name: L('STR_TI_MEND'), value: '+' + lv.mendPct + '%', color: rm.buff('haloMend') > 0 ? '#7bd66a' : '#a8a2b8' },
@@ -499,15 +499,15 @@ export class OutCastleScreen implements CombatEvents {
         d.rows = [
             { tag: L('STR_TAG_SHIELD'), tagColor: '#3f6fb0', name: L('STR_TI_ROW_SHIELD'), lines: [this.shieldLine(unit)] },
             { tag: L('STR_TAG_AURA'), tagColor: '#c08a1e', name: L('STR_TI_ROW_AURA'), dim: aura <= 0, lines: [aura > 0
-                ? L('STR_HALO_AURA', { lv: aura, dmg: r1((a.damagePctPerLevel || 0) * aura), aspd: r1((a.attackSpeedPctPerLevel || 0) * aura), now: buffed })
-                : L('STR_HALO_AURA_NONE')] },
+                ? L('STR_HALO_AURA', { lv: aura, n: lv.buffTargets, dmg: r1((a.damagePctPerLevel || 0) * aura), aspd: r1((a.attackSpeedPctPerLevel || 0) * aura), now: buffed })
+                : L('STR_HALO_AURA_NONE', { n: lv.buffTargets })] },
             { tag: L('STR_TAG_MEND'), tagColor: '#3f8f5b', name: L('STR_TI_ROW_MEND'), dim: rm.buff('haloMend') <= 0, lines: [rm.buff('haloMend') > 0
                 ? L('STR_HALO_MEND', { every: lv.mendEvery, sec: r1(lv.mendEvery / s.attackSpeed), aps: r1(s.attackSpeed), pct: lv.mendPct, count: unit.haloCount % lv.mendEvery, after: lv.mendAfterWavePct || 0 })
                 : L('STR_HALO_MEND_NONE', { every: lv.mendEvery, sec: r1(lv.mendEvery / s.attackSpeed), aps: r1(s.attackSpeed), pct: lv.mendPct, after: lv.mendAfterWavePct || 0 })] },
         ];
         if (d.cost) {
             const n = ConfigMgr.towerLevel(unit.save.id, unit.save.level + 1);
-            d.rows.push({ tag: L('STR_TAG_NEXT'), tagColor: '#3f8f5b', name: L('STR_TI_ROW_NEXT'), lines: [L('STR_HALO_NEXT', { aps: n.attackSpeed, hp: n.shieldHpPct + rm.buff('haloShield') + rm.buff('haloShieldHp'), def: n.shieldDefPct + rm.buff('haloShield'), mend: n.mendEvery, pct: n.mendPct })] });
+            d.rows.push({ tag: L('STR_TAG_NEXT'), tagColor: '#3f8f5b', name: L('STR_TI_ROW_NEXT'), lines: [L('STR_HALO_NEXT', { aps: n.attackSpeed, hp: n.shieldHpPct + rm.buff('haloShield') + rm.buff('haloShieldHp'), def: n.shieldDefPct + rm.buff('haloShield'), n: n.buffTargets, mend: n.mendEvery, pct: n.mendPct })] });
         }
         towerInfoPopup(this.root, d);
     }

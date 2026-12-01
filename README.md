@@ -176,10 +176,11 @@ level). While enemies are on the field it activates regularly; without a shield,
   window of the spire shows its shield HP now.
 - **Warding Halo** (research under *Halo Spire*, 4 levels): +10% of the wall HP and +10% of the wall defense for
   every shield per level. *Empowering Halo* and *Mending Halo* are under it.
-- **Empowering Halo** (research under *Warding Halo*, 5 levels): with at least one Halo Spire, every tower of the
-  defense area (not the Halo Spires, not the Ballistas behind it) gets +6% base damage and +4% base attack speed per
-  level, wherever it stands. The base is the tower level value plus the flat research and hero bonuses; the % buffs
-  come after. Several spires do not stack. Their Info window shows it.
+- **Empowering Halo** (research under *Warding Halo*, 5 levels): each Halo Spire buffs up to 2 / 4 / 8 towers of the
+  defense area (by spire level; not the Halo Spires, not the Ballistas behind it) with +6% base damage and +4% base
+  attack speed per level, wherever they stand: the closest spire-tower pairs first, and a tower already buffed by a
+  spire is never buffed by another one (no stacking), so four Lv 3 spires buff 32 different towers. The base is the
+  tower level value plus the flat research and hero bonuses; the % buffs come after. Their Info window shows it.
 - **Mending Halo** (research under *Warding Halo*): every N activations the spire restores a share of the missing
   wall HP. Time between two mends = activations needed / activations per second (the spire's attack speed, flat
   and % research included): at the base speed Lv 1 30 / 0.65 = 46 s, Lv 2 20 / 0.8 = 25 s, Lv 3 10 / 1 = 10 s.

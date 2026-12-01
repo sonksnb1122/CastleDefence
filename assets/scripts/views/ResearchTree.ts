@@ -8,8 +8,9 @@ import { ResourceMgr } from '../core/ResourceMgr';
 import { ResearchTreeView } from './popups/ResearchTreeView';
 import { IOverlay } from './Overlays';
 import { PrefabButton, PrefabUi } from './common/PrefabUi';
-import { InfoLine, infoWindow, toast } from './common/Popups';
-import { effectOfTech, techEffectLines } from './EffectInfo';
+import { toast } from './common/Popups';
+import { TechRequirement, TechValue, techInfoPopup } from './TechInfoWindow';
+import { effectOfTech, techEffectLines, towerOfEffect } from './EffectInfo';
 import { COLORS, drawBox, hex, mk, registerRedraw, sprite, text, toLocal } from './common/UIKit';
 import { Assets } from '../core/Assets';
 
@@ -453,46 +454,66 @@ export class ResearchOverlay implements IOverlay {
         const branch = ((ConfigMgr.research.branches || []) as any[]).find(b => b.id === t.branch);
         const tierDef = ((ConfigMgr.research.tiers || []) as any[]).find(x => x.tier === t.tier);
         const lab = tierDef ? tierDef.labLevel : Math.min(3, t.tier);
-        const where = L('STR_TECH_WHERE', { branch: branch ? branch.name : t.branch, tier: tierDef && tierDef.name ? tierDef.name.replace(/ \(.*\)$/, '').replace(/ - .*$/, '') : L('STR_TIER_N', { n: t.tier }), lab });
         const cap = rm.techCap(id);
         const capText = !endless && cap < t.maxLevel && cap > 0 ? L('STR_TECH_CAP', { n: cap }) : '';
         const maxed = !endless && lv >= t.maxLevel;
-        const lines: InfoLine[] = [where, t.description, ''];
-        lines.push(endless ? L('STR_TECH_LEVEL_ENDLESS', { lv }) : L('STR_TECH_LEVEL', { lv, max: t.maxLevel }) + capText);
-        // What the technology gives now and after the next level (not for the on / off ones and the effect ones,
-        // whose lines below say it in full).
         const fx = effectOfTech(t);
         const r2 = (v: number) => Math.round(v * 100) / 100;
-        if (!fx && t.maxLevel !== 1) {
-            lines.push(L('STR_TECH_NOW', { v: lv > 0 ? '+' + r2(t.valuePerLevel * lv) + info.unit + ' ' + info.name : L('STR_NOTHING_YET') }));
-            if (!maxed) lines.push(L('STR_TECH_AFTER', { v: r2(t.valuePerLevel * (lv + 1)) + info.unit, name: info.name, per: r2(t.valuePerLevel) + info.unit }));
-        } else if (!fx) lines.push(lv > 0 ? L('STR_RESEARCHED') : L('STR_NOT_RESEARCHED'));
-        if (t.parent) {
-            const p = ConfigMgr.techDef(t.parent);
-            if (p) lines.push(L('STR_REQUIRES', { name: p.name, state: rm.techLevel(p.id) >= p.maxLevel ? L('STR_DONE') : L('STR_NOT_YET_N', { lv: rm.techLevel(p.id), max: p.maxLevel }) }));
-        }
-        // "requires": other technologies at max level (not drawn as links in the tree).
-        for (const rid of (t.requires || [])) {
+        const block = rm.techBlock(id);
+        const lvText = (q: any) => L('STR_RI_LV', { lv: rm.techLevel(q.id), max: q.maxLevel });
+        // Requirements: Research Lab level, Crystal of Life (Tier 4), the parent node, "requires", "requiresAll".
+        const reqs: TechRequirement[] = [{ name: L('STR_RI_LAB', { n: lab }), met: rm.labLevel >= lab, state: L('STR_RI_LAB_NOW', { n: rm.labLevel }) }];
+        if (tierDef && tierDef.hiddenUntil) reqs.push({ name: L('STR_RI_CRYSTAL'), met: !rm.research.hidden(t), state: L('STR_RI_NONE_YET') });
+        for (const rid of (t.parent ? [t.parent] : []).concat(t.requires || [])) {
             const q = ConfigMgr.techDef(rid);
-            if (q) lines.push(L('STR_REQUIRES', { name: q.name, state: rm.techLevel(q.id) >= q.maxLevel ? L('STR_DONE') : L('STR_NOT_YET_N', { lv: rm.techLevel(q.id), max: q.maxLevel }) }));
+            if (q) reqs.push({ name: L('STR_RI_MAXED', { name: q.name }), met: rm.techLevel(q.id) >= q.maxLevel, state: lvText(q) });
         }
         if (t.requiresAll) {
             const left = rm.research.missingForAll(t.id);
-            lines.push(left.length
-                ? L('STR_REQUIRES_ALL_LEFT', { n: left.length, list: left.slice(0, 4).map((q: any) => q.name).join(', ') + (left.length > 4 ? ', ...' : '') })
-                : L('STR_REQUIRES_ALL_DONE'));
+            reqs.push({ name: L('STR_RI_ALL'), met: left.length === 0, state: L('STR_RI_LEFT', { n: left.length }) });
         }
-        if (t.buffKey === 'haloMend') lines.push(this.mendTiming());
-        for (const l of techEffectLines(t)) lines.push(l);
-        const block = rm.techBlock(id);
-        lines.push('');
-        if (maxed) lines.push(L('STR_MAX_LEVEL_DOT'));
-        else {
-            // (the parent rule is already on the "Requires" line)
-            if (block && !(t.parent && block.indexOf('at max level') >= 0)) lines.push(block);
-            lines.push({ label: block ? L('STR_NEXT_LEVEL_COST') : L('STR_COST'), cost: rm.techCost(id) });
-        }
-        infoWindow(this.root, t.name, lines, block || maxed ? undefined : { text: L('STR_RESEARCH'), onTap: () => this.research(id) });
+        // Effect card: what it raises and its numbers now / after the next level / per level.
+        const values: TechValue[] = [];
+        const per = t.valuePerLevel;
+        const plus = (x: number) => (x > 0 ? '+' : '') + r2(x) + info.unit;
+        if (t.maxLevel === 1 && !endless) values.push({ value: lv > 0 ? L('STR_RI_ON') : L('STR_RI_OFF'), caption: L('STR_RI_STATUS'), color: lv > 0 ? '#8ff07e' : '#ffb3a8' });
+        else if (typeof per === 'number') {
+            values.push({ value: lv > 0 ? plus(per * lv) : '-', caption: L('STR_RI_NOW') });
+            if (!maxed) values.push({ value: plus(per * (lv + 1)), caption: L('STR_RI_NEXT'), color: '#ffe08a' });
+            values.push({ value: plus(per), caption: L('STR_RI_PER_LEVEL'), color: '#c9e6ff' });
+        } else values.push({ value: endless ? String(lv) : lv + ' / ' + t.maxLevel, caption: L('STR_RI_LEVEL') });
+        const fxDef = fx ? ConfigMgr.towerEffectDef(fx.id) : null, fxTower = fx ? towerOfEffect(fx.id) : null;
+        // Details: the long effect texts (their first line names the effect, already on the card).
+        let details = techEffectLines(t).filter(l => l !== '');
+        if (fxDef && details.length && details[0].indexOf(fxDef.name + ' (') === 0) details[0] = details[0].slice(details[0].indexOf('): ') + 3);
+        if (t.buffKey === 'haloMend') details.push(this.mendTiming());
+        if (!details.length) details = [t.description];
+        const status = maxed ? { text: L('STR_RI_COMPLETED'), color: '#8fe07e' }
+            : block ? { text: L('STR_RI_LOCKED'), color: '#ff9a8a' }
+            : endless ? { text: L('STR_RI_ENDLESS'), color: '#9fc3d6' }
+            : lv > 0 ? { text: L('STR_RI_IN_PROGRESS'), color: '#f2c14e' } : { text: L('STR_RI_AVAILABLE'), color: '#9fc3d6' };
+        const size = ConfigMgr.research.iconSize || 96;
+        techInfoPopup(this.root, {
+            title: t.name,
+            where: L('STR_RI_WHERE', { branch: branch ? branch.name : t.branch, tier: tierDef && tierDef.name ? tierDef.name.replace(/ \(.*\)$/, '').replace(/ - .*$/, '') : L('STR_TIER_N', { n: t.tier }), lab }),
+            status,
+            level: endless ? L('STR_RI_LEVEL_N', { lv }) : L('STR_TI_LEVEL', { lv, max: t.maxLevel }),
+            segments: endless ? null : { total: t.maxLevel, done: lv, cap: cap > 0 ? cap : t.maxLevel },
+            progressText: endless ? '' : lv + ' / ' + t.maxLevel,
+            progressNote: endless ? L('STR_RI_ENDLESS_LV', { lv }) : (capText ? capText.trim().replace(/^\(|\)$/g, '') : undefined),
+            requirements: reqs,
+            block: !maxed && block ? block : undefined,
+            icon: t.icon ? (Assets.frames(t.icon, size, size)[0] || null) : null,
+            effectName: fxDef ? fxDef.name : info.name,
+            effectSub: fxTower ? L('STR_RI_TOWERS', { name: fxTower.name }) : t.description,
+            values,
+            note: fx && t.description && t.description.length <= 60 ? t.description : undefined,
+            detailsHead: L('STR_RI_HOW'),
+            details,
+            cost: maxed ? null : rm.techCost(id),
+            costLabel: block ? L('STR_NEXT_LEVEL_COST') : L('STR_COST'),
+            onResearch: block || maxed ? undefined : () => this.research(id),
+        });
     }
 
     private research(id: string) {
