@@ -527,6 +527,12 @@ Enemy defense grows by +5 every 6 waves from wave 10 (70 at most, bosses +10 and
 Heroes are recruited at the Base. Each recruit is a random pick among the heroes you do not own yet.
 
 - **Pool:** 27 heroes: twelve 3★, nine 4★, six 5★. Each is shown as an animated card.
+- **Card layers** (`CardArt`, heroes.json `"card"`), bottom to top: the hero's background
+  (`sprites/cards/bg_<color>`, hero `card.bg`), the idle animation of the hero (`bundles/heroes/N_card_sheet`:
+  transparent background, 212 x 334 cells, 5 x 5 grid, hero `card.frames` + `card.frameTime` or `card.durations` in
+  ms per frame) and the frame of its stars (`sprites/cards/frame_<n>star`, 3 to 6, 288 x 408). Background and sprite
+  are centred on the frame (offset 0, -1). The frame follows the stars the hero has now, so a promoted hero shows
+  the 5-star frame. New art: `tools/atlas/import_hero_cards.py <folder>` (see Tools).
 - **Drop rate:** 3★ 60%, 4★ 30%, 5★ 10%.
 - **Buffs:** a hero gets one random buff per star (3 to 5 buffs). Buffs are rolled when a new game
   starts, so every game is a little different.
@@ -550,7 +556,7 @@ Heroes are recruited at the Base. Each recruit is a random pick among the heroes
   1 random buff it does not have yet per star gained: **2 buffs from 3 stars, 1 buff from 4 stars**. Cost (`heroes.json`
   "promotion"): from 3 stars 12,000 gold + 15,000 material + 15,000 food + 5 Energy Cores; from 4 stars 8,000 gold
   + 10,000 material + 10,000 food + 3 Energy Cores. A promoted hero gets the 5-star skill slots (1 active + 1 passive),
-  and the 5-star bar is drawn over the stars printed on its card (`sprites/ui/star_tab_5`).
+  and its card gets the 5-star frame.
 - **Price:** each recruit costs 600 gold + 600 material + 600 food, plus 400 of each per hero you already own.
 
 The buffs of every owned hero are permanent and stack with research.
@@ -851,7 +857,7 @@ assets/
       common/                 PrefabUi, PopupTemplate, ButtonTemplate, Popups (confirm, message, toast, info), TopBar, DefTab, UIKit
   prefabs/                    asset bundle "prefabs": screens/, popups/, items/
                               popups/PopupTemplate, items/ButtonTemplate: see "Popup and button templates"
-  bundles/heroes/             asset bundle "heroes": hero card sheets (256-color PNG), loaded only when shown
+  bundles/heroes/             asset bundle "heroes": hero idle sheets (full-color PNG, no background), loaded only when shown
   resources/
     config/                   all balancing data (.json)
     sprites/                  sprite sheets; sprites/atlas/combat packs every enemy, tower and status sheet,
@@ -982,6 +988,13 @@ The `tools/` folder is outside the game assets.
   mirrors every frame (the pack faces right), crops each animation to what its frames use and prints the
   `"anchor"` of each animation for enemy.json (the ground pivot stays at the same place in every animation; the
   enemy position is 55 px above it, enemy.json `"feetY"`). The shield is scaled to 40%.
+- `tools/atlas/import_hero_cards.py <folder>`: imports new hero card art (N_card_sheet.png + N.txt notes +
+  bg_<color>.png): 256-color sheets into `bundles/heroes`, backgrounds into `sprites/cards`, frame count / timing /
+  background into heroes.json (full-color sheets; `--quantize` for 256-color ones).
+- **Hero card art size**: the sheets stay full-color PNG in the project (about 3 MB each, 77 MB for 27). Cocos
+  compresses them at build time with the texture compression preset `hero_cards` (Project Settings > Texture
+  Compression; on the sheets: Inspector > Use Compress Texture + presetId): ASTC 6x6 for Android / iOS (also smaller
+  in GPU memory), WebP for web, PNG as fallback.
 - `tools/atlas/quantize_cards.py`: turns a full-color hero card sheet into a 256-color PNG (ordered dither,
   exact alpha), about 4x smaller: `python tools/atlas/quantize_cards.py <in.png> <out.png>`, or a folder to
   convert every `*_card_sheet.png` in place. Run it on the full-color source only, not on a sheet that is

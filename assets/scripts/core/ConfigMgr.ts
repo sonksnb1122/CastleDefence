@@ -102,9 +102,24 @@ export class ConfigMgr {
     static passiveDef(id: string): any { return ConfigMgr.find((ConfigMgr.skills && ConfigMgr.skills.passives) || [], id); }
     /** Active skill or passive. */
     static anySkillDef(id: string): any { return ConfigMgr.skillDef(id) || ConfigMgr.passiveDef(id); }
-    /** Animated card sheet layout shared by every hero (heroes.json "card"). */
-    static get heroCard(): { cellW: number; cellH: number; frames: number; frameTime: number } {
-        return ConfigMgr.heroes.card || { cellW: 576, cellH: 816, frames: 1, frameTime: 0.1 };
+    /**
+     * Hero card layout shared by every hero (heroes.json "card"): frame size (frameW x frameH), sprite cell of the
+     * sheets (cellW x cellH, cols per row), sprite offset on the frame, default frame time, frame / background paths.
+     */
+    static get heroCard(): { frameW: number; frameH: number; cellW: number; cellH: number; cols: number; offsetX: number; offsetY: number; frameTime: number; framePath: string; bgPath: string; minStars: number; maxStars: number } {
+        return Object.assign({ frameW: 288, frameH: 408, cellW: 212, cellH: 334, cols: 5, offsetX: 0, offsetY: -1, frameTime: 0.1,
+            framePath: 'sprites/cards/frame_{n}star', bgPath: 'sprites/cards/bg_{bg}', minStars: 3, maxStars: 6 }, ConfigMgr.heroes.card || {});
+    }
+
+    /** Frame picture of a hero card for a number of stars (clamped to the frames that exist). */
+    static heroFramePath(stars: number): string {
+        const c = ConfigMgr.heroCard;
+        return c.framePath.replace('{n}', String(Math.max(c.minStars, Math.min(c.maxStars, stars))));
+    }
+
+    /** Background picture of a hero card (hero "card.bg"), or null. */
+    static heroBgPath(hero: any): string | null {
+        return hero && hero.card && hero.card.bg ? ConfigMgr.heroCard.bgPath.replace('{bg}', hero.card.bg) : null;
     }
 
     /** Display info of a buff key (name + unit). */
@@ -151,6 +166,10 @@ export class ConfigMgr {
         for (const p of ConfigMgr.groundTexturePaths()) out.push(p);
         const ui = ConfigMgr.heroes.ui || {};
         for (const k in ui) if (ui[k] && ui[k].path) out.push(ui[k].path);
+        // Hero cards: one frame per star count, the backgrounds the heroes use (the sheets are loaded on demand).
+        const hc = ConfigMgr.heroCard;
+        for (let n = hc.minStars; n <= hc.maxStars; n++) out.push(ConfigMgr.heroFramePath(n));
+        for (const h of ConfigMgr.heroes.heroes) { const bg = ConfigMgr.heroBgPath(h); if (bg && out.indexOf(bg) < 0) out.push(bg); }
         for (const p of ConfigMgr.resourceIconPaths()) out.push(p);
         const icons = ConfigMgr.building.uiIcons || {};
         for (const k in icons) if (typeof icons[k] === 'string') out.push(icons[k]);

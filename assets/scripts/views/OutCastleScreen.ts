@@ -777,9 +777,8 @@ export class OutCastleScreen implements CombatEvents {
             const hero = ConfigMgr.heroDef(c.heroId);
             if (v.placeholder) v.placeholder.string = hero.name.split(' ')[0];
             const a = PrefabUi.size(v.art!);
-            const art = new CardArt(v.art!, hero.imagePath, a.width + 4, a.height + 4);
-            const stars = this.rm.heroes.stars(c.heroId);
-            if (stars !== hero.stars) art.stars = stars;   // promoted: the new star bar covers the printed one
+            const art = new CardArt(v.art!, hero, a.width + 4, a.height + 4);
+            art.stars = this.rm.heroes.stars(c.heroId);     // promoted heroes get the frame of their new stars
             art.setWanted(true);
             const card: HeroCard = { heroId: c.heroId, skillId: c.skillId, v, art, x, y, marquee: 0, t: 0 };
             this.setCardName(card, skillName(c.skillId));

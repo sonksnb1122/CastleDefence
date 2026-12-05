@@ -6,35 +6,64 @@
     "5": 10
   },
   "card": {
-    "cellW": 288,
-    "cellH": 408,
-    "frames": 16,
-    "frameTime": 0.1
+    "_doc": "Hero card = card background (sprites/cards/bg_<hero card.bg>) + the hero idle animation (bundle sheet, transparent background) + the frame of the hero's stars (sprites/cards/frame_<stars>star, drawn on top). Sizes are in pixels of the frame (288 x 408 = frame_Nstar.png at half size): the background and the sprite (cellW x cellH) are centred on the frame, moved by offsetX / offsetY (y up). Sheets: cols columns, left -> right then top -> bottom; each hero sets frames and frameTime (s) or durations (ms per frame).",
+    "frameW": 288,
+    "frameH": 408,
+    "cellW": 212,
+    "cellH": 334,
+    "cols": 5,
+    "offsetX": 0,
+    "offsetY": -1,
+    "frameTime": 0.1,
+    "framePath": "sprites/cards/frame_{n}star",
+    "bgPath": "sprites/cards/bg_{bg}",
+    "minStars": 3,
+    "maxStars": 6
   },
   "heroes": [
     {
       "id": 1,
       "name": "Aria Windsong",
       "stars": 4,
-      "imagePath": "heroes:1_card_sheet"
+      "imagePath": "heroes:1_card_sheet",
+      "card": {
+        "bg": "blue",
+        "frames": 25,
+        "frameTime": 0.12
+      }
     },
     {
       "id": 2,
       "name": "Lyra Dawnbloom",
       "stars": 3,
-      "imagePath": "heroes:2_card_sheet"
+      "imagePath": "heroes:2_card_sheet",
+      "card": {
+        "bg": "scarlet",
+        "frames": 25,
+        "frameTime": 0.12
+      }
     },
     {
       "id": 3,
       "name": "Mei Lin",
       "stars": 3,
-      "imagePath": "heroes:3_card_sheet"
+      "imagePath": "heroes:3_card_sheet",
+      "card": {
+        "bg": "skyblue",
+        "frames": 25,
+        "frameTime": 0.12
+      }
     },
     {
       "id": 4,
       "name": "Selene Frostveil",
       "stars": 3,
-      "imagePath": "heroes:4_card_sheet"
+      "imagePath": "heroes:4_card_sheet",
+      "card": {
+        "bg": "purple",
+        "frames": 25,
+        "frameTime": 0.1
+      }
     },
     {
       "id": 5,
@@ -55,13 +84,23 @@
             "towerId": "crossbow"
           }
         ]
+      },
+      "card": {
+        "bg": "teal",
+        "frames": 25,
+        "frameTime": 0.1
       }
     },
     {
       "id": 6,
       "name": "Hana Mizuki",
       "stars": 3,
-      "imagePath": "heroes:6_card_sheet"
+      "imagePath": "heroes:6_card_sheet",
+      "card": {
+        "bg": "scarlet",
+        "frames": 25,
+        "frameTime": 0.1
+      }
     },
     {
       "id": 7,
@@ -81,31 +120,56 @@
             "value": 15
           }
         ]
+      },
+      "card": {
+        "bg": "purple",
+        "frames": 25,
+        "frameTime": 0.1
       }
     },
     {
       "id": 8,
       "name": "Freya Stormborn",
       "stars": 4,
-      "imagePath": "heroes:8_card_sheet"
+      "imagePath": "heroes:8_card_sheet",
+      "card": {
+        "bg": "scarlet",
+        "frames": 25,
+        "frameTime": 0.1
+      }
     },
     {
       "id": 9,
       "name": "Xiao Lan",
       "stars": 4,
-      "imagePath": "heroes:9_card_sheet"
+      "imagePath": "heroes:9_card_sheet",
+      "card": {
+        "bg": "mauve",
+        "frames": 25,
+        "frameTime": 0.1
+      }
     },
     {
       "id": 10,
       "name": "Elena Brightwater",
       "stars": 4,
-      "imagePath": "heroes:10_card_sheet"
+      "imagePath": "heroes:10_card_sheet",
+      "card": {
+        "bg": "gold",
+        "frames": 23,
+        "durations": [110, 100, 100, 110, 110, 110, 70, 110, 110, 100, 110, 110, 100, 70, 110, 110, 110, 110, 110, 70, 110, 100, 70]
+      }
     },
     {
       "id": 11,
       "name": "Sakura Aoi",
       "stars": 4,
-      "imagePath": "heroes:11_card_sheet"
+      "imagePath": "heroes:11_card_sheet",
+      "card": {
+        "bg": "silver",
+        "frames": 25,
+        "frameTime": 0.14
+      }
     },
     {
       "id": 12,
@@ -126,6 +190,11 @@
             "towerId": "catapult"
           }
         ]
+      },
+      "card": {
+        "bg": "blue",
+        "frames": 25,
+        "frameTime": 0.1
       }
     },
     {
@@ -145,91 +214,166 @@
             "value": 20
           }
         ]
+      },
+      "card": {
+        "bg": "rose",
+        "frames": 25,
+        "frameTime": 0.1
       }
     },
     {
       "id": 14,
       "name": "Mira Thornfield",
       "stars": 3,
-      "imagePath": "heroes:14_card_sheet"
+      "imagePath": "heroes:14_card_sheet",
+      "card": {
+        "bg": "green",
+        "frames": 25,
+        "frameTime": 0.1
+      }
     },
     {
       "id": 15,
       "name": "Rin Akane",
       "stars": 4,
-      "imagePath": "heroes:15_card_sheet"
+      "imagePath": "heroes:15_card_sheet",
+      "card": {
+        "bg": "gold",
+        "frames": 25,
+        "durations": [160, 110, 120, 90, 110, 90, 110, 80, 100, 80, 100, 80, 50, 80, 100, 80, 100, 80, 110, 90, 110, 90, 120, 110, 160]
+      }
     },
     {
       "id": 16,
       "name": "Clara Ashdown",
       "stars": 3,
-      "imagePath": "heroes:16_card_sheet"
+      "imagePath": "heroes:16_card_sheet",
+      "card": {
+        "bg": "blue",
+        "frames": 25,
+        "frameTime": 0.1
+      }
     },
     {
       "id": 17,
       "name": "Yuna Shirayuki",
       "stars": 3,
-      "imagePath": "heroes:17_card_sheet"
+      "imagePath": "heroes:17_card_sheet",
+      "card": {
+        "bg": "scarlet",
+        "frames": 24,
+        "durations": [130, 100, 80, 130, 130, 90, 80, 140, 130, 100, 80, 40, 80, 130, 100, 80, 130, 90, 130, 80, 90, 130, 80, 90]
+      }
     },
     {
       "id": 18,
       "name": "Elowen Starcaller",
       "stars": 4,
-      "imagePath": "heroes:18_card_sheet"
+      "imagePath": "heroes:18_card_sheet",
+      "card": {
+        "bg": "skyblue",
+        "frames": 25,
+        "frameTime": 0.1
+      }
     },
     {
       "id": 19,
       "name": "Nia Emberly",
       "stars": 3,
-      "imagePath": "heroes:19_card_sheet"
+      "imagePath": "heroes:19_card_sheet",
+      "card": {
+        "bg": "blush",
+        "frames": 25,
+        "frameTime": 0.1
+      }
     },
     {
       "id": 20,
       "name": "Su Wan",
       "stars": 3,
-      "imagePath": "heroes:20_card_sheet"
+      "imagePath": "heroes:20_card_sheet",
+      "card": {
+        "bg": "bluered",
+        "frames": 25,
+        "frameTime": 0.1
+      }
     },
     {
       "id": 21,
       "name": "Thalia Greenleaf",
       "stars": 3,
-      "imagePath": "heroes:21_card_sheet"
+      "imagePath": "heroes:21_card_sheet",
+      "card": {
+        "bg": "teal",
+        "frames": 25,
+        "frameTime": 0.1
+      }
     },
     {
       "id": 22,
       "name": "Kira Moonshade",
       "stars": 3,
-      "imagePath": "heroes:22_card_sheet"
+      "imagePath": "heroes:22_card_sheet",
+      "card": {
+        "bg": "teal",
+        "frames": 25,
+        "frameTime": 0.1
+      }
     },
     {
       "id": 23,
       "name": "Bai Xue",
       "stars": 5,
-      "imagePath": "heroes:23_card_sheet"
+      "imagePath": "heroes:23_card_sheet",
+      "card": {
+        "bg": "blue",
+        "frames": 25,
+        "frameTime": 0.1
+      }
     },
     {
       "id": 24,
       "name": "Odette Silverlake",
       "stars": 3,
-      "imagePath": "heroes:24_card_sheet"
+      "imagePath": "heroes:24_card_sheet",
+      "card": {
+        "bg": "rose",
+        "frames": 25,
+        "frameTime": 0.1
+      }
     },
     {
       "id": 25,
       "name": "Vivienne Rosewood",
       "stars": 4,
-      "imagePath": "heroes:25_card_sheet"
+      "imagePath": "heroes:25_card_sheet",
+      "card": {
+        "bg": "scarlet",
+        "frames": 25,
+        "frameTime": 0.1
+      }
     },
     {
       "id": 26,
       "name": "Akemi Hoshino",
       "stars": 4,
-      "imagePath": "heroes:26_card_sheet"
+      "imagePath": "heroes:26_card_sheet",
+      "card": {
+        "bg": "skyblue",
+        "frames": 25,
+        "frameTime": 0.1
+      }
     },
     {
       "id": 27,
       "name": "Qing Luan",
       "stars": 5,
-      "imagePath": "heroes:27_card_sheet"
+      "imagePath": "heroes:27_card_sheet",
+      "card": {
+        "bg": "purple",
+        "frames": 25,
+        "frameTime": 0.1
+      }
     }
   ],
   "ui": {
@@ -292,11 +436,6 @@
         "bottom": 0
       },
       "scale": 1.36
-    },
-    "starTab5": {
-      "path": "sprites/ui/star_tab_5",
-      "width": 296,
-      "height": 68
     }
   },
   "promotion": {
@@ -313,12 +452,5 @@
       "food": 10000,
       "core": 3
     }
-  },
-  "starTab": {
-    "_comment": "Star bar drawn over the top of a promoted hero card (in card cell pixels: x, y from the top-left, width, height).",
-    "x": 70,
-    "y": 0,
-    "width": 148,
-    "height": 34
   }
 }

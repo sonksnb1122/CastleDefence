@@ -22,71 +22,86 @@ import { COLORS, ScrollList, costRow, hex, mk, sprite, text } from './common/UIK
 const CARD_H = 190;
 
 /**
- * Animated hero card image. The sheets are very large, so a card only holds
- * its texture while it is visible and gives the memory back as soon as it is
- * scrolled away or the screen closes.
+ * Animated hero card: the card background (sprites/cards/bg_*), the hero idle animation (bundle sheet with a
+ * transparent background) and the frame of the hero's stars (sprites/cards/frame_<n>star) on top, as heroes.json
+ * "card" lays them out. Background and frame are small preloaded pictures, drawn at once; the sheets are very
+ * large, so a card only holds its sheet while it is visible and gives the memory back as soon as it is scrolled
+ * away or the screen closes.
  */
 export class CardArt {
     private tex: Texture2D | null = null;
     private frames: SpriteFrame[] = [];
     private anim: SpriteAnim | null = null;
     private spriteNode: Node | null = null;
+    private frameSprite: Sprite | null = null;
     private state: 'idle' | 'loading' | 'ready' = 'idle';
     private wanted = false;
+    private starCount = 0;
+    /** Display scale: frame pixels -> holder pixels (the card fills the holder like the old card sheets did). */
+    private kx: number;
+    private ky: number;
 
-    /** Stars to show on the card's star bar when they differ from the printed ones (promoted heroes), or 0. */
-    stars = 0;
+    constructor(private holder: Node, private hero: any, private w: number, private h: number) {
+        const c = ConfigMgr.heroCard;
+        this.kx = w / c.frameW; this.ky = h / c.frameH;
+        // Background under the sprite, frame on top (the sprite is inserted between them when it loads).
+        const bgPath = ConfigMgr.heroBgPath(hero);
+        const bg = bgPath ? Assets.frames(bgPath, c.cellW, c.cellH)[0] : null;
+        if (bg) sprite(holder, bg, c.cellW * this.kx, c.cellH * this.ky, c.offsetX * this.kx, c.offsetY * this.ky).node.name = 'CardBg';
+        this.frameSprite = sprite(holder, null, w, h);
+        this.frameSprite.node.name = 'CardFrame';
+        this.drawFrame();
+    }
 
-    constructor(private holder: Node, private path: string, private w: number, private h: number) {}
+    /** Stars of the card frame (promoted heroes have more than their printed stars); 0 = the hero's own stars. */
+    get stars(): number { return this.starCount; }
+    set stars(n: number) { this.starCount = n; this.drawFrame(); }
+
+    private drawFrame() {
+        if (!this.frameSprite || !isValid(this.frameSprite.node)) return;
+        const c = ConfigMgr.heroCard;
+        const n = this.starCount || (this.hero && this.hero.stars) || c.minStars;
+        const f = Assets.frames(ConfigMgr.heroFramePath(n), c.frameW, c.frameH)[0] || null;
+        this.frameSprite.spriteFrame = f;
+    }
 
     /** Ask for the art to be shown (true) or freed (false). Safe to call every frame. */
     setWanted(v: boolean) {
         this.wanted = v;
         if (v && this.state === 'idle') {
             this.state = 'loading';
-            Assets.loadTextureOnDemand(this.path, tex => this.onLoaded(tex));
+            Assets.loadTextureOnDemand(this.hero.imagePath, tex => this.onLoaded(tex));
         } else if (!v && this.state === 'ready') {
             this.free();
         }
     }
 
     private onLoaded(tex: Texture2D | null) {
-        if (!tex) { this.state = 'ready'; return; }            // missing art: keep the placeholder
+        if (!tex) { this.state = 'ready'; return; }            // missing art: background and frame only
         if (!this.wanted || !isValid(this.holder)) {            // scrolled away while loading
             Assets.releaseTexture(tex);
             this.state = 'idle';
             return;
         }
-        const c = ConfigMgr.heroCard;
+        const c = ConfigMgr.heroCard, card = this.hero.card || {};
         this.tex = tex;
-        this.frames = Assets.slice(tex, c.cellW, c.cellH, c.frames);
-        const s = sprite(this.holder, null, this.w, this.h);
+        this.frames = Assets.slice(tex, c.cellW, c.cellH, card.frames || c.cols * c.cols);
+        const s = sprite(null, null, c.cellW * this.kx, c.cellH * this.ky, c.offsetX * this.kx, c.offsetY * this.ky);
+        s.node.name = 'CardHero';
+        // Between the background and the frame.
+        this.holder.addChild(s.node);
+        const fi = this.frameSprite && isValid(this.frameSprite.node) ? this.holder.children.indexOf(this.frameSprite.node) : -1;
+        if (fi >= 0) s.node.setSiblingIndex(fi);
         this.spriteNode = s.node;
         this.anim = new SpriteAnim(s);
-        this.anim.play(this.frames, c.frameTime, true);
+        const durations = Array.isArray(card.durations) ? card.durations.map((ms: number) => ms / 1000) : undefined;
+        this.anim.play(this.frames, card.frameTime || c.frameTime, true, durations);
         this.state = 'ready';
-        this.drawStarTab(s.node);
-    }
-
-    /**
-     * Promoted hero: the star bar of the card (heroes.json "starTab", in card cell pixels) is covered by
-     * the 5-star bar (heroes.json ui "starTab5"; promotions always go to 5 stars).
-     */
-    private drawStarTab(card: Node) {
-        if (!this.stars) return;
-        const ui = (ConfigMgr.heroes.ui || {})['starTab' + this.stars];
-        const box = ConfigMgr.heroes.starTab;
-        if (!ui || !box) return;
-        const frames = Assets.frames(ui.path, ui.width, ui.height);
-        if (!frames.length) return;
-        const c = ConfigMgr.heroCard, kx = this.w / c.cellW, ky = this.h / c.cellH;
-        const x = (box.x + box.width / 2 - c.cellW / 2) * kx, y = (c.cellH / 2 - box.y - box.height / 2) * ky;
-        sprite(card, frames[0], box.width * kx, box.height * ky, x, y).node.name = 'StarTab';
     }
 
     update(dt: number) { if (this.anim) this.anim.update(dt); }
 
-    /** Drop the sprite and release the texture. */
+    /** Drop the animated sprite and release the sheet (background and frame stay). */
     free() {
         if (this.spriteNode && isValid(this.spriteNode)) this.spriteNode.destroy();
         this.spriteNode = null;
@@ -176,11 +191,8 @@ export class HeroRecruitScreen {
         list.setContentHeight(heroes.length * CARD_H + 8);
     }
 
-    /** Stars to draw on the card of a promoted hero (0 = keep the printed stars). */
-    private promotedStars(heroId: string): number {
-        const s = this.rm.heroes.stars(heroId);
-        return s !== ConfigMgr.heroDef(heroId).stars ? s : 0;
-    }
+    /** Stars of a hero's card frame (promoted heroes included). */
+    private promotedStars(heroId: string): number { return this.rm.heroes.stars(heroId); }
 
     private buffLines(heroId: string): string[] {
         // Learned skills first, then the buffs (passive skill buffs are part of them).
@@ -206,7 +218,7 @@ export class HeroRecruitScreen {
         const holder = v.art!;
         if (v.placeholder) v.placeholder.string = hero.name.split(' ')[0];
         const art = PrefabUi.size(holder);
-        const cardArt = new CardArt(holder, hero.imagePath, art.width + 8, art.height + 8);
+        const cardArt = new CardArt(holder, hero, art.width + 8, art.height + 8);
         cardArt.stars = this.promotedStars(String(hero.id));
         this.cards.push({ art: cardArt, list, top });
         v.heroName!.string = hero.name;
@@ -250,7 +262,7 @@ export class HeroRecruitScreen {
 
         // Card on the left (the prefab "Art" panel).
         const a = PrefabUi.size(v.art!);
-        const ca = new CardArt(v.art!, hero.imagePath, a.width + 8, a.height + 8);
+        const ca = new CardArt(v.art!, hero, a.width + 8, a.height + 8);
         ca.stars = this.promotedStars(heroId);
         ca.setWanted(true);
 
@@ -379,7 +391,7 @@ export class HeroRecruitScreen {
         // Reveal window (prefabs/popups/NewHero) with the animated card.
         const v = PrefabUi.view('popups/NewHero', this.root, NewHeroView);
         const art = PrefabUi.size(v.art!);
-        this.popupArt = new CardArt(v.art!, hero.imagePath, art.width + 8, art.height + 8);
+        this.popupArt = new CardArt(v.art!, hero, art.width + 8, art.height + 8);
         this.popupArt.setWanted(true);
         v.heroName!.string = hero.name;
         v.passive!.node.active = !!hero.passive;
