@@ -5,7 +5,7 @@ the heroes 1..27 (any N found in the folder).
 
 - Each sheet is copied in full color to assets/bundles/heroes/N_card_sheet.png (fully transparent pixels get a
   black color, which changes nothing on screen and makes the PNG a little smaller). The size of the build is
-  reduced by Cocos texture compression (preset "hero_cards" on the sheets, see README "Hero card art").
+  reduced by Cocos texture compression (preset "hero_cards" on the sheets, see README "Tools", "Hero card art size").
 - Each background used is copied to assets/resources/sprites/cards/bg_<color>.png (new pictures need a .meta:
   open Cocos Creator, or copy one of an existing bg).
 - heroes.json: the "card" entry of each hero gets bg, frames and frameTime (s) or durations (ms).
