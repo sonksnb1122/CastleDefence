@@ -86,7 +86,7 @@ assets/
       Assets.ts               textures, combat atlas, asset bundles, prefabs
       ResourceMgr.ts          game state (resources, buildings, towers, wall, heroes, research)
       services/               game rules: Building, Tower, Wall, Research, Hero, Buff
-      state/                  SaveCodec (save data + validation), Placement (free placement geometry)
+      state/                  SaveCodec (save data + validation), Placement (free and grid placement geometry)
     combat/
       CombatManager.ts        one battle: waves, update loop, wall, Halo shields, visual effects; facade of:
       TargetingService.ts     target modes, Smart scores, reserved damage (no overkill), redirection, chain jumps
@@ -139,8 +139,9 @@ art/                          picture sources that are not shipped as they are (
 - **Cached tower stats.** `TowerUnit.stats()` is asked for every enemy in range every frame; it is cached until the
   buffs change (`BuffService.revision`), the level, the Halo Spire buff or a skill buff. This made the bot
   simulation about 4 times faster (and the game lighter on phones).
-- **Free placement.** Buildings and towers are placed at any position inside their area,
-  with overlap and spacing checks, and their exact position is saved.
+- **Free or grid placement.** Buildings and towers are placed at any position inside their area, or snapped to a
+  grid of rows and columns (build mode toggle, `views/common/BuildModeToggle.ts`, `Placement.towerGridPoints` /
+  `castleGridPoints`), with overlap and spacing checks; their exact position is saved.
 - **Saves.** Saves are JSON in local storage, with a version number and validation, so a
   broken or outdated save never crashes the game.
 

@@ -8,6 +8,18 @@ The game always runs in landscape. One run is a loop of two phases:
    - **Inside the castle:** build, upgrade, move or destroy buildings on a large scrolling map.
    - **Outside the wall:** place, move, upgrade or destroy defense towers in the defense area behind the wall.
    - Recruit heroes, research technologies, repair the wall and save the game.
+   - **Build modes** (the button next to *Cancel placement*, shown while placing; the choice is kept with the
+     settings):
+     - **Free placement**: tap anywhere inside the area (the default).
+     - **Grid placement**: the ghost snaps to the nearest grid spot, so towers and buildings line up in rows and
+       columns; while placing, row / column lines show the grid (a dark line under a light one). Inside the castle
+       the cells are lined up with the Base (building.json `map.gridCell`, 264 px = a building + the gap), drawn
+       above the buildings. In the defense area the grid has 6 x 6 square cells (the 36 towers; tower.json
+       `battlefield.grid`, 52 px cells centered in the area): a tower stands in the middle of its cell, its foot
+       `footY` 6 px above the bottom of the cell, where a dot is drawn. Towers and buildings already placed freely
+       stay where they are.
+     - While placing a tower (both modes) the ghost is the tower itself (base + weapon, see-through, red where it
+       cannot stand) with a dot in the middle of its bottom edge, its cell (grid mode) and its attack range.
 2. **Combat.** Press **Start Wave**. Monsters walk from the right towards the wall and the towers
    fire by themselves. You can pause, change the game speed (x1 / x2 / x3 / x5 / x10), change a tower's
    target mode and open its info. Building and saving are locked until the wave is over.

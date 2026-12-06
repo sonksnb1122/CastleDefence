@@ -19,13 +19,14 @@ import { OutCastleView } from './screens/OutCastleView';
 import { confirm, infoWindow, message, toast } from './common/Popups';
 import { Cost } from '../core/GameTypes';
 import { FillBar, PrefabButton, PrefabUi } from './common/PrefabUi';
-import { COLORS, costRow, hex, mk, text, toLocal } from './common/UIKit';
+import { COLORS, costRow, hex, mk, sprite, text, toLocal } from './common/UIKit';
 import { BattlefieldGround } from './BattlefieldGround';
 import { openPopup } from './common/PopupTemplate';
 import { costButton, slotButton } from './common/ButtonTemplate';
 import { BuildRowView } from './items/BuildRowView';
 import { Assets } from '../core/Assets';
 import { Placement } from '../core/state/Placement';
+import { BuildModeToggle } from './common/BuildModeToggle';
 import { templateButton } from './common/ButtonTemplate';
 import { sharpEyeWindow } from './SharpEye';
 import { L } from '../core/Loc';
@@ -84,6 +85,10 @@ export class OutCastleScreen implements CombatEvents {
     private startBtn: PrefabButton;
     private speedBtn: PrefabButton;
     private cancelBtn: PrefabButton;
+    private modeBtn: BuildModeToggle;
+    private gridNode: Node;
+    /** Last pointer position over the battlefield while placing (redraw after a build mode change). */
+    private lastHover = { x: 0, y: 0 };
     private repairBtn: PrefabButton;
     private buildBar: Node;
     private buildBtn: PrefabButton | null = null;
@@ -127,6 +132,10 @@ export class OutCastleScreen implements CombatEvents {
         text(this.world, L('STR_DEFENSE_AREA'), 14, bf.constructionArea.x + bf.constructionArea.width / 2, bf.constructionArea.y - 12, { color: '#1f3d14', bold: true });
         text(this.world, L('STR_ENEMIES_COME'), 13, bf.worldWidth - 150, bf.enemyLaneY[1] + 60, { color: '#1f3d14', bold: true });
 
+        // Grid of the grid placement (build mode 'Grid'): points of the defense area, shown while placing a tower.
+        this.gridNode = mk('BuildGrid', this.world);
+        this.gridNode.addComponent(Graphics);
+        this.gridNode.active = false;
         // Ballista slots (behind the defense area): drawn under the towers, only once the Ballista is researched.
         this.slotLayer = mk('BallistaSlots', this.world);
         this.towerLayer = mk('Towers', this.world);
@@ -161,6 +170,11 @@ export class OutCastleScreen implements CombatEvents {
         this.speedBtn = new PrefabButton(v.speedButton, () => this.cycleSpeed());
         this.cancelBtn = new PrefabButton(v.cancelButton, () => this.stopPlacing());
         this.cancelBtn.setVisible(false);
+        this.modeBtn = new BuildModeToggle(v.cancelButton!, grid => {
+            toast(this.root, BuildModeToggle.hint(grid), true);
+            this.showGrid(!!this.placing && grid);
+            if (this.ghost.active) this.drawGhost(this.lastHover.x, this.lastHover.y);
+        });
         this.skillBtn = new PrefabButton(v.skillTestButton, () => this.testSkill());
         this.skillSkipBtn = new PrefabButton(v.skillSkipButton, () => { this.skillIndex++; this.stopAiming(); });
         this.skillBackBtn = new PrefabButton(v.skillBackButton, () => {
@@ -562,6 +576,8 @@ export class OutCastleScreen implements CombatEvents {
         this.placing = { id, uid };
         this.buildBar.active = false;
         this.cancelBtn.setVisible(true);
+        this.modeBtn.refresh();
+        this.showGrid(this.modeBtn.grid);
         this.setCamera(0);
         this.showMenu();
         toast(this.root, L('STR_PLACE_HINT'), true);
@@ -570,24 +586,105 @@ export class OutCastleScreen implements CombatEvents {
     private stopPlacing() {
         this.placing = null;
         this.ghost.active = false;
+        this.showGrid(false);
         this.cancelBtn.setVisible(false);
         this.refreshHud();
         this.showMenu();
     }
 
+    /** Grid placement: the pointer snaps to the nearest grid point of the defense area. */
+    private snap(x: number, y: number): { x: number; y: number } {
+        this.lastHover = { x, y };
+        return this.modeBtn && this.modeBtn.grid ? Placement.snapTower(x, y) : { x, y };
+    }
+
+    /**
+     * Tower grid while placing in grid mode, drawn each time it is shown: the borders of the 6 x 6 cells (a dark line
+     * under a light one, so they show on the grass) and a dot where the foot of a tower goes (middle of the cell,
+     * near its bottom).
+     */
+    private showGrid(on: boolean) {
+        this.gridNode.active = on;
+        if (!on) return;
+        const g = this.gridNode.getComponent(Graphics)!;
+        const pts = Placement.towerGridPoints(), lines = Placement.towerGridLines();
+        g.clear();
+        for (const [w, col, a] of [[3, '#1f3d14', 110], [1.5, '#ffffff', 170]] as Array<[number, string, number]>) {
+            g.lineWidth = w;
+            g.strokeColor = hex(col, a);
+            for (const l of lines) { g.moveTo(l[0], l[1]); g.lineTo(l[2], l[3]); }
+            g.stroke();
+        }
+        g.fillColor = hex('#ffffff', 210);
+        for (const p of pts) g.circle(p.x, p.y, 3);
+        g.fill();
+    }
+
+    /**
+     * Ghost of the tower being placed: its own picture (base + weapon, like on the field), see-through, tinted red
+     * where it cannot stand; under it the foot mark (the cell in grid mode) and the attack range.
+     */
+    private ghostTower: { key: string; body: Node; sprites: Array<{ sp: any }> } | null = null;
+
+    private makeGhostTower(id: string, level: number) {
+        const key = id + ':' + level;
+        if (this.ghostTower && this.ghostTower.key === key) return;
+        if (this.ghostTower) this.ghostTower.body.destroy();
+        const def = ConfigMgr.towerDef(id), sp = ConfigMgr.towerLevel(id, level).sprite;
+        const scale = (this.bf.towerScale || 1) * (def.baseScale || 1);
+        const body = mk('GhostTower', this.ghost);
+        body.setScale(scale, scale, 1);
+        const sprites: Array<{ sp: any }> = [];
+        const base = Assets.frames(def.base.path, def.base.cellW, def.base.cellH);
+        sprites.push({ sp: sprite(body, base[sp.baseFrame || 0] || base[0] || null, def.base.cellW, def.base.cellH, 0, 0, 0.5, 0) });
+        const w = sp.weapon;
+        if (w) {
+            const ws = sprite(body, Assets.range(w.path, w.cellW, w.cellH, w.idle)[0] || null, w.cellW, w.cellH, 0, sp.weaponY);
+            const k = (def.weaponScale || 1) / (def.baseScale || 1);
+            ws.node.setScale(k, k, 1);
+            sprites.push({ sp: ws });
+        }
+        this.ghostTower = { key, body, sprites };
+        // Foot mark above the picture: the middle of the tower's bottom edge (where the grid dot is).
+        let foot = this.ghost.getChildByName('GhostFoot');
+        if (!foot) { foot = mk('GhostFoot', this.ghost); foot.addComponent(Graphics); }
+        foot.setSiblingIndex(this.ghost.children.length - 1);
+    }
+
     private drawGhost(x: number, y: number) {
         if (!this.placing) return;
+        ({ x, y } = this.snap(x, y));
         const ok = this.rm.canPlaceTower(x, y, this.placing.uid);
-        const def = ConfigMgr.towerDef(this.placing.id);
+        const level = this.placing.uid ? this.rm.tower(this.placing.uid)!.level : 1;
+        const lv = ConfigMgr.towerLevel(this.placing.id, level);
         const g = this.ghostG;
         this.ghost.active = true;
         this.ghost.setPosition(x, y, 0);
+        this.makeGhostTower(this.placing.id, level);
+        for (const t of this.ghostTower!.sprites) t.sp.color = ok ? hex('#ffffff', 200) : hex('#ff5a5a', 200);
         g.clear();
-        g.fillColor = hex(ok ? '#58d26a' : '#e05252', 130);
-        const s = this.bf.towerScale || 1;
-        const lv = ConfigMgr.towerLevel(this.placing.id, this.placing.uid ? this.rm.tower(this.placing.uid)!.level : 1);
-        g.rect(-28 * s, 0, 56 * s, 100 * s);
-        g.fill();
+        const color = ok ? '#58d26a' : '#e05252';
+        if (this.modeBtn && this.modeBtn.grid) {
+            // The cell the tower snaps to.
+            const gr = Placement.towerGrid();
+            g.fillColor = hex(color, 70);
+            g.rect(-gr.cell / 2, -gr.footY, gr.cell, gr.cell);
+            g.fill();
+            g.lineWidth = 2;
+            g.strokeColor = hex(color, 220);
+            g.rect(-gr.cell / 2, -gr.footY, gr.cell, gr.cell);
+            g.stroke();
+        }
+        // Foot of the tower (drawn above the picture).
+        const fg = this.ghost.getChildByName('GhostFoot')!.getComponent(Graphics)!;
+        fg.clear();
+        fg.fillColor = hex('#11101a', 200);
+        fg.circle(0, 0, 5.5);
+        fg.fill();
+        fg.fillColor = hex(ok ? '#8ff07e' : '#ff6b6b');
+        fg.circle(0, 0, 3.5);
+        fg.fill();
+        const s = (this.bf.towerScale || 1) * (ConfigMgr.towerDef(this.placing.id).baseScale || 1);
         g.lineWidth = 2;
         g.strokeColor = hex('#ffffff', 140);
         g.circle(0, lv.sprite.weaponY * s, lv.attackRange);
@@ -596,6 +693,7 @@ export class OutCastleScreen implements CombatEvents {
 
     private tryPlace(x: number, y: number) {
         const p = this.placing!;
+        ({ x, y } = this.snap(x, y));
         const err = p.uid ? this.rm.moveTower(p.uid, x, y) : this.rm.buildTower(p.id, x, y);
         if (err) { toast(this.root, err); this.drawGhost(x, y); return; }
         G.main.playSfx(p.uid ? 'click' : 'upgrade');

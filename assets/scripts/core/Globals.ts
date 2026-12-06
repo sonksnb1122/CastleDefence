@@ -24,6 +24,9 @@ export interface IMain {
     setVolumes(music: number, sfx: number): void;
     /** Battle display options (core/Display.ts), saved with the audio settings. */
     setDisplay(key: 'damageNumbers' | 'hpBars' | 'effects', on: boolean): void;
+    /** Build mode: grid placement (true) or free placement (false); kept with the settings. */
+    gridPlacement: boolean;
+    setGridPlacement(on: boolean): void;
     /** Text.csv language column; the screen is built again when the overlays close. */
     setLanguage(lang: string): void;
     /** Sound effect by name (random variant, rate limited); `fallback` is used when `name` has no clip. */

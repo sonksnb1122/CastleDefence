@@ -13,6 +13,8 @@
     },
     "buildingScale": 2,
     "minGap": 8,
+    "gridCell": 264,
+    "_docGrid": "gridCell: cell size in castle-world px (map px x scale) of the grid placement (build mode 'Grid'): buildings snap to rows and columns lined up with the Base. Keep it at least footprint x buildingScale + minGap.",
     "zoom": 0.5
   },
   "startResources": {

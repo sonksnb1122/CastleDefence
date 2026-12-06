@@ -15,6 +15,8 @@ import { openPopup } from './common/PopupTemplate';
 import { slotButton } from './common/ButtonTemplate';
 import { InCastleView } from './screens/InCastleView';
 import { confirm, toast } from './common/Popups';
+import { BuildModeToggle } from './common/BuildModeToggle';
+import { Placement } from '../core/state/Placement';
 import { baseInfoPopup } from './BaseInfoWindow';
 import { buffListPopup } from './BuffListWindow';
 import { PrefabButton, PrefabUi } from './common/PrefabUi';
@@ -40,6 +42,10 @@ export class InCastleScreen {
     private ghost: Node;
     private ghostG: Graphics;
     private cancelBtn: PrefabButton;
+    private modeBtn: BuildModeToggle;
+    private gridNode: Node;
+    /** Last pointer position over the map while placing (redraw after a build mode change). */
+    private lastHover = { x: 0, y: 0 };
     private buildBtn: PrefabButton;
     private anims: SpriteAnim[] = [];
     private selectedUid = 0;
@@ -91,8 +97,11 @@ export class InCastleScreen {
         ag.rect(a.x, a.y, a.width, a.height);
         ag.stroke();
         this.areaNode.active = false;
-
         this.buildingLayer = mk('Buildings', this.world);
+        // Lines of the grid placement (build mode 'Grid'): above the buildings, drawn each time they are shown.
+        this.gridNode = mk('BuildGrid', this.world);
+        this.gridNode.addComponent(Graphics);
+        this.showGrid(false);
         this.ghost = mk('Ghost', this.world);
         this.ghostG = this.ghost.addComponent(Graphics);
         this.ghost.active = false;
@@ -114,6 +123,11 @@ export class InCastleScreen {
         this.buildBtn = new PrefabButton(v.buildButton, () => this.openBuildMenu());
         this.cancelBtn = new PrefabButton(v.cancelButton, () => this.stopPlacing());
         this.cancelBtn.setVisible(false);
+        this.modeBtn = new BuildModeToggle(v.cancelButton!, grid => {
+            toast(this.root, BuildModeToggle.hint(grid), true);
+            this.showGrid(!!this.placing && grid);
+            if (this.ghost.active) this.drawGhost(this.lastHover.x, this.lastHover.y);
+        });
 
         this.unsubscribe = this.rm.onChange(() => this.rebuild());
         this.rebuild();
@@ -251,8 +265,30 @@ export class InCastleScreen {
         this.drawGhost(this.tmp.x, this.tmp.y);
     }
 
+    /** Grid lines while placing in grid mode: dark line under a light one, so they show on grass and on buildings. */
+    private showGrid(on: boolean) {
+        this.gridNode.active = on;
+        if (!on) return;
+        const g = this.gridNode.getComponent(Graphics)!;
+        const cell = Placement.castleGrid().cell, lines = Placement.gridLines(Placement.castleGridPoints(), cell, cell);
+        g.clear();
+        for (const [w, c, a] of [[8, '#1f3d14', 90], [4, '#ffffff', 150]] as Array<[number, string, number]>) {
+            g.lineWidth = w;
+            g.strokeColor = hex(c, a);
+            for (const l of lines) { g.moveTo(l[0], l[1]); g.lineTo(l[2], l[3]); }
+            g.stroke();
+        }
+    }
+
+    /** Grid placement: the pointer snaps to the nearest cell of the castle grid. */
+    private snap(x: number, y: number): { x: number; y: number } {
+        this.lastHover = { x, y };
+        return this.placing && this.modeBtn && this.modeBtn.grid ? Placement.snapBuilding(this.placing.id, x, y) : { x, y };
+    }
+
     private drawGhost(x: number, y: number) {
         if (!this.placing) return;
+        ({ x, y } = this.snap(x, y));
         const ok = this.rm.canPlaceBuilding(this.placing.id, x, y, this.placing.uid);
         const size = ResourceMgr.buildingSize(this.placing.id);
         const g = this.ghostG;
@@ -271,6 +307,8 @@ export class InCastleScreen {
     private startPlacing(id: string, uid: number) {
         this.placing = { id, uid };
         this.areaNode.active = true;
+        this.modeBtn.refresh();
+        this.showGrid(this.modeBtn.grid);
         this.buildBtn.setVisible(false);
         this.cancelBtn.setVisible(true);
         this.showMenu();
@@ -281,6 +319,7 @@ export class InCastleScreen {
         this.placing = null;
         this.ghost.active = false;
         this.areaNode.active = false;
+        this.showGrid(false);
         this.buildBtn.setVisible(true);
         this.cancelBtn.setVisible(false);
         this.showMenu();
@@ -288,6 +327,7 @@ export class InCastleScreen {
 
     private tryPlace(x: number, y: number) {
         const p = this.placing!;
+        ({ x, y } = this.snap(x, y));
         const err = p.uid ? this.rm.moveBuilding(p.uid, x, y) : this.rm.buildBuilding(p.id, x, y);
         if (err) { toast(this.root, err); this.drawGhost(x, y); return; }
         G.main.playSfx(p.uid ? 'click' : 'upgrade');

@@ -130,6 +130,10 @@ STR_LOCKED,Locked,Đã khóa
 STR_TOWER_LIMIT,Tower limit reached ({n}). Upgrade the Base,Đã đủ số tháp tối đa ({n}). Hãy nâng cấp Căn cứ
 STR_NOT_ENOUGH,Not enough resources,Không đủ tài nguyên
 STR_PLACE_HINT,Tap inside the defense area to place the tower,Chạm vào trong khu vực phòng thủ để đặt tháp
+STR_BUILD_MODE_FREE,Mode: Free placement,Kiểu: Đặt tự do
+STR_BUILD_MODE_GRID,Mode: Grid placement,Kiểu: Hỗ trợ đặt
+STR_BUILD_FREE_HINT,Free placement: place anywhere inside the area.,Đặt tự do: đặt ở bất kỳ đâu trong khu vực.
+STR_BUILD_GRID_HINT,"Grid placement: towers and buildings snap to rows and columns.","Hỗ trợ đặt: tháp và công trình tự bám theo hàng, cột."
 STR_WALL_LABEL,{hp} / {max}   DEF {phy}/{mag},{hp} / {max}   DEF {phy}/{mag}
 STR_START_WAVE,Start Wave {n},Bắt đầu đợt {n}
 STR_TOWER_COUNT,{n} / {max} towers,{n} / {max} tháp

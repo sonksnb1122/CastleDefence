@@ -27,6 +27,8 @@
     ],
     "spawnX": 2530,
     "towerMinSpacing": 46,
+    "grid": { "cols": 6, "rows": 6, "footY": 6 },
+    "_docGrid": "grid: the grid placement (build mode 'Grid', the toggle next to Cancel placement): cols x rows square cells (6 x 6 = the 36 towers), as big as fits in the construction area and centered in it; a tower snaps to the middle of a cell, its foot footY px above the bottom of the cell (the dot drawn while placing).",
     "towerSelectRadius": 40,
     "focusRadius": 110,
     "_docFocusRadius": "Focus Fire (research focusFire): radius of the area the player taps; the towers shoot the enemies inside it first.",

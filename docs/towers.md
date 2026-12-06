@@ -6,7 +6,7 @@ There are five towers, and each has 3 levels: three attack towers, the Halo Spir
 Ballista (Crystal of Life research, on its own 2 slots).
 - **Building:** outside, the *Build Tower* button (it also shows towers built / tower limit) opens the list of
   towers with their cost, like the Build button inside the castle; pick one, then tap a free spot.
-- **Placement:** towers stand in the defense area and keep a minimum distance from each other. The field starts with
+- **Placement:** towers stand in the defense area and keep a minimum distance from each other. In grid placement they snap to a 6 x 6 grid (see [Gameplay](gameplay.md)). The field starts with
   castle ground on the left: the 2 fixed Ballista slots, then the defense area, then the wall (all moved 140 px
   right in v135; older saves move their towers with it, save version 8). Towers are drawn at `towerScale` 0.62.
 - **Prefab:** every tower is `prefabs/items/Tower` (`TowerView`: Range, Body > Base + Weapon), filled by

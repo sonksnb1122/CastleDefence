@@ -109,4 +109,90 @@ export class Placement {
         const i = slots.findIndex((_s, k) => Placement.ballistaSlotFree(list, k));
         return i >= 0 ? { x: slots[i].x, y: slots[i].y } : null;
     }
+
+    // ------------------------------------------------------------------ grid placement (rows and columns)
+    /**
+     * Castle grid: square cells of building.json map "gridCell" castle-world px (default: building footprint + minGap), lined up
+     * with the center of the Base, so the buildings stand in rows and columns.
+     */
+    static castleGrid(): { cell: number; ox: number; oy: number } {
+        const m = ConfigMgr.building.map;
+        const cell = m.gridCell || Placement.buildingSize('farm') + (m.minGap || 0);
+        const c = Placement.castleCenter();
+        return { cell, ox: c.x, oy: c.y };
+    }
+
+    /** Centers of the castle grid cells where a building of this id fits inside the build area. */
+    static castleGridPoints(id = 'farm'): Array<{ x: number; y: number }> {
+        const a = Placement.castleArea(), g = Placement.castleGrid(), half = Placement.buildingSize(id) / 2;
+        const out: Array<{ x: number; y: number }> = [];
+        const i0 = Math.ceil((a.x + half - g.ox) / g.cell), i1 = Math.floor((a.x + a.width - half - g.ox) / g.cell);
+        const j0 = Math.ceil((a.y + half - g.oy) / g.cell), j1 = Math.floor((a.y + a.height - half - g.oy) / g.cell);
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) out.push({ x: g.ox + i * g.cell, y: g.oy + j * g.cell });
+        return out;
+    }
+
+    /** The castle grid cell nearest to (x,y). */
+    static snapBuilding(id: string, x: number, y: number): { x: number; y: number } {
+        return Placement.nearest(Placement.castleGridPoints(id), x, y) || { x, y };
+    }
+
+    /**
+     * Defense area grid (tower.json battlefield "grid": cols x rows square cells, 6 x 6 = the 36 towers): the
+     * biggest square cells that fit in the construction area (clear of the wall), centered in it.
+     * ox / oy: bottom-left corner of the grid; footY: height of a tower's foot above the bottom of its cell.
+     */
+    static towerGrid(): { cols: number; rows: number; cell: number; ox: number; oy: number; footY: number } {
+        const bf = ConfigMgr.tower.battlefield, a = bf.constructionArea, g = bf.grid || {};
+        const cols = g.cols || 6, rows = g.rows || 6;
+        const right = Math.min(a.x + a.width, bf.wall.x - bf.towerMinSpacing / 2);
+        const cell = Math.max(bf.towerMinSpacing, Math.floor(Math.min((right - a.x) / cols, a.height / rows)));
+        const ox = Math.round(a.x + ((right - a.x) - cols * cell) / 2), oy = Math.round(a.y + (a.height - rows * cell) / 2);
+        return { cols, rows, cell, ox, oy, footY: g.footY == null ? 6 : g.footY };
+    }
+
+    /** Tower spots of the grid: the foot of a tower centered in its cell (middle of the cell, near its bottom). */
+    static towerGridPoints(): Array<{ x: number; y: number }> {
+        const g = Placement.towerGrid();
+        const out: Array<{ x: number; y: number }> = [];
+        for (let j = 0; j < g.rows; j++) for (let i = 0; i < g.cols; i++) out.push({ x: Math.round(g.ox + (i + 0.5) * g.cell), y: g.oy + j * g.cell + g.footY });
+        return out;
+    }
+
+    /** Lines of the tower grid: the borders of its cells, as segments [x1, y1, x2, y2]. */
+    static towerGridLines(): number[][] {
+        const g = Placement.towerGrid(), w = g.cols * g.cell, h = g.rows * g.cell;
+        const out: number[][] = [];
+        for (let i = 0; i <= g.cols; i++) out.push([g.ox + i * g.cell, g.oy, g.ox + i * g.cell, g.oy + h]);
+        for (let j = 0; j <= g.rows; j++) out.push([g.ox, g.oy + j * g.cell, g.ox + w, g.oy + j * g.cell]);
+        return out;
+    }
+
+    /** The defense area grid point nearest to (x,y). */
+    static snapTower(x: number, y: number): { x: number; y: number } {
+        return Placement.nearest(Placement.towerGridPoints(), x, y) || { x, y };
+    }
+
+    /**
+     * Faint guide lines of a grid: the borders between its cells (half a cell around every point), as segments
+     * [x1, y1, x2, y2] spanning the whole grid.
+     */
+    static gridLines(points: Array<{ x: number; y: number }>, cx: number, cy: number): number[][] {
+        if (!points.length) return [];
+        const xs = Array.from(new Set(points.map(p => p.x))).sort((a, b) => a - b);
+        const ys = Array.from(new Set(points.map(p => p.y))).sort((a, b) => a - b);
+        const x0 = xs[0] - cx / 2, x1 = xs[xs.length - 1] + cx / 2, y0 = ys[0] - cy / 2, y1 = ys[ys.length - 1] + cy / 2;
+        const out: number[][] = [];
+        for (const x of xs) out.push([x - cx / 2, y0, x - cx / 2, y1]);
+        out.push([x1, y0, x1, y1]);
+        for (const y of ys) out.push([x0, y - cy / 2, x1, y - cy / 2]);
+        out.push([x0, y1, x1, y1]);
+        return out;
+    }
+
+    private static nearest(points: Array<{ x: number; y: number }>, x: number, y: number): { x: number; y: number } | null {
+        let best: { x: number; y: number } | null = null, bd = Infinity;
+        for (const p of points) { const d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y); if (d < bd) { bd = d; best = p; } }
+        return best;
+    }
 }

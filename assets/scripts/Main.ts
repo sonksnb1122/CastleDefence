@@ -71,6 +71,8 @@ export class Main extends Component implements IMain {
     W = DESIGN_W;
     H = DESIGN_H;
     musicVolume = 0.6;
+    /** Build mode: false = free placement, true = grid placement (towers and buildings snap to rows and columns). */
+    gridPlacement = false;
     sfxVolume = 0.8;
 
     private screenLayer: Node = null as any;
@@ -358,6 +360,7 @@ export class Main extends Component implements IMain {
             const s = JSON.parse(sys.localStorage.getItem(SETTINGS_KEY) || '{}');
             if (typeof s.musicVolume === 'number') this.musicVolume = Math.max(0, Math.min(1, s.musicVolume));
             if (typeof s.sfxVolume === 'number') this.sfxVolume = Math.max(0, Math.min(1, s.sfxVolume));
+            if (typeof s.gridPlacement === 'boolean') this.gridPlacement = s.gridPlacement;
             if (typeof s.language === 'string') Loc.lang = s.language;   // checked against Text.csv when it loads
             const d = s.display || {};
             for (const k of Object.keys(Display) as DisplayKey[]) if (typeof d[k] === 'boolean') Display[k] = d[k];
@@ -378,9 +381,15 @@ export class Main extends Component implements IMain {
         this.saveSettings();
     }
 
+    /** Build mode (the toggle next to "Cancel placement"), kept with the settings. */
+    setGridPlacement(on: boolean) {
+        this.gridPlacement = on;
+        this.saveSettings();
+    }
+
     private saveSettings() {
         try {
-            sys.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ musicVolume: this.musicVolume, sfxVolume: this.sfxVolume, display: Display, language: Loc.lang }));
+            sys.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ musicVolume: this.musicVolume, sfxVolume: this.sfxVolume, display: Display, language: Loc.lang, gridPlacement: this.gridPlacement }));
         } catch (e) { /* ignore */ }
     }
 
