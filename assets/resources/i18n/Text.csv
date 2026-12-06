@@ -251,6 +251,17 @@ STR_WS_SUMMARY,Battle Summary,Tổng kết trận đánh
 STR_WS_TIME,Time: {t} s,Thời gian: {t} giây
 STR_WS_KILLS,Kills: {k},Hạ: {k}
 STR_WS_DAMAGE,Damage dealt: {d},Sát thương: {d}
+STR_WST_EFFECTS,{n} effects,{n} hiệu ứng
+STR_WST_EFFECT_1,1 effect,1 hiệu ứng
+STR_WST_NORMAL,"This row: damage of the tower's own hits that no other row counts.","Dòng này: sát thương từ đòn đánh của tháp mà không dòng nào khác tính."
+STR_WST_AMP,"This row: extra damage the enemies took because of this status. It is already inside the tower's hits, so its share is in brackets and is not added again.","Dòng này: sát thương thêm mà quái nhận do trạng thái này. Phần này đã nằm trong đòn đánh của tháp nên tỷ lệ để trong ngoặc và không cộng thêm lần nữa."
+STR_WST_STATUS,"This row: no damage of its own; it counts the times the effect landed and the times the enemies resisted it.","Dòng này: không tự gây sát thương; chỉ đếm số lần hiệu ứng trúng và số lần quái kháng."
+STR_WST_DOT,This row: damage over time of the status.,Dòng này: sát thương theo thời gian của trạng thái.
+STR_WST_IMMUNE,This row: the hit dealt instead of the stun to an enemy that cannot be stunned again yet.,Dòng này: đòn đánh thay cho choáng lên quái chưa thể bị choáng lại.
+STR_WST_BURST,"This row: burst damage on the enemies around when an enemy with these stacks dies (or its stacks are full).","Dòng này: sát thương nổ lên quái xung quanh khi quái mang các tầng này chết (hoặc đủ tầng)."
+STR_WST_HP,This row: damage from the share of the enemy's HP that the effect deals.,Dòng này: sát thương theo phần trăm HP của quái mà hiệu ứng gây ra.
+STR_WST_DAMAGE,This row: damage dealt by the effect itself.,Dòng này: sát thương do chính hiệu ứng gây ra.
+STR_WST_RESIST,Resisted {n} of {t} tries ({p}%).,Bị kháng {n} trên {t} lần ({p}%).
 STR_NONE,None,Không có
 STR_TOWERS,Towers,Tháp
 STR_COL_TOWER,Tower,Tháp

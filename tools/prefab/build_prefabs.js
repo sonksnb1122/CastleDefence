@@ -788,10 +788,9 @@ function waveStatsPopup() {
   const ec = refs.effectsCard = w.node('EffectsCard', b, { y: -104, w: IW, h: 10 });
   sliced(w, ec, 'Bg', tile, 0, -55, IW, 110);
   const EW = IW - 24;
-  const EX = { rank: -EW / 2 + 16, name: -EW / 2 + 32, tower: -80, trig: 0, res: 105, dmg: 205, share: 280, bar: 318, barW: 112 };
+  const EX = { rank: -EW / 2 + 30, name: -EW / 2 + 46, trig: 0, res: 105, dmg: 205, share: 280, bar: 318, barW: 112 };
   const hh = w.node('EffectHeads', ec, { y: -15, w: EW, h: 22 });
-  label(w, hh, 'Name', 'EFFECT', EX.rank - 8, 0, 14, { ax: 0, bold: true, color: GOLD, outline: OUT });
-  label(w, hh, 'Tower', 'TOWER', EX.tower, 0, 14, { bold: true, color: GOLD, outline: OUT });
+  label(w, hh, 'Name', 'EFFECT', -EW / 2 + 8, 0, 14, { ax: 0, bold: true, color: GOLD, outline: OUT });
   label(w, hh, 'Triggered', 'TRIGGERED', EX.trig, 0, 14, { bold: true, color: GOLD, outline: OUT });
   label(w, hh, 'Resisted', 'RESISTED', EX.res, 0, 14, { bold: true, color: GOLD, outline: OUT });
   label(w, hh, 'Damage', 'DAMAGE', EX.dmg, 0, 14, { bold: true, color: GOLD, outline: OUT });
@@ -817,7 +816,6 @@ function waveStatsPopup() {
   const er = w.node('EffectRow', tpl, { w: EW, h: ER });
   box(w, er, 'Shade', 0, 0, EW, ER, [19, 21, 73, 45]);
   label(w, er, 'Name', 'Piercing Bolt (max HP)', EX.name, 0, 14, { ax: 0, bold: true, outline: OUT });
-  w.sprite(w.node('Icon', er, { x: EX.tower, w: 22, h: 22 }), null);
   label(w, er, 'Triggered', '20.7K', EX.trig, 0, 14, { bold: true, outline: OUT });
   label(w, er, 'Resisted', '-', EX.res, 0, 14, { bold: true, outline: OUT });
   label(w, er, 'Damage', '1.66B', EX.dmg, 0, 14, { bold: true, outline: OUT });
@@ -828,6 +826,24 @@ function waveStatsPopup() {
   const rk = w.node('Rank', er, { x: EX.rank, w: 20, h: 20 });
   sliced(w, rk, 'Bg', { path: 'sprites/ui/info_tag', scale: 0.5 }, 0, 0, 20, 20, hex('#f2c14e'));
   label(w, rk, 'Label', '1', 0, 0, 13, { bold: true, color: '#131549' });
+  // Tower group of the Effects table (tap = collapse / expand): arrow, picture, name, totals, share bar.
+  const GH = 26;
+  const gr = w.node('GroupRow', tpl, { w: EW, h: GH });
+  box(w, gr, 'Shade', 0, 0, EW, GH, hex('#1b1f5a', 150));
+  label(w, gr, 'Arrow', '\u25BC', -EW / 2 + 12, 0, 12, { bold: true, color: GOLD });
+  w.sprite(w.node('Icon', gr, { x: -EW / 2 + 36, w: 24, h: 24 }), null);
+  label(w, gr, 'Name', 'Crossbow', -EW / 2 + 54, 0, 16, { ax: 0, bold: true, color: GOLD, outline: OUT });
+  label(w, gr, 'Count', '9 effects', -EW / 2 + 200, 0, 12, { ax: 0, bold: true, color: '#c9cfe6', outline: OUT });
+  label(w, gr, 'Damage', '2.25B', EX.dmg, 0, 15, { bold: true, color: GOLD, outline: OUT });
+  label(w, gr, 'Share', '33.2%', EX.share, 0, 15, { bold: true, color: GOLD, outline: OUT });
+  const gbar = box(w, gr, 'Bar', EX.bar, 0, EX.barW, 12, hex('#131549', 140), { ax: 0 });
+  box(w, gbar, 'Fill', 0, 0, EX.barW * 0.6, 12, hex('#f2c14e'), { ax: 0 });
+  // Tooltip of an effect row (tap the row): title + text, sized by code.
+  const tip = w.node('Tooltip', tpl, { w: 440, h: 90 });
+  box(w, tip, 'Border', 0, 0, 440, 90, hex(GOLD));
+  box(w, tip, 'Fill', 0, 0, 436, 86, hex('#1b1f3f'));
+  label(w, tip, 'Title', 'Piercing Bolt (max HP)', -206, 30, 15, { ax: 0, bold: true, color: GOLD });
+  label(w, tip, 'Body', 'Description.', -206, 16, 13, { ax: 0, ay: 1, width: 412, align: 0, bold: true, lineHeight: 17 });
   // Tower pictures of the tables (sprites/ui/tower_icon_*, tools/ui/make_tower_icons.py), copied by code.
   refs.towerIcons = w.node('TowerIcons', b, { active: false });
   for (const k of ['crossbow', 'crystal', 'catapult', 'halo', 'ballista', 'skill']) w.sprite(w.node(k, refs.towerIcons, { w: 48, h: 48 }), frameUuid('sprites/ui/tower_icon_' + k));

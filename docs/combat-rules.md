@@ -99,7 +99,13 @@ Enemy defense grows by +5 every 6 waves from wave 10 (70 at most, bosses +10 and
   - **Towers table**: one row per tower type (with its picture) plus Skills, showing count, damage, share of the
     damage, shots and hit rate.
   - **Effects table**, every row shown (the whole window scrolls): the damage sources, meaning one *Normal hits* row per
-    tower type plus every effect and skill, each with tower, triggered, resisted, damage and share.
+    tower type plus every effect and skill, each with triggered, resisted, damage and share.
+  - The rows are grouped by tower. A group row shows the tower picture, the number of effects, the tower's total
+    damage, its share and a bar. Tap it to collapse or expand the group; the choice is kept until the game is closed.
+  - In a group, the damage rows come first (biggest first). The rows that deal no damage (they only count the times
+    a status landed or was resisted) are dimmed and come last.
+  - Tap an effect row to see a tooltip: what the effect does (its tower effect, hero passive, skill or tower text from
+    the configs) and what the row counts. Tap it again, tap the tooltip or wait 8 s to hide it.
   - The shares add up to 100%. Mark bonus rows are shown in brackets because they are part of the normal hits.
   - A bar after the share compares each source with the biggest one, in the color of its tower.
   - The 3 biggest damage sources get a gold / silver / bronze rank badge and a tinted row.

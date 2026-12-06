@@ -1,7 +1,9 @@
-import { Node, Label, Sprite, SpriteFrame, BlockInputEvents, instantiate } from 'cc';
+import { Node, Label, Sprite, SpriteFrame, BlockInputEvents, instantiate, isValid } from 'cc';
 import { L } from '../core/Loc';
 import { Cost } from '../core/GameTypes';
-import { WaveStats } from '../combat/WaveStats';
+import { WaveStats, EffectStat } from '../combat/WaveStats';
+import { ConfigMgr } from '../core/ConfigMgr';
+import { G } from '../core/Globals';
 import { PrefabUi } from './common/PrefabUi';
 import { templateButton } from './common/ButtonTemplate';
 import { ScrollList, hex, resIcon } from './common/UIKit';
@@ -18,6 +20,8 @@ const RANK_COLORS = ['#f2c14e', '#cfd6e6', '#d98a4e'];
 const BAR_COLORS: { [id: string]: string } = { crossbow: '#e8b64c', crystal: '#62c8f5', catapult: '#e0874a', halo: '#f0e68c', ballista: '#b07ae0', skill: '#e070c8' };
 /** Resisted share above which the Resisted cell is red. */
 const RESIST_WARN = 0.3;
+/** Text of the effect rows that deal no damage (they only count triggers). */
+const DIM_ROW = '#b4bad2';
 
 /** 1234 -> "1,234", 12345 -> "12.3K", 1234567 -> "1.23M". */
 export function fmtNumber(n: number): string {
@@ -62,6 +66,46 @@ function fit(l: Label | null, room: number, min: number, ratio = 0.56) {
     if (!l) return;
     const w = l.string.length * l.fontSize * ratio;
     if (w > room) l.fontSize = Math.max(min, Math.floor(l.fontSize * room / w));
+}
+
+/** Tower groups the player closed in the Effects table (kept while the game runs). */
+const collapsed: { [towerId: string]: boolean } = {};
+
+/** Status of an "immune_" / "burst_" / "dot_" row -> the tower effect that applies it (its description). */
+const STATUS_EFFECT: { [id: string]: string } = { stun: 'shockwave', bleed: 'bleeding_bolt', armor_break: 'armor_break', hunter_mark: 'hunters_mark', arcane_mark: 'arcane_vulnerability', slow: 'frost_explosion' };
+/** Rows made by a hero passive -> the passive (its description). */
+const PASSIVE_ROWS: { [key: string]: string } = { focus_takedown: 'p_open_season', arcane_storm: 'p_spell_weave', arcane_rupture: 'p_arcane_rupture', hemorrhage: 'p_hemorrhage', bitter_cold: 'p_bitter_cold' };
+/** "amp_<x>_<tower>" rows (extra damage taken because of a status) -> the tower effect. */
+const AMP_EFFECT: { [x: string]: string } = { hunter: 'hunters_mark', arcane: 'arcane_vulnerability', wound: 'bleeding_bolt' };
+
+/** Config description of the effect, passive, skill or tower behind a row of the Effects table ('' when unknown). */
+function rowDescription(e: EffectStat): string {
+    const k = e.key;
+    const d = (x: any) => (x && x.description) || '';
+    if (k.indexOf('hit_') === 0) return d(ConfigMgr.towerDef(k.slice(4)));
+    if (k.indexOf('skill_') === 0) return d(ConfigMgr.skillDef(k.slice(6)));
+    if (k === 'halo_block') return d(ConfigMgr.towerDef('halo'));
+    if (k === 'halo_overload') return d((ConfigMgr.research.techs as any[]).find(t => t.id === 'r_halo_overload'));
+    if (PASSIVE_ROWS[k]) return d(ConfigMgr.passiveDef(PASSIVE_ROWS[k]));
+    const amp = /^amp_([a-z]+)_/.exec(k);
+    if (amp && AMP_EFFECT[amp[1]]) return d(ConfigMgr.towerEffectDef(AMP_EFFECT[amp[1]]));
+    const st = /^(dot|immune|burst)_(.+)$/.exec(k);
+    if (st) return d(ConfigMgr.towerEffectDef(STATUS_EFFECT[st[2]] || '')) || d(ConfigMgr.statusDef(st[2]));
+    const id = k === 'hunter_full' ? 'hunters_mark' : k.replace(/_(hp|flat)$/, '');
+    return d(ConfigMgr.towerEffectDef(id));
+}
+
+/** What the numbers of a row count. */
+function rowNote(e: EffectStat): string {
+    const k = e.key;
+    if (k.indexOf('hit_') === 0) return L('STR_WST_NORMAL');
+    if (e.partOfHit) return L('STR_WST_AMP');
+    if (!e.dealsDamage) return L('STR_WST_STATUS');
+    if (k.indexOf('dot_') === 0) return L('STR_WST_DOT');
+    if (k.indexOf('immune_') === 0) return L('STR_WST_IMMUNE');
+    if (k.indexOf('burst_') === 0 || k === 'hemorrhage' || k === 'arcane_rupture') return L('STR_WST_BURST');
+    if (/_hp$/.test(k) || k === 'focus_takedown' || k === 'hunter_full' || k === 'arcane_storm') return L('STR_WST_HP');
+    return L('STR_WST_DAMAGE');
 }
 
 /**
@@ -183,93 +227,175 @@ export function waveStatsWindow(parent: Node, title: string, rewards: Array<{ la
         bottom = card.position.y - h;
     }
 
-    // Effects section: under the Towers card, every row shown (the whole window scrolls).
+    // Effects section: under the Towers card, every row shown (the whole window scrolls). One group per tower
+    // (tap the group row: collapse / expand); the damage rows first, the rows without damage dimmed at the end of
+    // the group; tap an effect row: tooltip with what the effect does and what the row counts.
     let end = bottom;
+    let list: ScrollList | null = null;
+    let tip: Node | null = null;
+    const hideTip = () => { if (tip && isValid(tip)) tip.destroy(); tip = null; };
+    const effects = st.effectList(ORDER);
+    const effectsTop = bottom - 34;
+    const layoutEffects = () => {
+        hideTip();
+        const card = v.effectsCard!;
+        for (const c of card.children.slice()) if (c.name === 'EffectRow' || c.name === 'GroupRow' || c.name === 'Empty') c.destroy();
+        const rowT = tpl.getChildByName('EffectRow')!, groupT = tpl.getChildByName('GroupRow')!;
+        const rh = PrefabUi.size(rowT).height, gh = PrefabUi.size(groupT).height;
+        // Top 3: the biggest damage sources (mark bonus rows are part of the normal hits: not ranked).
+        const ranked = effects.filter(e => e.dealsDamage && !e.partOfHit && e.damage > 0).sort((a, b) => b.damage - a.damage).slice(0, 3);
+        const maxRow = effects.reduce((m, e) => e.dealsDamage ? Math.max(m, e.damage) : m, 0);
+        const groups = ORDER.concat(effects.map(e => e.towerId).filter(id => ORDER.indexOf(id) < 0))
+            .filter((id, i, a) => a.indexOf(id) === i)
+            .map(id => ({ id, rows: effects.filter(e => e.towerId === id) }))
+            .filter(g => g.rows.length > 0);
+        const groupDamage = (id: string) => st.towers[id] ? st.towers[id].damage : 0;
+        const maxGroup = groups.reduce((m, g) => Math.max(m, groupDamage(g.id)), 0);
+        const bar = (row: Node, amount: number, max: number, color: string, alpha = 255) => {
+            const b = row.getChildByName('Bar');
+            if (!b) return;
+            b.active = amount > 0;
+            const fill = b.getChildByName('Fill');
+            if (!fill || !b.active) return;
+            PrefabUi.setSize(fill, Math.max(2, PrefabUi.size(b).width * amount / Math.max(1, max)), PrefabUi.size(fill).height);
+            const sp = fill.getComponent(Sprite);
+            if (sp) sp.color = hex(color, alpha);
+        };
+        let y = -30;
+        for (const g of groups) {
+            const closed = !!collapsed[g.id];
+            const gr = instantiate(groupT);
+            card.addChild(gr);
+            gr.active = true;
+            gr.setPosition(0, y - gh / 2 - 2, 0);
+            y -= gh + 4;
+            set(gr, 'Arrow', closed ? '\u25B6' : '\u25BC');
+            setIcon(gr.getChildByName('Icon'), towerIcon(v, g.id));
+            const tname = (st.towers[g.id] && st.towers[g.id].name) || g.id;
+            const nl = set(gr, 'Name', tname);
+            const cl = set(gr, 'Count', g.rows.length === 1 ? L('STR_WST_EFFECT_1') : L('STR_WST_EFFECTS', { n: g.rows.length }));
+            if (nl && cl) cl.node.setPosition(nl.node.position.x + textW(tname, nl.fontSize) + 12, 0, 0);
+            const gd = groupDamage(g.id);
+            set(gr, 'Damage', gd > 0 ? fmtNumber(gd) : '-', gd > 0 ? undefined : DIM);
+            set(gr, 'Share', gd > 0 ? pct(gd, total) : '-', gd > 0 ? undefined : DIM);
+            bar(gr, gd, maxGroup, BAR_COLORS[g.id] || '#a0a6b8');
+            if (list) list.tap(gr, () => { collapsed[g.id] = !collapsed[g.id]; relayout(); });
+            if (closed) continue;
+            // Damage rows by damage, then the rows that only count triggers (dimmed).
+            const rows = g.rows.slice().sort((a, b) => (+b.dealsDamage - +a.dealsDamage) || b.damage - a.damage || b.triggers - a.triggers);
+            rows.forEach((e, r) => {
+                const row = instantiate(rowT);
+                card.addChild(row);
+                row.active = true;
+                row.setPosition(0, y - rh / 2, 0);
+                y -= rh;
+                const rank = ranked.indexOf(e);
+                const dim = !e.dealsDamage;
+                const sh = row.getChildByName('Shade');
+                if (sh) {
+                    sh.active = rank >= 0 || r % 2 === 0;
+                    if (rank >= 0) { const sp = sh.getComponent(Sprite); if (sp) sp.color = hex(RANK_COLORS[rank], 70); }
+                }
+                const badge = row.getChildByName('Rank');
+                if (badge) {
+                    badge.active = rank >= 0;
+                    if (rank >= 0) {
+                        const bg = badge.getChildByName('Bg'); const sp = bg ? bg.getComponent(Sprite) : null;
+                        if (sp) sp.color = hex(RANK_COLORS[rank]);
+                        set(badge, 'Label', String(rank + 1));
+                    }
+                }
+                const trig = e.triggers > 0 ? fmtNumber(e.triggers) : '-';
+                const dmg = e.dealsDamage ? fmtNumber(e.damage) : '-';
+                const share = !e.dealsDamage ? '-' : e.partOfHit ? '(' + pct(e.damage, total) + ')' : pct(e.damage, total);
+                fit(set(row, 'Name', e.name, dim ? DIM_ROW : undefined, dim ? 13 : undefined), 340, 11);
+                set(row, 'Triggered', trig, trig === '-' ? DIM : dim ? DIM_ROW : undefined);
+                // Resisted: count and share of the tries (red when more than 30% are resisted).
+                if (e.resisted > 0) {
+                    const rate = e.resisted / (Math.max(0, e.triggers) + e.resisted);
+                    set(row, 'Resisted', fmtNumber(e.resisted) + ' (' + Math.round(rate * 100) + '%)', rate > RESIST_WARN ? '#ff6b6b' : '#ffd0a0');
+                } else set(row, 'Resisted', '-', DIM);
+                set(row, 'Damage', dmg, dmg === '-' ? DIM : undefined);
+                set(row, 'Share', share, share === '-' ? DIM : e.partOfHit ? '#c9b98a' : undefined);
+                // Share bar: compared with the biggest source, in the color of the tower.
+                bar(row, e.dealsDamage ? e.damage : 0, maxRow, BAR_COLORS[e.towerId] || '#a0a6b8', e.partOfHit ? 110 : 255);
+                if (list) list.tap(row, () => showTip(row, e));
+            });
+            y -= 4;
+        }
+        if (!groups.length) {
+            const row = instantiate(rowT);
+            card.addChild(row);
+            row.name = 'Empty';
+            row.active = true;
+            row.setPosition(0, y - rh / 2, 0);
+            for (const c of row.children) c.active = c.name === 'Name';
+            set(row, 'Name', L('STR_NONE'), DIM);
+            y -= rh;
+        }
+        const h = -y + 6;
+        const bg = card.getChildByName('Bg');
+        if (bg) { PrefabUi.setSize(bg, PrefabUi.size(bg).width, h); bg.setPosition(0, -h / 2, 0); }
+        return effectsTop - h;
+    };
+    // Tooltip: above the row (below it near the top), inside the window; a tap on it, on the same row or 8 s hide it.
+    const showTip = (row: Node, e: EffectStat) => {
+        const again = tip && (tip as any).__row === row;
+        hideTip();
+        if (again) return;
+        const t = instantiate(tpl.getChildByName('Tooltip')!);
+        v.box!.addChild(t);
+        t.active = true;
+        (t as any).__row = row;
+        const body = [rowDescription(e), rowNote(e)];
+        if (e.resisted > 0) {
+            const tries = Math.max(0, e.triggers) + e.resisted;
+            body.push(L('STR_WST_RESIST', { n: fmtNumber(e.resisted), t: fmtNumber(tries), p: Math.round(e.resisted / tries * 100) }));
+        }
+        const text = body.filter(x => !!x).join('\n');
+        set(t, 'Title', e.name);
+        const bl = set(t, 'Body', text);
+        const tw = PrefabUi.size(t).width;
+        const room = tw - 28, fs = bl ? bl.fontSize : 13, lh = bl ? bl.lineHeight : 17;
+        const lines = text.split('\n').reduce((n, p) => n + Math.max(1, Math.ceil(textW(p, fs) * 1.05 / room)), 0);
+        const th = 40 + lines * lh;
+        PrefabUi.setSize(t, tw, th);
+        for (const n of ['Border', 'Fill']) { const c = t.getChildByName(n); if (c) PrefabUi.setSize(c, n === 'Border' ? tw : tw - 4, n === 'Border' ? th : th - 4); }
+        const tl = t.getChildByName('Title'), bn = bl ? bl.node : null;
+        if (tl) tl.setPosition(tl.position.x, th / 2 - 16, 0);
+        if (bn) bn.setPosition(bn.position.x, th / 2 - 30, 0);
+        const w = row.worldPosition, b = v.box!.worldPosition;
+        const bh = v.height / 2;
+        const ry = w.y - b.y;
+        let ty = ry + th / 2 + 14;
+        if (ty + th / 2 > bh - 30) ty = ry - th / 2 - 14;
+        ty = Math.max(-bh + th / 2 + 60, Math.min(bh - th / 2 - 30, ty));
+        t.setPosition(-120, ty, 0);
+        t.addComponent(BlockInputEvents);
+        t.on(Node.EventType.TOUCH_END, () => hideTip());
+        tip = t;
+        G.main.after(8, () => { if (tip === t) hideTip(); });
+    };
+    let relayout = () => { };
     if (v.effectsCard && v.effectsHead) {
-        const card = v.effectsCard;
         v.effectsHead.setPosition(0, bottom - 18, 0);
-        card.setPosition(0, bottom - 34, 0);
-        const hh = card.getChildByName('EffectHeads');
+        v.effectsCard.setPosition(0, effectsTop, 0);
+        const hh = v.effectsCard.getChildByName('EffectHeads');
         if (hh) {
             set(hh, 'Name', L('STR_COL_EFFECT').toUpperCase());
-            set(hh, 'Tower', L('STR_COL_TOWER').toUpperCase());
             set(hh, 'Triggered', L('STR_COL_TRIGGERED').toUpperCase());
             set(hh, 'Resisted', L('STR_COL_RESISTED').toUpperCase());
             set(hh, 'Damage', L('STR_COL_DAMAGE').toUpperCase());
             set(hh, 'Share', L('STR_COL_SHARE').toUpperCase());
             for (const c of hh.children) { const l = c.getComponent(Label); if (l && c.name !== 'Name') fit(l, 92, 10, 0.68); }
         }
-        const effects = st.effectList(ORDER);
-        const rowT = tpl.getChildByName('EffectRow')!;
-        const rh = PrefabUi.size(rowT).height, top = 30;
-        // Top 3: the biggest damage sources (mark bonus rows are part of the normal hits: not ranked).
-        const ranked = effects.filter(e => e.dealsDamage && !e.partOfHit && e.damage > 0).sort((a, b) => b.damage - a.damage).slice(0, 3);
-        const maxShare = effects.reduce((m, e) => e.dealsDamage ? Math.max(m, e.damage) : m, 0);
-        effects.forEach((e, r) => {
-            const row = instantiate(rowT);
-            card.addChild(row);
-            row.active = true;
-            row.setPosition(0, -top - rh / 2 - r * rh, 0);
-            const rank = ranked.indexOf(e);
-            const sh = row.getChildByName('Shade');
-            if (sh) {
-                sh.active = rank >= 0 || r % 2 === 0;
-                if (rank >= 0) { const sp = sh.getComponent(Sprite); if (sp) sp.color = hex(RANK_COLORS[rank], 70); }
-            }
-            const badge = row.getChildByName('Rank');
-            if (badge) {
-                badge.active = rank >= 0;
-                if (rank >= 0) {
-                    const bg = badge.getChildByName('Bg'); const sp = bg ? bg.getComponent(Sprite) : null;
-                    if (sp) sp.color = hex(RANK_COLORS[rank]);
-                    set(badge, 'Label', String(rank + 1));
-                }
-            }
-            setIcon(row.getChildByName('Icon'), towerIcon(v, e.towerId));
-            const trig = e.triggers > 0 ? fmtNumber(e.triggers) : '-';
-            const dmg = e.dealsDamage ? fmtNumber(e.damage) : '-';
-            const share = !e.dealsDamage ? '-' : e.partOfHit ? '(' + pct(e.damage, total) + ')' : pct(e.damage, total);
-            fit(set(row, 'Name', e.name), 300, 11);
-            set(row, 'Triggered', trig, trig === '-' ? DIM : undefined);
-            // Resisted: count and share of the tries (red when more than 30% are resisted).
-            if (e.resisted > 0) {
-                const tries = Math.max(0, e.triggers) + e.resisted;
-                const rate = e.resisted / tries;
-                set(row, 'Resisted', fmtNumber(e.resisted) + ' (' + Math.round(rate * 100) + '%)', rate > RESIST_WARN ? '#ff6b6b' : '#ffd0a0');
-            } else set(row, 'Resisted', '-', DIM);
-            set(row, 'Damage', dmg, dmg === '-' ? DIM : undefined);
-            set(row, 'Share', share, share === '-' ? DIM : e.partOfHit ? '#c9b98a' : undefined);
-            // Share bar: compared with the biggest source, in the color of the tower.
-            const bar = row.getChildByName('Bar');
-            if (bar) {
-                bar.active = e.dealsDamage && e.damage > 0;
-                const fill = bar.getChildByName('Fill');
-                if (fill && bar.active) {
-                    const bw = PrefabUi.size(bar).width;
-                    PrefabUi.setSize(fill, Math.max(2, bw * e.damage / Math.max(1, maxShare)), PrefabUi.size(fill).height);
-                    const sp = fill.getComponent(Sprite);
-                    if (sp) sp.color = hex(BAR_COLORS[e.towerId] || '#a0a6b8', e.partOfHit ? 110 : 255);
-                }
-            }
-        });
-        if (!effects.length) {
-            const row = instantiate(rowT);
-            card.addChild(row);
-            row.active = true;
-            row.setPosition(0, -top - rh / 2, 0);
-            for (const c of row.children) c.active = c.name === 'Name';
-            set(row, 'Name', L('STR_NONE'), DIM);
-        }
-        const h = top + Math.max(1, effects.length) * rh + 8;
-        const bg = card.getChildByName('Bg');
-        if (bg) { PrefabUi.setSize(bg, PrefabUi.size(bg).width, h); bg.setPosition(0, -h / 2, 0); }
-        end = card.position.y - h;
+        end = layoutEffects();
     }
 
     // The whole content scrolls: the sections go into one list, at the same place.
     if (v.scrollArea) {
         const size = PrefabUi.size(v.scrollArea);
-        const list = new ScrollList(v.scrollArea, 0, 0, size.width, size.height, false);
+        list = new ScrollList(v.scrollArea, 0, 0, size.width, size.height, false);
         const top = v.scrollArea.position.y + size.height / 2 - 3;
         for (const n of [v.summaryHead, v.rewards, v.info, v.towersHead, v.towersCard, v.effectsHead, v.effectsCard]) {
             if (!n) continue;
@@ -277,7 +403,11 @@ export function waveStatsWindow(parent: Node, title: string, rewards: Array<{ la
             list.content.addChild(n);   // addChild moves the node out of its old parent
             n.setPosition(p.x, p.y - top, 0);
         }
-        list.setContentHeight(top - end + 6);
+        const sl = list;
+        // Rows built again with the taps of the list (group collapse, tooltips); content height follows.
+        relayout = () => { const e = v.effectsCard ? layoutEffects() : end; sl.setContentHeight(top - e + 6); };
+        sl.node.on(Node.EventType.TOUCH_MOVE, () => { if (sl.moved >= ScrollList.TAP_SLOP) hideTip(); });
+        relayout();
     }
     return v;
 }
