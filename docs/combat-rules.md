@@ -92,9 +92,15 @@ Enemy defense grows by +5 every 6 waves from wave 10 (70 at most, bosses +10 and
 - **Energy Cores:** each boss killed (the Lich King too) drops `2 + floor(wave / 50)`, +3 from wave 70; the Base makes 1 after every wave. A boss that
   reaches the wall dies **without** dropping cores.
 - A wave ends when every enemy is dead or has reached the wall. After it: building production, wall regen
-  (*Self-Mending Stone*, then the Halo Spires' out-of-combat mending), then the "Wave cleared" window: rewards, damage per tower type, and the damage sources
-  (one *Normal hits* row per tower type + every effect and skill; their shares add up to 100%, the mark bonus rows
-  in brackets are part of the normal hits).
+  (*Self-Mending Stone*, then the Halo Spires' out-of-combat mending), then the "Wave cleared" window
+  (`prefabs/popups/WaveStats`, `views/WaveStatsWindow.ts`):
+  - **Battle Summary**: gold from kills, Energy Cores from bosses, Crystals of Life (Gift from Death).
+  - **Info card**: production of the buildings (with icons), the autosave line, then time, kills and damage dealt.
+  - **Towers table**: one row per tower type (with its picture) plus Skills, showing count, damage, share of the
+    damage, shots and hit rate.
+  - **Effects table**, one row per source, scrolling when the list is long: the damage sources, meaning one *Normal hits* row per
+    tower type plus every effect and skill, each with tower, triggered, resisted, damage and share.
+  - The shares add up to 100%. Mark bonus rows are shown in brackets because they are part of the normal hits.
 
 ## The wall
 

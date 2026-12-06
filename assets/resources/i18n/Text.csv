@@ -247,7 +247,10 @@ STR_GOT_IT,Got it,Đã hiểu
 STR_NEXT_N,Next ({n}/{max}),Tiếp ({n}/{max})
 STR_TUTORIALS_RESET,The tutorials will show again in the game,Các hướng dẫn sẽ hiện lại trong game
 STR_NEW,NEW,MỚI
-STR_STATS_HEAD,Time {t} s    Kills {k}    Damage dealt {d},Thời gian {t} giây    Hạ {k}    Sát thương gây ra {d}
+STR_WS_SUMMARY,Battle Summary,Tổng kết trận đánh
+STR_WS_TIME,Time: {t} s,Thời gian: {t} giây
+STR_WS_KILLS,Kills: {k},Hạ: {k}
+STR_WS_DAMAGE,Damage dealt: {d},Sát thương: {d}
 STR_NONE,None,Không có
 STR_TOWERS,Towers,Tháp
 STR_COL_TOWER,Tower,Tháp

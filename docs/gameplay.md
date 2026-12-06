@@ -62,7 +62,7 @@ castle building (selected) or the Build menu, the battlefield (with the Build To
 castle button. Stages, goals and priorities are tuned in guide.json.
 
 **Popup and button templates**: `prefabs/popups/PopupTemplate` (`views/common/PopupTemplate.ts`) is the one prefab of
-every simple popup (confirm, message, info windows, wave statistics, learn a skill, the build menus, the tutorial
+every simple popup (confirm, message, info windows, learn a skill, the build menus, the tutorial
 notes, the Guide). It has the popup frame, the title scroll, a text (`Body`), a free area for content made in code
 (`Content`) and a button bar; `openPopup(parent, { title, body, width, height, veil, buttons: [{ text, color, width,
 onClick, keepOpen }] })` sets the texts and adds the buttons side by side, centered. `prefabs/items/ButtonTemplate`

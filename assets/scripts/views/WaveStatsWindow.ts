@@ -1,15 +1,17 @@
-import { Node } from 'cc';
+import { Node, Label, Sprite, SpriteFrame, BlockInputEvents, instantiate } from 'cc';
 import { L } from '../core/Loc';
 import { Cost } from '../core/GameTypes';
-import { G } from '../core/Globals';
 import { WaveStats } from '../combat/WaveStats';
-import { openPopup } from './common/PopupTemplate';
-import { COLORS, ScrollList, costRow, panel, text } from './common/UIKit';
+import { PrefabUi } from './common/PrefabUi';
+import { templateButton } from './common/ButtonTemplate';
+import { ScrollList, hex, resIcon } from './common/UIKit';
+import { WaveStatsView } from './popups/WaveStatsView';
 
 /** Tower order of the tables. */
-const ORDER = ['crossbow', 'crystal', 'catapult', 'other'];
-const ROW = 22;
-const FONT = 15;
+const ORDER = ['crossbow', 'crystal', 'catapult', 'halo', 'ballista', 'skill', 'other'];
+/** Resource order of the production line. */
+const RESOURCES = ['food', 'material', 'gold', 'core', 'crystal'];
+const DIM = '#9aa0b8';
 
 /** 1234 -> "1,234", 12345 -> "12.3K", 1234567 -> "1.23M". */
 export function fmtNumber(n: number): string {
@@ -23,82 +25,217 @@ export function fmtNumber(n: number): string {
 
 const pct = (part: number, whole: number) => whole > 0 ? (part / whole * 100).toFixed(1) + '%' : '-';
 
-interface Column { title: string; x: number; align: 'left' | 'right'; }
+/** Rough width of a bold label (the layouts below place items one after another). */
+const textW = (s: string, size: number) => s.length * size * 0.56;
+
+/** Small picture of a tower type (prefab node TowerIcons: sprites/ui/tower_icon_<id>, skill = skill book). */
+function towerIcon(v: WaveStatsView, id: string): SpriteFrame | null {
+    const n = v.towerIcons ? v.towerIcons.getChildByName(id) : null;
+    const s = n ? n.getComponent(Sprite) : null;
+    return s ? s.spriteFrame : null;
+}
+
+function setIcon(n: Node | null, frame: SpriteFrame | null) {
+    if (!n) return;
+    const s = n.getComponent(Sprite);
+    if (s) s.spriteFrame = frame;
+    n.active = !!frame;
+}
+
+function set(parent: Node, name: string, s: string, color?: string, size?: number) {
+    const l = PrefabUi.child(parent, name, Label);
+    if (!l) return null;
+    l.string = s;
+    if (color) l.color = hex(color);
+    if (size) l.fontSize = size;
+    return l;
+}
+
+/** Smaller font when a text is wider than `room` px. */
+function fit(l: Label | null, room: number, min: number, ratio = 0.56) {
+    if (!l) return;
+    const w = l.string.length * l.fontSize * ratio;
+    if (w > room) l.fontSize = Math.max(min, Math.floor(l.fontSize * room / w));
+}
 
 /**
- * "Wave N cleared!" window: rewards, then the wave statistics
- * (damage per tower type, shots that hit, effects triggered and the damage of each effect).
+ * "Wave N cleared!" window (prefabs/popups/WaveStats): Battle Summary (rewards of the wave), production, autosave,
+ * time / kills / damage dealt, the Towers table (damage per tower type, shots that hit) and the Effects table
+ * (effects triggered and the damage of each effect; it scrolls when the list is long).
  */
-export function waveStatsWindow(parent: Node, title: string, rewards: Array<{ label: string; cost: Cost } | string>, st: WaveStats) {
-    const W = Math.min(820, G.main.W - 60), H = G.main.H - 50;
-    const d = openPopup(parent, { title, width: W, height: H, buttons: [{ text: L('STR_CLOSE') }] });
-    const list = new ScrollList(d.content, 0, 4, W - 40, H - 128, false);
-    const host = list.content;
-    const left = -(W - 40) / 2 + 14, right = (W - 40) / 2 - 14;
-    let y = -6;
+export function waveStatsWindow(parent: Node, title: string, rewards: Array<{ label: string; cost: Cost }>, production: Cost | null, st: WaveStats): WaveStatsView {
+    const v = PrefabUi.view('popups/WaveStats', parent, WaveStatsView);
+    v.setTitle(title);
+    if (v.backing) v.backing.addComponent(BlockInputEvents);
+    if (v.buttonBar) templateButton(v.buttonBar, L('STR_CLOSE'), { width: 170, onClick: () => v.close() });
+    const tpl = v.templates!;
+    const head = (n: Node | null, id: string) => { if (n) set(n, 'Title', L(id).toUpperCase()); };
+    head(v.summaryHead, 'STR_WS_SUMMARY');
+    head(v.towersHead, 'STR_TOWERS');
+    head(v.effectsHead, 'STR_EFFECTS');
+    if (v.note) v.note.string = L('STR_STATS_NOTE');
 
-    // Rewards.
-    for (const r of rewards) {
-        if (typeof r === 'string') text(host, r, FONT, left, y - ROW / 2, { ax: 0, color: COLORS.textDim });
-        else costRow(host, r.cost, left, y - ROW / 2, { label: r.label, size: 18, fontSize: FONT });
-        y -= ROW;
+    // Battle Summary: one row per reward, centred in the card.
+    if (v.rewards) {
+        const rowT = tpl.getChildByName('RewardRow')!;
+        const gap = 26, y0 = (rewards.length - 1) * gap / 2;
+        rewards.forEach((r, i) => {
+            const row = instantiate(rowT);
+            v.rewards!.addChild(row);
+            row.active = true;
+            row.setPosition(0, y0 - i * gap, 0);
+            const key = RESOURCES.find(k => !!r.cost[k]) || 'gold';
+            const icon = row.getChildByName('Icon');
+            const ix = icon ? icon.position.x : 0;
+            if (icon) icon.destroy();
+            resIcon(row, key, 24, ix, 0);
+            set(row, 'Amount', Math.round(r.cost[key] || 0).toLocaleString('en-US'));
+            fit(set(row, 'Label', r.label), ix + PrefabUi.size(row).width / 2 - 18, 11);
+        });
     }
-    y -= 4;
-    text(host, L('STR_STATS_HEAD', { t: Math.round(st.time), k: st.kills, d: fmtNumber(st.totalDamage) }), FONT, left, y - ROW / 2, { ax: 0, color: COLORS.textDim });
-    y -= ROW + 8;
 
-    const table = (heading: string, cols: Column[], rows: string[][], colors?: string[]) => {
-        text(host, heading, 17, left, y - ROW / 2, { ax: 0, bold: true, color: COLORS.accent });
-        y -= ROW + 2;
-        const row = (cells: string[], color: string, bold: boolean, shade: boolean) => {
-            if (shade) panel(host, 0, y - ROW / 2, right - left + 16, ROW, '#ffffff', null, 14);
-            cells.forEach((c, i) => {
-                const col = cols[i];
-                text(host, c, FONT, col.x, y - ROW / 2, { ax: col.align === 'left' ? 0 : 1, color, bold });
-            });
-            y -= ROW;
-        };
-        row(cols.map(c => c.title), COLORS.textDim, true, false);
-        rows.forEach((r, i) => row(r, (colors && colors[i]) || COLORS.text, false, i % 2 === 0));
-        if (rows.length === 0) { text(host, L('STR_NONE'), FONT, left, y - ROW / 2, { ax: 0, color: COLORS.textDim }); y -= ROW; }
-        y -= 10;
-    };
+    // Production: icon + amount of each resource, after the label.
+    if (v.prodLabel && v.prodCost) {
+        const keys = production ? RESOURCES.filter(k => (production as any)[k]) : [];
+        v.prodLabel.string = keys.length ? L('STR_PRODUCTION') : L('STR_PRODUCTION_NONE');
+        const amountT = tpl.getChildByName('RewardRow')!.getChildByName('Amount')!;
+        v.prodCost.setPosition(v.prodLabel.node.position.x + textW(v.prodLabel.string, v.prodLabel.fontSize) + 14, v.prodCost.position.y, 0);
+        let x = 0;
+        for (const k of keys) {
+            resIcon(v.prodCost, k, 22, x + 11, 0);
+            const n = instantiate(amountT);
+            v.prodCost.addChild(n);
+            n.setPosition(x + 25, 0, 0);
+            const l = n.getComponent(Label)!;
+            l.string = String(Math.round((production as any)[k]));
+            l.fontSize = 16;
+            x += 25 + textW(l.string, 16) + 16;
+        }
+    }
+    if (v.savedText) v.savedText.string = L('STR_AUTOSAVED');
+    if (v.statLine) {
+        const items: Array<[string, string]> = [
+            ['Time', L('STR_WS_TIME', { t: Math.round(st.time) })],
+            ['Kills', L('STR_WS_KILLS', { k: st.kills })],
+            ['Damage', L('STR_WS_DAMAGE', { d: fmtNumber(st.totalDamage) })],
+        ];
+        const room = PrefabUi.size(v.statLine).width;
+        // One font size for the three items, smaller only when they do not fit side by side.
+        const need = items.reduce((a, [, s]) => a + textW(s, 15), 0);
+        const size = Math.max(11, Math.min(15, Math.floor(15 * (room - 22 * 3 - 12) / need)));
+        const widths = items.map(([, s]) => 22 + textW(s, size));
+        const spare = Math.max(0, (room - widths.reduce((a, b) => a + b, 0)) / 2);
+        let x = -room / 2;
+        items.forEach(([n, s], i) => {
+            const it = v.statLine!.getChildByName(n);
+            if (!it) return;
+            it.setPosition(x, 0, 0);
+            set(it, 'Label', s, undefined, size);
+            x += widths[i] + spare;
+        });
+    }
 
-    // Towers.
-    const span = right - left;
-    const towers = st.towerList(ORDER);
+    // Towers table: the card grows with the rows.
     const total = st.totalDamage;
-    table(L('STR_TOWERS'), [
-        { title: L('STR_COL_TOWER'), x: left, align: 'left' },
-        { title: L('STR_COL_COUNT'), x: left + span * 0.30, align: 'right' },
-        { title: L('STR_COL_DAMAGE'), x: left + span * 0.47, align: 'right' },
-        { title: L('STR_COL_SHARE'), x: left + span * 0.61, align: 'right' },
-        { title: L('STR_COL_SHOTS'), x: left + span * 0.76, align: 'right' },
-        { title: L('STR_COL_HIT_RATE'), x: right, align: 'right' },
-    ], towers.map(t => [
-        t.name, t.towers > 0 ? String(t.towers) : '-', fmtNumber(t.damage), pct(t.damage, total),
-        t.shots > 0 ? fmtNumber(t.shots) : '-', t.shots > 0 ? pct(t.hits, t.shots) : '-',
-    ]));
+    const towers = st.towerList(ORDER);
+    let bottom = 0;
+    if (v.towersCard && v.towerHeads) {
+        const card = v.towersCard;
+        const heads: Array<[string, string]> = [['Count', 'STR_COL_COUNT'], ['Damage', 'STR_COL_DAMAGE'], ['Share', 'STR_COL_SHARE'], ['Shots', 'STR_COL_SHOTS'], ['Hit', 'STR_COL_HIT_RATE']];
+        for (const [n, id] of heads) {
+            const c = v.towerHeads.getChildByName(n);
+            if (!c) continue;
+            const l = set(c, 'Label', L(id).toUpperCase());
+            const icon = c.getChildByName('Icon');
+            if (l && icon) icon.setPosition(l.node.position.x - l.string.length * l.fontSize * 0.33 - 14, 0, 0);
+        }
+        set(v.towerHeads, 'Tower', L('STR_COL_TOWER').toUpperCase());
+        const rowT = tpl.getChildByName('TowerRow')!;
+        const rh = PrefabUi.size(rowT).height, top = 30;
+        towers.forEach((t, i) => {
+            const row = instantiate(rowT);
+            card.addChild(row);
+            row.active = true;
+            row.setPosition(0, -top - rh / 2 - i * rh, 0);
+            const sh = row.getChildByName('Shade');
+            if (sh) sh.active = i % 2 === 0;
+            setIcon(row.getChildByName('Icon'), towerIcon(v, t.id));
+            const dash = (s: string, color?: string) => s === '-' ? DIM : color;
+            const count = t.towers > 0 ? String(t.towers) : '-';
+            const shots = t.shots > 0 ? fmtNumber(t.shots) : '-';
+            const hit = t.shots > 0 ? pct(t.hits, t.shots) : '-';
+            fit(set(row, 'Name', t.name), 190, 11);
+            set(row, 'Count', count, dash(count));
+            set(row, 'Damage', fmtNumber(t.damage));
+            set(row, 'Share', pct(t.damage, total));
+            set(row, 'Shots', shots, dash(shots));
+            set(row, 'Hit', hit, dash(hit, '#8ff07e'));
+        });
+        const h = top + Math.max(1, towers.length) * rh + 6;
+        const bg = card.getChildByName('Bg');
+        if (bg) { PrefabUi.setSize(bg, PrefabUi.size(bg).width, h); bg.setPosition(0, -h / 2, 0); }
+        bottom = card.position.y - h;
+    }
 
-    // Effects.
-    const effects = st.effectList(ORDER);
-    const nameOf = (id: string) => (st.towers[id] && st.towers[id].name) || id;
-    table(L('STR_EFFECTS'), [
-        { title: L('STR_COL_EFFECT'), x: left, align: 'left' },
-        { title: L('STR_COL_TOWER'), x: left + span * 0.47, align: 'right' },
-        { title: L('STR_COL_TRIGGERED'), x: left + span * 0.62, align: 'right' },
-        { title: L('STR_COL_RESISTED'), x: left + span * 0.75, align: 'right' },
-        { title: L('STR_COL_DAMAGE'), x: left + span * 0.89, align: 'right' },
-        { title: L('STR_COL_SHARE'), x: right, align: 'right' },
-    ], effects.map(e => [
-        e.name, nameOf(e.towerId),
-        e.triggers > 0 ? fmtNumber(e.triggers) : '-',
-        e.resisted > 0 ? fmtNumber(e.resisted) : '-',
-        e.dealsDamage ? fmtNumber(e.damage) : '-',
-        !e.dealsDamage ? '-' : e.partOfHit ? '(' + pct(e.damage, total) + ')' : pct(e.damage, total),
-    ]));
-    text(host, L('STR_STATS_NOTE'), 13, left, y - ROW / 2, { ax: 0, color: COLORS.textDim });
-    y -= ROW;
-
-    list.setContentHeight(-y + 6);
+    // Effects section: under the Towers card, down to the footnote / Close button.
+    if (v.effectsCard && v.effectsHead && v.effectsArea) {
+        const card = v.effectsCard;
+        v.effectsHead.setPosition(0, bottom - 18, 0);
+        card.setPosition(0, bottom - 34, 0);
+        const floor = -v.height / 2 + 62;
+        const h = Math.max(80, card.position.y - floor);
+        const bg = card.getChildByName('Bg');
+        if (bg) { PrefabUi.setSize(bg, PrefabUi.size(bg).width, h); bg.setPosition(0, -h / 2, 0); }
+        const heads = (n: string) => {
+            const hh = card.getChildByName(n);
+            if (!hh) return;
+            set(hh, 'Name', L('STR_COL_EFFECT').toUpperCase());
+            set(hh, 'Tower', L('STR_COL_TOWER').toUpperCase());
+            set(hh, 'Triggered', L('STR_COL_TRIGGERED').toUpperCase());
+            set(hh, 'Resisted', L('STR_COL_RESISTED').toUpperCase());
+            set(hh, 'Damage', L('STR_COL_DAMAGE').toUpperCase());
+            set(hh, 'Share', L('STR_COL_SHARE').toUpperCase());
+            for (const c of hh.children) { const l = c.getComponent(Label); if (l && c.name !== 'Name') fit(l, 84, 10, 0.68); }
+        };
+        heads('EffectHeads');
+        // Whole rows only (no half-cut row at the bottom of the list).
+        const rowH = PrefabUi.size(tpl.getChildByName('EffectRow')!).height;
+        const areaH = Math.floor((h - 34) / rowH) * rowH + 10;
+        const aw = PrefabUi.size(v.effectsArea).width;
+        v.effectsArea.setPosition(0, -26 - areaH / 2, 0);
+        PrefabUi.setSize(v.effectsArea, aw, areaH);
+        const list = new ScrollList(v.effectsArea, 0, 0, aw, areaH, false);
+        const effects = st.effectList(ORDER);
+        const rowT = tpl.getChildByName('EffectRow')!;
+        const rh = PrefabUi.size(rowT).height;
+        effects.forEach((e, r) => {
+            const row = instantiate(rowT);
+            list.content.addChild(row);
+            row.active = true;
+            row.setPosition(0, -2 - rh / 2 - r * rh, 0);
+            const sh = row.getChildByName('Shade');
+            if (sh) sh.active = r % 2 === 0;
+            setIcon(row.getChildByName('Icon'), towerIcon(v, e.towerId));
+            const trig = e.triggers > 0 ? fmtNumber(e.triggers) : '-';
+            const res = e.resisted > 0 ? fmtNumber(e.resisted) : '-';
+            const dmg = e.dealsDamage ? fmtNumber(e.damage) : '-';
+            const share = !e.dealsDamage ? '-' : e.partOfHit ? '(' + pct(e.damage, total) + ')' : pct(e.damage, total);
+            const name = set(row, 'Name', e.name);
+            fit(name, 440, 11);
+            set(row, 'Triggered', trig, trig === '-' ? DIM : undefined);
+            set(row, 'Resisted', res, res === '-' ? DIM : '#ff9a8a');
+            set(row, 'Damage', dmg, dmg === '-' ? DIM : undefined);
+            set(row, 'Share', share, share === '-' ? DIM : e.partOfHit ? '#c9b98a' : undefined);
+        });
+        if (!effects.length) {
+            const row = instantiate(rowT);
+            list.content.addChild(row);
+            row.active = true;
+            row.setPosition(0, -2 - rh / 2, 0);
+            for (const c of row.children) c.active = c.name === 'Name';
+            set(row, 'Name', L('STR_NONE'), DIM);
+        }
+        list.setContentHeight(Math.max(1, effects.length) * rh + 6);
+    }
+    return v;
 }

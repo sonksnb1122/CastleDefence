@@ -250,7 +250,10 @@ The `tools/` folder is outside the game assets.
 - `tools/prefab/`: the generator that made the first version of the prefabs, and the UI
   sprite-frame metas. Running it again overwrites changes made in the editor, so new prefabs are made one by one with
   `--only`: `node build_prefabs.js <project> ui_frames.json --only=guidePopup,guideRowItem` (function names).
-  `new_ui_meta.py` writes the sprite-frame meta of a new `sprites/ui` picture and adds it to `ui_frames.json`.
+  `new_ui_meta.py <project>/assets <name...>` writes the sprite-frame meta of a new `sprites/ui` picture and adds it to
+  `ui_frames.json` (run it from `tools/prefab`, it imports `ui_metas.py`).
+- `tools/ui/make_tower_icons.py <project>`: draws `sprites/ui/tower_icon_<id>.png` (48 x 48: the top level tower, base +
+  idle weapon, cropped) and `tower_icon_skill.png` (skill book) for the tables of the wave summary window.
 - `tools/ui/make_guide_icons.py`: draws `sprites/ui/red_dot.png` and `sprites/ui/check_tick.png` (Guide red dot and tick).
 
 ---

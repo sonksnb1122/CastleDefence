@@ -16,7 +16,8 @@ import { ResourceMgr } from '../core/ResourceMgr';
 import { DefTab } from './common/DefTab';
 import { TopBar, arcMenu } from './common/TopBar';
 import { OutCastleView } from './screens/OutCastleView';
-import { InfoLine, confirm, infoWindow, message, toast } from './common/Popups';
+import { confirm, infoWindow, message, toast } from './common/Popups';
+import { Cost } from '../core/GameTypes';
 import { FillBar, PrefabButton, PrefabUi } from './common/PrefabUi';
 import { COLORS, costRow, hex, mk, text, toLocal } from './common/UIKit';
 import { BattlefieldGround } from './BattlefieldGround';
@@ -1028,12 +1029,10 @@ export class OutCastleScreen implements CombatEvents {
         G.main.playMusic('bgm_battle');
         this.showMenu();
         // Rewards and the statistics of the wave (damage per tower, hit rate, effects).
-        const rewards: InfoLine[] = [{ label: L('STR_GOLD_KILLS'), cost: { gold: goldFromKills } }];
+        const rewards: Array<{ label: string; cost: Cost }> = [{ label: L('STR_GOLD_KILLS'), cost: { gold: goldFromKills } }];
         if (this.combat.coresFromKills > 0) rewards.push({ label: L('STR_CORES_BOSSES'), cost: { core: this.combat.coresFromKills } });
         if (this.combat.crystalsFromKills > 0) rewards.push({ label: L('STR_CRYSTALS_GIFT'), cost: { crystal: this.combat.crystalsFromKills } });
-        rewards.push(Object.keys(gained).length > 0 ? { label: L('STR_PRODUCTION'), cost: gained } : L('STR_PRODUCTION_NONE'));
-        rewards.push(L('STR_AUTOSAVED'));
-        waveStatsWindow(this.root, L('STR_WAVE_CLEARED', { n: wave }), rewards, this.combat.stats);
+        waveStatsWindow(this.root, L('STR_WAVE_CLEARED', { n: wave }), rewards, Object.keys(gained).length > 0 ? gained : null, this.combat.stats);
     }
 
     onGameOver(wave: number) {

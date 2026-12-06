@@ -350,5 +350,71 @@
    0,
    0
   ]
+ },
+ "sprites/ui/tower_icon_crossbow": {
+  "uuid": "75641dcc-22b7-49c4-89d5-05d135f988a4",
+  "w": 48,
+  "h": 48,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/tower_icon_crystal": {
+  "uuid": "c75d8fd6-43f7-4621-9af5-7781e638850f",
+  "w": 48,
+  "h": 48,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/tower_icon_catapult": {
+  "uuid": "9b029af2-5728-4a65-b9d5-4f4e44178bb8",
+  "w": 48,
+  "h": 48,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/tower_icon_halo": {
+  "uuid": "25c3152a-8e86-4f89-aca3-7fa421ccf022",
+  "w": 48,
+  "h": 48,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/tower_icon_ballista": {
+  "uuid": "a1b2aa5f-4428-4a87-99f6-0d1dc31d6d05",
+  "w": 48,
+  "h": 48,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/tower_icon_skill": {
+  "uuid": "6aa17404-79a6-4d52-8bd3-70608187c165",
+  "w": 48,
+  "h": 48,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
  }
 }
