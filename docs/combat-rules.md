@@ -98,9 +98,12 @@ Enemy defense grows by +5 every 6 waves from wave 10 (70 at most, bosses +10 and
   - **Info card**: production of the buildings (with icons), the autosave line, then time, kills and damage dealt.
   - **Towers table**: one row per tower type (with its picture) plus Skills, showing count, damage, share of the
     damage, shots and hit rate.
-  - **Effects table**, one row per source, scrolling when the list is long: the damage sources, meaning one *Normal hits* row per
+  - **Effects table**, every row shown (the whole window scrolls): the damage sources, meaning one *Normal hits* row per
     tower type plus every effect and skill, each with tower, triggered, resisted, damage and share.
   - The shares add up to 100%. Mark bonus rows are shown in brackets because they are part of the normal hits.
+  - A bar after the share compares each source with the biggest one, in the color of its tower.
+  - The 3 biggest damage sources get a gold / silver / bronze rank badge and a tinted row.
+  - Resisted shows the count and the share of the tries, for example `460 (45%)`; it is red above 30%.
 
 ## The wall
 

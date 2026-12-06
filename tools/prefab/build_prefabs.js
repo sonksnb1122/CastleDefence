@@ -727,8 +727,8 @@ function buffListPopup() {
  * "Wave N cleared!" window (popups/WaveStats), filled by views/WaveStatsWindow.ts. Top: Battle Summary card
  * (RewardRow copies: gold from kills, Energy Cores, Crystals of Life) and the info card (production with icons,
  * autosave line, time / kills / damage dealt). Towers table (TowerRow copies, the card grows with the rows) and the
- * Effects table (EffectRow copies in a scroll list; code moves the Effects section under the Towers
- * card). Same pictures as popups/TowerInfo (info_tile, stat_* icons).
+ * Effects table (EffectRow copies: rank badge, share bar; code moves the Effects section under the Towers
+ * card, then every section into the ScrollArea list). Same pictures as popups/TowerInfo (info_tile, stat_* icons).
  */
 function waveStatsPopup() {
   const W = 980, H = 560;
@@ -783,21 +783,20 @@ function waveStatsPopup() {
   });
   label(w, th, 'Tower', 'TOWER', TX.name, 0, 14, { ax: 0, bold: true, color: GOLD, outline: OUT });
   box(w, th, 'Line', 0, -13, IW - 30, 2, hex(GOLD, 110));
-  // Effects table (two columns).
+  // Effects table: every row is shown (the whole window scrolls, ScrollArea).
   refs.effectsHead = head('EffectsHead', 'EFFECTS', 'explosion', -86);
   const ec = refs.effectsCard = w.node('EffectsCard', b, { y: -104, w: IW, h: 10 });
   sliced(w, ec, 'Bg', tile, 0, -55, IW, 110);
   const EW = IW - 24;
-  const EX = { name: -EW / 2 + 8, tower: 40, trig: 150, res: 240, dmg: 330, share: 410 };
+  const EX = { rank: -EW / 2 + 16, name: -EW / 2 + 32, tower: -80, trig: 0, res: 105, dmg: 205, share: 280, bar: 318, barW: 112 };
   const hh = w.node('EffectHeads', ec, { y: -15, w: EW, h: 22 });
-  label(w, hh, 'Name', 'EFFECT', EX.name, 0, 14, { ax: 0, bold: true, color: GOLD, outline: OUT });
+  label(w, hh, 'Name', 'EFFECT', EX.rank - 8, 0, 14, { ax: 0, bold: true, color: GOLD, outline: OUT });
   label(w, hh, 'Tower', 'TOWER', EX.tower, 0, 14, { bold: true, color: GOLD, outline: OUT });
   label(w, hh, 'Triggered', 'TRIGGERED', EX.trig, 0, 14, { bold: true, color: GOLD, outline: OUT });
   label(w, hh, 'Resisted', 'RESISTED', EX.res, 0, 14, { bold: true, color: GOLD, outline: OUT });
   label(w, hh, 'Damage', 'DAMAGE', EX.dmg, 0, 14, { bold: true, color: GOLD, outline: OUT });
   label(w, hh, 'Share', 'SHARE', EX.share, 0, 14, { bold: true, color: GOLD, outline: OUT });
   box(w, hh, 'Line', 0, -12, EW - 8, 2, hex(GOLD, 110));
-  refs.effectsArea = w.node('EffectsArea', ec, { y: -66, w: IW - 12, h: 80 });
   // Templates (inactive): copied by code.
   const tpl = refs.templates = w.node('Templates', b, { active: false });
   const rr = w.node('RewardRow', tpl, { w: CW - 36, h: 28 });
@@ -814,7 +813,7 @@ function waveStatsPopup() {
   label(w, tr, 'Share', '35.5%', TX.share + 10, 0, 14, { bold: true, color: '#ffd98a', outline: OUT });
   label(w, tr, 'Shots', '4938', TX.shots + 10, 0, 14, { bold: true, outline: OUT });
   label(w, tr, 'Hit', '88.5%', TX.hit + 10, 0, 14, { bold: true, color: '#8ff07e', outline: OUT });
-  const ER = 20;
+  const ER = 22;
   const er = w.node('EffectRow', tpl, { w: EW, h: ER });
   box(w, er, 'Shade', 0, 0, EW, ER, [19, 21, 73, 45]);
   label(w, er, 'Name', 'Piercing Bolt (max HP)', EX.name, 0, 14, { ax: 0, bold: true, outline: OUT });
@@ -823,11 +822,19 @@ function waveStatsPopup() {
   label(w, er, 'Resisted', '-', EX.res, 0, 14, { bold: true, outline: OUT });
   label(w, er, 'Damage', '1.66B', EX.dmg, 0, 14, { bold: true, outline: OUT });
   label(w, er, 'Share', '15.2%', EX.share, 0, 14, { bold: true, color: '#ffd98a', outline: OUT });
+  // Share bar (fill width = share / biggest share; color of the tower) and the top 3 rank badge.
+  const bar = box(w, er, 'Bar', EX.bar, 0, EX.barW, 10, hex('#131549', 120), { ax: 0 });
+  box(w, bar, 'Fill', 0, 0, EX.barW * 0.6, 10, hex('#f2c14e'), { ax: 0 });
+  const rk = w.node('Rank', er, { x: EX.rank, w: 20, h: 20 });
+  sliced(w, rk, 'Bg', { path: 'sprites/ui/info_tag', scale: 0.5 }, 0, 0, 20, 20, hex('#f2c14e'));
+  label(w, rk, 'Label', '1', 0, 0, 13, { bold: true, color: '#131549' });
   // Tower pictures of the tables (sprites/ui/tower_icon_*, tools/ui/make_tower_icons.py), copied by code.
   refs.towerIcons = w.node('TowerIcons', b, { active: false });
   for (const k of ['crossbow', 'crystal', 'catapult', 'halo', 'ballista', 'skill']) w.sprite(w.node(k, refs.towerIcons, { w: 48, h: 48 }), frameUuid('sprites/ui/tower_icon_' + k));
   // Footnote (bottom left) and the Close button.
   refs.note = lab(w, label(w, b, 'Note', 'Damage = HP removed.', L0, -H / 2 + 50, 11, { ax: 0, ay: 1, width: 330, align: 0, color: '#9aa0b8', lineHeight: 13 }));
+  // Scroll area of the whole content (code moves the sections into its list).
+  refs.scrollArea = w.node('ScrollArea', b, { y: 18, w: W - 40, h: 476 });
   refs.buttonBar = w.node('ButtonBar', b, { y: -H / 2 + 36, w: 200, h: 44 });
   save(w, 'popups/WaveStats', p.root, 'WaveStatsView', 'popups', refs);
 }
