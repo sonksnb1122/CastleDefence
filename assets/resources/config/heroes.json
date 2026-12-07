@@ -438,6 +438,12 @@
       "scale": 1.36
     }
   },
+  "sixStar": {
+    "_doc": "Promotion 5 -> 6 stars (research Ascension, between waves). cost: temporary numbers. buffBoost: every buff the hero already has grows by a random % in [min, max] (one roll per buff), and the hero gets 1 new random buff. formation: class formation, placeholder for later. equipmentSlots: slots of a 6-star hero (weapon, armor, gloves and the two accessories ring + pendant), items come later. A 6-star hero can be deployed in one tower or building (one hero each).",
+    "cost": { "gold": 500000, "crystal": 100, "core": 70, "soul": 120 },
+    "buffBoost": [20, 30],
+    "equipmentSlots": ["weapon", "armor", "gloves", "ring", "pendant"]
+  },
   "promotion": {
     "_comment": "Cost to promote a hero from N stars straight to 5 stars (research \"Ascension\" needed). The hero gets 1 random buff per star gained: 2 from 3 stars, 1 from 4 stars.",
     "3": {

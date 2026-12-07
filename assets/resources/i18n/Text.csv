@@ -161,6 +161,7 @@ Vẫn bắt đầu đợt?"
 STR_GOLD_KILLS,Gold from kills:,Vàng từ hạ quái:
 STR_CORES_BOSSES,Energy Cores from bosses:,Lõi Năng lượng từ boss:
 STR_CRYSTALS_GIFT,Crystals of Life (Gift from Death):,Pha lê Sự sống (Món quà Tử thần):
+STR_SOULS_BOSSES,Soul Fragments from bosses:,Mảnh Linh hồn từ boss:
 STR_PRODUCTION,Production:,Sản xuất:
 STR_PRODUCTION_NONE,Production: nothing,Sản xuất: không có
 STR_AUTOSAVED,Progress saved automatically.,Tiến độ đã được tự động lưu.
@@ -178,6 +179,7 @@ STR_RES_MATERIAL,Material,Vật liệu
 STR_RES_FOOD,Food,Lương thực
 STR_RES_CORE,Energy Core,Lõi Năng lượng
 STR_RES_CRYSTAL,Crystal of Life,Pha lê Sự sống
+STR_RES_SOUL,Soul Fragment,Mảnh Linh hồn
 STR_SKILL_BOOKS_N,Skill books ({n}),Sách kỹ năng ({n})
 STR_NO_BOOKS,"No skill book yet.
 Buy books on the right, then teach them
@@ -230,6 +232,56 @@ The hero gets {n} more random buff(s).","Thăng {name} từ {s} lên 5 sao?
 Anh hùng nhận thêm {n} buff ngẫu nhiên."
 STR_PROMOTED,{name}: 5 stars! New buff(s): {list},{name}: 5 sao! Buff mới: {list}
 STR_PROMOTE,Promote,Thăng sao
+STR_PROMOTE_6,Promote to 6★,Lên 6★
+STR_HP_TITLE,Hero Promotion,Thăng cấp Anh hùng
+STR_HP_HEADING,Upgrade to 6 Stars,Nâng lên 6 sao
+STR_HP_SUB,The hero will be greatly enhanced!,Anh hùng sẽ được cường hóa mạnh mẽ!
+STR_HP_STARS,{n} Stars,{n} sao
+STR_HP_NEW_RANDOM,New random buff,Buff ngẫu nhiên mới
+STR_HP_UNLOCKS,6-Star Unlocks,Mở khóa ở 6 sao
+STR_HP_UNLOCK_LIST,"• 1 new random buff (one the hero does not have yet)
+• Class formation (coming soon)
+• Equipment slots: {slots}
+• Deploy in one tower or building: its equipment works there","• 1 buff ngẫu nhiên mới (loại anh hùng chưa có)
+• Class formation (sắp có)
+• Ô trang bị: {slots}
+• Deploy vào một tháp hoặc công trình: trang bị phát huy tại đó"
+STR_HP_NOTE,Each buff the hero has grows by a random {lo}-{hi}%.,Mỗi buff hiện có tăng ngẫu nhiên {lo}-{hi}%.
+STR_HP_MATERIALS,Required Materials,Nguyên liệu cần
+STR_HP_COST,Cost:,Chi phí:
+STR_HU_TITLE,Hero Upgrade,Nâng cấp Anh hùng
+STR_HU_HEADING,6-Star Upgrade Complete!,Nâng 6 sao hoàn tất!
+STR_HU_ATTR,Attributes Increased,Thuộc tính tăng
+STR_HU_NEW,New Unlock,Mở khóa mới
+STR_HU_UNLOCK_TEXT,"New buff. Also unlocked: class formation (coming soon), equipment slots and deployment in a tower or building.","Buff mới. Đồng thời mở khóa: class formation (sắp có), ô trang bị và deploy vào tháp hoặc công trình."
+STR_EQ_WEAPON,Weapon,Vũ khí
+STR_EQ_ARMOR,Armor,Giáp
+STR_EQ_GLOVES,Gloves,Găng tay
+STR_EQ_RING,Ring,Nhẫn
+STR_EQ_PENDANT,Pendant,Dây chuyền
+STR_ERR_NEED_5_STARS,The hero needs 5 stars first.,Anh hùng cần đạt 5 sao trước.
+STR_ERR_NEED_6_STARS,Only 6-star heroes can be deployed.,Chỉ anh hùng 6 sao mới deploy được.
+STR_ERR_NO_TARGET,That tower or building is gone.,Tháp hoặc công trình này không còn.
+STR_HI_FORMATION,Class formation: {v},Class formation: {v}
+STR_HI_FORMATION_NONE,coming soon,sắp có
+STR_HI_EQUIPMENT,Equipment,Trang bị
+STR_HI_DEPLOYED,Deployed in: {where},Đang deploy ở: {where}
+STR_HI_NOT_DEPLOYED,"Not deployed (select a tower or building, then Hero).","Chưa deploy (chọn một tháp hoặc công trình, rồi bấm Anh hùng)."
+STR_HI_RECALL,Recall,Rút về
+STR_DEPLOY,Hero,Anh hùng
+STR_DEPLOY_TITLE,Deploy a Hero,Deploy anh hùng
+STR_DEPLOY_BODY,{target}: one 6-star hero at most. The hero's buffs work for the whole kingdom wherever it is; only its equipment works here.,{target}: tối đa một anh hùng 6 sao. Buff của anh hùng có hiệu lực cho cả vương quốc dù ở đâu; chỉ trang bị mới có hiệu lực tại đây.
+STR_DEPLOY_HERE,Here,Đang ở đây
+STR_DEPLOY_AT,In: {where},Ở: {where}
+STR_DEPLOY_FREE,Not deployed,Chưa deploy
+STR_DEPLOY_BTN,Deploy,Deploy
+STR_DEPLOY_WORKS,Works here (equipment),Hiệu lực tại đây (trang bị)
+STR_DEPLOY_NO_WORK,No equipment yet. Only the stats of the hero's equipment work in the tower / building it is deployed in (equipment comes later).,Chưa có trang bị. Chỉ chỉ số từ trang bị của anh hùng mới có hiệu lực tại tháp / công trình được deploy (trang bị sẽ có sau).
+STR_DEPLOY_KINGDOM,Hero buffs (kingdom-wide),Buff anh hùng (toàn vương quốc)
+STR_DEPLOY_EQUIPMENT,Equipment: {n} / 5 items (equipment comes later),Trang bị: {n} / 5 món (trang bị sẽ có sau)
+STR_DEPLOY_NONE,No 6-star hero yet.,Chưa có anh hùng 6 sao.
+STR_DEPLOYED_TOAST,{name} is deployed in {where}.,{name} đã vào {where}.
+STR_RECALLED,{name} is recalled.,{name} đã rút về.
 STR_LEARN_SKILL,Learn a skill,Học kỹ năng
 STR_RULE_5STAR,5-star hero: 1 active + 1 passive skill.,Anh hùng 5 sao: 1 kỹ năng chủ động + 1 bị động.
 STR_RULE_1SKILL,Can learn 1 skill (active or passive).,Học được 1 kỹ năng (chủ động hoặc bị động).

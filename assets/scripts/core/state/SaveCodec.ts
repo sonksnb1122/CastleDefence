@@ -24,7 +24,7 @@ export class SaveCodec {
             configVersion: ConfigMgr.version,
             savedAt: 0,
             state: 'Preparation',
-            resources: { food: cfg.startResources.food || 0, material: cfg.startResources.material || 0, gold: cfg.startResources.gold || 0, core: cfg.startResources.core || 0, crystal: 0 },
+            resources: { food: cfg.startResources.food || 0, material: cfg.startResources.material || 0, gold: cfg.startResources.gold || 0, core: cfg.startResources.core || 0, crystal: 0, soul: 0 },
             currentWave: 1,
             highestWave: 0,
             lastRewardedWave: 0,
@@ -63,7 +63,7 @@ export class SaveCodec {
             configVersion: n(raw.configVersion, 0),
             savedAt: n(raw.savedAt, 0),
             state: 'Preparation', // saves are only written between waves
-            resources: { food: n(res.food, start.food || 0), material: n(res.material, start.material || 0), gold: n(res.gold, start.gold || 0), core: Math.floor(n(res.core, start.core || 0)), crystal: Math.floor(n(res.crystal, 0)) },
+            resources: { food: n(res.food, start.food || 0), material: n(res.material, start.material || 0), gold: n(res.gold, start.gold || 0), core: Math.floor(n(res.core, start.core || 0)), crystal: Math.floor(n(res.crystal, 0)), soul: Math.floor(n(res.soul, 0)) },
             currentWave: Math.floor(n(raw.currentWave, 1, 1)),
             highestWave: Math.floor(n(raw.highestWave, 0)),
             lastRewardedWave: Math.floor(n(raw.lastRewardedWave, 0)),
@@ -81,6 +81,7 @@ export class SaveCodec {
             skillUses: {},
             boughtBooks: {},
             heroStars: {},
+            heroSix: {},
             passiveReady: {},
             spoilsPending: !!raw.spoilsPending,
         };
@@ -159,7 +160,19 @@ export class SaveCodec {
         const stars = raw.heroStars && typeof raw.heroStars === 'object' ? raw.heroStars : {};
         for (const h in stars) {
             const def = ConfigMgr.heroDef(h);
-            if (def) { const k = Math.min(5 - def.stars, Math.floor(n(stars[h], 0))); if (k > 0) d.heroStars![h] = k; }
+            if (def) { const k = Math.min(6 - def.stars, Math.floor(n(stars[h], 0))); if (k > 0) d.heroStars![h] = k; }
+        }
+        // 6-star heroes: class formation, equipment slots (only known slots) and a deployment to an existing target.
+        const six = raw.heroSix && typeof raw.heroSix === 'object' ? raw.heroSix : {};
+        const slots: string[] = (ConfigMgr.heroes.sixStar && ConfigMgr.heroes.sixStar.equipmentSlots) || [];
+        for (const h in six) {
+            const def = ConfigMgr.heroDef(h), s = six[h];
+            if (!def || !s || typeof s !== 'object' || def.stars + (d.heroStars![h] || 0) < 6) continue;
+            const eq: { [k: string]: string | null } = {};
+            for (const k of slots) eq[k] = s.equipment && typeof s.equipment[k] === 'string' ? s.equipment[k] : null;
+            const dep = s.deployed, list: any[] = dep && dep.kind === 'tower' ? d.towers : d.buildings;
+            const ok = dep && (dep.kind === 'tower' || dep.kind === 'building') && list.some(t => t.uid === dep.uid);
+            d.heroSix![h] = { formation: typeof s.formation === 'string' ? s.formation : null, equipment: eq, deployed: ok ? { kind: dep.kind, uid: Math.floor(dep.uid) } : null };
         }
         let research = raw.research || {};
         if (raw.saveVersion < 5) research = SaveCodec.migrateResearch(research, d);

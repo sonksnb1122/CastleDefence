@@ -1,4 +1,5 @@
 {
+  "bossSoulDrop": { "fromWave": 150, "base": 3, "perWaves": 25, "_doc": "Soul Fragments (6-star hero promotion) dropped by every boss from wave fromWave: base + floor((wave - fromWave) / perWaves). Temporary numbers." },
   "bossCoreDrop": {
     "_doc": "Energy Cores dropped by each boss (the Lich King too): base + floor(wave / perWaves) + the 'bonus' [fromWave, cores] reached (+3 from wave 70).",
     "base": 2,

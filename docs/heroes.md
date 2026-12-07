@@ -39,6 +39,33 @@ Heroes are recruited at the Base. Each recruit is a random pick among the heroes
 
 The buffs of every owned hero are permanent and stack with research.
 
+## 6-star heroes
+
+- **Promotion 5 → 6 stars** (research *Ascension*, between waves): open a 5★ hero (printed or promoted), then
+  *Promote to 6★*. The window (`prefabs/popups/HeroPromote`, `views/HeroPromoteWindow.ts`) shows the card, the buffs
+  at 5 stars and the range they get at 6, what 6 stars unlock, the materials (have / need, red when short) and the
+  gold cost. Cost (`heroes.json` "sixStar.cost", temporary numbers): 500,000 gold + 100 Crystals of Life + 70 Energy
+  Cores + 120 Soul Fragments.
+- **What changes:**
+  - every buff the hero rolled grows by a random 20-30% (each buff its own roll, one decimal; "sixStar.buffBoost");
+  - the hero gets 1 new random buff of a kind it does not have yet;
+  - the card gets the 6-star frame;
+  - the 6-star data is created: class formation (placeholder, "coming soon"), equipment slots (weapon, armor, gloves
+    and the two accessories ring + pendant, "sixStar.equipmentSlots"; items come later), deployment.
+- **Result window** (`prefabs/popups/HeroUpgraded`): every buff before → after, the new buff and the other unlocks.
+- **Hero window** of a 6★ hero: class formation, the 5 equipment slots (empty) and where the hero is deployed
+  (*Recall* takes it out).
+- **Deploy:** select a tower or building, then *Hero* in its menu (shown once you have a 6★ hero). The window
+  (`prefabs/popups/HeroDeploy`, `views/HeroDeploy.ts`) lists every 6★ hero as a card: animated card, where it is now,
+  what **works here** (only the stats of the hero's equipment: designed later, empty for now), the hero's buffs
+  (**kingdom-wide**: they always work for the whole kingdom, deployed or not), its equipment count and a Deploy /
+  Recall button; the hero that is here comes first, with a gold tint.
+  At most one hero per tower / building and one place per hero: deploying a hero where another one stands sends the
+  other back, and a hero deployed elsewhere moves. The hero's buffs always work for the whole kingdom; only the stats
+  of its equipment work in the tower / building (equipment designed later). A purple star badge marks the tower / building
+  (with the hero's name on buildings). A deployment to a tower or building that is destroyed is dropped.
+- Saved in `heroSix` (class formation, equipment, deployment) next to `heroStars`.
+
 ## Market
 
 The Base also opens the **Market** (*Market* button), a screen to trade one resource for another.

@@ -27,6 +27,7 @@ import { BuildRowView } from './items/BuildRowView';
 import { Assets } from '../core/Assets';
 import { Placement } from '../core/state/Placement';
 import { BuildModeToggle } from './common/BuildModeToggle';
+import { heroBadge, openDeployPicker } from './HeroDeploy';
 import { templateButton } from './common/ButtonTemplate';
 import { sharpEyeWindow } from './SharpEye';
 import { L } from '../core/Loc';
@@ -286,6 +287,11 @@ export class OutCastleScreen implements CombatEvents {
         // Lower towers are drawn in front of higher ones.
         const saves = this.rm.data.towers.slice().sort((a, b) => b.y - a.y);
         for (const s of saves) this.combat.towers.push(new TowerUnit(this.towerLayer, s));
+        // A 6-star hero deployed in a tower: badge over the tower.
+        for (const t of this.combat.towers) {
+            const h = this.rm.heroes.heroAt('tower', t.uid);
+            if (h) heroBadge(t.node, h, 0, t.cy - t.save.y + 34, 0.9, false);   // no name: the towers stand close
+        }
         if (this.selectedUid && !this.rm.tower(this.selectedUid)) this.selectedUid = 0;
         this.drawBallistaSlots();
         this.showMenu();
@@ -358,6 +364,8 @@ export class OutCastleScreen implements CombatEvents {
             { label: L('STR_MOVE'), icon: 'move', onClick: () => this.startPlacing(unit.save.id, uid), enabled: prep },
             { label: L('STR_TARGET'), icon: 'target', color: COLORS.button, onClick: () => { const m = this.rm.cycleTargetMode(uid); toast(this.root, L('STR_TARGET_MODE', { mode: L('STR_MODE_' + m.toUpperCase()) }), true); unit.target = null; } },
             { label: L('STR_INFO'), icon: 'info', onClick: () => this.towerInfoWindow(unit) },
+            // 6-star heroes: deploy one in this tower (shown once the player has a 6-star hero).
+            ...(this.rm.heroes.sixStarHeroes().length > 0 ? [{ label: L('STR_DEPLOY'), icon: 'recruit', color: COLORS.buttonAlt, onClick: () => openDeployPicker(this.root, 'tower', uid, () => this.rebuildTowers()) }] : []),
             { label: L('STR_DESTROY'), icon: 'destroy', color: COLORS.buttonDanger, onClick: () => this.destroyTower(uid), enabled: prep },
         ].filter(it => !((unit.isHalo || unit.isBallista) && it.label === 'Target') && !(unit.isBallista && it.label === 'Move'));   // the Halo Spire has no target; the Ballista keeps its slot
         // No level label: the tower art already shows its level.
@@ -1130,6 +1138,7 @@ export class OutCastleScreen implements CombatEvents {
         const rewards: Array<{ label: string; cost: Cost }> = [{ label: L('STR_GOLD_KILLS'), cost: { gold: goldFromKills } }];
         if (this.combat.coresFromKills > 0) rewards.push({ label: L('STR_CORES_BOSSES'), cost: { core: this.combat.coresFromKills } });
         if (this.combat.crystalsFromKills > 0) rewards.push({ label: L('STR_CRYSTALS_GIFT'), cost: { crystal: this.combat.crystalsFromKills } });
+        if (this.combat.soulsFromKills > 0) rewards.push({ label: L('STR_SOULS_BOSSES'), cost: { soul: this.combat.soulsFromKills } });
         waveStatsWindow(this.root, L('STR_WAVE_CLEARED', { n: wave }), rewards, Object.keys(gained).length > 0 ? gained : null, this.combat.stats);
     }
 

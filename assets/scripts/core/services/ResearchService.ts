@@ -123,7 +123,7 @@ export class ResearchService {
         for (const k in t.baseCost) {
             const growth = !keys || keys.indexOf(k) >= 0 ? Math.pow(t.costGrowth, lv) : 1;
             // Energy Cores and Crystals of Life (special research) are never discounted.
-            out[k] = Math.ceil(t.baseCost[k] * growth * (1 - (k === 'core' || k === 'crystal' ? 0 : discount) / 100));
+            out[k] = Math.ceil(t.baseCost[k] * growth * (1 - (k === 'core' || k === 'crystal' || k === 'soul' ? 0 : discount) / 100));
         }
         return out;
     }

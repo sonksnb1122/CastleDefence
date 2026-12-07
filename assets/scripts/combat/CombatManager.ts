@@ -58,6 +58,8 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
     coresFromKills = 0;
     /** Crystals of Life dropped by the bosses with Gift from Death this wave (waves.json "giftFromDeath.crystalDrop"). */
     crystalsFromKills = 0;
+    /** Soul Fragments dropped by the bosses this wave (from wave 150, waves.json "bossSoulDrop"). */
+    soulsFromKills = 0;
     /** Statistics of the running (or last) wave, see WaveStats. */
     stats = new WaveStats();
     /** Active skills (skills.json). */
@@ -159,6 +161,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         this.goldFromKills = 0;
         this.coresFromKills = 0;
         this.crystalsFromKills = 0;
+        this.soulsFromKills = 0;
         this.gameOver = false;
         this.focus = null;
         this.active = true;
@@ -454,9 +457,23 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
                 this.rm.add({ crystal: crystals });
                 this.float('+' + crystals, e.x + 8, e.y + 44, '#7dffb0', 20, true, 'crystal');
             }
+            // From wave 150 every boss also drops Soul Fragments (6-star hero promotion).
+            const souls = CombatManager.bossSouls(this.wave);
+            if (souls > 0) {
+                this.soulsFromKills += souls;
+                this.rm.add({ soul: souls });
+                this.float('+' + souls, e.x + 8, e.y + 70, '#d2a2ff', 20, true, 'soul');
+            }
         }
         G.main.playSfx('die_' + e.def.id, e.def.sfx && e.def.sfx.die);
         G.main.playSfx('coin');
+    }
+
+    /** Soul Fragments of one boss at this wave: waves.json "bossSoulDrop" base + floor((wave - fromWave) / perWaves). */
+    static bossSouls(wave: number): number {
+        const d = ConfigMgr.waves.bossSoulDrop;
+        if (!d || wave < (d.fromWave || 0)) return 0;
+        return (d.base || 0) + (d.perWaves > 0 ? Math.floor((wave - d.fromWave) / d.perWaves) : 0);
     }
 
     /** Passives that act when an enemy dies: Arcane Rupture and Hemorrhage (bursts), Treasure Hunter and Spoils of War (bosses). */

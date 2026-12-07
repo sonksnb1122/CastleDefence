@@ -35,6 +35,11 @@ If the wall's HP reaches 0, the game is over.
 
 **Crystal of Life:** a fifth resource, dropped by the late bosses (see [Active skills](active-skills.md)); shown only once you have one.
 
+**Soul Fragment:** a sixth resource, dropped by every boss from wave 150 (`waves.json` "bossSoulDrop": base 3
++ 1 per 25 waves after 150, temporary numbers). It is used to promote heroes to 6 stars (see [Heroes](heroes.md)).
+For now it uses the Crystal of Life icon tinted purple (`building.json` "resourceIcons.tints"); shown in the top bar
+only once you have one, and in the wave summary rewards.
+
 **Energy Core:** a fourth resource: the Base makes 1 per wave and bosses drop more (see [Hero skills and Energy Cores](heroes.md#hero-skills-and-energy-cores)). It is shown in the top bar and cannot be traded in the Market.
 
 **Saving:** one autosave slot (written after every wave and when the app goes to the background)

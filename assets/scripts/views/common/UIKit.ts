@@ -131,7 +131,9 @@ export function resIcon(parent: Node | null, key: string, size: number, x = 0, y
     const cfg = ConfigMgr.resourceIcon(key);
     const frames = cfg ? Assets.frames(cfg.path, cfg.size, cfg.size) : [];
     if (frames.length === 0) return null;
-    return sprite(parent, frames[0], size, size, x, y);
+    const sp = sprite(parent, frames[0], size, size, x, y);
+    if (cfg && cfg.tint) sp.color = hex(cfg.tint);   // e.g. Soul Fragment: the Crystal icon, tinted (resourceIcons.tints)
+    return sp;
 }
 
 export interface CostRowOpts { size?: number; fontSize?: number; color?: string; align?: 'left' | 'center' | 'right'; label?: string; bold?: boolean; }

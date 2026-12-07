@@ -855,6 +855,159 @@ function waveStatsPopup() {
   save(w, 'popups/WaveStats', p.root, 'WaveStatsView', 'popups', refs);
 }
 
+/**
+ * Promotion 5 -> 6 stars (popups/HeroPromote, views/HeroPromoteWindow.ts), like the user's reference picture:
+ * card on the left ("5★ → 6★" above it, a note under it); on the right the title, the 5 Stars / 6 Stars buff
+ * boxes (rows made in code), the 6-star unlocks, the required materials (Crystal of Life, Energy Core, Soul
+ * Fragment: have / need), the gold cost and the Upgrade button.
+ */
+function heroPromotePopup() {
+  const W = 980, H = 560;
+  const w = new PrefabWriter('HeroPromote');
+  const p = popup(w, 'HeroPromote', 'Hero Promotion', W, H);
+  const refs = p.refs, b = p.box;
+  refs.veil = w.objs[p.root]._children.map(r => r.__id__).find(i => w.objs[i]._name === 'Veil');
+  const tile = { path: 'sprites/ui/info_tile', scale: 1 };
+  const GOLD = '#f2c14e', SOFT = '#e6e9f5';
+  const OUT = { color: hex('#131549'), width: 2 };
+  const statIcon = (parent, name, key, x, y, k) => { const n = w.node(name, parent, { x, y, w: 16, h: 16, sx: k }); w.sprite(n, frameUuid('sprites/ui/stat_' + key)); return n; };
+  // Left: stars line, card, note.
+  const CW = 250, CH = Math.round(CW * 408 / 288), CX = -W / 2 + 34 + CW / 2;
+  refs.starsLine = lab(w, label(w, b, 'StarsLine', '5★ → 6★', CX, 214, 26, { bold: true, color: GOLD, outline: OUT }));
+  refs.art = w.node('Art', b, { x: CX, y: 14, w: CW, h: CH });
+  refs.noteCard = w.node('NoteCard', b, { x: CX, y: -228, w: CW + 10, h: 50 });
+  sliced(w, refs.noteCard, 'Bg', tile, 0, 0, CW + 10, 50, hex('#9aa3c7'));
+  refs.note = lab(w, label(w, refs.noteCard, 'Label', 'Each buff grows by a random 20-30%.', 0, 0, 13, { width: CW - 10, bold: true, outline: OUT }));
+  // Right column.
+  const RX0 = CX + CW / 2 + 26, RW = W / 2 - 34 - RX0, RC = RX0 + RW / 2;
+  refs.heading = lab(w, label(w, b, 'Heading', 'UPGRADE TO 6 STARS', RC, 222, 24, { bold: true, color: GOLD, outline: OUT }));
+  refs.subheading = lab(w, label(w, b, 'Subheading', 'The hero will be greatly enhanced!', RC, 194, 15, { bold: true, color: SOFT }));
+  const BW = (RW - 44) / 2, BH = 150, BY = 102;
+  const boxN = (name, x, title) => {
+    const n = w.node(name, b, { x, y: BY, w: BW, h: BH });
+    sliced(w, n, 'Bg', tile, 0, 0, BW, BH);
+    label(w, n, 'Title', title, 0, BH / 2 - 16, 17, { bold: true, color: GOLD, outline: OUT });
+    label(w, n, 'Stars', '★★★★★', 0, BH / 2 - 38, 18, { bold: true, color: '#ffd84a', outline: OUT });
+    box(w, n, 'Line', 0, BH / 2 - 52, BW - 24, 2, hex(GOLD, 110));
+    w.node('Rows', n, { y: BH / 2 - 60, w: BW - 28, h: 10 });
+    return n;
+  };
+  refs.fromBox = boxN('FromBox', RX0 + BW / 2, '5 Stars');
+  refs.toBox = boxN('ToBox', RX0 + RW - BW / 2, '6 Stars');
+  label(w, b, 'Arrow', '»', RC, BY, 34, { bold: true, color: GOLD, outline: OUT });
+  // 6-star unlocks.
+  const uh = w.node('UnlocksHead', b, { x: RC, y: 8, w: RW, h: 26 });
+  statIcon(uh, 'Icon', 'aura', -RW / 2 + 12, 0, 1.5);
+  refs.unlocksTitle = lab(w, label(w, uh, 'Title', '6-STAR UNLOCKS', -RW / 2 + 30, 0, 17, { ax: 0, bold: true, color: GOLD, outline: OUT }));
+  box(w, uh, 'Line', 0, -14, RW, 2, hex(GOLD, 110));
+  refs.unlocks = lab(w, label(w, b, 'Unlocks', '• 1 new random buff', RX0 + 8, -10, 14, { ax: 0, ay: 1, width: RW - 16, align: 0, bold: true, color: SOFT, lineHeight: 18 }));
+  // Required materials.
+  const mh = w.node('MaterialsHead', b, { x: RC, y: -96, w: RW, h: 26 });
+  statIcon(mh, 'Icon', 'shield', -RW / 2 + 12, 0, 1.5);
+  refs.materialsTitle = lab(w, label(w, mh, 'Title', 'REQUIRED MATERIALS', -RW / 2 + 30, 0, 17, { ax: 0, bold: true, color: GOLD, outline: OUT }));
+  box(w, mh, 'Line', 0, -14, RW, 2, hex(GOLD, 110));
+  refs.materials = w.node('Materials', b, { x: RC, y: -150, w: RW, h: 80 });
+  sliced(w, refs.materials, 'Bg', tile, 0, 0, RW, 80);
+  ['Crystal', 'Core', 'Soul'].forEach((n, i) => {
+    const m = w.node(n, refs.materials, { x: (i - 1) * RW / 3, w: RW / 3, h: 76 });
+    w.node('Icon', m, { x: -RW / 6 + 34, w: 40, h: 40 });
+    label(w, m, 'Name', n, -RW / 6 + 62, 12, 14, { ax: 0, bold: true, outline: OUT });
+    label(w, m, 'Amount', '120 / 100', -RW / 6 + 62, -12, 16, { ax: 0, bold: true, color: '#8ff07e', outline: OUT });
+    if (i > 0) box(w, m, 'Divider', -RW / 6, 0, 2, 56, hex('#c9d2ec', 80));
+  });
+  // Cost and Upgrade button.
+  refs.costCard = w.node('CostCard', b, { x: RX0 + 150, y: -232, w: 300, h: 50 });
+  sliced(w, refs.costCard, 'Bg', tile, 0, 0, 300, 50, hex('#9aa3c7'));
+  label(w, refs.costCard, 'Label', 'Cost:', -110, 0, 16, { ax: 0, bold: true, color: GOLD, outline: OUT });
+  w.node('Icon', refs.costCard, { x: -125, w: 26, h: 26 });
+  refs.costAmount = lab(w, label(w, refs.costCard, 'Amount', '500,000', 130, 0, 20, { ax: 1, bold: true, outline: OUT }));
+  refs.buttonBar = w.node('ButtonBar', b, { x: RX0 + RW - 120, y: -232, w: 240, h: 52 });
+  save(w, 'popups/HeroPromote', p.root, 'HeroPromoteView', 'popups', refs);
+}
+
+/**
+ * Result of the promotion to 6 stars (popups/HeroUpgraded, views/HeroPromoteWindow.ts): card with "6★", the
+ * buffs before → after (rows made in code), the new buff and the other unlocks, Confirm.
+ */
+function heroUpgradedPopup() {
+  const W = 900, H = 540;
+  const w = new PrefabWriter('HeroUpgraded');
+  const p = popup(w, 'HeroUpgraded', 'Hero Upgrade', W, H);
+  const refs = p.refs, b = p.box;
+  refs.veil = w.objs[p.root]._children.map(r => r.__id__).find(i => w.objs[i]._name === 'Veil');
+  const tile = { path: 'sprites/ui/info_tile', scale: 1 };
+  const GOLD = '#f2c14e', SOFT = '#e6e9f5';
+  const OUT = { color: hex('#131549'), width: 2 };
+  const statIcon = (parent, name, key, x, y, k) => { const n = w.node(name, parent, { x, y, w: 16, h: 16, sx: k }); w.sprite(n, frameUuid('sprites/ui/stat_' + key)); return n; };
+  const CW = 240, CH = Math.round(CW * 408 / 288), CX = -W / 2 + 34 + CW / 2;
+  refs.starsLine = lab(w, label(w, b, 'StarsLine', '6★', CX, 206, 30, { bold: true, color: GOLD, outline: OUT }));
+  refs.art = w.node('Art', b, { x: CX, y: 8, w: CW, h: CH });
+  const RX0 = CX + CW / 2 + 30, RW = W / 2 - 34 - RX0, RC = RX0 + RW / 2;
+  refs.heading = lab(w, label(w, b, 'Heading', '6-STAR UPGRADE COMPLETE!', RC, 210, 24, { bold: true, color: GOLD, outline: OUT }));
+  const ah = w.node('AttrHead', b, { x: RC, y: 170, w: RW, h: 26 });
+  statIcon(ah, 'Icon', 'aura', -RW / 2 + 12, 0, 1.5);
+  refs.attrTitle = lab(w, label(w, ah, 'Title', 'ATTRIBUTES INCREASED', -RW / 2 + 30, 0, 17, { ax: 0, bold: true, color: GOLD, outline: OUT }));
+  box(w, ah, 'Line', 0, -14, RW, 2, hex(GOLD, 110));
+  refs.rows = w.node('Rows', b, { x: RC, y: 150, w: RW, h: 10 });
+  const tpl = refs.templates = w.node('Templates', b, { active: false });
+  const row = w.node('Row', tpl, { w: RW, h: 26 });
+  box(w, row, 'Shade', 0, 0, RW, 26, [19, 21, 73, 70]);
+  label(w, row, 'Name', 'Gold production', -RW / 2 + 12, 0, 15, { ax: 0, bold: true, outline: OUT });
+  label(w, row, 'Old', '+18%', RW / 2 - 150, 0, 15, { ax: 1, bold: true, color: '#c9cfe6', outline: OUT });
+  label(w, row, 'Arrow', '→', RW / 2 - 124, 0, 15, { bold: true, color: GOLD, outline: OUT });
+  label(w, row, 'New', '+22.5%', RW / 2 - 12, 0, 17, { ax: 1, bold: true, color: '#8ff07e', outline: OUT });
+  // New unlocks card (its y is set under the rows by code).
+  refs.unlockCard = w.node('UnlockCard', b, { x: RC, y: -110, w: RW, h: 130 });
+  sliced(w, refs.unlockCard, 'Bg', tile, 0, 0, RW, 130);
+  refs.unlockTitle = lab(w, label(w, refs.unlockCard, 'Title', 'NEW UNLOCK', 0, 48, 18, { bold: true, color: GOLD, outline: OUT }));
+  w.sprite(w.node('Icon', refs.unlockCard, { x: -RW / 2 + 50, y: 4, w: 64, h: 64 }), null);
+  refs.newBuff = lab(w, label(w, refs.unlockCard, 'NewBuff', 'Tower damage +5%', -RW / 2 + 96, 20, 18, { ax: 0, bold: true, color: '#8ff07e', outline: OUT }));
+  refs.unlockText = lab(w, label(w, refs.unlockCard, 'Text', 'Class formation, equipment slots, deploy.', -RW / 2 + 96, 2, 13, { ax: 0, ay: 1, width: RW - 116, align: 0, bold: true, color: SOFT, lineHeight: 17 }));
+  refs.buttonBar = w.node('ButtonBar', b, { y: -H / 2 + 38, w: 220, h: 50 });
+  save(w, 'popups/HeroUpgraded', p.root, 'HeroUpgradedView', 'popups', refs);
+}
+
+/**
+ * Deploy a 6-star hero in a tower / building (popups/HeroDeploy, views/HeroDeploy.ts): subtitle (the place and the
+ * rule), then one HeroRow per 6-star hero in a scroll list: animated card, name, where it is now, the buffs that work
+ * at this place (left) and its other buffs (kingdom-wide, right), the equipment line and the Deploy / Recall button.
+ */
+function heroDeployPopup() {
+  const W = 880, H = 556;
+  const w = new PrefabWriter('HeroDeploy');
+  const p = popup(w, 'HeroDeploy', 'Deploy a Hero', W, H);
+  const refs = p.refs, b = p.box;
+  refs.veil = w.objs[p.root]._children.map(r => r.__id__).find(i => w.objs[i]._name === 'Veil');
+  const tile = { path: 'sprites/ui/info_tile', scale: 1 };
+  const GOLD = '#f2c14e', SOFT = '#e6e9f5';
+  const OUT = { color: hex('#131549'), width: 2 };
+  const IW = W - 68;
+  refs.subtitle = lab(w, label(w, b, 'Subtitle', 'Crossbow Lv 3: one 6-star hero at most.', 0, H / 2 - 62, 15, { width: IW, bold: true, color: SOFT }));
+  refs.listArea = w.node('ListArea', b, { y: -14, w: IW + 8, h: H - 170 });
+  refs.empty = lab(w, label(w, b, 'Empty', 'No 6-star hero yet.', 0, 0, 16, { bold: true, color: '#b5adc4' }));
+  // Row template: card on the left, texts and button on the right.
+  const RH = 196, CW = 124, CH = Math.round(CW * 408 / 288);
+  const tpl = refs.templates = w.node('Templates', b, { active: false });
+  const row = w.node('HeroRow', tpl, { w: IW, h: RH });
+  sliced(w, row, 'Bg', tile, 0, 0, IW, RH - 8);
+  box(w, row, 'HereFrame', 0, 0, IW, RH - 8, hex(GOLD, 45));
+  const X0 = -IW / 2 + 14;
+  w.node('Art', row, { x: X0 + CW / 2, y: 0, w: CW, h: CH });
+  const TX = X0 + CW + 18, RX = IW / 2 - 16, colW = (RX - TX - 20) / 2;
+  label(w, row, 'Name', 'Nia Emberly', TX, RH / 2 - 26, 19, { ax: 0, bold: true, color: GOLD, outline: OUT });
+  label(w, row, 'Stars', '★★★★★★', TX, RH / 2 - 50, 15, { ax: 0, bold: true, color: '#e7a8ff', outline: OUT });
+  label(w, row, 'Where', 'Not deployed', TX + 112, RH / 2 - 50, 14, { ax: 0, bold: true, color: '#c9cfe6', outline: OUT });
+  w.node('ButtonSlot', row, { x: RX - 70, y: RH / 2 - 36, w: 140, h: 40 });
+  box(w, row, 'Line', (TX + RX) / 2, RH / 2 - 66, RX - TX, 2, hex(GOLD, 90));
+  label(w, row, 'ActiveTitle', 'WORKS HERE', TX, RH / 2 - 80, 13, { ax: 0, bold: true, color: '#8ff07e', outline: OUT });
+  label(w, row, 'Active', '✔ Tower damage +6%', TX, RH / 2 - 92, 14, { ax: 0, ay: 1, width: colW, align: 0, bold: true, color: '#c8ffbe', outline: OUT, lineHeight: 18 });
+  label(w, row, 'OtherTitle', 'KINGDOM-WIDE', TX + colW + 20, RH / 2 - 80, 13, { ax: 0, bold: true, color: '#e6e9f5', outline: OUT });
+  label(w, row, 'Other', 'Gold production +20%', TX + colW + 20, RH / 2 - 92, 12, { ax: 0, ay: 1, width: colW, align: 0, bold: true, color: '#d0d5e8', outline: OUT, lineHeight: 15 });
+  label(w, row, 'Equipment', 'Equipment: none yet', TX, -RH / 2 + 20, 12, { ax: 0, bold: true, color: '#c9cfe6', outline: OUT });
+  refs.buttonBar = w.node('ButtonBar', b, { y: -H / 2 + 36, w: 200, h: 44 });
+  save(w, 'popups/HeroDeploy', p.root, 'HeroDeployView', 'popups', refs);
+}
+
 // ------------------------------------------------------------------ items
 
 function topBarItem() {
@@ -1286,7 +1439,7 @@ function guideButtonItem() {
 const ALL = [pausePopup, settingsPopup, saveLoadPopup, researchTreePopup, heroInfoPopup, popupTemplate, buttonTemplate, newHeroPopup,
   topBarItem, defTabItem, saveSlotItem, buildRowItem, heroCardItem, skillCardItem, towerItem, levelTagItem, arcButtonItem, toastItem,
   loadingScreen, mainMenuScreen, inCastleScreen, outCastleScreen, heroRecruitScreen, tradeScreen,
-  tutorialFrameItem, tutorialsPopup, guideButtonItem, towerInfoPopup, techInfoPopup, baseInfoPopup, guideWindowPopup, sharpEyePopup, buffListPopup, waveStatsPopup];
+  tutorialFrameItem, tutorialsPopup, guideButtonItem, towerInfoPopup, techInfoPopup, baseInfoPopup, guideWindowPopup, sharpEyePopup, buffListPopup, waveStatsPopup, heroPromotePopup, heroUpgradedPopup, heroDeployPopup];
 // guideStageItem / guideRowItem: the old Guide list items (replaced by popups/GuideWindow in v171), kept for reference.
 // "--only=a,b": only these generator functions (e.g. new prefabs), so the prefabs tuned in the editor are not overwritten.
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);

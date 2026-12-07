@@ -207,14 +207,14 @@ export class ConfigMgr {
     }
 
     /** Icon of a resource (building.json "resourceIcons"): texture path and cell size, or null. */
-    static resourceIcon(key: string): { path: string; size: number } | null {
+    static resourceIcon(key: string): { path: string; size: number; tint?: string } | null {
         const cfg = ConfigMgr.building.resourceIcons;
-        return cfg && cfg[key] ? { path: cfg[key], size: cfg.size || 64 } : null;
+        return cfg && cfg[key] ? { path: cfg[key], size: cfg.size || 64, tint: cfg.tints ? cfg.tints[key] : undefined } : null;
     }
 
     static resourceIconPaths(): string[] {
         const cfg = ConfigMgr.building.resourceIcons || {};
-        return RESOURCE_KEYS.filter(k => !!cfg[k]).map(k => cfg[k]);
+        return RESOURCE_KEYS.filter(k => !!cfg[k]).map(k => cfg[k]).filter((p, i, a) => a.indexOf(p) === i);
     }
 
     /** 9-slice frame config from heroes.json "ui" (cardFrame, popupBg, popupHeader), or null. */

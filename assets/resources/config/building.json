@@ -336,7 +336,10 @@
     "material": "sprites/ui/icon_material",
     "gold": "sprites/ui/icon_gold",
     "core": "sprites/ui/icon_core",
-    "crystal": "sprites/ui/icon_crystal"
+    "crystal": "sprites/ui/icon_crystal",
+    "soul": "sprites/ui/icon_crystal",
+    "_docSoul": "soul (Soul Fragment) uses the Crystal of Life icon for now, tinted by \"tints\" below.",
+    "tints": { "soul": "#d2a2ff" }
   },
   "uiIcons": {
     "size": 96,

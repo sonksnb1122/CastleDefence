@@ -91,5 +91,11 @@
   "script:BuffListView": "d10ff511-6968-4ac1-827e-f8a6f511a8c7",
   "prefab:popups/BuffList": "2585a4ec-9a3b-4655-89ee-1930528a4f12",
   "script:WaveStatsView": "42f9af3e-2961-428e-b0db-7812ca4f00b9",
-  "prefab:popups/WaveStats": "940f2035-a1ad-4add-a751-3acb2f6eaafe"
+  "prefab:popups/WaveStats": "940f2035-a1ad-4add-a751-3acb2f6eaafe",
+  "script:HeroPromoteView": "1bf67b76-f505-4ba5-aa20-45b82e890e7d",
+  "prefab:popups/HeroPromote": "c67fe590-40b4-4054-ae87-2a6080d8f57d",
+  "script:HeroUpgradedView": "d6f61276-56f0-4eef-932f-4b1103a8183c",
+  "prefab:popups/HeroUpgraded": "9e0f70a5-2757-4463-8eb1-159b4dce7ce5",
+  "script:HeroDeployView": "193a5a8d-a97f-4f7f-8b95-3d3e58313879",
+  "prefab:popups/HeroDeploy": "f9d7d0e8-ce60-406e-a6cb-52fc8fe1298c"
 }

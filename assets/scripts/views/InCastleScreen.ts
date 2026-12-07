@@ -16,6 +16,7 @@ import { slotButton } from './common/ButtonTemplate';
 import { InCastleView } from './screens/InCastleView';
 import { confirm, toast } from './common/Popups';
 import { BuildModeToggle } from './common/BuildModeToggle';
+import { heroBadge, openDeployPicker } from './HeroDeploy';
 import { Placement } from '../core/state/Placement';
 import { baseInfoPopup } from './BaseInfoWindow';
 import { buffListPopup } from './BuffListWindow';
@@ -229,6 +230,9 @@ export class InCastleScreen {
                 const tl = PrefabUi.child(tag, 'Label', Label);
                 if (tl) tl.string = L('STR_LV_N', { n: b.level });
             }
+            // A 6-star hero deployed in the building: badge at its top (same on-screen size at any zoom).
+            const hero = this.rm.heroes.heroAt('building', b.uid);
+            if (hero) heroBadge(n, hero, size / 2 - 24, size / 2 - 24, 1.3 / this.zoom);
         }
         if (this.selectedUid && !this.rm.building(this.selectedUid)) this.selectedUid = 0;
         this.showMenu();
@@ -241,7 +245,11 @@ export class InCastleScreen {
         const def = ConfigMgr.buildingDef(b.id);
         const labels: { [k: string]: string } = { upgrade: L('STR_UPGRADE'), move: L('STR_MOVE'), destroy: L('STR_DESTROY'), info: L('STR_INFO'), recruit: L('STR_RECRUIT'), trade: L('STR_MARKET'), research: L('STR_RESEARCH') };
         const colors: { [k: string]: string } = { upgrade: COLORS.buttonOk, destroy: COLORS.buttonDanger };
-        const items = (def.actions as string[]).map(a => ({ label: labels[a] || a, icon: a, color: colors[a], onClick: () => this.doAction(a, b.uid) }));
+        // 6-star heroes can be deployed in any building (the action shows once the player has one).
+        const actions = (def.actions as string[]).concat(this.rm.heroes.sixStarHeroes().length > 0 ? ['hero'] : []);
+        labels.hero = L('STR_DEPLOY');
+        colors.hero = COLORS.buttonAlt;
+        const items = actions.map(a => ({ label: labels[a] || a, icon: a === 'hero' ? 'recruit' : a, color: colors[a], onClick: () => this.doAction(a, b.uid) }));
         // The arc opens below the building, or above when there is no room on the map.
         const half = ResourceMgr.buildingSize(b.id) / 2;
         const below = b.y - half - 110 / this.zoom > 0;
@@ -363,6 +371,7 @@ export class InCastleScreen {
             case 'recruit': G.main.goto('heroes'); break;
             case 'trade': G.main.goto('trade'); break;
             case 'research': G.main.openOverlay('research'); break;
+            case 'hero': openDeployPicker(this.root, 'building', uid, () => this.rebuild()); break;
         }
     }
 

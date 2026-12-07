@@ -4,13 +4,20 @@ export type Cost = { [resource: string]: number };
 export type DamageType = 'physic' | 'magic';
 export type GameState = 'Preparation' | 'Combat';
 
-export const RESOURCE_KEYS = ['food', 'material', 'gold', 'core', 'crystal'];
+export const RESOURCE_KEYS = ['food', 'material', 'gold', 'core', 'crystal', 'soul'];
 /** Resources that the Market trades (Energy Core and Crystal of Life are not traded). */
 export const TRADE_KEYS = ['food', 'material', 'gold'];
 /** 5: research tree (old saves get their technologies moved into the tree, see SaveCodec). */
 export const SAVE_VERSION = 8;
 
 export interface BuffEntry { key: string; value: number; towerId?: string; }
+
+/** Equipment slots of a 6-star hero (heroes.json "sixStar.equipmentSlots"); item ids, null = empty. */
+export type EquipmentSlots = { [slot: string]: string | null };
+/** Where a 6-star hero is deployed: a tower or a building (by uid), at most one hero per tower / building. */
+export interface HeroDeploy { kind: 'tower' | 'building'; uid: number; }
+/** What a 6-star hero has more than the others: class formation (placeholder), equipment, deployment. */
+export interface HeroSixSave { formation: string | null; equipment: EquipmentSlots; deployed: HeroDeploy | null; }
 
 /** A castle building. x / y are the center of its footprint in castle-world pixels. */
 export interface BuildingSave { uid: number; id: string; level: number; x: number; y: number; }
@@ -26,7 +33,7 @@ export interface SaveData {
      * core = Energy Core, dropped by bosses (special research, hero skills); crystal = Crystal of Life, dropped by
      * the bosses with Gift from Death (tier 4 research).
      */
-    resources: { food: number; material: number; gold: number; core: number; crystal: number };
+    resources: { food: number; material: number; gold: number; core: number; crystal: number; soul: number };
     /** Wave number that will be played next (1-based). */
     currentWave: number;
     highestWave: number;
@@ -53,6 +60,8 @@ export interface SaveData {
     boughtBooks?: { [skillId: string]: number };
     /** Stars added to each hero by promotions (research "Ascension"). */
     heroStars?: { [heroId: string]: number };
+    /** 6-star heroes: class formation, equipment and deployment. */
+    heroSix?: { [heroId: string]: HeroSixSave };
     /** Passives that recharge (Last Stand, Bulwark): wave from which each one works again. */
     passiveReady?: { [passiveId: string]: number };
     /** Spoils of War: a boss was defeated, the next building production is multiplied. */

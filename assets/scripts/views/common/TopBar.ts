@@ -14,7 +14,8 @@ export class TopBar {
     private view: TopBarView;
     private labels: { [k: string]: Label } = {};
     /** Crystal of Life: a copy of the Energy Core group, shown only once the player has some. */
-    private crystal: Label | null = null;
+    /** Crystal of Life and Soul Fragment: shown only once the player has some. */
+    private extras: { [k: string]: Label } = {};
     private unsubscribe: () => void;
 
     /**
@@ -31,15 +32,17 @@ export class TopBar {
             this.labels.core = v.core;
             if (v.coreIcon) resIcon(v.coreIcon, 'core', 28);
             if (demoValue === null) {
-                const group = instantiate(v.core.node.parent!);
-                group.name = 'Crystal';
-                v.core.node.parent!.parent!.addChild(group);
-                const icon = group.getChildByName('Icon');
-                if (icon) { icon.destroyAllChildren(); resIcon(icon, 'crystal', 28); }
-                const amount = group.getChildByName(v.core.node.name);
-                this.crystal = amount ? amount.getComponent(Label) : null;
-                if (this.crystal) this.crystal.color = hex('#7dffb0');
-                group.active = false;
+                for (const [k, name, color] of [['crystal', 'Crystal', '#7dffb0'], ['soul', 'Soul', '#d2a2ff']]) {
+                    const group = instantiate(v.core.node.parent!);
+                    group.name = name;
+                    v.core.node.parent!.parent!.addChild(group);
+                    const icon = group.getChildByName('Icon');
+                    if (icon) { icon.destroyAllChildren(); resIcon(icon, k, 28); }
+                    const amount = group.getChildByName(v.core.node.name);
+                    const l = amount ? amount.getComponent(Label) : null;
+                    if (l) { l.color = hex(color); this.extras[k] = l; }
+                    group.active = false;
+                }
             }
         }
         if (v.background) PrefabUi.blockTaps(v.background);   // the bar blocks taps on the map below
@@ -59,10 +62,10 @@ export class TopBar {
         if (v.frame) { const k = v.frame.scale.x || 1; PrefabUi.setSize(v.frame, W / k, PrefabUi.size(v.frame).height); }
         // Resources share the left part (narrow screens get a smaller spacing), wave + state sit on the right edge.
         const keys = Object.keys(this.labels);
-        if (this.crystal && this.crystal.node.parent!.active) keys.push('crystal');
+        for (const k in this.extras) if (this.extras[k].node.parent!.active) keys.push(k);
         const spacing = Math.max(105, Math.min(170, (W - 420) / keys.length));
         keys.forEach((k, i) => {
-            const group = (k === 'crystal' ? this.crystal! : this.labels[k]).node.parent!;
+            const group = (this.extras[k] || this.labels[k]).node.parent!;
             group.setPosition(16 + spacing * i, group.position.y, 0);
         });
         if (this.demoValue !== null) {
@@ -76,11 +79,13 @@ export class TopBar {
         if (this.demoValue !== null) return;
         const rm = ResourceMgr.inst, v = this.view;
         for (const k in this.labels) this.labels[k].string = String(Math.floor(rm.get(k)));
-        if (this.crystal) {
-            const n = Math.floor(rm.get('crystal')), group = this.crystal.node.parent!;
-            this.crystal.string = String(n);
-            if (group.active !== n > 0) { group.active = n > 0; this.layout(); return; }
+        let relayout = false;
+        for (const k in this.extras) {
+            const l = this.extras[k], n = Math.floor(rm.get(k)), group = l.node.parent!;
+            l.string = String(n);
+            if (group.active !== n > 0) { group.active = n > 0; relayout = true; }
         }
+        if (relayout) { this.layout(); return; }
         v.wave!.string = L('STR_WAVE_N', { n: rm.data.currentWave });
         if (this.showTowers) v.towers!.string = L('STR_TOWERS_N', { n: rm.towerCount, max: rm.towerLimit });
         v.state!.string = rm.isPreparation ? L('STR_PREPARATION') : L('STR_COMBAT');

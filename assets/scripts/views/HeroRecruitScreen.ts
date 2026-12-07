@@ -17,9 +17,13 @@ import { bookCard, skillDescription, skillName, updateSkillArts } from './SkillC
 import { HeroSkillService } from '../core/services/HeroSkillService';
 import { openPopup } from './common/PopupTemplate';
 import { PrefabButton, PrefabUi } from './common/PrefabUi';
-import { COLORS, ScrollList, costRow, hex, mk, sprite, text } from './common/UIKit';
+import { COLORS, ScrollList, costRow, hex, mk, panel, sprite, text } from './common/UIKit';
+import { equipmentSlotNames, heroPromoteWindow, heroUpgradedWindow } from './HeroPromoteWindow';
+import { templateButton } from './common/ButtonTemplate';
+import { deployTargetName } from './HeroDeploy';
 
 const CARD_H = 190;
+
 
 /**
  * Animated hero card: the card background (sprites/cards/bg_*), the hero idle animation (bundle sheet with a
@@ -138,6 +142,8 @@ export class HeroRecruitScreen {
     private popupArt: CardArt | null = null;
     /** Hero window opened by tapping a card (see openHero). */
     private heroWin: { v: HeroInfoView; art: CardArt; heroId: string } | null = null;
+    /** Cards of the 6-star promotion windows (animated by update()). */
+    private windowArts: CardArt[] = [];
 
     constructor(parent: Node) {
         const W = G.main.W;
@@ -281,6 +287,33 @@ export class HeroRecruitScreen {
         // Rolled buffs (one per star) and the card passive; passive skills are listed with the skills.
         const buffs = (this.rm.data.heroRolls[heroId] || []).concat(hero.passive ? hero.passive.buffs : []);
         put(buffs.map(b => { const i = ConfigMgr.buffInfo(b.key); return `${i.name}${b.towerId ? ' (' + towerName(b.towerId) + ')' : ''} +${b.value}${i.unit}`; }).join('\n') || L('STR_NO_BUFF'), 14, '#bfe8b0', false, 14);
+        // 6 stars: class formation (placeholder), equipment slots (empty for now) and where the hero is deployed.
+        const six = owned ? this.rm.heroes.sixData(heroId) : null;
+        if (six) {
+            put(L('STR_HI_FORMATION', { v: six.formation || L('STR_HI_FORMATION_NONE') }), 14, '#e7a8ff', true, 8);
+            put(L('STR_HI_EQUIPMENT'), 15, COLORS.text, true, 6);
+            const slots: string[] = (ConfigMgr.heroes.sixStar && ConfigMgr.heroes.sixStar.equipmentSlots) || [];
+            const names = equipmentSlotNames(), sw = Math.min(64, (tw - (slots.length - 1) * 6) / Math.max(1, slots.length));
+            slots.forEach((k, i) => {
+                const x = left + sw / 2 + i * (sw + 6);
+                panel(list.content, x, y - sw / 2, sw, sw, '#1b1f3f', COLORS.accent, 230);
+                text(list.content, six.equipment[k] || '-', 18, x, y - sw / 2 + 4, { color: COLORS.textDim, bold: true });
+                text(list.content, names[i], 10, x, y - sw + 9, { color: '#e6e9f5', bold: true });
+            });
+            y -= sw + 10;
+            const dep = this.rm.heroes.deployment(heroId);
+            put(dep ? L('STR_HI_DEPLOYED', { where: deployTargetName(dep.kind, dep.uid) }) : L('STR_HI_NOT_DEPLOYED'), 13, dep ? COLORS.good : COLORS.textDim, true, 6);
+            if (dep) {
+                const btn = templateButton(list.content, L('STR_HI_RECALL'), { width: 120, height: 32, fontSize: 14, color: COLORS.button, name: 'RecallButton', onClick: () => {
+                    this.rm.heroes.undeploy(heroId);
+                    toast(this.root, L('STR_RECALLED', { name: hero.name }), true);
+                    this.openHero(heroId);
+                } });
+                btn.node.setPosition(left + 60, y - 16, 0);
+                y -= 40;
+            }
+            y -= 6;
+        }
         const learned = this.rm.skills.learned(heroId);
         put(L('STR_SKILLS'), 16, COLORS.text, true, 6);
         if (learned.length === 0) put(L('STR_NO_SKILL_LEARNED'), 13, COLORS.textDim);
@@ -297,9 +330,12 @@ export class HeroRecruitScreen {
             const learnWhy = !sk.learnUnlocked ? L('STR_LEARN_NEED_RESEARCH')
                 : !sk.canLearnMore(heroId) ? L('STR_NO_FREE_SLOT') : !this.rm.isPreparation ? L('STR_NO_LEARN_IN_COMBAT') : null;
             this.iconButton(v.learnButton!, 'learn_skill', learnWhy, () => this.openLearn(heroId));
-            const promoteWhy = hs.promoteBlock(heroId) || (!this.rm.isPreparation ? L('STR_NO_PROMOTE_IN_COMBAT') : null);
-            this.iconButton(v.promoteButton!, 'star_up', promoteWhy, () => this.promote(heroId));
-            if (hs.stars(heroId) >= 5) v.promoteButtonCaption!.string = L('STR_MAX_STARS');
+            // Below 5 stars: promotion straight to 5 stars; at 5 stars: the 6-star window (it shows what is missing).
+            const five = hs.stars(heroId) === 5;
+            const promoteWhy = five ? null : hs.promoteBlock(heroId) || (!this.rm.isPreparation ? L('STR_NO_PROMOTE_IN_COMBAT') : null);
+            this.iconButton(v.promoteButton!, 'star_up', promoteWhy, () => five ? this.promote6(heroId) : this.promote(heroId));
+            if (hs.stars(heroId) >= 6) v.promoteButtonCaption!.string = L('STR_MAX_STARS');
+            else if (five) v.promoteButtonCaption!.string = L('STR_PROMOTE_6');
             if (learnWhy) v.learnButtonCaption!.color = hex(COLORS.textDim);
             if (promoteWhy) v.promoteButtonCaption!.color = hex(COLORS.textDim);
         }
@@ -342,6 +378,20 @@ export class HeroRecruitScreen {
             this.rebuild();
             this.openHero(heroId);
         }, L('STR_PROMOTE'), L('STR_CANCEL'), { label: L('STR_COST'), cost: hs.promoteCost(heroId)! });
+    }
+
+    /** Promotion 5 -> 6 stars: its window, then the result window, then the hero window again. */
+    private promote6(heroId: string) {
+        this.closeHero();
+        const w = heroPromoteWindow(this.root, heroId, res => {
+            this.rebuild();
+            const r = heroUpgradedWindow(this.root, heroId, res.before, res.after, res.added, () => {
+                if (r.art) this.windowArts.splice(this.windowArts.indexOf(r.art), 1);
+                this.openHero(heroId);
+            });
+            if (r.art) this.windowArts.push(r.art);
+        });
+        if (w.art) this.windowArts.push(w.art);
     }
 
     private closeHero() {
@@ -412,6 +462,7 @@ export class HeroRecruitScreen {
         }
         if (this.popupArt) this.popupArt.update(dt);
         if (this.heroWin) this.heroWin.art.update(dt);
+        for (const a of this.windowArts) a.update(dt);
         updateSkillArts(dt);
     }
 
@@ -419,6 +470,8 @@ export class HeroRecruitScreen {
         for (const c of this.cards) c.art.free();
         this.cards.length = 0;
         if (this.popupArt) { this.popupArt.free(); this.popupArt = null; }
+        for (const a of this.windowArts) a.free();
+        this.windowArts.length = 0;
         this.closeHero();
         this.topBar.destroy();
         this.root.destroy();

@@ -12,7 +12,7 @@ import { WaveStatsView } from './popups/WaveStatsView';
 /** Tower order of the tables. */
 const ORDER = ['crossbow', 'crystal', 'catapult', 'halo', 'ballista', 'skill', 'other'];
 /** Resource order of the production line. */
-const RESOURCES = ['food', 'material', 'gold', 'core', 'crystal'];
+const RESOURCES = ['food', 'material', 'gold', 'core', 'crystal', 'soul'];
 const DIM = '#9aa0b8';
 /** Top 3 damage sources: gold, silver, bronze. */
 const RANK_COLORS = ['#f2c14e', '#cfd6e6', '#d98a4e'];
