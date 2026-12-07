@@ -9,6 +9,7 @@ Part of the [Castle Defense documentation](README.md).
 |---|---|---|
 | 1 | Raw Gemstones (drop), equipment data (11 sets x 5 pieces), crafting window, inventory | done (v191) |
 | 2 | Hero equipment window: equip / unequip the 5 slots, set count (3/5, 5/5) | done (v192) |
+| 2b | Equipment Storage: grid of all pieces, filters, sort, lock, sell, equip from the storage | done (v193) |
 | 3 | Equipment stats and set bonuses in combat when the hero is deployed in the matching tower | later |
 | 4 | Production set (hero deployed in Farm, Lumber & Quarry, Research Lab) | later |
 | 5+ | Gemstone awakening, sockets (towers, buildings), fusion, resonance, boss gemstones | later |
@@ -34,6 +35,21 @@ Part of the [Castle Defense documentation](README.md).
   one back to the inventory); one hero per piece (equipping a piece worn by another hero moves it).
 - Save: `heroSix[id].equipment[slot]` = item uid or null. Loading drops unknown uids, pieces of another slot and a
   piece listed on two heroes (the first keeps it).
+
+## Equipment Storage (part 2b)
+
+- Opened from the Hero screen ("Storage", bottom right, before "Forge" and "Equipment"). Prefab `popups/Storage`,
+  code `views/StorageWindow.ts`, like the user's reference picture.
+- Left: filters: All, the 5 slots, By set (the sets of one tower, or the production set), each with its count.
+- Middle: the crafted pieces in a 5-column grid. Frame in the set color, "E" badge on a worn piece, padlock on a
+  locked one. Sort button: by set, by type (slot), newest. Count / capacity above.
+- Right: the selected piece: set name, where it works, attributes (the effect sentence split as label / value),
+  set bonus (pieces of the set worn by its hero, or different pieces owned; ✔ at 3/5 and 5/5), crafting recipe
+  (have / need), and Lock / Sell / Equip (choose a 6-star hero; the wearer can take it off there).
+- Rules (`equipment.json` "storage", temporary numbers): capacity 200 pieces, crafting stops when full; selling gives
+  back sellRefund 50% of the gold and material of the crafting cost (no Raw Gemstones); a locked or worn piece
+  cannot be sold; only between waves. The lock is saved (`items[].locked`).
+- Placeholder pictures `sprites/ui/equip_lock` and `equip_chest` (`tools/ui/make_equipment_icons.py`).
 
 ## Equipment data
 

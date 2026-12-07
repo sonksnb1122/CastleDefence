@@ -25,6 +25,11 @@
     "topaz": "#ffb020",
     "aquamarine": "#3fe0d8"
   },
+  "storage": {
+    "_doc": "Equipment Storage (temporary numbers): capacity = most pieces kept (crafting stops when full); sellRefund = % of the gold and material of the crafting cost given back when a piece is sold (gems are not given back).",
+    "capacity": 200,
+    "sellRefund": 50
+  },
   "gemDrop": {
     "_doc": "Raw Gemstones dropped by mutants and bosses (temporary numbers): a mutant drops 1 random gem with mutantChance %; a boss drops bossMin..bossMax random gems (+1 per bossPerWaves waves).",
     "mutantChance": 25,

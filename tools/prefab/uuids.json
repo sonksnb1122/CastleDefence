@@ -101,5 +101,7 @@
   "script:ForgeView": "2d3aaa49-c9e2-4a64-b15b-8100559b56a8",
   "prefab:popups/Forge": "825431f0-0f86-4aa8-b746-1f90cb677ea5",
   "script:HeroEquipView": "861005bb-1b31-42c9-8314-c904b503e933",
-  "prefab:popups/HeroEquip": "00baaf42-faf7-465a-851f-8d68d016f11a"
+  "prefab:popups/HeroEquip": "00baaf42-faf7-465a-851f-8d68d016f11a",
+  "script:StorageView": "654325ef-cacb-40c3-87c7-f0fab5e0930f",
+  "prefab:popups/Storage": "2605083a-7c5f-4953-9b5d-f403da382df1"
 }

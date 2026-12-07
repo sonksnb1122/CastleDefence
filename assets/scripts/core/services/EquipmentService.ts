@@ -4,7 +4,7 @@ import { Cost, EquipItem } from '../GameTypes';
 import type { ResourceMgr } from '../ResourceMgr';
 
 /**
- * Hero equipment (equipment.json, user design v2), part 1: Raw Gemstones, crafting and the inventory.
+ * Hero equipment (equipment.json, user design v2): Raw Gemstones, crafting, the storage (lock, sell), wearing.
  * A crafting cost mixes Raw Gemstones (data.gems) and resources (material, gold). Equipping, the stats in combat
  * and the set bonuses come in the next parts.
  */
@@ -43,6 +43,7 @@ export class EquipmentService {
         if (!it) return L('STR_ERR_NO_TARGET');
         if (!this.rm.isPreparation) return L('STR_EQ_NOT_IN_COMBAT');
         if (!this.canCraft(itemId)) return L('STR_NOT_ENOUGH');
+        if (this.count >= this.capacity) return L('STR_ST_FULL');
         const res: Cost = {}, gems: { [k: string]: number } = {};
         for (const k in it.cost) { if (this.isGem(k)) gems[k] = -it.cost[k]; else res[k] = it.cost[k]; }
         const d = this.rm.data;
@@ -67,6 +68,50 @@ export class EquipmentService {
         const out: { [gem: string]: number } = {};
         for (let i = 0; i < n; i++) { const k = this.gemKinds[Math.floor(rnd() * this.gemKinds.length)]; out[k] = (out[k] || 0) + 1; }
         return out;
+    }
+
+    // ------------------------------------------------------------------ storage
+    /** Most pieces kept (equipment.json storage.capacity). */
+    get capacity(): number { const s = ConfigMgr.equipment.storage; return (s && s.capacity) || 200; }
+
+    /** Pieces in the storage (worn ones included). */
+    get count(): number { return (this.rm.data.items || []).length; }
+
+    /** Lock / unlock a piece (a locked piece cannot be sold). */
+    toggleLock(uid: number) {
+        const it = this.item(uid);
+        if (!it) return;
+        if (it.locked) delete it.locked; else it.locked = true;
+        this.rm.notify();
+    }
+
+    /** What selling a piece gives back: sellRefund % of the gold and material of its crafting cost (no gems). */
+    sellValue(uid: number): Cost {
+        const it = this.item(uid), def = it ? ConfigMgr.equipItem(it.id) : null, out: Cost = {};
+        const s = ConfigMgr.equipment.storage, pct = s && typeof s.sellRefund === 'number' ? s.sellRefund : 50;
+        if (def) for (const k in def.cost) if (!this.isGem(k)) { const v = Math.floor(def.cost[k] * pct / 100); if (v > 0) out[k] = v; }
+        return out;
+    }
+
+    /** Why a piece cannot be sold (locked, worn, in combat), or null. */
+    sellBlock(uid: number): string | null {
+        const it = this.item(uid);
+        if (!it) return L('STR_ERR_NO_TARGET');
+        if (!this.rm.isPreparation) return L('STR_EQ_NOT_IN_COMBAT');
+        if (it.locked) return L('STR_ST_LOCKED');
+        if (this.wornBy(uid)) return L('STR_ST_WORN');
+        return null;
+    }
+
+    /** Sell a piece: it leaves the storage, sellValue is given back. Error text or null. */
+    sell(uid: number): string | null {
+        const err = this.sellBlock(uid);
+        if (err) return err;
+        const back = this.sellValue(uid);
+        this.rm.data.items = this.rm.data.items!.filter(i => i.uid !== uid);
+        this.rm.add(back);
+        this.rm.notify();
+        return null;
     }
 
     // ------------------------------------------------------------------ wearing (part 2)

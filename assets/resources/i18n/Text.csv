@@ -313,6 +313,38 @@ STR_HE_PICK_NONE,No piece of this slot yet: craft one with the Forge.,Chưa có 
 STR_HE_TAKE_OFF,Take off,Tháo ra
 STR_HE_EQUIP,Equip,Mặc
 STR_HE_WORN_BY,worn by {name},đang trên {name}
+STR_ST_BTN,Storage,Kho đồ
+STR_ST_TITLE,Equipment Storage,Kho trang bị
+STR_ST_ALL,All,Tất cả
+STR_ST_BY_SET,By set,Theo bộ
+STR_ST_SORT_SET,Sort: Set,Xếp: Theo bộ
+STR_ST_SORT_SLOT,Sort: Type,Xếp: Theo loại
+STR_ST_SORT_NEW,Sort: Newest,Xếp: Mới nhất
+STR_ST_EMPTY,No equipment here yet. Craft pieces with the Forge.,Chưa có trang bị nào. Hãy chế tạo ở Chế tạo.
+STR_ST_SET_OF,{target} set,Bộ {target}
+STR_ST_FREE,In storage,Trong kho
+STR_ST_LOCKED_TAG,Locked,Đã khóa
+STR_ST_WORKS,Works in a {target} tower when its hero is deployed there.,Có hiệu lực ở tháp {target} khi hero mặc nó được deploy vào đó.
+STR_ST_WORKS_PROD,Works in a production building when its hero is deployed there.,Có hiệu lực ở công trình sản xuất khi hero mặc nó được deploy vào đó.
+STR_ST_ATTRS,Attributes,Thuộc tính
+STR_ST_RECIPE,Crafting recipe,Công thức chế tạo
+STR_ST_BONUS_WORN,Set bonus ({n}/5 worn),Hiệu ứng bộ (đang mặc {n}/5)
+STR_ST_BONUS_OWNED,Set bonus ({n}/5 owned),Hiệu ứng bộ (đang có {n}/5)
+STR_ST_LOCK,Lock,Khóa
+STR_ST_UNLOCK,Unlock,Mở khóa
+STR_ST_SELL,Sell,Bán
+STR_ST_SELL_TITLE,Sell equipment,Bán trang bị
+STR_ST_SELL_BODY,"Sell {name}?
+You get back: {back}.
+Raw Gemstones are not given back.","Bán {name}?
+Nhận lại: {back}.
+Đá thô không được hoàn lại."
+STR_ST_LOCKED,This piece is locked. Unlock it to sell it.,Món này đã khóa. Mở khóa để bán.
+STR_ST_WORN,A hero wears this piece. Take it off to sell it.,Món này đang được hero mặc. Tháo ra để bán.
+STR_ST_FULL,The storage is full. Sell some pieces first.,Kho đã đầy. Hãy bán bớt trang bị.
+STR_ST_NO_HERO,No 6-star hero yet.,Chưa có hero 6 sao.
+STR_ST_EQUIP_TITLE,Equip: {name},Mặc: {name}
+STR_ST_EQUIP_BODY,Choose the 6-star hero who wears this piece.,Chọn hero 6 sao sẽ mặc món này.
 STR_DEPLOY_WORKS,Works here (equipment),Hiệu lực tại đây (trang bị)
 STR_DEPLOY_NO_WORK,No equipment yet. Only the stats of the hero's equipment work in the tower / building it is deployed in (equipment comes later).,Chưa có trang bị. Chỉ chỉ số từ trang bị của anh hùng mới có hiệu lực tại tháp / công trình được deploy (trang bị sẽ có sau).
 STR_DEPLOY_KINGDOM,Hero buffs (kingdom-wide),Buff anh hùng (toàn vương quốc)

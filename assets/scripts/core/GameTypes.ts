@@ -15,7 +15,8 @@ export interface BuffEntry { key: string; value: number; towerId?: string; }
 /** Equipment slots of a 6-star hero (heroes.json "sixStar.equipmentSlots"): uid of the crafted piece (SaveData.items), null = empty. */
 export type EquipmentSlots = { [slot: string]: number | null };
 /** A crafted equipment piece: uid + equipment.json item id. */
-export interface EquipItem { uid: number; id: string; }
+/** A crafted equipment piece: uid, item id, locked (a locked piece cannot be sold). */
+export interface EquipItem { uid: number; id: string; locked?: boolean; }
 /** Where a 6-star hero is deployed: a tower or a building (by uid), at most one hero per tower / building. */
 export interface HeroDeploy { kind: 'tower' | 'building'; uid: number; }
 /** What a 6-star hero has more than the others: class formation (placeholder), equipment, deployment. */

@@ -416,5 +416,27 @@
    0,
    0
   ]
+ },
+ "sprites/ui/equip_lock": {
+  "uuid": "2b55dfb5-2bde-4c5c-9b32-98bb6e019ee3",
+  "w": 96,
+  "h": 96,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/equip_chest": {
+  "uuid": "d977487c-4166-43c9-bd34-31456f4f64f4",
+  "w": 96,
+  "h": 96,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
  }
 }

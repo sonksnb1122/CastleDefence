@@ -21,6 +21,7 @@ import { COLORS, ScrollList, costRow, hex, mk, panel, sprite, text } from './com
 import { equipmentSlotNames, heroPromoteWindow, heroUpgradedWindow } from './HeroPromoteWindow';
 import { forgeWindow, uiFrame } from './ForgeWindow';
 import { heroEquipWindow } from './HeroEquipWindow';
+import { storageWindow } from './StorageWindow';
 import { templateButton } from './common/ButtonTemplate';
 import { deployTargetName } from './HeroDeploy';
 
@@ -159,13 +160,18 @@ export class HeroRecruitScreen {
         this.ownedTitle = v.ownedTitle!;
         this.lockedTitle = v.lockedTitle!;
         new PrefabButton(v.backButton, () => G.main.goto('inCastle'));
-        // Equipment: Forge (crafting) and Equipment (hero equipment) at the bottom right, mirrored from Back.
+        // Equipment: Storage, Forge (crafting) and Equipment (hero equipment) at the bottom right, mirrored from Back,
+        // a little narrower than Back so the three stay right of the middle bar.
         if (v.backButton) {
-            const bs = PrefabUi.size(v.backButton), bp = v.backButton.position;
-            const equip = templateButton(v.backButton.parent!, L('STR_HE_BTN'), { width: bs.width, height: bs.height, fontSize: 18, color: COLORS.buttonAlt, name: 'HeroEquipButton', onClick: () => this.openEquipment() });
-            equip.node.setPosition(-bp.x, bp.y, 0);
-            const forge = templateButton(v.backButton.parent!, L('STR_FORGE_BTN'), { width: bs.width, height: bs.height, fontSize: 18, color: COLORS.buttonAlt, name: 'ForgeButton', onClick: () => forgeWindow(this.root) });
-            forge.node.setPosition(-bp.x - bs.width - 12, bp.y, 0);
+            const bs = PrefabUi.size(v.backButton), bp = v.backButton.position, w = Math.min(bs.width, 106), gap = 2;
+            const right = -bp.x + bs.width / 2;
+            const add = (i: number, text: string, name: string, onClick: () => void) => {
+                const b = templateButton(v.backButton!.parent!, text, { width: w, height: bs.height, fontSize: 15, color: COLORS.buttonAlt, name, onClick });
+                b.node.setPosition(right - w / 2 - i * (w + gap), bp.y, 0);
+            };
+            add(0, L('STR_HE_BTN'), 'HeroEquipButton', () => this.openEquipment());
+            add(1, L('STR_FORGE_BTN'), 'ForgeButton', () => forgeWindow(this.root));
+            add(2, L('STR_ST_BTN'), 'StorageButton', () => storageWindow(this.root, () => this.rebuild()));
         }
         this.recruitBtn = new PrefabButton(v.recruitButton, () => this.recruit());
         this.costNode = v.recruitCost!;

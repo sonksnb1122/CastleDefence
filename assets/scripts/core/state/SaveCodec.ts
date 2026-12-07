@@ -171,7 +171,7 @@ export class SaveCodec {
         const seen: { [uid: number]: boolean } = {};
         for (const it of (Array.isArray(raw.items) ? raw.items : [])) {
             const uid = Math.floor(n(it && it.uid, 0));
-            if (uid > 0 && !seen[uid] && ConfigMgr.equipItem(it.id)) { seen[uid] = true; d.items!.push({ uid, id: it.id }); }
+            if (uid > 0 && !seen[uid] && ConfigMgr.equipItem(it.id)) { seen[uid] = true; d.items!.push(it.locked === true ? { uid, id: it.id, locked: true } : { uid, id: it.id }); }
         }
         d.nextItemUid = Math.max(Math.floor(n(raw.nextItemUid, 1)), 1 + d.items!.reduce((m, it) => Math.max(m, it.uid), 0));
         // 6-star heroes: class formation, equipment slots (only known slots) and a deployment to an existing target.

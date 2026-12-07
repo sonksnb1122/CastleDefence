@@ -1,6 +1,7 @@
 """
 Placeholder pictures of the hero equipment (until real art): sprites/ui/equip_<slot>.png (weapon, armor, gloves,
-ring, pendant) and sprites/ui/gem_raw.png (a raw gemstone). Drawn as 32 x 32 pixel art in light greys with a dark
+ring, pendant) sprites/ui/gem_raw.png (a raw gemstone),
+sprites/ui/equip_lock.png (padlock of a locked piece) and sprites/ui/equip_chest.png (equipment storage). Drawn as 32 x 32 pixel art in light greys with a dark
 outline, scaled x3 (96 x 96, building.json uiIcons size), so the game can tint them (set color / gem color).
 Usage: python tools/ui/make_equipment_icons.py <project dir>
 Needs Python + Pillow. New pictures then need a meta: tools/prefab/new_ui_meta.py (or the Cocos editor).
@@ -85,4 +86,21 @@ d.polygon([(4, 15), (12, 13), (9, 27)], fill=L)
 d.polygon([(28, 14), (19, 13), (23, 27)], fill=D)
 d.line([(12, 13), (19, 13)], fill=L)
 save(im, 'gem_raw')
+# Lock: a padlock.
+im = canvas(); d = ImageDraw.Draw(im)
+d.arc([9, 3, 23, 19], 180, 360, fill=M, width=3)
+d.line([(9, 11), (9, 15)], fill=M, width=3); d.line([(22, 11), (22, 15)], fill=M, width=3)
+d.rectangle([6, 14, 25, 28], fill=L)
+d.rectangle([6, 14, 25, 16], fill=W)
+d.rectangle([15, 19, 16, 24], fill=D)
+save(im, 'equip_lock')
+
+# Storage: a chest.
+im = canvas(); d = ImageDraw.Draw(im)
+d.rectangle([4, 14, 27, 27], fill=M)
+d.pieslice([4, 5, 27, 23], 180, 360, fill=L)
+d.line([(4, 14), (27, 14)], fill=D, width=2)
+d.line([(9, 6), (9, 27)], fill=D); d.line([(22, 6), (22, 27)], fill=D)
+d.rectangle([14, 12, 17, 18], fill=W)
+save(im, 'equip_chest')
 print('ok')

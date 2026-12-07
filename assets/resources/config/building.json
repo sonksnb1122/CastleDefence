@@ -347,7 +347,7 @@
     "info": "sprites/ui/btn_info",
     "play": "sprites/ui/btn_play",
     "bubble": "sprites/ui/arc_bubble",
-    "act_upgrade": "sprites/ui/icon_act_upgrade", "equip_weapon": "sprites/ui/equip_weapon", "equip_armor": "sprites/ui/equip_armor", "equip_gloves": "sprites/ui/equip_gloves", "equip_ring": "sprites/ui/equip_ring", "equip_pendant": "sprites/ui/equip_pendant", "gem_raw": "sprites/ui/gem_raw",
+    "act_upgrade": "sprites/ui/icon_act_upgrade", "equip_weapon": "sprites/ui/equip_weapon", "equip_armor": "sprites/ui/equip_armor", "equip_gloves": "sprites/ui/equip_gloves", "equip_ring": "sprites/ui/equip_ring", "equip_pendant": "sprites/ui/equip_pendant", "gem_raw": "sprites/ui/gem_raw", "equip_lock": "sprites/ui/equip_lock", "equip_chest": "sprites/ui/equip_chest",
     "act_info": "sprites/ui/icon_act_info",
     "act_move": "sprites/ui/icon_act_move",
     "act_target": "sprites/ui/icon_act_target",
