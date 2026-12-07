@@ -7,8 +7,9 @@ import type { ResourceMgr } from '../ResourceMgr';
 export class WallService {
     constructor(private rm: ResourceMgr) {}
 
+    /** Max HP: base + flat research, then the % buffs (research, heroes) and the equipment "towerHp" (added). */
     maxHp(): number {
-        return Math.floor((ConfigMgr.building.wall.hp + this.rm.buff('wallHpFlat')) * (1 + this.rm.buff('wallHp') / 100));
+        return Math.floor((ConfigMgr.building.wall.hp + this.rm.buff('wallHpFlat')) * (1 + (this.rm.buff('wallHp') + this.rm.equipment.wallStat('towerHp')) / 100));
     }
 
     def(type: DamageType): number {

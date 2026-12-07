@@ -10,7 +10,8 @@ Part of the [Castle Defense documentation](README.md).
 | 1 | Raw Gemstones (drop), equipment data (11 sets x 5 pieces), crafting window, inventory | done (v191) |
 | 2 | Hero equipment window: equip / unequip the 5 slots, set count (3/5, 5/5) | done (v192) |
 | 2b | Equipment Storage: grid of all pieces, filters, sort, lock, sell, equip from the storage | done (v193) |
-| 3 | Equipment stats and set bonuses in combat when the hero is deployed in the matching tower | later |
+| 3a | Equipment stats in combat where the hero is deployed (wall for the stats that need tower HP) | done (v194) |
+| 3b | Set bonuses 3/5 and 5/5 in combat | next |
 | 4 | Production set (hero deployed in Farm, Lumber & Quarry, Research Lab) | later |
 | 5+ | Gemstone awakening, sockets (towers, buildings), fusion, resonance, boss gemstones | later |
 
@@ -45,11 +46,57 @@ Part of the [Castle Defense documentation](README.md).
   locked one. Sort button: by set, by type (slot), newest. Count / capacity above.
 - Right: the selected piece: set name, where it works, attributes (the effect sentence split as label / value),
   set bonus (pieces of the set worn by its hero, or different pieces owned; ✔ at 3/5 and 5/5), crafting recipe
-  (have / need), and Lock / Sell / Equip (choose a 6-star hero; the wearer can take it off there).
-- Rules (`equipment.json` "storage", temporary numbers): capacity 200 pieces, crafting stops when full; selling gives
-  back sellRefund 50% of the gold and material of the crafting cost (no Raw Gemstones); a locked or worn piece
-  cannot be sold; only between waves. The lock is saved (`items[].locked`).
+  (have / need), and Lock / Dismantle / Equip (choose a 6-star hero). Pieces worn by a hero are not listed (v195):
+  they leave the storage while worn and come back when taken off.
+- Rules (`equipment.json` "storage"): capacity 100 pieces (+ the "storage" stat), pieces worn by heroes take no room,
+  crafting stops when full. Dismantle (was Sell, v195) gives back dismantleRefund 50% of the crafting cost, Raw
+  Gemstones and resources, never gold (rounded down: a gem cost of 1 gives nothing back); a locked or worn piece
+  cannot be dismantled; only between waves. The lock is saved (`items[].locked`).
 - Placeholder pictures `sprites/ui/equip_lock` and `equip_chest` (`tools/ui/make_equipment_icons.py`).
+
+## Equipment stats in combat (part 3a)
+
+Rules (user decisions v194):
+- A piece works only where its hero is deployed and only when the place suits it: a tower of the piece's target
+  (crossbow pieces in a Crossbow, ...); the production pieces in any castle building (`EquipmentService.suits`).
+  The hero's own buffs stay kingdom-wide.
+- Equipment % stats are added to the research / hero % buffs of the same kind ("cộng chung").
+- Towers have no HP (enemies only attack the wall), so the stats about tower HP / damage taken / healing / shields
+  work on the wall and the Halo instead. These wall stats count for the whole castle, summed over every deployed
+  hero (`wallStat`). Damage taken by the wall from equipment goes down to -60% at most (`combat.wallTakenMin`).
+- Numbers of the rules: `equipment.json` "combat" (armored defense 15, knockback 30 px / 0.2 s, refund 20%, wave Barrier
+  Block 1-3).
+- v195 (user review): the stats below were changed; "later" = placeholder until towers can get debuffs.
+
+| Stat | What it does in the game |
+|---|---|
+| attackSpeed, critRate, attackRange, splashRadius | the tower's attack speed / crit chance / max range / explosion radius (+%) |
+| projectileSpeed | speed of its projectiles |
+| acquisitionRange | max attack range +x% (like attackRange) |
+| targetAcquisition / targetSwitch | later: at the start of a wave, removes 1 random debuff from the tower (no effect yet) |
+| killAttackSpeed | a kill by this tower: +x% attack speed for 3 s, 3 stacks at most |
+| damageVsElite / damageVsBoss / damageVsArmored / damageVsFar | +x% damage on mutants and bosses / bosses / physical defense >= 15 / enemies in the outer half of the range |
+| armorPen | ignores x% of the enemy defense; on the Ballista (true damage): +x% damage on armored enemies |
+| impactDamage / splashDamage | +x% on the enemy hit directly / on the others of the explosion |
+| effectDamage, effectRadius, effectDuration, debuffDuration | special effects: chain damage and bleed / burn damage, chain jump ranges, status duration |
+| effectCooldown, energyGen | ignore x% of the enemy effect resistance (resistance x (1 - x%)) |
+| cooldownRefund | after a special effect, x% chance to cut 20% of the wait before the next shot |
+| knockback, knockbackDistance | x% chance per enemy hit (not bosses) to push it back 30 px; +x% distance |
+| groupHitCooldown | an explosion on 3+ enemies cuts x% of the wait before the next shot |
+| towerHp | wall max HP +x% |
+| towerDamageTaken, buildingDamageTaken | wall damage taken -x% |
+| knockbackResist | wall damage from enemies touching it -x% |
+| effectResist, towerDebuffDuration | wall damage from ranged enemies -x% |
+| healing, healOverTime | Halo wall mending rate +x% (mendPct x (1 + x%)); healOverTime value 10 (was 1) |
+| healPulse, shieldCooldown | Halo pulse frequency +x% / interval -x% (its attack speed) |
+| shield, auraRadius | Halo shield HP +x%, halo radius +x% |
+| shieldDuration | at the start of a wave: 1-3 Barrier Block charges at random (per Halo Spire with this piece) |
+| productionSpeed, resourceYield | production of the building +x% (added to its production buffs) |
+| buildSpeed | later: debuffs taken -x% (enemies that debuff towers come later; no effect yet) |
+| storage | Equipment Storage capacity +x% (100 -> 115) |
+
+The item descriptions in equipment.json / Text.csv say what each piece really does. The deploy window lists the
+pieces that work at that place.
 
 ## Equipment data
 

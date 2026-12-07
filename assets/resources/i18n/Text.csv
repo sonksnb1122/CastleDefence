@@ -332,23 +332,24 @@ STR_ST_BONUS_WORN,Set bonus ({n}/5 worn),Hiệu ứng bộ (đang mặc {n}/5)
 STR_ST_BONUS_OWNED,Set bonus ({n}/5 owned),Hiệu ứng bộ (đang có {n}/5)
 STR_ST_LOCK,Lock,Khóa
 STR_ST_UNLOCK,Unlock,Mở khóa
-STR_ST_SELL,Sell,Bán
-STR_ST_SELL_TITLE,Sell equipment,Bán trang bị
-STR_ST_SELL_BODY,"Sell {name}?
+STR_ST_DISMANTLE,Dismantle,Tách
+STR_ST_DISMANTLE_TITLE,Dismantle equipment,Tách trang bị
+STR_ST_DISMANTLE_BODY,"Dismantle {name}?
 You get back: {back}.
-Raw Gemstones are not given back.","Bán {name}?
+(Half of the crafting cost; gold is not given back.)","Tách {name}?
 Nhận lại: {back}.
-Đá thô không được hoàn lại."
-STR_ST_LOCKED,This piece is locked. Unlock it to sell it.,Món này đã khóa. Mở khóa để bán.
-STR_ST_WORN,A hero wears this piece. Take it off to sell it.,Món này đang được hero mặc. Tháo ra để bán.
-STR_ST_FULL,The storage is full. Sell some pieces first.,Kho đã đầy. Hãy bán bớt trang bị.
+(Một nửa nguyên liệu chế tạo; vàng không được hoàn lại.)"
+STR_ST_LOCKED,This piece is locked. Unlock it to dismantle it.,Món này đã khóa. Mở khóa để tách.
+STR_ST_WORN,A hero wears this piece. Take it off to dismantle it.,Món này đang được hero mặc. Tháo ra để tách.
+STR_ST_FULL,The storage is full (pieces worn by heroes do not count). Dismantle some pieces first.,Kho đã đầy (món hero đang mặc không tính). Hãy tách bớt trang bị.
+STR_FL_EQ_BARRIER,Barrier Block x{n},Barrier Block x{n}
 STR_ST_NO_HERO,No 6-star hero yet.,Chưa có hero 6 sao.
 STR_ST_EQUIP_TITLE,Equip: {name},Mặc: {name}
 STR_ST_EQUIP_BODY,Choose the 6-star hero who wears this piece.,Chọn hero 6 sao sẽ mặc món này.
 STR_DEPLOY_WORKS,Works here (equipment),Hiệu lực tại đây (trang bị)
-STR_DEPLOY_NO_WORK,No equipment yet. Only the stats of the hero's equipment work in the tower / building it is deployed in (equipment comes later).,Chưa có trang bị. Chỉ chỉ số từ trang bị của anh hùng mới có hiệu lực tại tháp / công trình được deploy (trang bị sẽ có sau).
+STR_DEPLOY_NO_WORK,"No piece of this hero works here. Only the pieces made for this tower / building work where the hero is deployed.","Không món nào của hero này có hiệu lực ở đây. Chỉ các món dành cho tháp / công trình này mới có hiệu lực nơi hero được deploy."
 STR_DEPLOY_KINGDOM,Hero buffs (kingdom-wide),Buff anh hùng (toàn vương quốc)
-STR_DEPLOY_EQUIPMENT,Equipment: {n} / 5 items (equipment comes later),Trang bị: {n} / 5 món (trang bị sẽ có sau)
+STR_DEPLOY_EQUIPMENT,"Equipment: {n} / 5 pieces, {fit} work here","Trang bị: {n} / 5 món, {fit} món có hiệu lực ở đây"
 STR_DEPLOY_NONE,No 6-star hero yet.,Chưa có anh hùng 6 sao.
 STR_DEPLOYED_TOAST,{name} is deployed in {where}.,{name} đã vào {where}.
 STR_RECALLED,{name} is recalled.,{name} đã rút về.
@@ -1513,11 +1514,11 @@ equipment.sets.crossbow_hunter.bonus5.text,"At 5 stacks of Predator's Focus, the
 equipment.items.crossbow_hunter_weapon.name,Ballista Bow,Ballista Bow
 equipment.items.crossbow_hunter_weapon.description,Projectile speed +20%.,Tốc độ đạn +20%.
 equipment.items.crossbow_hunter_armor.name,Ranger's Mantle,Ranger's Mantle
-equipment.items.crossbow_hunter_armor.description,Tower damage taken -8%.,Sát thương tháp phải nhận -8%.
+equipment.items.crossbow_hunter_armor.description,Wall damage taken -8%.,Sát thương tường phải nhận -8%.
 equipment.items.crossbow_hunter_gloves.name,Falconer's Grip,Falconer's Grip
-equipment.items.crossbow_hunter_gloves.description,Target acquisition time -15%.,Thời gian tìm mục tiêu -15%.
+equipment.items.crossbow_hunter_gloves.description,At wave start: removes 1 random debuff from the tower (tower debuffs come later).,Đầu wave: xóa ngẫu nhiên 1 debuff trên tháp (debuff lên tháp sẽ có sau).
 equipment.items.crossbow_hunter_ring.name,Hunter's Compass,Hunter's Compass
-equipment.items.crossbow_hunter_ring.description,Target acquisition range +12%.,Tầm phát hiện mục tiêu +12%.
+equipment.items.crossbow_hunter_ring.description,Max attack range +12%.,Tầm bắn tối đa +12%.
 equipment.items.crossbow_hunter_pendant.name,Mark of the Prey,Mark of the Prey
 equipment.items.crossbow_hunter_pendant.description,Damage +8% against elites and bosses.,Sát thương +8% lên Elite/Boss.
 equipment.sets.crossbow_rapid.name,Rapid Execution,Rapid Execution
@@ -1529,9 +1530,9 @@ equipment.sets.crossbow_rapid.bonus5.text,Each kill has a 25% chance to reload t
 equipment.items.crossbow_rapid_weapon.name,Repeater Bow,Repeater Bow
 equipment.items.crossbow_rapid_weapon.description,Attack speed +8%.,Tốc độ bắn +8%.
 equipment.items.crossbow_rapid_armor.name,Windrunner Vest,Windrunner Vest
-equipment.items.crossbow_rapid_armor.description,Debuff duration on the tower -15%.,Thời gian hiệu ứng xấu lên tháp -15%.
+equipment.items.crossbow_rapid_armor.description,Damage taken by the wall from ranged enemies -15%.,Sát thương tường nhận từ quái đánh xa -15%.
 equipment.items.crossbow_rapid_gloves.name,Quickdraw Gauntlets,Quickdraw Gauntlets
-equipment.items.crossbow_rapid_gloves.description,Target switching time -25%.,Thời gian đổi mục tiêu -25%.
+equipment.items.crossbow_rapid_gloves.description,At wave start: removes 1 random debuff from the tower (tower debuffs come later).,Đầu wave: xóa ngẫu nhiên 1 debuff trên tháp (debuff lên tháp sẽ có sau).
 equipment.items.crossbow_rapid_ring.name,Bloodletter Ring,Bloodletter Ring
 equipment.items.crossbow_rapid_ring.description,Crit chance +4%.,Tỉ lệ chí mạng +4%.
 equipment.items.crossbow_rapid_pendant.name,Momentum Charm,Momentum Charm
@@ -1545,7 +1546,7 @@ equipment.sets.crystal_amplifier.bonus5.text,"After a special effect, a resonanc
 equipment.items.crystal_amplifier_weapon.name,Runic Staff,Runic Staff
 equipment.items.crystal_amplifier_weapon.description,Effect damage +12%.,Sát thương hiệu ứng +12%.
 equipment.items.crystal_amplifier_armor.name,Arcane Mantle,Arcane Mantle
-equipment.items.crystal_amplifier_armor.description,Effect resistance +15%.,Kháng hiệu ứng +15%.
+equipment.items.crystal_amplifier_armor.description,Damage taken by the wall from ranged enemies -15%.,Sát thương tường nhận từ quái đánh xa -15%.
 equipment.items.crystal_amplifier_gloves.name,Spellweaver Gloves,Spellweaver Gloves
 equipment.items.crystal_amplifier_gloves.description,Effect radius +10%.,Phạm vi hiệu ứng +10%.
 equipment.items.crystal_amplifier_ring.name,Prism Ring,Prism Ring
@@ -1561,13 +1562,13 @@ equipment.sets.crystal_conduit.bonus5.text,"At 3 Resonance stacks, the next spec
 equipment.items.crystal_conduit_weapon.name,Astral Wand,Astral Wand
 equipment.items.crystal_conduit_weapon.description,Projectile speed +15%.,Tốc độ đạn +15%.
 equipment.items.crystal_conduit_armor.name,Manaweave Robe,Manaweave Robe
-equipment.items.crystal_conduit_armor.description,Effect cooldown -8%.,Thời gian hồi hiệu ứng -8%.
+equipment.items.crystal_conduit_armor.description,Ignores 8% of the enemy effect resistance.,Bỏ qua 8% kháng hiệu ứng của quái.
 equipment.items.crystal_conduit_gloves.name,Channeling Grips,Channeling Grips
 equipment.items.crystal_conduit_gloves.description,Projectile speed +10%.,Tốc độ đạn +10%.
 equipment.items.crystal_conduit_ring.name,Mana Core,Mana Core
-equipment.items.crystal_conduit_ring.description,Energy generation +15%.,Tạo năng lượng +15%.
+equipment.items.crystal_conduit_ring.description,Ignores 15% of the enemy effect resistance.,Bỏ qua 15% kháng hiệu ứng của quái.
 equipment.items.crystal_conduit_pendant.name,Echo Pendant,Echo Pendant
-equipment.items.crystal_conduit_pendant.description,8% chance to refund 20% of the effect cooldown when a special effect ends.,8% cơ hội hoàn lại 20% thời gian hồi khi hiệu ứng đặc biệt kết thúc.
+equipment.items.crystal_conduit_pendant.description,After a special effect: 8% chance to cut the wait before the next shot by 20%.,Sau một hiệu ứng đặc biệt: 8% cơ hội giảm 20% thời gian chờ phát bắn tiếp theo.
 equipment.sets.catapult_siege.name,Siege Breaker,Siege Breaker
 equipment.sets.catapult_siege.description,Area damage: big groups and large targets.,"Sát thương diện rộng, xử lý nhóm quái đông và mục tiêu lớn."
 equipment.sets.catapult_siege.bonus3.name,Crater Maker,Crater Maker
@@ -1577,7 +1578,7 @@ equipment.sets.catapult_siege.bonus5.text,The impact leaves aftershocks for 2 s:
 equipment.items.catapult_siege_weapon.name,Siege Maul,Siege Maul
 equipment.items.catapult_siege_weapon.description,Splash radius +15%.,Bán kính nổ +15%.
 equipment.items.catapult_siege_armor.name,Stonebreaker Plate,Stonebreaker Plate
-equipment.items.catapult_siege_armor.description,Tower HP +15%.,Máu tháp +15%.
+equipment.items.catapult_siege_armor.description,Wall max HP +15%.,Máu tối đa của tường +15%.
 equipment.items.catapult_siege_gloves.name,Demolition Grips,Demolition Grips
 equipment.items.catapult_siege_gloves.description,Impact damage +10%.,Sát thương va chạm +10%.
 equipment.items.catapult_siege_ring.name,Shatter Ring,Shatter Ring
@@ -1591,15 +1592,15 @@ equipment.sets.catapult_control.bonus3.text,Hits may leave an Aftershock after a
 equipment.sets.catapult_control.bonus5.name,Seismic Collapse,Seismic Collapse
 equipment.sets.catapult_control.bonus5.text,An Aftershock that hits 3+ enemies makes a small tremor: 15% of the base damage and a short slow (no new Aftershock).,Aftershock trúng từ 3 kẻ địch trở lên tạo thêm một đợt rung chấn nhỏ gây 15% sát thương cơ bản và làm chậm ngắn (không tạo thêm Aftershock).
 equipment.items.catapult_control_weapon.name,Quake Hammer,Quake Hammer
-equipment.items.catapult_control_weapon.description,Knockback strength +15%.,Lực đẩy lùi +15%.
+equipment.items.catapult_control_weapon.description,"Knockback chance +15% (enemies hit, not bosses).","Tỉ lệ đẩy lùi +15% (quái trúng đòn, trừ boss)."
 equipment.items.catapult_control_armor.name,Siegebreaker Armor,Siegebreaker Armor
-equipment.items.catapult_control_armor.description,Knockback resistance +30%.,Kháng đẩy lùi +30%.
+equipment.items.catapult_control_armor.description,Damage taken by the wall from enemies touching it -30%.,Sát thương tường nhận từ quái chạm tường -30%.
 equipment.items.catapult_control_gloves.name,Impact Gauntlets,Impact Gauntlets
-equipment.items.catapult_control_gloves.description,Debuff duration +15%.,Thời gian hiệu ứng xấu +15%.
+equipment.items.catapult_control_gloves.description,Duration of its status effects +15%.,Thời gian hiệu ứng trạng thái +15%.
 equipment.items.catapult_control_ring.name,Tremor Ring,Tremor Ring
 equipment.items.catapult_control_ring.description,Knockback distance +15%.,Khoảng đẩy lùi +15%.
 equipment.items.catapult_control_pendant.name,Siege Horn,Siege Horn
-equipment.items.catapult_control_pendant.description,Hitting 3+ enemies: next attack cooldown -5%.,Đánh trúng từ 3 kẻ địch trở lên: giảm 5% thời gian hồi đòn kế tiếp.
+equipment.items.catapult_control_pendant.description,Hitting 3+ enemies: wait before the next shot -5%.,Trúng 3+ quái: thời gian chờ phát bắn tiếp theo -5%.
 equipment.sets.halo_restoration.name,Divine Restoration,Divine Restoration
 equipment.sets.halo_restoration.description,Strong healing: keeps towers up and recovers after a fight.,"Hồi máu mạnh, duy trì tháp và phục hồi sau giao tranh."
 equipment.sets.halo_restoration.bonus3.name,Renewed Grace,Renewed Grace
@@ -1607,15 +1608,15 @@ equipment.sets.halo_restoration.bonus3.text,A tower healed by the Halo under 40%
 equipment.sets.halo_restoration.bonus5.name,Miracle of Renewal,Miracle of Renewal
 equipment.sets.halo_restoration.bonus5.text,Healing a target under 40% HP also gives it a shield of 5% max HP for 4 s (once per 10 s per target).,"Khi Halo hồi máu cho mục tiêu dưới 40% HP, mục tiêu nhận thêm khiên bằng 5% máu tối đa trong 4 giây (mỗi mục tiêu một lần mỗi 10 giây)."
 equipment.items.halo_restoration_weapon.name,Radiant Scepter,Radiant Scepter
-equipment.items.halo_restoration_weapon.description,Healing effectiveness +15%.,Hiệu quả hồi máu +15%.
+equipment.items.halo_restoration_weapon.description,Wall mending rate +15%.,Tỉ lệ vá tường +15%.
 equipment.items.halo_restoration_armor.name,Sanctuary Plate,Sanctuary Plate
-equipment.items.halo_restoration_armor.description,Tower HP +15%.,Máu tháp +15%.
+equipment.items.halo_restoration_armor.description,Wall max HP +15%.,Máu tối đa của tường +15%.
 equipment.items.halo_restoration_gloves.name,Gracekeeper Gloves,Gracekeeper Gloves
-equipment.items.halo_restoration_gloves.description,Healing pulse frequency +10%.,Tần suất xung hồi máu +10%.
+equipment.items.halo_restoration_gloves.description,Halo pulse frequency +10%.,Tần suất phát Halo +10%.
 equipment.items.halo_restoration_ring.name,Vitality Ring,Vitality Ring
-equipment.items.halo_restoration_ring.description,Healing effectiveness +8%.,Hiệu quả hồi máu +8%.
+equipment.items.halo_restoration_ring.description,Wall mending rate +8%.,Tỉ lệ vá tường +8%.
 equipment.items.halo_restoration_pendant.name,Heart of Sanctuary,Heart of Sanctuary
-equipment.items.halo_restoration_pendant.description,Targets healed by the Halo also heal a little over time.,Mục tiêu được Halo hồi máu nhận thêm một lượng hồi phục nhỏ theo thời gian.
+equipment.items.halo_restoration_pendant.description,Wall mending rate +10%.,Tỉ lệ vá tường +10%.
 equipment.sets.halo_protector.name,Celestial Protector,Celestial Protector
 equipment.sets.halo_protector.description,Shields and damage reduction for the towers in range.,"Tạo khiên, giảm sát thương và bảo vệ nhiều tháp trong phạm vi."
 equipment.sets.halo_protector.bonus3.name,Divine Aegis,Divine Aegis
@@ -1623,13 +1624,13 @@ equipment.sets.halo_protector.bonus3.text,"After each support cycle, the Halo sh
 equipment.sets.halo_protector.bonus5.name,Sanctuary Network,Sanctuary Network
 equipment.sets.halo_protector.bonus5.text,"When a Divine Aegis shield ends, 30% of what is left goes to a nearby tower without such a shield (once per shield).","Khi khiên Divine Aegis hết, 30% giá trị khiên còn lại truyền sang một tháp gần đó chưa có khiên này (mỗi khiên một lần)."
 equipment.items.halo_protector_weapon.name,Aegis Scepter,Aegis Scepter
-equipment.items.halo_protector_weapon.description,Shield effectiveness +15%.,Hiệu quả khiên +15%.
+equipment.items.halo_protector_weapon.description,Halo shield HP +15%.,Máu khiên Halo +15%.
 equipment.items.halo_protector_armor.name,Celestial Guard,Celestial Guard
-equipment.items.halo_protector_armor.description,Damage taken -8%.,Sát thương phải nhận -8%.
+equipment.items.halo_protector_armor.description,Wall damage taken -8%.,Sát thương tường phải nhận -8%.
 equipment.items.halo_protector_gloves.name,Warding Gloves,Warding Gloves
-equipment.items.halo_protector_gloves.description,Shield duration +15%.,Thời gian khiên +15%.
+equipment.items.halo_protector_gloves.description,At wave start: 1-3 Barrier Block charges at random.,Đầu wave: thêm ngẫu nhiên 1-3 lần Barrier Block.
 equipment.items.halo_protector_ring.name,Aegis Ring,Aegis Ring
-equipment.items.halo_protector_ring.description,Shield cooldown -8%.,Thời gian hồi khiên -8%.
+equipment.items.halo_protector_ring.description,Halo pulse interval -8%.,Thời gian giữa các lần phát Halo -8%.
 equipment.items.halo_protector_pendant.name,Blessing Talisman,Blessing Talisman
 equipment.items.halo_protector_pendant.description,Support aura radius +10%.,Bán kính hào quang hỗ trợ +10%.
 equipment.sets.ballista_piercer.name,Armor Piercer,Armor Piercer
@@ -1641,7 +1642,7 @@ equipment.sets.ballista_piercer.bonus5.text,"When Breach Protocol is at its cap,
 equipment.items.ballista_piercer_weapon.name,Dragonslayer Bolt,Dragonslayer Bolt
 equipment.items.ballista_piercer_weapon.description,Damage +12% against armored targets.,Sát thương +12% lên mục tiêu có giáp.
 equipment.items.ballista_piercer_armor.name,Iron Vanguard,Iron Vanguard
-equipment.items.ballista_piercer_armor.description,Tower damage taken -8%.,Sát thương tháp phải nhận -8%.
+equipment.items.ballista_piercer_armor.description,Wall damage taken -8%.,Sát thương tường phải nhận -8%.
 equipment.items.ballista_piercer_gloves.name,Piercer's Grip,Piercer's Grip
 equipment.items.ballista_piercer_gloves.description,Projectile speed +15%.,Tốc độ đạn +15%.
 equipment.items.ballista_piercer_ring.name,Fracture Ring,Fracture Ring
@@ -1657,9 +1658,9 @@ equipment.sets.ballista_sentinel.bonus5.text,"Hits on targets in the outer half 
 equipment.items.ballista_sentinel_weapon.name,Skyhunter Lance,Skyhunter Lance
 equipment.items.ballista_sentinel_weapon.description,Attack range +12%.,Tầm bắn +12%.
 equipment.items.ballista_sentinel_armor.name,Watchtower Carapace,Watchtower Carapace
-equipment.items.ballista_sentinel_armor.description,Tower HP +12%.,Máu tháp +12%.
+equipment.items.ballista_sentinel_armor.description,Wall max HP +12%.,Máu tối đa của tường +12%.
 equipment.items.ballista_sentinel_gloves.name,Eagle Claw,Eagle Claw
-equipment.items.ballista_sentinel_gloves.description,Target acquisition range +15%.,Tầm phát hiện mục tiêu +15%.
+equipment.items.ballista_sentinel_gloves.description,Max attack range +15%.,Tầm bắn tối đa +15%.
 equipment.items.ballista_sentinel_ring.name,Horizon Ring,Horizon Ring
 equipment.items.ballista_sentinel_ring.description,Projectile speed +12%.,Tốc độ đạn +12%.
 equipment.items.ballista_sentinel_pendant.name,Sentinel Pendant,Sentinel Pendant
@@ -1671,12 +1672,12 @@ equipment.sets.production_builder.bonus3.text,Farm: food production +12%. Lumber
 equipment.sets.production_builder.bonus5.name,Golden Age,Golden Age
 equipment.sets.production_builder.bonus5.text,Farm / Lumber & Quarry: each production cycle has a 10% chance to give 50% more. Research Lab: research cost -5% more. No stacking.,Nông trại / Xưởng gỗ & đá: mỗi chu kỳ sản xuất có 10% cơ hội tạo thêm 50% sản lượng cơ bản. Viện nghiên cứu: giảm thêm 5% chi phí nghiên cứu. Không cộng dồn.
 equipment.items.production_builder_weapon.name,Artisan's Toolkit,Artisan's Toolkit
-equipment.items.production_builder_weapon.description,Construction / upgrade speed +8%.,Tốc độ xây / nâng cấp +8%.
+equipment.items.production_builder_weapon.description,Debuffs taken -8% (enemies that debuff towers come later).,Debuff phải nhận -8% (quái gây debuff lên tháp sẽ có sau).
 equipment.items.production_builder_armor.name,Steward's Coat,Steward's Coat
-equipment.items.production_builder_armor.description,Building damage taken -10%.,Sát thương công trình phải nhận -10%.
+equipment.items.production_builder_armor.description,Wall damage taken -10%.,Sát thương tường phải nhận -10%.
 equipment.items.production_builder_gloves.name,Foreman's Gloves,Foreman's Gloves
 equipment.items.production_builder_gloves.description,Production speed +10%.,Tốc độ sản xuất +10%.
 equipment.items.production_builder_ring.name,Merchant's Signet,Merchant's Signet
 equipment.items.production_builder_ring.description,Resource yield +5% (resources made by the building).,Sản lượng tài nguyên +5% (tài nguyên do công trình tạo ra).
 equipment.items.production_builder_pendant.name,Architect's Emblem,Architect's Emblem
-equipment.items.production_builder_pendant.description,Storage capacity +15%.,Sức chứa kho +15%.
+equipment.items.production_builder_pendant.description,Equipment Storage capacity +15%.,Sức chứa kho trang bị +15%.

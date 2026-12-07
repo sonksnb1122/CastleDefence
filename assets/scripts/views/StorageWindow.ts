@@ -32,9 +32,9 @@ export function statLines(description: string): Array<{ label: string; value: st
 
 /**
  * Equipment Storage (prefabs/popups/Storage), like the user's reference picture. Filters on the left (all, a slot,
- * the sets of a tower), the crafted pieces in a grid (frame in the set color, a badge on worn pieces, a padlock on
+ * the sets of a tower), the crafted pieces no hero wears in a grid (frame in the set color, a badge on worn pieces, a padlock on
  * locked ones; sort by set, slot or newest; count / capacity), the selected piece on the right: set, effect,
- * attributes, set bonus (pieces worn by its hero, or owned), crafting recipe, and Lock / Sell / Equip.
+ * attributes, set bonus (pieces worn by its hero, or owned), crafting recipe, and Lock / Dismantle / Equip.
  */
 export function storageWindow(parent: Node, onClose?: () => void): StorageView {
     const rm = ResourceMgr.inst, eq = rm.equipment, cfg = ConfigMgr.equipment;
@@ -58,7 +58,8 @@ export function storageWindow(parent: Node, onClose?: () => void): StorageView {
         return f.kind === 'all' || (f.kind === 'slot' ? d.slot === f.slot : d.target === f.target);
     };
     const shown = (): EquipItem[] => {
-        const list = (rm.data.items || []).filter(it => pass(it, filter));
+        // Pieces worn by a hero are not in the storage (they take no room): only the free ones are listed.
+        const list = (rm.data.items || []).filter(it => !eq.wornBy(it.uid) && pass(it, filter));
         const key = (it: EquipItem) => { const d = ConfigMgr.equipItem(it.id); return [setIdx(d.set), slots.indexOf(d.slot)]; };
         return list.sort((a, b) => {
             if (sort === 'new') return b.uid - a.uid;
@@ -123,7 +124,7 @@ export function storageWindow(parent: Node, onClose?: () => void): StorageView {
         filterRows.forEach(r => {
             const s = r.n.getChildByName('Selected');
             if (s) s.active = JSON.stringify(r.f) === JSON.stringify(filter);
-            set(r.n, 'Count', String((rm.data.items || []).filter(it => pass(it, r.f)).length));
+            set(r.n, 'Count', String((rm.data.items || []).filter(it => !eq.wornBy(it.uid) && pass(it, r.f)).length));
         });
         if (sortBtn) sortBtn.setText(L('STR_ST_SORT_' + sort.toUpperCase()));
         if (v.countLabel) { v.countLabel.string = eq.count + ' / ' + eq.capacity; v.countLabel.color = hex(eq.count >= eq.capacity ? RED : '#e6e9f5'); }
@@ -212,7 +213,7 @@ export function storageWindow(parent: Node, onClose?: () => void): StorageView {
                 if (am) am.fontSize = am.string.length > 7 ? 8 : 10;
             });
         }
-        // Lock / Sell / Equip.
+        // Lock / Dismantle / Equip.
         if (v.actionBar) {
             v.actionBar.destroyAllChildren();
             const size = PrefabUi.size(v.actionBar), bw = Math.floor((size.width - 12) / 3);
@@ -225,14 +226,14 @@ export function storageWindow(parent: Node, onClose?: () => void): StorageView {
                 if (cells[it.uid]) paintCell(cells[it.uid], it);
                 detail();
             });
-            const block = eq.sellBlock(it.uid);
-            btn(L('STR_ST_SELL'), block ? COLORS.textDim : COLORS.button, 'SellButton', 0, () => {
+            const block = eq.dismantleBlock(it.uid);
+            btn(L('STR_ST_DISMANTLE'), block ? COLORS.textDim : COLORS.button, 'DismantleButton', 0, () => {
                 if (block) { toast(parent, block); return; }
                 openPopup(v.node, {
-                    title: L('STR_ST_SELL_TITLE'), width: 460, height: 230,
-                    body: L('STR_ST_SELL_BODY', { name: d.name, back: ResourceMgr.costText(eq.sellValue(it.uid)) }),
+                    title: L('STR_ST_DISMANTLE_TITLE'), width: 480, height: 270,
+                    body: L('STR_ST_DISMANTLE_BODY', { name: d.name, back: backText(eq.dismantleValue(it.uid)) }),
                     buttons: [
-                        { text: L('STR_ST_SELL'), color: COLORS.buttonOk, onClick: () => { const err = eq.sell(it.uid); if (err) toast(parent, err); else { G.main.playSfx('upgrade'); rebuild(); } } },
+                        { text: L('STR_ST_DISMANTLE'), color: COLORS.buttonOk, onClick: () => { const err = eq.dismantle(it.uid); if (err) toast(parent, err); else { G.main.playSfx('upgrade'); rebuild(); } } },
                         { text: L('STR_CANCEL') },
                     ],
                 });
@@ -277,6 +278,14 @@ export function storageWindow(parent: Node, onClose?: () => void): StorageView {
 
     rebuild();
     return v;
+}
+
+/** What dismantling gives back, as text: gems by name, then resources. */
+function backText(b: { gems: { [kind: string]: number }; res: { [k: string]: number } }): string {
+    const parts = Object.keys(b.gems).map(k => b.gems[k] + ' ' + L('STR_GEM_' + k.toUpperCase()));
+    const r = ResourceMgr.costText(b.res);
+    if (r) parts.push(r);
+    return parts.join(', ') || '-';
 }
 
 /** 1234 -> "1.2k", 7989750 -> "8M" for the recipe tiles. */

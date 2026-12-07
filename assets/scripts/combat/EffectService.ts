@@ -1,5 +1,6 @@
 import { L } from '../core/Loc';
 import { ShotInfo } from '../core/GameTypes';
+import { EquipCombat } from './EquipCombat';
 import { ConfigMgr } from '../core/ConfigMgr';
 import { G } from '../core/Globals';
 import { passiveParams } from './EffectScaling';
@@ -28,10 +29,12 @@ export class EffectService {
         if (!this.cm.demo) this.cm.stats.shot(shot.towerId, ok);
         if (!ok) return;
         this.cm.ctxTower = shot.towerId;
+        this.cm.ctxTowerUid = shot.towerUid;
         this.cm.ctxEffect = null;
         this.cm.ctxTrue = true;
         this.cm.applyDamage(primary!, { amount: this.cm.ballistaDamage(shot, primary!), crit: false, dodged: false });
         this.cm.ctxTrue = false;
+        this.cm.ctxTowerUid = 0;
     }
 
     /**
@@ -57,12 +60,18 @@ export class EffectService {
         const st = this.cm.demo ? null : this.cm.stats;
         if (st) st.shot(shot.towerId, hit.length > 0);
         this.cm.ctxTower = shot.towerId;
+        this.cm.ctxTowerUid = shot.towerUid;
+        const q = shot.eq || null;
+        // Equipment impact / splash damage: the enemy hit directly vs the others of the explosion.
+        this.cm.ctxPrimary = q && (q.impactDamage || q.splashDamage) ? primary : null;
         // "effectChance" (Arcane Mastery research, heroes) adds percentage points on top of the effect's
         // own chance and above its cap: a researched effect at 50% becomes 75% with +25%.
         const extra = this.cm.buff('effectChance', shot.towerId);
         const chance = (ef: any) => ef.unlocked || ef.chance > 0 ? Math.min(100, Math.min(ef.maxChance || 100, ef.chance) + extra) : 0;
         const ready = (ef: any) => !tower || !(tower.effectCooldowns[ef.id] > 0);
         const used = (ef: any) => { if (tower && ef.cooldown > 0) tower.effectCooldowns[ef.id] = ef.cooldown; };
+        let procced = false;
+        const kb = q && q.knockback > 0 ? q.knockback : 0;
         const statusCount: { [id: string]: number } = {};
         const hitDamage = shot.damage * (1 + this.cm.buff('damage', shot.towerId) / 100);
 
@@ -74,6 +83,7 @@ export class EffectService {
                 if (ef.kind === 'bonusMaxHp' && ready(ef) && Math.random() * 100 < chance(ef)) {
                     const b = this.cm.heavyBonus(ef, shot, e);
                     bonus += b;
+                    procced = true;
                     if (st) { st.trigger(ef.id, ef.name, shot.towerId, true); this.cm.ctxFlat.push({ key: ef.id, name: ef.name, amount: b }); }
                 }
             }
@@ -85,8 +95,14 @@ export class EffectService {
             this.cm.ctxFlat.length = 0;
             this.skyHunterHit(shot, e);
             if (!e.alive) continue;
+            // Equipment "knockback": chance % to push the enemy back (not bosses), "knockbackDistance" +% distance.
+            if (kb > 0 && !e.boss && Math.random() * 100 < kb) {
+                const c = EquipCombat.cfg();
+                e.push((c.knockbackPx || 30) * (1 + (q!.knockbackDistance || 0) / 100), 0, c.knockbackTime || 0.2);
+            }
             // Post-damage effects: status effects on the enemies that were hit.
             const procs = this.cm.rollStatuses(shot, e, statusCount, chance, ready, hitDamage);
+            if (procs.length) procced = true;
             // Crossbow: the effects that triggered on the target land on every enemy of the explosion radius too.
             if (area.length && procs.length) for (const o of area) this.cm.rollStatuses(shot, o, {}, chance, ready, hitDamage, false, procs);
         }
@@ -161,8 +177,17 @@ export class EffectService {
                 if (skewer) this.cm.rollStatuses(shot, next, {}, chance, ready, hitDamage, true);
             }
             if (st && jumped) st.trigger(ef.id, ef.name, shot.towerId, true);
+            if (jumped) procced = true;
+        }
+        if (q && tower) {
+            // Equipment "groupHitCooldown": an explosion on 3+ enemies cuts the wait before the next shot.
+            if (q.groupHitCooldown && hit.length >= 3) tower.cutCooldown(-q.groupHitCooldown);
+            // Equipment "cooldownRefund": chance % after a special effect to cut combat.refundPct % of that wait.
+            if (q.cooldownRefund && procced && Math.random() * 100 < q.cooldownRefund) tower.cutCooldown(EquipCombat.cfg().refundPct || 20);
         }
         this.cm.ctxTower = '';
+        this.cm.ctxTowerUid = 0;
+        this.cm.ctxPrimary = null;
         if (!this.cm.demo) {
             // Catapult stones crash down (explode), the other towers have their own hit sound.
             if (shot.towerId === 'catapult') G.main.playSfx('explode');
@@ -278,9 +303,13 @@ export class EffectService {
         if (!def) return 'resisted';
         const src = this.cm.towerByUid(sourceUid);
         const srcId = src ? src.save.id : '';
+        // Equipment of the tower's hero: "effectCooldown" (-x) and "energyGen" (+x) ignore x % of the enemy's effect
+        // resistance (the effects have no cooldown and the towers no energy).
+        const q = src && typeof src.eq === 'function' ? src.eq() : null;
+        const pen = q ? Math.max(0, (q.energyGen || 0) - (q.effectCooldown || 0)) : 0;
         if (e.isImmune(def.type)) {
             // Stun immunity: a stunning hit that lands during the immunity deals a share of the max HP instead (effects.json "immuneHit").
-            if (def.immuneHit && def.immuneHit.maxHpPct > 0 && !e.resists(def)) { // the hit must still beat the resistance
+            if (def.immuneHit && def.immuneHit.maxHpPct > 0 && !e.resists(def, pen)) { // the hit must still beat the resistance
                 const amount = Math.max(1, Math.floor(this.cm.capPercentHp(e.maxHp * def.immuneHit.maxHpPct / 100 * this.cm.percentHpMul(e), hitDamage, srcId)));
                 this.cm.hitAsEffect(e, amount, 'immune_' + def.id, L('STR_ST_IMMUNE', { name: def.name, n: def.immuneHit.maxHpPct }), srcId);
             }
@@ -291,7 +320,7 @@ export class EffectService {
         else if (def.percentOfHit) valueMul = Math.max(0.01, hitDamage / 100);
         if (def.type === 'slow') { durationMul += this.cm.buff('slowDuration') / 100; valueMul += this.cm.buff('slowEffect') / 100; }
         if (def.type === 'stun') durationMul += this.cm.buff('stunDuration') / 100;
-        if (!e.applyStatus(def, sourceUid, durationMul, valueMul)) {
+        if (!e.applyStatus(def, sourceUid, durationMul, valueMul, pen)) {
             // Marks and Bleed land many times per second: no "RESIST" text for them (it would cover the field).
             if (def.type !== 'mark' && def.type !== 'bleed') this.cm.enemyFloat(e, L('STR_FL_RESIST'), '#aaaaaa', 12);
             return 'resisted';

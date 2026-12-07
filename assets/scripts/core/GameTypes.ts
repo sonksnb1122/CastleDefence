@@ -108,4 +108,10 @@ export interface ShotInfo {
     ringColor?: string;
     /** Ballista bolt: true damage, this % of the target's max HP (bossPct for a boss), only on its target. */
     maxHpPct?: { pct: number; bossPct: number };
+    /**
+     * Equipment stats of the tower that fired (its deployed hero's pieces, equipment.json), absent without any;
+     * from: where it fired and its range (damageVsFar: the outer half of the range).
+     */
+    eq?: { [stat: string]: number };
+    from?: { x: number; y: number; range: number };
 }

@@ -2,6 +2,7 @@ import { L } from '../core/Loc';
 import { DamageResult, DamageType, ShotInfo } from '../core/GameTypes';
 import { ConfigMgr } from '../core/ConfigMgr';
 import { passiveParams } from './EffectScaling';
+import { EquipCombat } from './EquipCombat';
 import type { Enemy } from './Enemy';
 import type { CombatManager } from './CombatManager';
 
@@ -28,11 +29,13 @@ export class DamagePipeline {
     computeDamage(shot: ShotInfo, e: Enemy, baseMul = 1, flatBonus = 0): DamageResult {
         const rm = this.cm.rm;
         if (Math.random() * 100 < e.abilityValue('dodge')) return { amount: 0, crit: false, dodged: true };
-        const base = shot.damage * baseMul * (1 + this.cm.buff('damage', shot.towerId) / 100);
+        // Equipment damage % (vs elites / bosses / armored / far, impact / splash) is added to the damage buffs.
+        const base = shot.damage * baseMul * (1 + (this.cm.buff('damage', shot.towerId) + this.equipDamagePct(shot, e)) / 100);
+        const pen = shot.eq ? shot.eq.armorPen || 0 : 0;
         let normal = -Infinity, amp = 0, ampType: DamageType = 'physic';
         let parts: Array<{ key: string; name: string; pct: number }> = [];
         for (const type of shot.damageTypes) {
-            let d = base * this.cm.defenseMultiplier(e, type);
+            let d = base * this.cm.defenseMultiplier(e, type, pen);
             const src = this.ampSources(e, shot.towerId, type);
             let pct = 0;
             for (const p of src) pct += p.pct;
@@ -55,7 +58,7 @@ export class DamagePipeline {
             flatBonus *= 1 + pct / 100;
         }
         normal += flatBonus;
-        const critRate = Math.max(0, Math.min(100, shot.critRate + this.cm.buff('critRate', shot.towerId)));
+        const critRate = Math.max(0, Math.min(100, shot.critRate + this.cm.buff('critRate', shot.towerId) + (shot.eq ? shot.eq.critRate || 0 : 0)));
         let critDamage = shot.critDamage + this.cm.buff('critDamage', shot.towerId);
         if (e.exposed > 0 && this.cm.hasPassive('p_exposed')) critDamage += passiveParams('p_exposed').critDamage || 50;
         const crit = Math.random() * 100 < critRate;
@@ -105,9 +108,37 @@ export class DamagePipeline {
         return v;
     }
 
-    /** 1 - EffectiveDefense / 100, where EffectiveDefense = def * 2 - reductions (not clamped). */
-    defenseMultiplier(e: Enemy, type: DamageType): number {
-        const def = type === 'physic' ? e.physicDef : e.magicDef;
+    /**
+     * Equipment damage % of a hit (shot.eq): damageVsElite (mutants and bosses), damageVsBoss, damageVsArmored
+     * (physical defense >= equipment.json combat.armoredDef), damageVsFar (outer half of the tower's range),
+     * impactDamage (the enemy hit directly) and splashDamage (the others of the explosion; ctxPrimary).
+     */
+    equipDamagePct(shot: ShotInfo, e: Enemy): number {
+        const q = shot.eq;
+        if (!q) return 0;
+        let v = 0;
+        if (q.damageVsElite && (e.mutant || e.boss)) v += q.damageVsElite;
+        if (q.damageVsBoss && e.boss) v += q.damageVsBoss;
+        if (q.damageVsArmored && EquipCombat.armored(e)) v += q.damageVsArmored;
+        if (q.damageVsFar && shot.from) {
+            const dx = e.x - shot.from.x, dy = e.y - shot.from.y, half = shot.from.range / 2;
+            if (dx * dx + dy * dy > half * half) v += q.damageVsFar;
+        }
+        const primary = this.cm.ctxPrimary;
+        if (primary && !this.cm.ctxEffect) {
+            if (e === primary) v += q.impactDamage || 0;
+            else v += q.splashDamage || 0;
+        }
+        return v;
+    }
+
+    /**
+     * 1 - EffectiveDefense / 100, where EffectiveDefense = def * 2 - reductions (not clamped). `pen`: equipment
+     * armor penetration, % of the enemy's defense ignored (before the reductions).
+     */
+    defenseMultiplier(e: Enemy, type: DamageType, pen = 0): number {
+        let def = type === 'physic' ? e.physicDef : e.magicDef;
+        if (pen > 0 && def > 0) def *= Math.max(0, 1 - pen / 100);
         const reduction = this.cm.buff(type === 'physic' ? 'enemyPhysicDefReduce' : 'enemyMagicDefReduce') + e.defReduction(type);
         const effective = def * 2 - reduction;
         return 1 - effective / 100;
@@ -182,7 +213,11 @@ export class DamagePipeline {
     /** Ballista bolt: "maxHpPct" % of the max HP ("bossPct" for a boss) as true damage (cap and Gift from Death). */
     ballistaDamage(shot: ShotInfo, e: Enemy): number {
         const p = shot.maxHpPct!;
-        return this.trueDamage(e, e.maxHp * (e.boss ? p.bossPct : p.pct) / 100);
+        // Equipment: the damage % of the hit; true damage ignores armor, so armor penetration adds its % against
+        // armored targets instead.
+        let pct = this.equipDamagePct(shot, e);
+        if (shot.eq && shot.eq.armorPen && EquipCombat.armored(e)) pct += shot.eq.armorPen;
+        return this.trueDamage(e, e.maxHp * (e.boss ? p.bossPct : p.pct) / 100 * (1 + pct / 100));
     }
 
     /** Wave statistics of one hit: HP really removed, split between the tower and its effects. */

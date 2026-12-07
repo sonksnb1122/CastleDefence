@@ -28,7 +28,7 @@ function buffLine(b: BuffEntry): string {
 /**
  * Deploy a 6-star hero in a tower or building (prefabs/popups/HeroDeploy, "Hero" in the arc menus): one card per
  * 6-star hero with its animated card, where it is now, what works at this place (only the stats of the hero's
- * equipment: designed later, so empty for now) and the hero's buffs (they always work for the whole kingdom, wherever
+ * equipment pieces that suit it: EquipmentService.suits) and the hero's buffs (they always work for the whole kingdom, wherever
  * the hero is); Deploy puts it here (a hero already here goes back, a hero deployed elsewhere moves), Recall takes
  * the hero that is here out. At most one hero per tower / building.
  */
@@ -71,15 +71,16 @@ export function openDeployPicker(root: Node, kind: 'tower' | 'building', uid: nu
         set('Name', def.name);
         set('Where', isHere ? L('STR_DEPLOY_HERE') : dep ? L('STR_DEPLOY_AT', { where: deployTargetName(dep.kind, dep.uid) }) : L('STR_DEPLOY_FREE'));
         const buffs: BuffEntry[] = (rm.data.heroRolls[id] || []).concat(def.passive ? def.passive.buffs : []);
-        // Only the equipment works at this place (its stats come later); the hero's buffs are kingdom-wide.
-        const six = hs.sixData(id);
-        const items = six ? Object.keys(six.equipment).filter(k => !!six.equipment[k]).length : 0;
+        // Only the equipment works at this place (the pieces that suit it); the hero's buffs are kingdom-wide.
+        const worn = rm.equipment.worn(id), pieces = Object.keys(worn).map(k => worn[k]).filter(x => !!x).map(x => ConfigMgr.equipItem(x!.id));
+        const fit = pieces.filter(d => rm.equipment.suits(d.target, kind, uid));
+        const items = pieces.length;
         set('ActiveTitle', L('STR_DEPLOY_WORKS').toUpperCase());
-        const act = set('Active', L('STR_DEPLOY_NO_WORK'));
-        if (act) act.color = hex('#c9cfe6');
+        const act = set('Active', fit.length ? fit.map(d => '• ' + d.description).join('\n') : L('STR_DEPLOY_NO_WORK'));
+        if (act) act.color = hex(fit.length ? '#8ff07e' : '#c9cfe6');
         set('OtherTitle', L('STR_DEPLOY_KINGDOM').toUpperCase());
         set('Other', buffs.map(buffLine).join('\n') || '-');
-        set('Equipment', L('STR_DEPLOY_EQUIPMENT', { n: items }));
+        set('Equipment', L('STR_DEPLOY_EQUIPMENT', { n: items, fit: fit.length }));
         const slot = row.getChildByName('ButtonSlot');
         if (slot) {
             const s = PrefabUi.size(slot);

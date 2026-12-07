@@ -4,12 +4,77 @@ import { Cost, EquipItem } from '../GameTypes';
 import type { ResourceMgr } from '../ResourceMgr';
 
 /**
- * Hero equipment (equipment.json, user design v2): Raw Gemstones, crafting, the storage (lock, sell), wearing.
- * A crafting cost mixes Raw Gemstones (data.gems) and resources (material, gold). Equipping, the stats in combat
- * and the set bonuses come in the next parts.
+ * Hero equipment (equipment.json, user design v2): Raw Gemstones, crafting, the storage (lock, dismantle), wearing.
+ * A crafting cost mixes Raw Gemstones (data.gems) and resources (material, gold). The stats of the pieces work
+ * where their hero is deployed when the place suits them (placeStats); the wall stats work for the whole castle
+ * (wallStat). Set bonuses come in part 3b.
  */
 export class EquipmentService {
     constructor(private rm: ResourceMgr) { }
+
+    /** placeStats results, cleared when the buffs change (equip / deploy invalidate them) or another save is loaded. */
+    private statCache: { [key: string]: { [stat: string]: number } } = {};
+    private statRev = -1;
+    private statData: any = null;
+
+    /** Stat keys that work on the wall (whole castle) instead of the tower they are deployed in. */
+    static readonly WALL_STATS = ['towerHp', 'towerDamageTaken', 'buildingDamageTaken', 'knockbackResist', 'effectResist', 'towerDebuffDuration'];
+
+    /** Does a piece of this target ("crossbow", "halo", "production", ...) work in this tower / building? */
+    suits(target: string, kind: 'tower' | 'building', uid: number): boolean {
+        if (kind === 'tower') { const t = this.rm.data.towers.find(x => x.uid === uid); return !!t && t.id === target; }
+        // The production set works in every castle building (Farm, Lumber & Quarry, Research Lab); its production
+        // stats only change buildings that produce something.
+        return target === 'production' && this.rm.data.buildings.some(x => x.uid === uid);
+    }
+
+    /**
+     * Equipment stats at a tower / building: the stats of the pieces worn by the hero deployed there whose target
+     * suits the place, summed by key (wall stats included; they are read through wallStat). Empty without a hero.
+     */
+    placeStats(kind: 'tower' | 'building', uid: number): { [stat: string]: number } {
+        const rev = this.rm.buffs.revision;
+        if (rev !== this.statRev || this.rm.data !== this.statData) { this.statCache = {}; this.statRev = rev; this.statData = this.rm.data; }
+        const key = kind + ':' + uid;
+        let out = this.statCache[key];
+        if (out) return out;
+        out = {};
+        const hero = this.rm.heroes.heroAt(kind, uid);
+        if (hero) {
+            const w = this.worn(hero);
+            for (const k in w) {
+                const it = w[k], d = it ? ConfigMgr.equipItem(it.id) : null;
+                if (!d || !this.suits(d.target, kind, uid)) continue;
+                for (const s of d.stats) out[s.key] = (out[s.key] || 0) + s.value;
+            }
+        }
+        this.statCache[key] = out;
+        return out;
+    }
+
+    /** A wall stat summed over every deployed hero (only the pieces that suit their place). */
+    wallStat(key: string): number {
+        let v = 0;
+        const six = this.rm.data.heroSix || {};
+        for (const h in six) {
+            const dep = six[h].deployed;
+            if (dep) v += this.placeStats(dep.kind, dep.uid)[key] || 0;
+        }
+        return v;
+    }
+
+    /**
+     * Multiplier of a wall hit from equipment: towerDamageTaken + buildingDamageTaken for every hit, knockbackResist
+     * (as less damage) for enemies touching the wall, effectResist + towerDebuffDuration for ranged hits. The
+     * reduction stops at equipment.json combat.wallTakenMin %.
+     */
+    wallTakenMul(kind: string): number {
+        let pct = this.wallStat('towerDamageTaken') + this.wallStat('buildingDamageTaken');
+        if (kind === 'ranged' || kind === 'bossRanged') pct -= this.wallStat('effectResist') - this.wallStat('towerDebuffDuration');
+        else pct -= this.wallStat('knockbackResist');
+        const min = (ConfigMgr.equipment.combat && ConfigMgr.equipment.combat.wallTakenMin) || 60;
+        return Math.max(1 - min / 100, 1 + pct / 100);
+    }
 
     /** Raw Gemstone kinds, in order (ruby, sapphire, emerald, amethyst, topaz, aquamarine). */
     get gemKinds(): string[] { return ConfigMgr.equipment.gems; }
@@ -71,11 +136,17 @@ export class EquipmentService {
     }
 
     // ------------------------------------------------------------------ storage
-    /** Most pieces kept (equipment.json storage.capacity). */
-    get capacity(): number { const s = ConfigMgr.equipment.storage; return (s && s.capacity) || 200; }
+    /**
+     * Most pieces kept (equipment.json storage.capacity, 100), + the "storage" stat (%) of the production pieces
+     * worn by heroes deployed in castle buildings.
+     */
+    get capacity(): number {
+        const s = ConfigMgr.equipment.storage, base = (s && s.capacity) || 100;
+        return Math.floor(base * (1 + this.wallStat('storage') / 100) + 1e-6);
+    }
 
-    /** Pieces in the storage (worn ones included). */
-    get count(): number { return (this.rm.data.items || []).length; }
+    /** Pieces in the storage: the ones no hero wears (worn pieces take no room). */
+    get count(): number { return (this.rm.data.items || []).filter(i => !this.wornBy(i.uid)).length; }
 
     /** Lock / unlock a piece (a locked piece cannot be sold). */
     toggleLock(uid: number) {
@@ -85,16 +156,23 @@ export class EquipmentService {
         this.rm.notify();
     }
 
-    /** What selling a piece gives back: sellRefund % of the gold and material of its crafting cost (no gems). */
-    sellValue(uid: number): Cost {
-        const it = this.item(uid), def = it ? ConfigMgr.equipItem(it.id) : null, out: Cost = {};
-        const s = ConfigMgr.equipment.storage, pct = s && typeof s.sellRefund === 'number' ? s.sellRefund : 50;
-        if (def) for (const k in def.cost) if (!this.isGem(k)) { const v = Math.floor(def.cost[k] * pct / 100); if (v > 0) out[k] = v; }
+    /**
+     * What dismantling a piece gives back: dismantleRefund % (50) of its crafting cost, Raw Gemstones and resources,
+     * never gold. Gems and resources are apart (gems go to data.gems).
+     */
+    dismantleValue(uid: number): { gems: { [kind: string]: number }; res: Cost } {
+        const it = this.item(uid), def = it ? ConfigMgr.equipItem(it.id) : null, out = { gems: {} as { [kind: string]: number }, res: {} as Cost };
+        const s = ConfigMgr.equipment.storage, pct = s && typeof s.dismantleRefund === 'number' ? s.dismantleRefund : 50;
+        if (def) for (const k in def.cost) {
+            if (k === 'gold') continue;
+            const v = Math.floor(def.cost[k] * pct / 100);
+            if (v > 0) { if (this.isGem(k)) out.gems[k] = v; else out.res[k] = v; }
+        }
         return out;
     }
 
-    /** Why a piece cannot be sold (locked, worn, in combat), or null. */
-    sellBlock(uid: number): string | null {
+    /** Why a piece cannot be dismantled (locked, worn, in combat), or null. */
+    dismantleBlock(uid: number): string | null {
         const it = this.item(uid);
         if (!it) return L('STR_ERR_NO_TARGET');
         if (!this.rm.isPreparation) return L('STR_EQ_NOT_IN_COMBAT');
@@ -103,13 +181,14 @@ export class EquipmentService {
         return null;
     }
 
-    /** Sell a piece: it leaves the storage, sellValue is given back. Error text or null. */
-    sell(uid: number): string | null {
-        const err = this.sellBlock(uid);
+    /** Dismantle a piece: it leaves the storage, dismantleValue is given back. Error text or null. */
+    dismantle(uid: number): string | null {
+        const err = this.dismantleBlock(uid);
         if (err) return err;
-        const back = this.sellValue(uid);
+        const back = this.dismantleValue(uid);
         this.rm.data.items = this.rm.data.items!.filter(i => i.uid !== uid);
-        this.rm.add(back);
+        this.addGems(back.gems);
+        this.rm.add(back.res);
         this.rm.notify();
         return null;
     }
@@ -148,8 +227,11 @@ export class EquipmentService {
         const it = this.item(uid), def = it ? ConfigMgr.equipItem(it.id) : null;
         if (!def) return L('STR_ERR_NO_TARGET');
         const other = this.wornBy(uid);
-        if (other && other !== heroId) this.rm.heroes.sixData(other)!.equipment[def.slot] = null;
-        six.equipment[def.slot] = uid;
+        this.rm.wall.keepGain(() => {
+            if (other && other !== heroId) this.rm.heroes.sixData(other)!.equipment[def.slot] = null;
+            six.equipment[def.slot] = uid;
+            this.rm.buffs.invalidate();
+        });
         this.rm.notify();
         return null;
     }
@@ -158,7 +240,7 @@ export class EquipmentService {
     unequip(heroId: string, slot: string) {
         const six = this.rm.heroes.sixData(heroId);
         if (!six || !this.rm.isPreparation) return;
-        six.equipment[slot] = null;
+        this.rm.wall.keepGain(() => { six.equipment[slot] = null; this.rm.buffs.invalidate(); });
         this.rm.notify();
     }
 

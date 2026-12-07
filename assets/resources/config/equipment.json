@@ -25,10 +25,19 @@
     "topaz": "#ffb020",
     "aquamarine": "#3fe0d8"
   },
+  "combat": {
+    "_doc": "Equipment stats in combat (part 3a). armoredDef: an enemy with at least this physical defense is 'armored' (damageVsArmored). knockbackPx / knockbackTime: push of a Catapult knockback (knockback = chance % per enemy hit, bosses never; knockbackDistance = +% distance). refundPct: cooldownRefund cuts this % of the tower's attack wait. waveBarrier [min, max]: Barrier Block charges at the start of a wave from a Halo Spire whose hero wears a shieldDuration piece. wallTakenMin: the wall damage taken can go down by at most this % from equipment.",
+    "armoredDef": 15,
+    "knockbackPx": 30,
+    "knockbackTime": 0.2,
+    "refundPct": 20,
+    "waveBarrier": [1, 3],
+    "wallTakenMin": 60
+  },
   "storage": {
-    "_doc": "Equipment Storage (temporary numbers): capacity = most pieces kept (crafting stops when full); sellRefund = % of the gold and material of the crafting cost given back when a piece is sold (gems are not given back).",
-    "capacity": 200,
-    "sellRefund": 50
+    "_doc": "Equipment Storage: capacity = most pieces kept in the storage (pieces worn by a hero do not count; crafting stops when full), raised by the 'storage' stat (+%) of the production pieces where their hero is deployed; dismantleRefund = % of the crafting cost given back when a piece is dismantled (Raw Gemstones and resources, never gold).",
+    "capacity": 100,
+    "dismantleRefund": 50
   },
   "gemDrop": {
     "_doc": "Raw Gemstones dropped by mutants and bosses (temporary numbers): a mutant drops 1 random gem with mutantChance %; a boss drops bossMin..bossMax random gems (+1 per bossPerWaves waves).",
@@ -312,7 +321,7 @@
       "slot": "armor",
       "set": "crossbow_hunter",
       "target": "crossbow",
-      "description": "Tower damage taken -8%.",
+      "description": "Wall damage taken -8%.",
       "stats": [
         {
           "key": "towerDamageTaken",
@@ -336,7 +345,7 @@
       "slot": "gloves",
       "set": "crossbow_hunter",
       "target": "crossbow",
-      "description": "Target acquisition time -15%.",
+      "description": "At wave start: removes 1 random debuff from the tower (tower debuffs come later).",
       "stats": [
         {
           "key": "targetAcquisition",
@@ -360,7 +369,7 @@
       "slot": "ring",
       "set": "crossbow_hunter",
       "target": "crossbow",
-      "description": "Target acquisition range +12%.",
+      "description": "Max attack range +12%.",
       "stats": [
         {
           "key": "acquisitionRange",
@@ -432,7 +441,7 @@
       "slot": "armor",
       "set": "crossbow_rapid",
       "target": "crossbow",
-      "description": "Debuff duration on the tower -15%.",
+      "description": "Damage taken by the wall from ranged enemies -15%.",
       "stats": [
         {
           "key": "towerDebuffDuration",
@@ -456,7 +465,7 @@
       "slot": "gloves",
       "set": "crossbow_rapid",
       "target": "crossbow",
-      "description": "Target switching time -25%.",
+      "description": "At wave start: removes 1 random debuff from the tower (tower debuffs come later).",
       "stats": [
         {
           "key": "targetSwitch",
@@ -552,7 +561,7 @@
       "slot": "armor",
       "set": "crystal_amplifier",
       "target": "crystal",
-      "description": "Effect resistance +15%.",
+      "description": "Damage taken by the wall from ranged enemies -15%.",
       "stats": [
         {
           "key": "effectResist",
@@ -672,7 +681,7 @@
       "slot": "armor",
       "set": "crystal_conduit",
       "target": "crystal",
-      "description": "Effect cooldown -8%.",
+      "description": "Ignores 8% of the enemy effect resistance.",
       "stats": [
         {
           "key": "effectCooldown",
@@ -720,7 +729,7 @@
       "slot": "ring",
       "set": "crystal_conduit",
       "target": "crystal",
-      "description": "Energy generation +15%.",
+      "description": "Ignores 15% of the enemy effect resistance.",
       "stats": [
         {
           "key": "energyGen",
@@ -744,7 +753,7 @@
       "slot": "pendant",
       "set": "crystal_conduit",
       "target": "crystal",
-      "description": "8% chance to refund 20% of the effect cooldown when a special effect ends.",
+      "description": "After a special effect: 8% chance to cut the wait before the next shot by 20%.",
       "stats": [
         {
           "key": "cooldownRefund",
@@ -792,7 +801,7 @@
       "slot": "armor",
       "set": "catapult_siege",
       "target": "catapult",
-      "description": "Tower HP +15%.",
+      "description": "Wall max HP +15%.",
       "stats": [
         {
           "key": "towerHp",
@@ -888,7 +897,7 @@
       "slot": "weapon",
       "set": "catapult_control",
       "target": "catapult",
-      "description": "Knockback strength +15%.",
+      "description": "Knockback chance +15% (enemies hit, not bosses).",
       "stats": [
         {
           "key": "knockback",
@@ -912,7 +921,7 @@
       "slot": "armor",
       "set": "catapult_control",
       "target": "catapult",
-      "description": "Knockback resistance +30%.",
+      "description": "Damage taken by the wall from enemies touching it -30%.",
       "stats": [
         {
           "key": "knockbackResist",
@@ -936,7 +945,7 @@
       "slot": "gloves",
       "set": "catapult_control",
       "target": "catapult",
-      "description": "Debuff duration +15%.",
+      "description": "Duration of its status effects +15%.",
       "stats": [
         {
           "key": "debuffDuration",
@@ -984,7 +993,7 @@
       "slot": "pendant",
       "set": "catapult_control",
       "target": "catapult",
-      "description": "Hitting 3+ enemies: next attack cooldown -5%.",
+      "description": "Hitting 3+ enemies: wait before the next shot -5%.",
       "stats": [
         {
           "key": "groupHitCooldown",
@@ -1008,7 +1017,7 @@
       "slot": "weapon",
       "set": "halo_restoration",
       "target": "halo",
-      "description": "Healing effectiveness +15%.",
+      "description": "Wall mending rate +15%.",
       "stats": [
         {
           "key": "healing",
@@ -1032,7 +1041,7 @@
       "slot": "armor",
       "set": "halo_restoration",
       "target": "halo",
-      "description": "Tower HP +15%.",
+      "description": "Wall max HP +15%.",
       "stats": [
         {
           "key": "towerHp",
@@ -1056,7 +1065,7 @@
       "slot": "gloves",
       "set": "halo_restoration",
       "target": "halo",
-      "description": "Healing pulse frequency +10%.",
+      "description": "Halo pulse frequency +10%.",
       "stats": [
         {
           "key": "healPulse",
@@ -1080,7 +1089,7 @@
       "slot": "ring",
       "set": "halo_restoration",
       "target": "halo",
-      "description": "Healing effectiveness +8%.",
+      "description": "Wall mending rate +8%.",
       "stats": [
         {
           "key": "healing",
@@ -1104,11 +1113,11 @@
       "slot": "pendant",
       "set": "halo_restoration",
       "target": "halo",
-      "description": "Targets healed by the Halo also heal a little over time.",
+      "description": "Wall mending rate +10%.",
       "stats": [
         {
           "key": "healOverTime",
-          "value": 1
+          "value": 10
         }
       ],
       "cost": {
@@ -1128,7 +1137,7 @@
       "slot": "weapon",
       "set": "halo_protector",
       "target": "halo",
-      "description": "Shield effectiveness +15%.",
+      "description": "Halo shield HP +15%.",
       "stats": [
         {
           "key": "shield",
@@ -1152,7 +1161,7 @@
       "slot": "armor",
       "set": "halo_protector",
       "target": "halo",
-      "description": "Damage taken -8%.",
+      "description": "Wall damage taken -8%.",
       "stats": [
         {
           "key": "towerDamageTaken",
@@ -1176,7 +1185,7 @@
       "slot": "gloves",
       "set": "halo_protector",
       "target": "halo",
-      "description": "Shield duration +15%.",
+      "description": "At wave start: 1-3 Barrier Block charges at random.",
       "stats": [
         {
           "key": "shieldDuration",
@@ -1200,7 +1209,7 @@
       "slot": "ring",
       "set": "halo_protector",
       "target": "halo",
-      "description": "Shield cooldown -8%.",
+      "description": "Halo pulse interval -8%.",
       "stats": [
         {
           "key": "shieldCooldown",
@@ -1272,7 +1281,7 @@
       "slot": "armor",
       "set": "ballista_piercer",
       "target": "ballista",
-      "description": "Tower damage taken -8%.",
+      "description": "Wall damage taken -8%.",
       "stats": [
         {
           "key": "towerDamageTaken",
@@ -1392,7 +1401,7 @@
       "slot": "armor",
       "set": "ballista_sentinel",
       "target": "ballista",
-      "description": "Tower HP +12%.",
+      "description": "Wall max HP +12%.",
       "stats": [
         {
           "key": "towerHp",
@@ -1416,7 +1425,7 @@
       "slot": "gloves",
       "set": "ballista_sentinel",
       "target": "ballista",
-      "description": "Target acquisition range +15%.",
+      "description": "Max attack range +15%.",
       "stats": [
         {
           "key": "acquisitionRange",
@@ -1488,7 +1497,7 @@
       "slot": "weapon",
       "set": "production_builder",
       "target": "production",
-      "description": "Construction / upgrade speed +8%.",
+      "description": "Debuffs taken -8% (enemies that debuff towers come later).",
       "stats": [
         {
           "key": "buildSpeed",
@@ -1512,7 +1521,7 @@
       "slot": "armor",
       "set": "production_builder",
       "target": "production",
-      "description": "Building damage taken -10%.",
+      "description": "Wall damage taken -10%.",
       "stats": [
         {
           "key": "buildingDamageTaken",
@@ -1584,7 +1593,7 @@
       "slot": "pendant",
       "set": "production_builder",
       "target": "production",
-      "description": "Storage capacity +15%.",
+      "description": "Equipment Storage capacity +15%.",
       "stats": [
         {
           "key": "storage",

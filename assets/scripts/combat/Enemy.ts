@@ -267,17 +267,19 @@ export class Enemy {
      * Call isImmune() first: an immune enemy simply ignores the effect (no "RESIST" text).
      */
     /** Rolls the status resistance (own + wave resistance, at most 95%). True = resisted. */
-    resists(def: any): boolean {
+    /** `pen`: % of the resistance ignored (equipment of the tower's hero). */
+    resists(def: any, pen = 0): boolean {
         let resist = (this.def.statusEffectResistance && this.def.statusEffectResistance[def.type]) || 0;
         if (this.waveResist.types.indexOf(def.type) >= 0) resist += this.waveResist.value;
+        if (pen > 0) resist *= Math.max(0, 1 - pen / 100);
         return Math.random() * 100 < Math.min(95, resist);
     }
 
-    applyStatus(def: any, sourceUid: number, durationMul = 1, valueMul = 1): boolean {
+    applyStatus(def: any, sourceUid: number, durationMul = 1, valueMul = 1, resistPen = 0): boolean {
         if (!this.alive) return false;
         // "resistFirstStackOnly" (Bleed): only the first stack can be resisted; an enemy that already bleeds takes every new stack.
         const has = def.resistFirstStackOnly && this.statuses.some(s => s.def.id === def.id);
-        if (!has && this.resists(def)) return false;
+        if (!has && this.resists(def, resistPen)) return false;
         const duration = def.duration * durationMul;
         // Short immunity (e.g. Stun): the effect cannot be applied again while it lasts and for
         // "immunityAfter" seconds after it ends, so enemies are never stunned without a break.

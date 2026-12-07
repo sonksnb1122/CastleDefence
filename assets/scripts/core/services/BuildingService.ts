@@ -32,12 +32,16 @@ export class BuildingService {
         return !!ConfigMgr.buildingDef(id) && Placement.placementOk(this.list, id, x, y, ignoreUid);
     }
 
-    /** Production of one building per wave, buffs included. */
+    /**
+     * Production of one building per wave, buffs included. Equipment of the hero deployed there (production set):
+     * "productionSpeed" and "resourceYield" are added to its production % buffs.
+     */
     production(b: BuildingSave): Cost {
         const lv = ConfigMgr.buildingLevel(b.id, b.level);
         const out: Cost = {};
         if (lv && lv.production) {
-            for (const r in lv.production) out[r] = Math.floor((lv.production[r] + this.rm.buff(r + 'ProductionFlat')) * (1 + this.rm.buff(r + 'Production') / 100));
+            const q = this.rm.equipment.placeStats('building', b.uid), eq = (q.productionSpeed || 0) + (q.resourceYield || 0);
+            for (const r in lv.production) out[r] = Math.floor((lv.production[r] + this.rm.buff(r + 'ProductionFlat')) * (1 + (this.rm.buff(r + 'Production') + eq) / 100));
         }
         return out;
     }

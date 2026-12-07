@@ -16,6 +16,31 @@ const DEG2RAD = Math.PI / 180;
 
 function wrap180(a: number): number { return ((((a + 180) % 360) + 360) % 360) - 180; }
 
+const NO_EQ: { [stat: string]: number } = {};
+
+/**
+ * A special effect with the equipment stats of its tower: effectDamage (chain flat / share / max HP part,
+ * damage of bleed / burn), effectRadius (chain jump ranges, pierce width), effectDuration + debuffDuration (its
+ * status lasts longer). The effect object is a copy; the config is not changed.
+ */
+export function equipEffect(ef: any, eq: { [stat: string]: number }): any {
+    const dmg = 1 + (eq.effectDamage || 0) / 100, rad = 1 + (eq.effectRadius || 0) / 100;
+    const dur = 1 + ((eq.effectDuration || 0) + (eq.debuffDuration || 0)) / 100;
+    if (dmg === 1 && rad === 1 && dur === 1) return ef;
+    if (ef.kind === 'chain') {
+        for (const k of ['flat', 'hitPct', 'hpPct']) if (typeof ef[k] === 'number') ef[k] *= dmg;
+        for (const k of ['range', 'firstJumpRange', 'explodedJumpMax', 'pathWidth']) if (typeof ef[k] === 'number') ef[k] *= rad;
+    }
+    const st = ef.status || (ef.statusId ? ConfigMgr.statusDef(ef.statusId) : null);
+    if (st) {
+        const s = Object.assign({}, st);
+        if (typeof s.duration === 'number') s.duration *= dur;
+        if ((s.type === 'bleed' || s.type === 'burn') && typeof s.value === 'number') s.value *= dmg;
+        ef.status = s;
+    }
+    return ef;
+}
+
 /** What a tower needs from the battle (implemented by CombatManager). */
 export interface ITowerHost {
     selectTarget(tower: TowerUnit): Enemy | null;
@@ -59,6 +84,8 @@ export class TowerUnit {
     halo = { damagePct: 0, attackSpeedPct: 0, from: 0 };
     /** Halo Spire: activations so far (wall mending every "mendEvery"). */
     haloCount = 0;
+    /** Equipment "killAttackSpeed": seconds left of each stack (one per kill, 3 at most). */
+    killStacks: number[] = [];
 
     private baseSprite: Sprite;
     private weaponNode: Node;
@@ -160,6 +187,20 @@ export class TowerUnit {
     }
 
     /** An effect works only once its "Unlock" technology is researched. */
+    /** Equipment stats here (pieces of the hero deployed in this tower that suit it); none in the menu battle. */
+    eq(): { [stat: string]: number } { return this.demo ? NO_EQ : ResourceMgr.inst.equipment.placeStats('tower', this.save.uid); }
+
+    /** Equipment "killAttackSpeed": a kill by this tower adds a stack for 3 s (3 at most, the oldest is renewed). */
+    onKill() {
+        const v = this.eq().killAttackSpeed || 0;
+        if (v <= 0) return;
+        if (this.killStacks.length < 3) this.killStacks.push(3);
+        else { let i = 0; for (let k = 1; k < 3; k++) if (this.killStacks[k] < this.killStacks[i]) i = k; this.killStacks[i] = 3; }
+    }
+
+    /** Cut the wait before the next shot by pct % of the attack interval (equipment groupHitCooldown, cooldownRefund). */
+    cutCooldown(pct: number) { if (this.cooldown > 0) this.cooldown -= this.stats().interval * pct / 100; }
+
     /** Research + hero buff (the menu battle: DemoBuffs, never the player's data). */
     private researchBuff(k: string, towerId?: string): number { return this.demo ? DemoBuffs.buff(k, towerId) : ResourceMgr.inst.buff(k, towerId); }
 
@@ -178,34 +219,42 @@ export class TowerUnit {
         const rev = this.demo ? -1 - DemoBuffs.revision : ResourceMgr.inst.buffs.revision;
         const key = this.statKey;
         if (this.statCache && key[0] === rev && key[1] === this.lv && key[2] === this.halo.damagePct && key[3] === this.halo.attackSpeedPct
-            && key[4] === sk0.damage && key[5] === sk0.attackSpeed) return this.statCache;
-        this.statKey = [rev, this.lv, this.halo.damagePct, this.halo.attackSpeedPct, sk0.damage, sk0.attackSpeed];
+            && key[4] === sk0.damage && key[5] === sk0.attackSpeed && key[6] === this.killStacks.length) return this.statCache;
+        this.statKey = [rev, this.lv, this.halo.damagePct, this.halo.attackSpeedPct, sk0.damage, sk0.attackSpeed, this.killStacks.length];
         this.statCache = this.computeStats();
         return this.statCache;
     }
 
     private computeStats(): TowerStats {
-        const id = this.save.id;
+        const id = this.save.id, eq = this.eq();
+        // Equipment % stats are added to the research / hero % buffs of the same kind ("cộng chung").
+        const eqAspd = (eq.attackSpeed || 0) + (eq.killAttackSpeed || 0) * this.killStacks.length
+            + (this.isHalo ? (eq.healPulse || 0) - (eq.shieldCooldown || 0) : 0);
+        // Equipment attackRange and acquisitionRange both raise the max attack range.
+        const eqRange = (eq.attackRange || 0) + (eq.acquisitionRange || 0);
         if (this.isBallista) {
             // The attack speed % buffs change the Ballista (research, heroes, skills; never the Halo Spires); the flat
             // attack speed research would multiply its tiny base speed, so it counts only at a share of its value.
             const lv = this.lv, rm = ResourceMgr.inst, sk = TowerUnit.skillMul;
             // Quick Hands (attackSpeedFlat) at a share of its value (tower.json "flatAttackSpeedShare", 10%).
             const flat = this.demo ? 0 : rm.buff('attackSpeedFlat', this.save.id) * (this.def.flatAttackSpeedShare || 0);
-            const aspd = (lv.attackSpeed + flat) * (1 + (this.demo ? 0 : rm.buff('attackSpeed', this.save.id)) / 100) * sk.attackSpeed;
-            return { damage: 0, attackSpeed: aspd, interval: 1 / aspd, range: lv.attackRange, explosion: 0, critRate: 0, critDamage: 0 };
+            const aspd = (lv.attackSpeed + flat) * (1 + ((this.demo ? 0 : rm.buff('attackSpeed', this.save.id)) + eqAspd) / 100) * sk.attackSpeed;
+            const range = lv.attackRange * (1 + eqRange / 100);
+            return { damage: 0, attackSpeed: aspd, interval: 1 / aspd, range, explosion: 0, critRate: 0, critDamage: 0 };
         }
         const rm = { buff: (k: string, t?: string) => (this.demo ? DemoBuffs.buff(k, t) : ResourceMgr.inst.buff(k, t)) };
         const sk = TowerUnit.skillMul;
         // Flat research bonuses (tier 1) are added to the level values, then the % buffs apply.
-        const attackSpeed = (this.lv.attackSpeed + rm.buff('attackSpeedFlat', id)) * (1 + this.halo.attackSpeedPct / 100) * (1 + rm.buff('attackSpeed', id) / 100) * sk.attackSpeed;
-        const explosionBuff = this.def.explosionBuffable || this.def.statusArea ? rm.buff('explosionRange', id) : 0;
+        const attackSpeed = (this.lv.attackSpeed + rm.buff('attackSpeedFlat', id)) * (1 + this.halo.attackSpeedPct / 100) * (1 + (rm.buff('attackSpeed', id) + eqAspd) / 100) * sk.attackSpeed;
+        const explosionBuff = (this.def.explosionBuffable || this.def.statusArea ? rm.buff('explosionRange', id) : 0) + (eq.splashRadius || 0);
+        // Halo Spire: its halo radius is the level's range (+ equipment "auraRadius"); range research is for the weapons.
+        const range = this.isHalo ? this.lv.attackRange * (1 + (eq.auraRadius || 0) / 100)
+            : (this.lv.attackRange + rm.buff('attackRangeFlat', id)) * (1 + (rm.buff('attackRange', id) + eqRange) / 100);
         return {
             damage: this.baseDamage() * (1 + rm.buff('damage', id) / 100) * sk.damage,
             attackSpeed,
             interval: 1 / attackSpeed,
-            // The halo radius of a Halo Spire is its level's range (range research is for the weapons).
-            range: this.isHalo ? this.lv.attackRange : (this.lv.attackRange + rm.buff('attackRangeFlat', id)) * (1 + rm.buff('attackRange', id) / 100),
+            range,
             explosion: this.lv.explosionRange * (1 + explosionBuff / 100),
             critRate: Math.max(0, Math.min(100, this.lv.critRate + rm.buff('critRate', id))),
             critDamage: this.lv.critDamage + rm.buff('critDamage', id),
@@ -288,13 +337,17 @@ export class TowerUnit {
 
     /** Snapshot used by the damage pipeline. Raw level values; buffs are applied in CombatManager. */
     private makeShot(): ShotInfo {
-        const s = this.stats();
+        const s = this.stats(), eq = this.eq();
+        const withEq = (shot: ShotInfo): ShotInfo => {
+            if (Object.keys(eq).length) { shot.eq = eq; shot.from = { x: this.cx, y: this.cy, range: s.range }; }
+            return shot;
+        };
         if (this.isBallista) {
-            return {
+            return withEq({
                 towerUid: this.save.uid, towerId: this.save.id, level: this.save.level, damage: 0, damageTypes: this.def.damageTypes,
                 explosionRange: 0, critRate: 0, critDamage: 0, effects: [], isAoe: false,
                 maxHpPct: { pct: this.lv.maxHpPct || 100, bossPct: this.lv.bossMaxHpPct || 10 },
-            } as ShotInfo;
+            } as ShotInfo);
         }
         const effects: any[] = [];
         for (const e of (this.lv.effects || [])) {
@@ -306,15 +359,15 @@ export class TowerUnit {
             const researched = this.researchBuff('effect:' + e.id);
             // effectChanceMul (per tower level, e.g. Crystal Lv 3 x2) multiplies the chance and its cap.
             const mul = this.lv.effectChanceMul || 1;
-            effects.push(Object.assign({}, r, { unlocked: true, chance: researched * mul, maxChance: (ConfigMgr.tower.defaults.maxEffectChance || 50) * mul }));
+            effects.push(equipEffect(Object.assign({}, r, { unlocked: true, chance: researched * mul, maxChance: (ConfigMgr.tower.defaults.maxEffectChance || 50) * mul }), eq));
         }
-        return {
+        return withEq({
             towerUid: this.save.uid, towerId: this.save.id, level: this.save.level,
             // Active skill buffs (Angel Feather x2) multiply the damage of the shots fired while they last.
             damage: this.baseDamage() * TowerUnit.skillMul.damage, damageTypes: this.def.damageTypes,
             explosionRange: s.explosion, critRate: this.lv.critRate, critDamage: this.lv.critDamage,
             effects, isAoe: !!this.def.explosionBuffable, statusArea: !!this.def.statusArea, ringColor: this.def.explosionColor,
-        } as ShotInfo;
+        } as ShotInfo);
     }
 
     /** `host` is null during Preparation: the tower only plays its idle animation. */
@@ -323,6 +376,7 @@ export class TowerUnit {
         this.cooldown -= dt;
         if (this.isHalo) { this.updateHalo(dt, host); return; }
         for (const id in this.effectCooldowns) if (this.effectCooldowns[id] > 0) this.effectCooldowns[id] -= dt;
+        if (this.killStacks.length) { for (let i = 0; i < this.killStacks.length; i++) this.killStacks[i] -= dt; this.killStacks = this.killStacks.filter(t => t > 0); }
 
         let aligned = false;
         if (host) {

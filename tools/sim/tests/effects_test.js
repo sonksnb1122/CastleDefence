@@ -840,7 +840,7 @@ const P = (...ids) => setPassives(...ids);
     ok(core(69) === 3 && core(70) === 6 && core(100) === 7, 'boss cores: 3 at wave 69, 6 at 70, 7 at 100 (Lich King)');
     cm.wave = keep; rm.data.resources.core = c0; clearField(); }
   // Halo Awakening: +40% of the wall max HP per level on every Halo shield (HP only)
-  { const hu = { lv: ConfigMgr.towerLevel('halo', 3) }; setResearch({});
+  { const hu = { lv: ConfigMgr.towerLevel('halo', 3), eq: () => ({}) }; setResearch({});
     const p0 = cm.shieldPct(hu); setResearch({ r_halo_awakening: 3 }); const p3 = cm.shieldPct(hu);
     ok(p3.hp - p0.hp === 120 && p3.def === p0.def, 'Halo Awakening Lv 3: shield +120% of the wall HP, same defense (' + p0.hp + ' -> ' + p3.hp + ')'); setResearch({}); }
   // Runic Plating: wall def above 70, at most 80
