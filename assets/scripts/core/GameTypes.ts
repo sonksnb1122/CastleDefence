@@ -12,8 +12,8 @@ export const SAVE_VERSION = 8;
 
 export interface BuffEntry { key: string; value: number; towerId?: string; }
 
-/** Equipment slots of a 6-star hero (heroes.json "sixStar.equipmentSlots"); item ids, null = empty. */
-export type EquipmentSlots = { [slot: string]: string | null };
+/** Equipment slots of a 6-star hero (heroes.json "sixStar.equipmentSlots"): uid of the crafted piece (SaveData.items), null = empty. */
+export type EquipmentSlots = { [slot: string]: number | null };
 /** A crafted equipment piece: uid + equipment.json item id. */
 export interface EquipItem { uid: number; id: string; }
 /** Where a 6-star hero is deployed: a tower or a building (by uid), at most one hero per tower / building. */

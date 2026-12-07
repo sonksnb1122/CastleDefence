@@ -295,6 +295,24 @@ STR_GEM_EMERALD,Emerald,Lục bảo
 STR_GEM_AMETHYST,Amethyst,Thạch anh tím
 STR_GEM_TOPAZ,Topaz,Hoàng ngọc
 STR_GEM_AQUAMARINE,Aquamarine,Ngọc biển
+STR_HE_BTN,Equipment,Trang bị
+STR_HE_OPEN,Equipment...,Trang bị...
+STR_HE_TITLE,Hero Equipment,Trang bị Hero
+STR_HE_CHOOSE,Choose hero,Chọn hero
+STR_HE_STATS,Stats when deployed,Chỉ số khi deploy
+STR_HE_ACTIVE_SET,Active set,Bộ trang bị đang kích hoạt
+STR_HE_ACTIVE_N,Active: {n}/5,Đã kích hoạt: {n}/5
+STR_HE_DETAILS,Equipment details,Chi tiết trang bị
+STR_HE_NO_SET,No set,Chưa có bộ
+STR_HE_SET_HINT,"Wear 3 pieces of the same set for its 3/5 bonus, all 5 for the 5/5 bonus.","Mặc 3 món cùng bộ để có hiệu ứng 3/5, đủ 5 món để có thêm hiệu ứng 5/5."
+STR_HE_OTHER_SETS,Other sets: {list},Bộ khác: {list}
+STR_HE_NOTHING,No equipment. Tap a slot to put a piece on.,Chưa có trang bị. Chạm vào một ô để mặc.
+STR_HE_PICK,Choose: {slot},Chọn: {slot}
+STR_HE_PICK_BODY,Pieces of this slot in your inventory. A piece worn by another hero moves to this one.,Các món của ô này trong kho. Món đang được hero khác mặc sẽ chuyển sang hero này.
+STR_HE_PICK_NONE,No piece of this slot yet: craft one with the Forge.,Chưa có món nào cho ô này: hãy chế tạo ở Chế tạo.
+STR_HE_TAKE_OFF,Take off,Tháo ra
+STR_HE_EQUIP,Equip,Mặc
+STR_HE_WORN_BY,worn by {name},đang trên {name}
 STR_DEPLOY_WORKS,Works here (equipment),Hiệu lực tại đây (trang bị)
 STR_DEPLOY_NO_WORK,No equipment yet. Only the stats of the hero's equipment work in the tower / building it is deployed in (equipment comes later).,Chưa có trang bị. Chỉ chỉ số từ trang bị của anh hùng mới có hiệu lực tại tháp / công trình được deploy (trang bị sẽ có sau).
 STR_DEPLOY_KINGDOM,Hero buffs (kingdom-wide),Buff anh hùng (toàn vương quốc)

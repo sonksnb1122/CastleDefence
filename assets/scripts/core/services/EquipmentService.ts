@@ -68,4 +68,63 @@ export class EquipmentService {
         for (let i = 0; i < n; i++) { const k = this.gemKinds[Math.floor(rnd() * this.gemKinds.length)]; out[k] = (out[k] || 0) + 1; }
         return out;
     }
+
+    // ------------------------------------------------------------------ wearing (part 2)
+    /** A crafted piece by uid. */
+    item(uid: number): EquipItem | null { return (this.rm.data.items || []).find(i => i.uid === uid) || null; }
+
+    /** The 6-star hero wearing a piece, or null. */
+    wornBy(uid: number): string | null {
+        const six = this.rm.data.heroSix || {};
+        for (const h in six) for (const k in six[h].equipment) if (six[h].equipment[k] === uid) return h;
+        return null;
+    }
+
+    /** What a hero wears: slot -> piece (null = empty). */
+    worn(heroId: string): { [slot: string]: EquipItem | null } {
+        const six = this.rm.heroes.sixData(heroId), out: { [slot: string]: EquipItem | null } = {};
+        for (const k of ConfigMgr.equipment.slots as string[]) out[k] = six && six.equipment[k] ? this.item(six.equipment[k]!) : null;
+        return out;
+    }
+
+    /** Pieces of a slot in the inventory (worn or not). */
+    piecesOf(slot: string): EquipItem[] {
+        return (this.rm.data.items || []).filter(i => { const d = ConfigMgr.equipItem(i.id); return d && d.slot === slot; });
+    }
+
+    /**
+     * Put a piece on a 6-star hero (between waves): it takes the piece's slot (the piece there goes back to the
+     * inventory); a piece worn by another hero moves. Error text or null.
+     */
+    equip(heroId: string, uid: number): string | null {
+        const six = this.rm.heroes.sixData(heroId);
+        if (!six) return L('STR_ERR_NEED_6_STARS');
+        if (!this.rm.isPreparation) return L('STR_EQ_NOT_IN_COMBAT');
+        const it = this.item(uid), def = it ? ConfigMgr.equipItem(it.id) : null;
+        if (!def) return L('STR_ERR_NO_TARGET');
+        const other = this.wornBy(uid);
+        if (other && other !== heroId) this.rm.heroes.sixData(other)!.equipment[def.slot] = null;
+        six.equipment[def.slot] = uid;
+        this.rm.notify();
+        return null;
+    }
+
+    /** Take the piece off a slot (it goes back to the inventory). */
+    unequip(heroId: string, slot: string) {
+        const six = this.rm.heroes.sixData(heroId);
+        if (!six || !this.rm.isPreparation) return;
+        six.equipment[slot] = null;
+        this.rm.notify();
+    }
+
+    /**
+     * Sets on a hero: pieces worn per set, most first. A set bonus works from 3 pieces (3/5) and its second bonus
+     * at 5 pieces (5/5); 4 pieces keep the 3/5 bonus. (They act in combat from part 3.)
+     */
+    setCounts(heroId: string): Array<{ set: string; count: number }> {
+        const n: { [set: string]: number } = {};
+        const w = this.worn(heroId);
+        for (const k in w) { const it = w[k]; const d = it ? ConfigMgr.equipItem(it.id) : null; if (d) n[d.set] = (n[d.set] || 0) + 1; }
+        return Object.keys(n).map(set => ({ set, count: n[set] })).sort((a, b) => b.count - a.count);
+    }
 }

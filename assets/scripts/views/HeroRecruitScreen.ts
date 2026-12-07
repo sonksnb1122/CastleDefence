@@ -19,7 +19,8 @@ import { openPopup } from './common/PopupTemplate';
 import { PrefabButton, PrefabUi } from './common/PrefabUi';
 import { COLORS, ScrollList, costRow, hex, mk, panel, sprite, text } from './common/UIKit';
 import { equipmentSlotNames, heroPromoteWindow, heroUpgradedWindow } from './HeroPromoteWindow';
-import { forgeWindow } from './ForgeWindow';
+import { forgeWindow, uiFrame } from './ForgeWindow';
+import { heroEquipWindow } from './HeroEquipWindow';
 import { templateButton } from './common/ButtonTemplate';
 import { deployTargetName } from './HeroDeploy';
 
@@ -158,11 +159,13 @@ export class HeroRecruitScreen {
         this.ownedTitle = v.ownedTitle!;
         this.lockedTitle = v.lockedTitle!;
         new PrefabButton(v.backButton, () => G.main.goto('inCastle'));
-        // Equipment crafting (Forge): a button next to Back, same size.
+        // Equipment: Forge (crafting) and Equipment (hero equipment) at the bottom right, mirrored from Back.
         if (v.backButton) {
             const bs = PrefabUi.size(v.backButton), bp = v.backButton.position;
+            const equip = templateButton(v.backButton.parent!, L('STR_HE_BTN'), { width: bs.width, height: bs.height, fontSize: 18, color: COLORS.buttonAlt, name: 'HeroEquipButton', onClick: () => this.openEquipment() });
+            equip.node.setPosition(-bp.x, bp.y, 0);
             const forge = templateButton(v.backButton.parent!, L('STR_FORGE_BTN'), { width: bs.width, height: bs.height, fontSize: 18, color: COLORS.buttonAlt, name: 'ForgeButton', onClick: () => forgeWindow(this.root) });
-            forge.node.setPosition(bp.x + bs.width + 12, bp.y, 0);
+            forge.node.setPosition(-bp.x - bs.width - 12, bp.y, 0);
         }
         this.recruitBtn = new PrefabButton(v.recruitButton, () => this.recruit());
         this.costNode = v.recruitCost!;
@@ -301,13 +304,24 @@ export class HeroRecruitScreen {
             put(L('STR_HI_EQUIPMENT'), 15, COLORS.text, true, 6);
             const slots: string[] = (ConfigMgr.heroes.sixStar && ConfigMgr.heroes.sixStar.equipmentSlots) || [];
             const names = equipmentSlotNames(), sw = Math.min(64, (tw - (slots.length - 1) * 6) / Math.max(1, slots.length));
+            // The pieces worn (picture tinted with the set color); tap a slot or the button: equipment window.
+            const worn = this.rm.equipment.worn(heroId);
             slots.forEach((k, i) => {
                 const x = left + sw / 2 + i * (sw + 6);
-                panel(list.content, x, y - sw / 2, sw, sw, '#1b1f3f', COLORS.accent, 230);
-                text(list.content, six.equipment[k] || '-', 18, x, y - sw / 2 + 4, { color: COLORS.textDim, bold: true });
+                const box = panel(list.content, x, y - sw / 2, sw, sw, '#1b1f3f', COLORS.accent, 230);
+                const it = worn[k];
+                if (it) {
+                    const f = uiFrame('equip_' + k);
+                    const set = ConfigMgr.equipSet(ConfigMgr.equipItem(it.id).set);
+                    if (f) { const sp = sprite(list.content, f, sw - 16, sw - 16, x, y - sw / 2 + 5); sp.color = hex(set.color); }
+                } else text(list.content, '+', 22, x, y - sw / 2 + 5, { color: COLORS.textDim, bold: true });
                 text(list.content, names[i], 10, x, y - sw + 9, { color: '#e6e9f5', bold: true });
+                list.tap(box, () => this.openEquipment(heroId));
             });
-            y -= sw + 10;
+            y -= sw + 8;
+            const eqBtn = templateButton(list.content, L('STR_HE_OPEN'), { width: 150, height: 32, fontSize: 14, color: COLORS.buttonAlt, name: 'EquipButton', onClick: () => this.openEquipment(heroId) });
+            eqBtn.node.setPosition(left + 75, y - 16, 0);
+            y -= 42;
             const dep = this.rm.heroes.deployment(heroId);
             put(dep ? L('STR_HI_DEPLOYED', { where: deployTargetName(dep.kind, dep.uid) }) : L('STR_HI_NOT_DEPLOYED'), 13, dep ? COLORS.good : COLORS.textDim, true, 6);
             if (dep) {
@@ -385,6 +399,12 @@ export class HeroRecruitScreen {
             this.rebuild();
             this.openHero(heroId);
         }, L('STR_PROMOTE'), L('STR_CANCEL'), { label: L('STR_COST'), cost: hs.promoteCost(heroId)! });
+    }
+
+    /** Hero equipment window (6-star heroes), on this hero. */
+    private openEquipment(heroId?: string) {
+        this.closeHero();
+        heroEquipWindow(this.root, heroId, () => this.rebuild());
     }
 
     /** Promotion 5 -> 6 stars: its window, then the result window, then the hero window again. */

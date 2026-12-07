@@ -8,7 +8,7 @@ Part of the [Castle Defense documentation](README.md).
 | Part | Content | State |
 |---|---|---|
 | 1 | Raw Gemstones (drop), equipment data (11 sets x 5 pieces), crafting window, inventory | done (v191) |
-| 2 | Hero equipment window: equip / unequip the 5 slots, set count (3/5, 5/5) | next |
+| 2 | Hero equipment window: equip / unequip the 5 slots, set count (3/5, 5/5) | done (v192) |
 | 3 | Equipment stats and set bonuses in combat when the hero is deployed in the matching tower | later |
 | 4 | Production set (hero deployed in Farm, Lumber & Quarry, Research Lab) | later |
 | 5+ | Gemstone awakening, sockets (towers, buildings), fusion, resonance, boss gemstones | later |
@@ -20,6 +20,20 @@ Part of the [Castle Defense documentation](README.md).
 - Drop (`equipment.json` "gemDrop", temporary numbers): every mutant has a 25% chance to drop 1 random gem; every
   boss drops 2 to 4 random gems + 1 per 50 waves. The wave summary shows "Raw Gemstones: n".
 - Picture: `sprites/ui/gem_raw` (placeholder from `tools/ui/make_equipment_icons.py`), tinted with the gem color.
+
+## Hero equipment window (part 2)
+
+- Opened from the Hero screen ("Equipment" at the bottom right, next to "Forge") or from a 6-star hero's window
+  ("Equipment..." under its 5 slots, or a tap on a slot). Prefab `popups/HeroEquip`, code `views/HeroEquipWindow.ts`.
+- Left: the 6-star heroes (small card, set with the most pieces, green from 3/5). Middle: the hero card with its
+  5 slots (weapon, gloves, pendant left; armor, ring right) and the effects of the pieces worn ("Stats when deployed":
+  they work in the matching tower from part 3). Right: the set with the most pieces (n/5, its 5 pieces with a check
+  on the ones worn, its 3/5 and 5/5 bonuses marked when reached), the other sets, the piece of every slot.
+- Tap a slot: the pieces of that slot in the inventory (free ones first, "worn by X" on the others), Equip / Take off.
+- Rules (`EquipmentService`): only 6-star heroes; only between waves; one piece per slot (a new piece sends the old
+  one back to the inventory); one hero per piece (equipping a piece worn by another hero moves it).
+- Save: `heroSix[id].equipment[slot]` = item uid or null. Loading drops unknown uids, pieces of another slot and a
+  piece listed on two heroes (the first keeps it).
 
 ## Equipment data
 

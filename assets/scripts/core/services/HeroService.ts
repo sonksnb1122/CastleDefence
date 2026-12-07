@@ -141,7 +141,7 @@ export class HeroService {
     }
 
     private newSix(): HeroSixSave {
-        const equipment: { [k: string]: string | null } = {};
+        const equipment: { [k: string]: number | null } = {};
         for (const k of (this.six.equipmentSlots || [])) equipment[k] = null;
         return { formation: null, equipment, deployed: null };
     }

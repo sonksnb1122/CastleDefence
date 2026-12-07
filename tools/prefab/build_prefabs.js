@@ -1095,6 +1095,79 @@ function forgePopup() {
   save(w, 'popups/Forge', p.root, 'ForgeView', 'popups', refs);
 }
 
+/**
+ * Hero equipment (popups/HeroEquip, views/HeroEquipWindow.ts), like the user's reference picture: the 6-star heroes
+ * on the left (HeroRow copies, scroll list made in code), the hero card in the middle with the 5 slots around it
+ * (SlotBox copies placed by code) and the stats of the pieces under it, the sets on the right (best set: name,
+ * count, 5 MiniSlot copies, its 3/5 and 5/5 bonuses) and the piece of every slot (DetailRow copies).
+ */
+function heroEquipPopup() {
+  const W = 980, H = 560;
+  const w = new PrefabWriter('HeroEquip');
+  const p = popup(w, 'HeroEquip', 'Hero Equipment', W, H);
+  const refs = p.refs, b = p.box;
+  refs.veil = w.objs[p.root]._children.map(r => r.__id__).find(i => w.objs[i]._name === 'Veil');
+  const tile = { path: 'sprites/ui/info_tile', scale: 1 };
+  const GOLD = '#f2c14e', SOFT = '#e6e9f5';
+  const OUT = { color: hex('#131549'), width: 2 };
+  const L0 = -W / 2 + 34, R0 = W / 2 - 34;
+  // Left: heroes.
+  const LW = 196, LC = L0 + LW / 2;
+  refs.heroTitle = lab(w, label(w, b, 'HeroTitle', 'CHOOSE HERO', LC, 226, 15, { bold: true, color: GOLD, outline: OUT }));
+  sliced(w, b, 'HeroListBg', tile, LC, -14, LW + 8, 460, hex('#5d6699'));
+  refs.heroList = w.node('HeroList', b, { x: LC, y: -14, w: LW, h: 452 });
+  // Middle: card, slots, stats.
+  const MX0 = L0 + LW + 14, MW = 404, MC = MX0 + MW / 2;
+  refs.heroName = lab(w, label(w, b, 'HeroName', 'Nia Emberly ★★★★★★', MC, 226, 17, { bold: true, color: GOLD, outline: OUT }));
+  refs.art = w.node('Art', b, { x: MC, y: 44, w: 196, h: Math.round(196 * 408 / 288) });
+  refs.slots = w.node('Slots', b, { x: MC, y: 44, w: MW, h: 300 });
+  const st = refs.statsCard = w.node('StatsCard', b, { x: MC, y: -170, w: MW, h: 90 });
+  sliced(w, st, 'Bg', tile, 0, 0, MW, 90, hex('#5d6699'));
+  refs.statsTitle = lab(w, label(w, st, 'Title', 'STATS WHEN DEPLOYED', 0, 32, 14, { bold: true, color: GOLD, outline: OUT }));
+  refs.statsLeft = lab(w, label(w, st, 'Left', '-', -MW / 2 + 14, 18, 12, { ax: 0, ay: 1, width: MW / 2 - 20, align: 0, bold: true, color: SOFT, outline: OUT, lineHeight: 15 }));
+  refs.statsRight = lab(w, label(w, st, 'Right', '', 6, 18, 12, { ax: 0, ay: 1, width: MW / 2 - 20, align: 0, bold: true, color: SOFT, outline: OUT, lineHeight: 15 }));
+  // Right: active set and details.
+  const RX0 = MX0 + MW + 14, RW = R0 - RX0, RC = RX0 + RW / 2;
+  const rp = w.node('SetPanel', b, { x: RC, y: -14, w: RW, h: 460 });
+  sliced(w, rp, 'Bg', tile, 0, 0, RW, 460, hex('#5d6699'));
+  refs.setTitle2 = lab(w, label(w, rp, 'Title', 'ACTIVE SET', 0, 212, 15, { bold: true, color: GOLD, outline: OUT }));
+  refs.setName = lab(w, label(w, rp, 'SetName', 'Precision Hunter (Crossbow)', -RW / 2 + 14, 186, 15, { ax: 0, bold: true, color: '#c8ffbe', outline: OUT }));
+  refs.setCount = lab(w, label(w, rp, 'SetCount', 'Active: 5/5', RW / 2 - 14, 164, 13, { ax: 1, bold: true, color: '#8ff07e', outline: OUT }));
+  refs.miniSlots = w.node('MiniSlots', rp, { y: 134, w: RW - 20, h: 46 });
+  refs.bonusTitle = lab(w, label(w, rp, 'BonusTitle', 'SET BONUS', -RW / 2 + 14, 100, 13, { ax: 0, bold: true, color: GOLD, outline: OUT }));
+  refs.bonus = lab(w, label(w, rp, 'Bonus', '3/5 ...', -RW / 2 + 14, 88, 11, { ax: 0, ay: 1, width: RW - 28, align: 0, bold: true, color: SOFT, outline: OUT, lineHeight: 14 }));
+  refs.otherSets = lab(w, label(w, rp, 'OtherSets', '', -RW / 2 + 14, -46, 11, { ax: 0, bold: true, color: '#c9cfe6', outline: OUT }));
+  box(w, rp, 'Line', 0, -62, RW - 24, 2, hex(GOLD, 100));
+  refs.detailTitle = lab(w, label(w, rp, 'DetailTitle', 'EQUIPMENT', -RW / 2 + 14, -76, 13, { ax: 0, bold: true, color: GOLD, outline: OUT }));
+  refs.details = w.node('Details', rp, { y: -92, w: RW - 20, h: 10 });
+  // Templates (inactive).
+  const tpl = refs.templates = w.node('Templates', b, { active: false });
+  const hr = w.node('HeroRow', tpl, { w: LW - 8, h: 78 });
+  sliced(w, hr, 'Bg', tile, 0, 0, LW - 8, 74, hex('#7d86b5'));
+  box(w, hr, 'Selected', 0, 0, LW - 8, 74, hex('#b06cff', 120));
+  w.node('Art', hr, { x: -(LW - 8) / 2 + 30, w: 48, h: 68 });
+  label(w, hr, 'Name', 'Nia Emberly', -(LW - 8) / 2 + 60, 14, 14, { ax: 0, bold: true, outline: OUT });
+  label(w, hr, 'Stars', '★★★★★★', -(LW - 8) / 2 + 60, -4, 12, { ax: 0, bold: true, color: '#e7a8ff', outline: OUT });
+  label(w, hr, 'Set', '3/5', -(LW - 8) / 2 + 60, -22, 11, { ax: 0, bold: true, color: '#8ff07e', outline: OUT });
+  const sb = w.node('SlotBox', tpl, { w: 80, h: 98 });
+  label(w, sb, 'Label', 'Weapon', 0, 41, 13, { bold: true, color: GOLD, outline: OUT });
+  box(w, sb, 'Frame', 0, -8, 80, 80, hex(GOLD));
+  box(w, sb, 'Fill', 0, -8, 76, 76, hex('#1b1f3f'));
+  w.sprite(w.node('Icon', sb, { y: -8, w: 66, h: 66 }), null);
+  label(w, sb, 'Empty', '+', 0, -8, 30, { bold: true, color: '#7d86b5' });
+  const ms = w.node('MiniSlot', tpl, { w: 44, h: 44 });
+  box(w, ms, 'Frame', 0, 0, 44, 44, hex(GOLD, 200));
+  box(w, ms, 'Fill', 0, 0, 40, 40, hex('#1b1f3f'));
+  w.sprite(w.node('Icon', ms, { w: 36, h: 36 }), null);
+  label(w, ms, 'Check', '✔', 14, 14, 13, { bold: true, color: '#8ff07e', outline: OUT });
+  const dr = w.node('DetailRow', tpl, { w: RW - 20, h: 26 });
+  w.sprite(w.node('Icon', dr, { x: -(RW - 20) / 2 + 12, w: 22, h: 22 }), null);
+  label(w, dr, 'Slot', 'Weapon', -(RW - 20) / 2 + 30, 0, 12, { ax: 0, bold: true, color: SOFT, outline: OUT });
+  label(w, dr, 'Piece', 'Ballista Bow', (RW - 20) / 2, 0, 12, { ax: 1, bold: true, color: '#c8ffbe', outline: OUT });
+  refs.buttonBar = w.node('ButtonBar', b, { x: MC, y: -H / 2 + 34, w: 180, h: 42 });
+  save(w, 'popups/HeroEquip', p.root, 'HeroEquipView', 'popups', refs);
+}
+
 // ------------------------------------------------------------------ items
 
 function topBarItem() {
@@ -1526,7 +1599,7 @@ function guideButtonItem() {
 const ALL = [pausePopup, settingsPopup, saveLoadPopup, researchTreePopup, heroInfoPopup, popupTemplate, buttonTemplate, newHeroPopup,
   topBarItem, defTabItem, saveSlotItem, buildRowItem, heroCardItem, skillCardItem, towerItem, levelTagItem, arcButtonItem, toastItem,
   loadingScreen, mainMenuScreen, inCastleScreen, outCastleScreen, heroRecruitScreen, tradeScreen,
-  tutorialFrameItem, tutorialsPopup, guideButtonItem, towerInfoPopup, techInfoPopup, baseInfoPopup, guideWindowPopup, sharpEyePopup, buffListPopup, waveStatsPopup, heroPromotePopup, heroUpgradedPopup, heroDeployPopup, forgePopup];
+  tutorialFrameItem, tutorialsPopup, guideButtonItem, towerInfoPopup, techInfoPopup, baseInfoPopup, guideWindowPopup, sharpEyePopup, buffListPopup, waveStatsPopup, heroPromotePopup, heroUpgradedPopup, heroDeployPopup, forgePopup, heroEquipPopup];
 // guideStageItem / guideRowItem: the old Guide list items (replaced by popups/GuideWindow in v171), kept for reference.
 // "--only=a,b": only these generator functions (e.g. new prefabs), so the prefabs tuned in the editor are not overwritten.
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);

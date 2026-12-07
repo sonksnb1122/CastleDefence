@@ -176,12 +176,20 @@ export class SaveCodec {
         d.nextItemUid = Math.max(Math.floor(n(raw.nextItemUid, 1)), 1 + d.items!.reduce((m, it) => Math.max(m, it.uid), 0));
         // 6-star heroes: class formation, equipment slots (only known slots) and a deployment to an existing target.
         const six = raw.heroSix && typeof raw.heroSix === 'object' ? raw.heroSix : {};
+        const worn: { [uid: number]: boolean } = {};
         const slots: string[] = (ConfigMgr.heroes.sixStar && ConfigMgr.heroes.sixStar.equipmentSlots) || [];
         for (const h in six) {
             const def = ConfigMgr.heroDef(h), s = six[h];
             if (!def || !s || typeof s !== 'object' || def.stars + (d.heroStars![h] || 0) < 6) continue;
-            const eq: { [k: string]: string | null } = {};
-            for (const k of slots) eq[k] = s.equipment && typeof s.equipment[k] === 'string' ? s.equipment[k] : null;
+            const eq: { [k: string]: number | null } = {};
+            // A slot keeps a crafted piece (uid) of that slot, worn by one hero only.
+            for (const k of slots) {
+                const uid = s.equipment ? Math.floor(n(s.equipment[k], 0)) : 0;
+                const it = uid > 0 && !worn[uid] ? d.items!.find(x => x.uid === uid) : null;
+                const def = it ? ConfigMgr.equipItem(it.id) : null;
+                eq[k] = def && def.slot === k ? uid : null;
+                if (eq[k]) worn[uid] = true;
+            }
             const dep = s.deployed, list: any[] = dep && dep.kind === 'tower' ? d.towers : d.buildings;
             const ok = dep && (dep.kind === 'tower' || dep.kind === 'building') && list.some(t => t.uid === dep.uid);
             d.heroSix![h] = { formation: typeof s.formation === 'string' ? s.formation : null, equipment: eq, deployed: ok ? { kind: dep.kind, uid: Math.floor(dep.uid) } : null };

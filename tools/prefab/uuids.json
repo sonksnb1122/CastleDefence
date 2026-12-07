@@ -99,5 +99,7 @@
   "script:HeroDeployView": "193a5a8d-a97f-4f7f-8b95-3d3e58313879",
   "prefab:popups/HeroDeploy": "f9d7d0e8-ce60-406e-a6cb-52fc8fe1298c",
   "script:ForgeView": "2d3aaa49-c9e2-4a64-b15b-8100559b56a8",
-  "prefab:popups/Forge": "825431f0-0f86-4aa8-b746-1f90cb677ea5"
+  "prefab:popups/Forge": "825431f0-0f86-4aa8-b746-1f90cb677ea5",
+  "script:HeroEquipView": "861005bb-1b31-42c9-8314-c904b503e933",
+  "prefab:popups/HeroEquip": "00baaf42-faf7-465a-851f-8d68d016f11a"
 }
