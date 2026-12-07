@@ -12,6 +12,7 @@ Game design reference: how the game plays and every rule behind it. The project
 | [Heroes](heroes.md) | Recruiting, stars, buffs, the Market, hero skills and Energy Cores |
 | [Research](research.md) | The research tree: branches, tiers, technologies, costs |
 | [Active skills](active-skills.md) | Active skills and the Crystal of Life |
+| [Hero equipment](equipment.md) | Raw Gemstones, equipment sets, crafting (built in parts) |
 | [Art and audio](art-and-audio.md) | Art direction, UI style, music and sound effects |
 
 Balance numbers come from `assets/resources/config/*.json`; when a document and a config disagree, the config is

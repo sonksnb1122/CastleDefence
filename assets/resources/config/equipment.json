@@ -1,0 +1,1601 @@
+{
+  "version": 1,
+  "_doc": "Hero equipment (design v2 from the user). 11 sets (2 per tower + 1 production set) x 5 slots. Crafted from Raw Gemstones (gems), material and gold. Part 1: data, crafting and inventory only; the stats (stats key / value) and set bonuses do not act in combat yet (part 3). target: the tower type the set is for (production = Farm, Lumber & Quarry, Research Lab). Item ids: <set>_<slot>.",
+  "slots": [
+    "weapon",
+    "armor",
+    "gloves",
+    "ring",
+    "pendant"
+  ],
+  "gems": [
+    "ruby",
+    "sapphire",
+    "emerald",
+    "amethyst",
+    "topaz",
+    "aquamarine"
+  ],
+  "_docGems": "Raw Gemstones: gemColors tint the gem icon (sprites/ui/gem_raw). Drop: gemDrop.",
+  "gemColors": {
+    "ruby": "#ff4a5a",
+    "sapphire": "#3f7dff",
+    "emerald": "#38d26a",
+    "amethyst": "#b05cff",
+    "topaz": "#ffb020",
+    "aquamarine": "#3fe0d8"
+  },
+  "gemDrop": {
+    "_doc": "Raw Gemstones dropped by mutants and bosses (temporary numbers): a mutant drops 1 random gem with mutantChance %; a boss drops bossMin..bossMax random gems (+1 per bossPerWaves waves).",
+    "mutantChance": 25,
+    "bossMin": 2,
+    "bossMax": 4,
+    "bossPerWaves": 50
+  },
+  "sets": [
+    {
+      "id": "crossbow_hunter",
+      "target": "crossbow",
+      "name": "Precision Hunter",
+      "description": "Hunts single targets: dangerous targets first, steady damage.",
+      "color": "#7bd36a",
+      "bonus3": {
+        "name": "Predator's Focus",
+        "text": "Every hit on the same target adds 2% damage against it (5 stacks at most); changing target or stopping for a while clears the stacks."
+      },
+      "bonus5": {
+        "name": "Apex Predator",
+        "text": "At 5 stacks of Predator's Focus, the next hit uses them all for +25% damage (8 s cooldown per target; not from extra damage)."
+      },
+      "items": [
+        "crossbow_hunter_weapon",
+        "crossbow_hunter_armor",
+        "crossbow_hunter_gloves",
+        "crossbow_hunter_ring",
+        "crossbow_hunter_pendant"
+      ]
+    },
+    {
+      "id": "crossbow_rapid",
+      "target": "crossbow",
+      "name": "Rapid Execution",
+      "description": "Fast shots and target switching: clears small and medium enemies.",
+      "color": "#e8b64c",
+      "bonus3": {
+        "name": "Relentless Volley",
+        "text": "Each kill cuts 0.5 s from the wait before the next shot (internal cooldown)."
+      },
+      "bonus5": {
+        "name": "Endless Barrage",
+        "text": "Each kill has a 25% chance to reload the next shot at once (4 s internal cooldown)."
+      },
+      "items": [
+        "crossbow_rapid_weapon",
+        "crossbow_rapid_armor",
+        "crossbow_rapid_gloves",
+        "crossbow_rapid_ring",
+        "crossbow_rapid_pendant"
+      ]
+    },
+    {
+      "id": "crystal_amplifier",
+      "target": "crystal",
+      "name": "Arcane Amplifier",
+      "description": "Stronger magic effects: more effect damage and a bigger area.",
+      "color": "#62c8f5",
+      "bonus3": {
+        "name": "Arcane Overload",
+        "text": "The Crystal's special effects are 20% stronger (internal cooldown; they do not trigger more often)."
+      },
+      "bonus5": {
+        "name": "Cataclysmic Resonance",
+        "text": "After a special effect, a resonance blast deals 20% effect damage in the same area (8 s cooldown, it cannot trigger itself)."
+      },
+      "items": [
+        "crystal_amplifier_weapon",
+        "crystal_amplifier_armor",
+        "crystal_amplifier_gloves",
+        "crystal_amplifier_ring",
+        "crystal_amplifier_pendant"
+      ]
+    },
+    {
+      "id": "crystal_conduit",
+      "target": "crystal",
+      "name": "Efficient Conduit",
+      "description": "Steady energy: shorter cooldowns, effects more often.",
+      "color": "#8fa8ff",
+      "bonus3": {
+        "name": "Sustained Resonance",
+        "text": "Each special effect gives 1 Resonance stack for 5 s: effect cooldown -3% per stack (3 stacks at most)."
+      },
+      "bonus5": {
+        "name": "Infinite Circuit",
+        "text": "At 3 Resonance stacks, the next special effect gets -20% cooldown after it ends (10 s internal cooldown)."
+      },
+      "items": [
+        "crystal_conduit_weapon",
+        "crystal_conduit_armor",
+        "crystal_conduit_gloves",
+        "crystal_conduit_ring",
+        "crystal_conduit_pendant"
+      ]
+    },
+    {
+      "id": "catapult_siege",
+      "target": "catapult",
+      "name": "Siege Breaker",
+      "description": "Area damage: big groups and large targets.",
+      "color": "#e0874a",
+      "bonus3": {
+        "name": "Crater Maker",
+        "text": "Impact area +15%; enemies at the center take a small extra share of the base damage (capped, it does not repeat)."
+      },
+      "bonus5": {
+        "name": "Grand Impact",
+        "text": "The impact leaves aftershocks for 2 s: 20% of the base damage in total over time (does not stack; bosses by the boss rule)."
+      },
+      "items": [
+        "catapult_siege_weapon",
+        "catapult_siege_armor",
+        "catapult_siege_gloves",
+        "catapult_siege_ring",
+        "catapult_siege_pendant"
+      ]
+    },
+    {
+      "id": "catapult_control",
+      "target": "catapult",
+      "name": "Crowd Controller",
+      "description": "Crowd control: slows the enemy advance and buys time.",
+      "color": "#c9a25a",
+      "bonus3": {
+        "name": "Aftershock",
+        "text": "Hits may leave an Aftershock after a short delay: small extra damage and a short slow (bosses by the boss rule)."
+      },
+      "bonus5": {
+        "name": "Seismic Collapse",
+        "text": "An Aftershock that hits 3+ enemies makes a small tremor: 15% of the base damage and a short slow (no new Aftershock)."
+      },
+      "items": [
+        "catapult_control_weapon",
+        "catapult_control_armor",
+        "catapult_control_gloves",
+        "catapult_control_ring",
+        "catapult_control_pendant"
+      ]
+    },
+    {
+      "id": "halo_restoration",
+      "target": "halo",
+      "name": "Divine Restoration",
+      "description": "Strong healing: keeps towers up and recovers after a fight.",
+      "color": "#f0e68c",
+      "bonus3": {
+        "name": "Renewed Grace",
+        "text": "A tower healed by the Halo under 40% HP gets +20% healing (internal cooldown per target)."
+      },
+      "bonus5": {
+        "name": "Miracle of Renewal",
+        "text": "Healing a target under 40% HP also gives it a shield of 5% max HP for 4 s (once per 10 s per target)."
+      },
+      "items": [
+        "halo_restoration_weapon",
+        "halo_restoration_armor",
+        "halo_restoration_gloves",
+        "halo_restoration_ring",
+        "halo_restoration_pendant"
+      ]
+    },
+    {
+      "id": "halo_protector",
+      "target": "halo",
+      "name": "Celestial Protector",
+      "description": "Shields and damage reduction for the towers in range.",
+      "color": "#b7e3ff",
+      "bonus3": {
+        "name": "Divine Aegis",
+        "text": "After each support cycle, the Halo shields the lowest-HP target in range (5% of its max HP; no new shield while one is up; own cooldown)."
+      },
+      "bonus5": {
+        "name": "Sanctuary Network",
+        "text": "When a Divine Aegis shield ends, 30% of what is left goes to a nearby tower without such a shield (once per shield)."
+      },
+      "items": [
+        "halo_protector_weapon",
+        "halo_protector_armor",
+        "halo_protector_gloves",
+        "halo_protector_ring",
+        "halo_protector_pendant"
+      ]
+    },
+    {
+      "id": "ballista_piercer",
+      "target": "ballista",
+      "name": "Armor Piercer",
+      "description": "Breaks defenses: armored enemies and bosses.",
+      "color": "#b07ae0",
+      "bonus3": {
+        "name": "Breach Protocol",
+        "text": "Hits in a row on the same target lower part of its armor for a short time (stack cap; weaker on bosses; no new damage type)."
+      },
+      "bonus5": {
+        "name": "Execution Breach",
+        "text": "When Breach Protocol is at its cap, the next Ballista hit deals +20% damage; then the target cannot get Breach stacks for 3 s."
+      },
+      "items": [
+        "ballista_piercer_weapon",
+        "ballista_piercer_armor",
+        "ballista_piercer_gloves",
+        "ballista_piercer_ring",
+        "ballista_piercer_pendant"
+      ]
+    },
+    {
+      "id": "ballista_sentinel",
+      "target": "ballista",
+      "name": "Long Range Sentinel",
+      "description": "Long range: spots enemies early and keeps the pressure on their path.",
+      "color": "#9ad0c8",
+      "bonus3": {
+        "name": "Farshot Discipline",
+        "text": "Targets in the outer half of the range take +15% damage."
+      },
+      "bonus5": {
+        "name": "Horizon's Judgment",
+        "text": "Hits on targets in the outer half of the range have a 20% chance to fire an extra shot of 30% base damage (no crit, it cannot trigger itself)."
+      },
+      "items": [
+        "ballista_sentinel_weapon",
+        "ballista_sentinel_armor",
+        "ballista_sentinel_gloves",
+        "ballista_sentinel_ring",
+        "ballista_sentinel_pendant"
+      ]
+    },
+    {
+      "id": "production_builder",
+      "target": "production",
+      "name": "Master Builder",
+      "description": "The only set for the production buildings: production, storage and research.",
+      "color": "#7fe0d0",
+      "bonus3": {
+        "name": "Prosperity Engine",
+        "text": "Farm: food production +12%. Lumber & Quarry: production +12%. Research Lab: research speed +10% and research energy +5%. Only the building the hero is in; no stacking."
+      },
+      "bonus5": {
+        "name": "Golden Age",
+        "text": "Farm / Lumber & Quarry: each production cycle has a 10% chance to give 50% more. Research Lab: research cost -5% more. No stacking."
+      },
+      "items": [
+        "production_builder_weapon",
+        "production_builder_armor",
+        "production_builder_gloves",
+        "production_builder_ring",
+        "production_builder_pendant"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "crossbow_hunter_weapon",
+      "name": "Ballista Bow",
+      "slot": "weapon",
+      "set": "crossbow_hunter",
+      "target": "crossbow",
+      "description": "Projectile speed +20%.",
+      "stats": [
+        {
+          "key": "projectileSpeed",
+          "value": 20
+        }
+      ],
+      "cost": {
+        "ruby": 4,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 1,
+        "aquamarine": 1,
+        "material": 25,
+        "gold": 700
+      }
+    },
+    {
+      "id": "crossbow_hunter_armor",
+      "name": "Ranger's Mantle",
+      "slot": "armor",
+      "set": "crossbow_hunter",
+      "target": "crossbow",
+      "description": "Tower damage taken -8%.",
+      "stats": [
+        {
+          "key": "towerDamageTaken",
+          "value": -8
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 4,
+        "emerald": 1,
+        "amethyst": 1,
+        "topaz": 1,
+        "aquamarine": 4,
+        "material": 30,
+        "gold": 800
+      }
+    },
+    {
+      "id": "crossbow_hunter_gloves",
+      "name": "Falconer's Grip",
+      "slot": "gloves",
+      "set": "crossbow_hunter",
+      "target": "crossbow",
+      "description": "Target acquisition time -15%.",
+      "stats": [
+        {
+          "key": "targetAcquisition",
+          "value": -15
+        }
+      ],
+      "cost": {
+        "ruby": 2,
+        "sapphire": 1,
+        "emerald": 4,
+        "amethyst": 2,
+        "topaz": 2,
+        "aquamarine": 1,
+        "material": 20,
+        "gold": 600
+      }
+    },
+    {
+      "id": "crossbow_hunter_ring",
+      "name": "Hunter's Compass",
+      "slot": "ring",
+      "set": "crossbow_hunter",
+      "target": "crossbow",
+      "description": "Target acquisition range +12%.",
+      "stats": [
+        {
+          "key": "acquisitionRange",
+          "value": 12
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 3,
+        "aquamarine": 2,
+        "material": 15,
+        "gold": 650
+      }
+    },
+    {
+      "id": "crossbow_hunter_pendant",
+      "name": "Mark of the Prey",
+      "slot": "pendant",
+      "set": "crossbow_hunter",
+      "target": "crossbow",
+      "description": "Damage +8% against elites and bosses.",
+      "stats": [
+        {
+          "key": "damageVsElite",
+          "value": 8
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 2,
+        "emerald": 1,
+        "amethyst": 3,
+        "topaz": 2,
+        "aquamarine": 3,
+        "material": 20,
+        "gold": 700
+      }
+    },
+    {
+      "id": "crossbow_rapid_weapon",
+      "name": "Repeater Bow",
+      "slot": "weapon",
+      "set": "crossbow_rapid",
+      "target": "crossbow",
+      "description": "Attack speed +8%.",
+      "stats": [
+        {
+          "key": "attackSpeed",
+          "value": 8
+        }
+      ],
+      "cost": {
+        "ruby": 4,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 1,
+        "aquamarine": 1,
+        "material": 25,
+        "gold": 700
+      }
+    },
+    {
+      "id": "crossbow_rapid_armor",
+      "name": "Windrunner Vest",
+      "slot": "armor",
+      "set": "crossbow_rapid",
+      "target": "crossbow",
+      "description": "Debuff duration on the tower -15%.",
+      "stats": [
+        {
+          "key": "towerDebuffDuration",
+          "value": -15
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 4,
+        "emerald": 1,
+        "amethyst": 1,
+        "topaz": 1,
+        "aquamarine": 4,
+        "material": 30,
+        "gold": 800
+      }
+    },
+    {
+      "id": "crossbow_rapid_gloves",
+      "name": "Quickdraw Gauntlets",
+      "slot": "gloves",
+      "set": "crossbow_rapid",
+      "target": "crossbow",
+      "description": "Target switching time -25%.",
+      "stats": [
+        {
+          "key": "targetSwitch",
+          "value": -25
+        }
+      ],
+      "cost": {
+        "ruby": 2,
+        "sapphire": 1,
+        "emerald": 4,
+        "amethyst": 2,
+        "topaz": 2,
+        "aquamarine": 1,
+        "material": 20,
+        "gold": 600
+      }
+    },
+    {
+      "id": "crossbow_rapid_ring",
+      "name": "Bloodletter Ring",
+      "slot": "ring",
+      "set": "crossbow_rapid",
+      "target": "crossbow",
+      "description": "Crit chance +4%.",
+      "stats": [
+        {
+          "key": "critRate",
+          "value": 4
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 3,
+        "aquamarine": 2,
+        "material": 15,
+        "gold": 650
+      }
+    },
+    {
+      "id": "crossbow_rapid_pendant",
+      "name": "Momentum Charm",
+      "slot": "pendant",
+      "set": "crossbow_rapid",
+      "target": "crossbow",
+      "description": "On kill: attack speed +3% for 3 s (3 stacks at most).",
+      "stats": [
+        {
+          "key": "killAttackSpeed",
+          "value": 3
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 2,
+        "emerald": 1,
+        "amethyst": 3,
+        "topaz": 2,
+        "aquamarine": 3,
+        "material": 20,
+        "gold": 700
+      }
+    },
+    {
+      "id": "crystal_amplifier_weapon",
+      "name": "Runic Staff",
+      "slot": "weapon",
+      "set": "crystal_amplifier",
+      "target": "crystal",
+      "description": "Effect damage +12%.",
+      "stats": [
+        {
+          "key": "effectDamage",
+          "value": 12
+        }
+      ],
+      "cost": {
+        "ruby": 4,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 1,
+        "aquamarine": 1,
+        "material": 25,
+        "gold": 700
+      }
+    },
+    {
+      "id": "crystal_amplifier_armor",
+      "name": "Arcane Mantle",
+      "slot": "armor",
+      "set": "crystal_amplifier",
+      "target": "crystal",
+      "description": "Effect resistance +15%.",
+      "stats": [
+        {
+          "key": "effectResist",
+          "value": 15
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 4,
+        "emerald": 1,
+        "amethyst": 1,
+        "topaz": 1,
+        "aquamarine": 4,
+        "material": 30,
+        "gold": 800
+      }
+    },
+    {
+      "id": "crystal_amplifier_gloves",
+      "name": "Spellweaver Gloves",
+      "slot": "gloves",
+      "set": "crystal_amplifier",
+      "target": "crystal",
+      "description": "Effect radius +10%.",
+      "stats": [
+        {
+          "key": "effectRadius",
+          "value": 10
+        }
+      ],
+      "cost": {
+        "ruby": 2,
+        "sapphire": 1,
+        "emerald": 4,
+        "amethyst": 2,
+        "topaz": 2,
+        "aquamarine": 1,
+        "material": 20,
+        "gold": 600
+      }
+    },
+    {
+      "id": "crystal_amplifier_ring",
+      "name": "Prism Ring",
+      "slot": "ring",
+      "set": "crystal_amplifier",
+      "target": "crystal",
+      "description": "Effect damage +6%.",
+      "stats": [
+        {
+          "key": "effectDamage",
+          "value": 6
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 3,
+        "aquamarine": 2,
+        "material": 15,
+        "gold": 650
+      }
+    },
+    {
+      "id": "crystal_amplifier_pendant",
+      "name": "Resonance Pendant",
+      "slot": "pendant",
+      "set": "crystal_amplifier",
+      "target": "crystal",
+      "description": "Effect duration +15%.",
+      "stats": [
+        {
+          "key": "effectDuration",
+          "value": 15
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 2,
+        "emerald": 1,
+        "amethyst": 3,
+        "topaz": 2,
+        "aquamarine": 3,
+        "material": 20,
+        "gold": 700
+      }
+    },
+    {
+      "id": "crystal_conduit_weapon",
+      "name": "Astral Wand",
+      "slot": "weapon",
+      "set": "crystal_conduit",
+      "target": "crystal",
+      "description": "Projectile speed +15%.",
+      "stats": [
+        {
+          "key": "projectileSpeed",
+          "value": 15
+        }
+      ],
+      "cost": {
+        "ruby": 4,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 1,
+        "aquamarine": 1,
+        "material": 25,
+        "gold": 700
+      }
+    },
+    {
+      "id": "crystal_conduit_armor",
+      "name": "Manaweave Robe",
+      "slot": "armor",
+      "set": "crystal_conduit",
+      "target": "crystal",
+      "description": "Effect cooldown -8%.",
+      "stats": [
+        {
+          "key": "effectCooldown",
+          "value": -8
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 4,
+        "emerald": 1,
+        "amethyst": 1,
+        "topaz": 1,
+        "aquamarine": 4,
+        "material": 30,
+        "gold": 800
+      }
+    },
+    {
+      "id": "crystal_conduit_gloves",
+      "name": "Channeling Grips",
+      "slot": "gloves",
+      "set": "crystal_conduit",
+      "target": "crystal",
+      "description": "Projectile speed +10%.",
+      "stats": [
+        {
+          "key": "projectileSpeed",
+          "value": 10
+        }
+      ],
+      "cost": {
+        "ruby": 2,
+        "sapphire": 1,
+        "emerald": 4,
+        "amethyst": 2,
+        "topaz": 2,
+        "aquamarine": 1,
+        "material": 20,
+        "gold": 600
+      }
+    },
+    {
+      "id": "crystal_conduit_ring",
+      "name": "Mana Core",
+      "slot": "ring",
+      "set": "crystal_conduit",
+      "target": "crystal",
+      "description": "Energy generation +15%.",
+      "stats": [
+        {
+          "key": "energyGen",
+          "value": 15
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 3,
+        "aquamarine": 2,
+        "material": 15,
+        "gold": 650
+      }
+    },
+    {
+      "id": "crystal_conduit_pendant",
+      "name": "Echo Pendant",
+      "slot": "pendant",
+      "set": "crystal_conduit",
+      "target": "crystal",
+      "description": "8% chance to refund 20% of the effect cooldown when a special effect ends.",
+      "stats": [
+        {
+          "key": "cooldownRefund",
+          "value": 8
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 2,
+        "emerald": 1,
+        "amethyst": 3,
+        "topaz": 2,
+        "aquamarine": 3,
+        "material": 20,
+        "gold": 700
+      }
+    },
+    {
+      "id": "catapult_siege_weapon",
+      "name": "Siege Maul",
+      "slot": "weapon",
+      "set": "catapult_siege",
+      "target": "catapult",
+      "description": "Splash radius +15%.",
+      "stats": [
+        {
+          "key": "splashRadius",
+          "value": 15
+        }
+      ],
+      "cost": {
+        "ruby": 4,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 1,
+        "aquamarine": 1,
+        "material": 25,
+        "gold": 700
+      }
+    },
+    {
+      "id": "catapult_siege_armor",
+      "name": "Stonebreaker Plate",
+      "slot": "armor",
+      "set": "catapult_siege",
+      "target": "catapult",
+      "description": "Tower HP +15%.",
+      "stats": [
+        {
+          "key": "towerHp",
+          "value": 15
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 4,
+        "emerald": 1,
+        "amethyst": 1,
+        "topaz": 1,
+        "aquamarine": 4,
+        "material": 30,
+        "gold": 800
+      }
+    },
+    {
+      "id": "catapult_siege_gloves",
+      "name": "Demolition Grips",
+      "slot": "gloves",
+      "set": "catapult_siege",
+      "target": "catapult",
+      "description": "Impact damage +10%.",
+      "stats": [
+        {
+          "key": "impactDamage",
+          "value": 10
+        }
+      ],
+      "cost": {
+        "ruby": 2,
+        "sapphire": 1,
+        "emerald": 4,
+        "amethyst": 2,
+        "topaz": 2,
+        "aquamarine": 1,
+        "material": 20,
+        "gold": 600
+      }
+    },
+    {
+      "id": "catapult_siege_ring",
+      "name": "Shatter Ring",
+      "slot": "ring",
+      "set": "catapult_siege",
+      "target": "catapult",
+      "description": "Damage +8% against elites.",
+      "stats": [
+        {
+          "key": "damageVsElite",
+          "value": 8
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 3,
+        "aquamarine": 2,
+        "material": 15,
+        "gold": 650
+      }
+    },
+    {
+      "id": "catapult_siege_pendant",
+      "name": "Warlord's Insignia",
+      "slot": "pendant",
+      "set": "catapult_siege",
+      "target": "catapult",
+      "description": "Splash damage +10%.",
+      "stats": [
+        {
+          "key": "splashDamage",
+          "value": 10
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 2,
+        "emerald": 1,
+        "amethyst": 3,
+        "topaz": 2,
+        "aquamarine": 3,
+        "material": 20,
+        "gold": 700
+      }
+    },
+    {
+      "id": "catapult_control_weapon",
+      "name": "Quake Hammer",
+      "slot": "weapon",
+      "set": "catapult_control",
+      "target": "catapult",
+      "description": "Knockback strength +15%.",
+      "stats": [
+        {
+          "key": "knockback",
+          "value": 15
+        }
+      ],
+      "cost": {
+        "ruby": 4,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 1,
+        "aquamarine": 1,
+        "material": 25,
+        "gold": 700
+      }
+    },
+    {
+      "id": "catapult_control_armor",
+      "name": "Siegebreaker Armor",
+      "slot": "armor",
+      "set": "catapult_control",
+      "target": "catapult",
+      "description": "Knockback resistance +30%.",
+      "stats": [
+        {
+          "key": "knockbackResist",
+          "value": 30
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 4,
+        "emerald": 1,
+        "amethyst": 1,
+        "topaz": 1,
+        "aquamarine": 4,
+        "material": 30,
+        "gold": 800
+      }
+    },
+    {
+      "id": "catapult_control_gloves",
+      "name": "Impact Gauntlets",
+      "slot": "gloves",
+      "set": "catapult_control",
+      "target": "catapult",
+      "description": "Debuff duration +15%.",
+      "stats": [
+        {
+          "key": "debuffDuration",
+          "value": 15
+        }
+      ],
+      "cost": {
+        "ruby": 2,
+        "sapphire": 1,
+        "emerald": 4,
+        "amethyst": 2,
+        "topaz": 2,
+        "aquamarine": 1,
+        "material": 20,
+        "gold": 600
+      }
+    },
+    {
+      "id": "catapult_control_ring",
+      "name": "Tremor Ring",
+      "slot": "ring",
+      "set": "catapult_control",
+      "target": "catapult",
+      "description": "Knockback distance +15%.",
+      "stats": [
+        {
+          "key": "knockbackDistance",
+          "value": 15
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 3,
+        "aquamarine": 2,
+        "material": 15,
+        "gold": 650
+      }
+    },
+    {
+      "id": "catapult_control_pendant",
+      "name": "Siege Horn",
+      "slot": "pendant",
+      "set": "catapult_control",
+      "target": "catapult",
+      "description": "Hitting 3+ enemies: next attack cooldown -5%.",
+      "stats": [
+        {
+          "key": "groupHitCooldown",
+          "value": -5
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 2,
+        "emerald": 1,
+        "amethyst": 3,
+        "topaz": 2,
+        "aquamarine": 3,
+        "material": 20,
+        "gold": 700
+      }
+    },
+    {
+      "id": "halo_restoration_weapon",
+      "name": "Radiant Scepter",
+      "slot": "weapon",
+      "set": "halo_restoration",
+      "target": "halo",
+      "description": "Healing effectiveness +15%.",
+      "stats": [
+        {
+          "key": "healing",
+          "value": 15
+        }
+      ],
+      "cost": {
+        "ruby": 4,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 1,
+        "aquamarine": 1,
+        "material": 25,
+        "gold": 700
+      }
+    },
+    {
+      "id": "halo_restoration_armor",
+      "name": "Sanctuary Plate",
+      "slot": "armor",
+      "set": "halo_restoration",
+      "target": "halo",
+      "description": "Tower HP +15%.",
+      "stats": [
+        {
+          "key": "towerHp",
+          "value": 15
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 4,
+        "emerald": 1,
+        "amethyst": 1,
+        "topaz": 1,
+        "aquamarine": 4,
+        "material": 30,
+        "gold": 800
+      }
+    },
+    {
+      "id": "halo_restoration_gloves",
+      "name": "Gracekeeper Gloves",
+      "slot": "gloves",
+      "set": "halo_restoration",
+      "target": "halo",
+      "description": "Healing pulse frequency +10%.",
+      "stats": [
+        {
+          "key": "healPulse",
+          "value": 10
+        }
+      ],
+      "cost": {
+        "ruby": 2,
+        "sapphire": 1,
+        "emerald": 4,
+        "amethyst": 2,
+        "topaz": 2,
+        "aquamarine": 1,
+        "material": 20,
+        "gold": 600
+      }
+    },
+    {
+      "id": "halo_restoration_ring",
+      "name": "Vitality Ring",
+      "slot": "ring",
+      "set": "halo_restoration",
+      "target": "halo",
+      "description": "Healing effectiveness +8%.",
+      "stats": [
+        {
+          "key": "healing",
+          "value": 8
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 3,
+        "aquamarine": 2,
+        "material": 15,
+        "gold": 650
+      }
+    },
+    {
+      "id": "halo_restoration_pendant",
+      "name": "Heart of Sanctuary",
+      "slot": "pendant",
+      "set": "halo_restoration",
+      "target": "halo",
+      "description": "Targets healed by the Halo also heal a little over time.",
+      "stats": [
+        {
+          "key": "healOverTime",
+          "value": 1
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 2,
+        "emerald": 1,
+        "amethyst": 3,
+        "topaz": 2,
+        "aquamarine": 3,
+        "material": 20,
+        "gold": 700
+      }
+    },
+    {
+      "id": "halo_protector_weapon",
+      "name": "Aegis Scepter",
+      "slot": "weapon",
+      "set": "halo_protector",
+      "target": "halo",
+      "description": "Shield effectiveness +15%.",
+      "stats": [
+        {
+          "key": "shield",
+          "value": 15
+        }
+      ],
+      "cost": {
+        "ruby": 4,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 1,
+        "aquamarine": 1,
+        "material": 25,
+        "gold": 700
+      }
+    },
+    {
+      "id": "halo_protector_armor",
+      "name": "Celestial Guard",
+      "slot": "armor",
+      "set": "halo_protector",
+      "target": "halo",
+      "description": "Damage taken -8%.",
+      "stats": [
+        {
+          "key": "towerDamageTaken",
+          "value": -8
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 4,
+        "emerald": 1,
+        "amethyst": 1,
+        "topaz": 1,
+        "aquamarine": 4,
+        "material": 30,
+        "gold": 800
+      }
+    },
+    {
+      "id": "halo_protector_gloves",
+      "name": "Warding Gloves",
+      "slot": "gloves",
+      "set": "halo_protector",
+      "target": "halo",
+      "description": "Shield duration +15%.",
+      "stats": [
+        {
+          "key": "shieldDuration",
+          "value": 15
+        }
+      ],
+      "cost": {
+        "ruby": 2,
+        "sapphire": 1,
+        "emerald": 4,
+        "amethyst": 2,
+        "topaz": 2,
+        "aquamarine": 1,
+        "material": 20,
+        "gold": 600
+      }
+    },
+    {
+      "id": "halo_protector_ring",
+      "name": "Aegis Ring",
+      "slot": "ring",
+      "set": "halo_protector",
+      "target": "halo",
+      "description": "Shield cooldown -8%.",
+      "stats": [
+        {
+          "key": "shieldCooldown",
+          "value": -8
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 3,
+        "aquamarine": 2,
+        "material": 15,
+        "gold": 650
+      }
+    },
+    {
+      "id": "halo_protector_pendant",
+      "name": "Blessing Talisman",
+      "slot": "pendant",
+      "set": "halo_protector",
+      "target": "halo",
+      "description": "Support aura radius +10%.",
+      "stats": [
+        {
+          "key": "auraRadius",
+          "value": 10
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 2,
+        "emerald": 1,
+        "amethyst": 3,
+        "topaz": 2,
+        "aquamarine": 3,
+        "material": 20,
+        "gold": 700
+      }
+    },
+    {
+      "id": "ballista_piercer_weapon",
+      "name": "Dragonslayer Bolt",
+      "slot": "weapon",
+      "set": "ballista_piercer",
+      "target": "ballista",
+      "description": "Damage +12% against armored targets.",
+      "stats": [
+        {
+          "key": "damageVsArmored",
+          "value": 12
+        }
+      ],
+      "cost": {
+        "ruby": 4,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 1,
+        "aquamarine": 1,
+        "material": 25,
+        "gold": 700
+      }
+    },
+    {
+      "id": "ballista_piercer_armor",
+      "name": "Iron Vanguard",
+      "slot": "armor",
+      "set": "ballista_piercer",
+      "target": "ballista",
+      "description": "Tower damage taken -8%.",
+      "stats": [
+        {
+          "key": "towerDamageTaken",
+          "value": -8
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 4,
+        "emerald": 1,
+        "amethyst": 1,
+        "topaz": 1,
+        "aquamarine": 4,
+        "material": 30,
+        "gold": 800
+      }
+    },
+    {
+      "id": "ballista_piercer_gloves",
+      "name": "Piercer's Grip",
+      "slot": "gloves",
+      "set": "ballista_piercer",
+      "target": "ballista",
+      "description": "Projectile speed +15%.",
+      "stats": [
+        {
+          "key": "projectileSpeed",
+          "value": 15
+        }
+      ],
+      "cost": {
+        "ruby": 2,
+        "sapphire": 1,
+        "emerald": 4,
+        "amethyst": 2,
+        "topaz": 2,
+        "aquamarine": 1,
+        "material": 20,
+        "gold": 600
+      }
+    },
+    {
+      "id": "ballista_piercer_ring",
+      "name": "Fracture Ring",
+      "slot": "ring",
+      "set": "ballista_piercer",
+      "target": "ballista",
+      "description": "Armor penetration +10%.",
+      "stats": [
+        {
+          "key": "armorPen",
+          "value": 10
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 3,
+        "aquamarine": 2,
+        "material": 15,
+        "gold": 650
+      }
+    },
+    {
+      "id": "ballista_piercer_pendant",
+      "name": "Slayer's Mark",
+      "slot": "pendant",
+      "set": "ballista_piercer",
+      "target": "ballista",
+      "description": "Damage +10% against bosses.",
+      "stats": [
+        {
+          "key": "damageVsBoss",
+          "value": 10
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 2,
+        "emerald": 1,
+        "amethyst": 3,
+        "topaz": 2,
+        "aquamarine": 3,
+        "material": 20,
+        "gold": 700
+      }
+    },
+    {
+      "id": "ballista_sentinel_weapon",
+      "name": "Skyhunter Lance",
+      "slot": "weapon",
+      "set": "ballista_sentinel",
+      "target": "ballista",
+      "description": "Attack range +12%.",
+      "stats": [
+        {
+          "key": "attackRange",
+          "value": 12
+        }
+      ],
+      "cost": {
+        "ruby": 4,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 1,
+        "aquamarine": 1,
+        "material": 25,
+        "gold": 700
+      }
+    },
+    {
+      "id": "ballista_sentinel_armor",
+      "name": "Watchtower Carapace",
+      "slot": "armor",
+      "set": "ballista_sentinel",
+      "target": "ballista",
+      "description": "Tower HP +12%.",
+      "stats": [
+        {
+          "key": "towerHp",
+          "value": 12
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 4,
+        "emerald": 1,
+        "amethyst": 1,
+        "topaz": 1,
+        "aquamarine": 4,
+        "material": 30,
+        "gold": 800
+      }
+    },
+    {
+      "id": "ballista_sentinel_gloves",
+      "name": "Eagle Claw",
+      "slot": "gloves",
+      "set": "ballista_sentinel",
+      "target": "ballista",
+      "description": "Target acquisition range +15%.",
+      "stats": [
+        {
+          "key": "acquisitionRange",
+          "value": 15
+        }
+      ],
+      "cost": {
+        "ruby": 2,
+        "sapphire": 1,
+        "emerald": 4,
+        "amethyst": 2,
+        "topaz": 2,
+        "aquamarine": 1,
+        "material": 20,
+        "gold": 600
+      }
+    },
+    {
+      "id": "ballista_sentinel_ring",
+      "name": "Horizon Ring",
+      "slot": "ring",
+      "set": "ballista_sentinel",
+      "target": "ballista",
+      "description": "Projectile speed +12%.",
+      "stats": [
+        {
+          "key": "projectileSpeed",
+          "value": 12
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 3,
+        "aquamarine": 2,
+        "material": 15,
+        "gold": 650
+      }
+    },
+    {
+      "id": "ballista_sentinel_pendant",
+      "name": "Sentinel Pendant",
+      "slot": "pendant",
+      "set": "ballista_sentinel",
+      "target": "ballista",
+      "description": "Damage +8% against far targets.",
+      "stats": [
+        {
+          "key": "damageVsFar",
+          "value": 8
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 2,
+        "emerald": 1,
+        "amethyst": 3,
+        "topaz": 2,
+        "aquamarine": 3,
+        "material": 20,
+        "gold": 700
+      }
+    },
+    {
+      "id": "production_builder_weapon",
+      "name": "Artisan's Toolkit",
+      "slot": "weapon",
+      "set": "production_builder",
+      "target": "production",
+      "description": "Construction / upgrade speed +8%.",
+      "stats": [
+        {
+          "key": "buildSpeed",
+          "value": 8
+        }
+      ],
+      "cost": {
+        "ruby": 4,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 1,
+        "aquamarine": 1,
+        "material": 25,
+        "gold": 700
+      }
+    },
+    {
+      "id": "production_builder_armor",
+      "name": "Steward's Coat",
+      "slot": "armor",
+      "set": "production_builder",
+      "target": "production",
+      "description": "Building damage taken -10%.",
+      "stats": [
+        {
+          "key": "buildingDamageTaken",
+          "value": -10
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 4,
+        "emerald": 1,
+        "amethyst": 1,
+        "topaz": 1,
+        "aquamarine": 4,
+        "material": 30,
+        "gold": 800
+      }
+    },
+    {
+      "id": "production_builder_gloves",
+      "name": "Foreman's Gloves",
+      "slot": "gloves",
+      "set": "production_builder",
+      "target": "production",
+      "description": "Production speed +10%.",
+      "stats": [
+        {
+          "key": "productionSpeed",
+          "value": 10
+        }
+      ],
+      "cost": {
+        "ruby": 2,
+        "sapphire": 1,
+        "emerald": 4,
+        "amethyst": 2,
+        "topaz": 2,
+        "aquamarine": 1,
+        "material": 20,
+        "gold": 600
+      }
+    },
+    {
+      "id": "production_builder_ring",
+      "name": "Merchant's Signet",
+      "slot": "ring",
+      "set": "production_builder",
+      "target": "production",
+      "description": "Resource yield +5% (resources made by the building).",
+      "stats": [
+        {
+          "key": "resourceYield",
+          "value": 5
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 1,
+        "emerald": 2,
+        "amethyst": 3,
+        "topaz": 3,
+        "aquamarine": 2,
+        "material": 15,
+        "gold": 650
+      }
+    },
+    {
+      "id": "production_builder_pendant",
+      "name": "Architect's Emblem",
+      "slot": "pendant",
+      "set": "production_builder",
+      "target": "production",
+      "description": "Storage capacity +15%.",
+      "stats": [
+        {
+          "key": "storage",
+          "value": 15
+        }
+      ],
+      "cost": {
+        "ruby": 1,
+        "sapphire": 2,
+        "emerald": 1,
+        "amethyst": 3,
+        "topaz": 2,
+        "aquamarine": 3,
+        "material": 20,
+        "gold": 700
+      }
+    }
+  ]
+}

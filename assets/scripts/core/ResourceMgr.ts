@@ -3,6 +3,7 @@ import { ConfigMgr } from './ConfigMgr';
 import { BuffEntry, BuildingSave, Cost, DamageType, RESOURCE_KEYS, SaveData, TowerSave } from './GameTypes';
 import { BuffService } from './services/BuffService';
 import { BuildingService } from './services/BuildingService';
+import { EquipmentService } from './services/EquipmentService';
 import { HeroService } from './services/HeroService';
 import { HeroSkillService } from './services/HeroSkillService';
 import { ResearchService } from './services/ResearchService';
@@ -35,6 +36,7 @@ export class ResourceMgr {
     readonly wall = new WallService(this);
     readonly research = new ResearchService(this);
     readonly heroes = new HeroService(this);
+    readonly equipment = new EquipmentService(this);
     readonly trade = new TradeService(this);
     /** Hero skills, skill books and their Market offers. */
     readonly skills = new HeroSkillService(this);

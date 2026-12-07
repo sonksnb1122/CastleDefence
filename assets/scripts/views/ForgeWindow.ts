@@ -1,0 +1,207 @@
+import { Node, Label, Sprite, SpriteFrame, BlockInputEvents, instantiate } from 'cc';
+import { L } from '../core/Loc';
+import { Assets } from '../core/Assets';
+import { ConfigMgr } from '../core/ConfigMgr';
+import { G } from '../core/Globals';
+import { ResourceMgr } from '../core/ResourceMgr';
+import { PrefabUi } from './common/PrefabUi';
+import { templateButton } from './common/ButtonTemplate';
+import { toast } from './common/Popups';
+import { COLORS, hex, resIcon, text } from './common/UIKit';
+import { towerName } from './SkillCards';
+import { ForgeView } from './popups/ForgeView';
+
+const GREEN = '#8ff07e', RED = '#ff6b6b';
+
+/** Picture of a building.json uiIcons entry (equip_<slot>, gem_raw). */
+export function uiFrame(name: string): SpriteFrame | null {
+    const c = ConfigMgr.uiIcon(name);
+    return c ? Assets.frames(c.path, c.size, c.size)[0] || null : null;
+}
+
+/** Sets a sprite's picture and tint (null picture: hidden). */
+export function setPicture(n: Node | null, frame: SpriteFrame | null, tint?: string) {
+    const sp = n ? n.getComponent(Sprite) : null;
+    if (!sp) return;
+    sp.sizeMode = Sprite.SizeMode.CUSTOM;
+    sp.spriteFrame = frame;
+    if (tint) sp.color = hex(tint);
+    n!.active = !!frame;
+}
+
+/** "Crossbow" / "Production": who a set is for. */
+export function setTargetName(target: string): string { return target === 'production' ? L('STR_EQ_PRODUCTION') : towerName(target); }
+
+/** Slot name in the current language (Weapon, Armor, Gloves, Ring, Pendant). */
+export function slotName(slot: string): string { return L('STR_EQ_' + slot.toUpperCase()); }
+
+/** Picture of an equipment piece: its slot picture, tinted with the color of its set. */
+export function itemPicture(n: Node | null, itemId: string) {
+    const it = ConfigMgr.equipItem(itemId), set = it ? ConfigMgr.equipSet(it.set) : null;
+    setPicture(n, it ? uiFrame('equip_' + it.slot) : null, set ? set.color : undefined);
+}
+
+/**
+ * Equipment crafting (prefabs/popups/Forge), like the user's reference picture. Slot tabs on the left, the sets in
+ * the middle (chips grouped by tower, the set name with ◀ ▶, its 5 pieces), the selected piece on the right: effect,
+ * set bonuses (3/5 and 5/5 pieces), Raw Gemstones and resources (have / need) and Craft. The slot tab and the
+ * piece in the list stay in sync. Equipping and the effects in combat come in the next parts.
+ */
+export function forgeWindow(parent: Node): ForgeView {
+    const rm = ResourceMgr.inst, eq = rm.equipment;
+    const cfg = ConfigMgr.equipment;
+    const slots: string[] = cfg.slots, sets: any[] = cfg.sets;
+    const v = PrefabUi.view('popups/Forge', parent, ForgeView);
+    v.setTitle(L('STR_FORGE_TITLE'));
+    if (v.backing) v.backing.addComponent(BlockInputEvents);
+    const close = () => v.close();
+    if (v.veil) v.veil.on(Node.EventType.TOUCH_END, close);
+    if (v.buttonBar) templateButton(v.buttonBar, L('STR_CLOSE'), { width: 170, onClick: close });
+    const tpl = v.templates!;
+    const T = (l: Label | null, id: string, upper = true) => { if (l) l.string = upper ? L(id).toUpperCase() : L(id); };
+    T(v.slotTitle, 'STR_FORGE_SLOTS'); T(v.chooseTitle, 'STR_FORGE_CHOOSE'); T(v.effectTitle, 'STR_FORGE_EFFECT');
+    T(v.matTitle, 'STR_FORGE_MATS');
+    let setIdx = 0, slotIdx = 0;
+    const set = (n: Node, name: string, s: string, color?: string) => { const l = PrefabUi.child(n, name, Label); if (l) { l.string = s; if (color) l.color = hex(color); } return l; };
+    const tap = (n: Node | null, fn: () => void) => { if (n) n.on(Node.EventType.TOUCH_END, fn); };
+
+    // Slot tabs.
+    const tabs: Node[] = [];
+    if (v.slotTabs) {
+        const t = tpl.getChildByName('SlotTab')!, th = PrefabUi.size(t).height;
+        slots.forEach((s, i) => {
+            const n = instantiate(t);
+            v.slotTabs!.addChild(n);
+            n.active = true;
+            n.setPosition(0, -th / 2 - i * (th + 6), 0);
+            setPicture(n.getChildByName('Icon'), uiFrame('equip_' + s), '#e6e9f5');
+            set(n, 'Label', slotName(s));
+            tap(n, () => { slotIdx = i; render(); });
+            tabs.push(n);
+        });
+    }
+    // Set chips, grouped by tower (A / B), the production set last.
+    const chips: Node[] = [];
+    if (v.chips) {
+        const c = tpl.getChildByName('Chip')!, gl = tpl.getChildByName('GroupLabel')!;
+        const groups: string[] = [];
+        for (const s of sets) if (groups.indexOf(s.target) < 0) groups.push(s.target);
+        const cw = PrefabUi.size(c).width, gap = 3, ggap = 8;
+        const widths = groups.map(g => sets.filter(s => s.target === g).length * (cw + gap) - gap);
+        let x = -(widths.reduce((a, b) => a + b, 0) + ggap * (groups.length - 1)) / 2;
+        groups.forEach((g, gi) => {
+            const lab = instantiate(gl);
+            v.chips!.addChild(lab);
+            lab.active = true;
+            lab.setPosition(x + widths[gi] / 2, 18, 0);
+            const ll = lab.getComponent(Label); if (ll) ll.string = setTargetName(g);
+            sets.filter(s => s.target === g).forEach((s, k) => {
+                const n = instantiate(c);
+                v.chips!.addChild(n);
+                n.active = true;
+                n.setPosition(x + cw / 2 + k * (cw + gap), -8, 0);
+                setPicture(n.getChildByName('Icon'), uiFrame('gem_raw'), s.color);
+                set(n, 'Letter', g === 'production' ? '' : String.fromCharCode(65 + k));
+                const idx = sets.indexOf(s);
+                tap(n, () => { setIdx = idx; render(); });
+                chips[idx] = n;
+            });
+            x += widths[gi] + ggap;
+        });
+    }
+    tap(v.prevSet, () => { setIdx = (setIdx + sets.length - 1) % sets.length; render(); });
+    tap(v.nextSet, () => { setIdx = (setIdx + 1) % sets.length; render(); });
+
+    // The 5 pieces of the set.
+    const rows: Node[] = [];
+    if (v.items) {
+        const r = tpl.getChildByName('ItemRow')!, rh = PrefabUi.size(r).height;
+        slots.forEach((s, i) => {
+            const n = instantiate(r);
+            v.items!.addChild(n);
+            n.active = true;
+            n.setPosition(0, -rh / 2 - i * rh, 0);
+            tap(n, () => { slotIdx = i; render(); });
+            rows.push(n);
+        });
+    }
+
+    const render = () => {
+        const s = sets[setIdx], slot = slots[slotIdx], itemId = s.items[slotIdx], it = ConfigMgr.equipItem(itemId);
+        tabs.forEach((n, i) => { const sel = n.getChildByName('Selected'); if (sel) sel.active = i === slotIdx; });
+        chips.forEach((n, i) => { const f = n.getChildByName('Frame'); if (f) { const sp = f.getComponent(Sprite); if (sp) sp.color = hex(i === setIdx ? '#ffffff' : '#7d6a3a'); } });
+        if (v.setName) v.setName.string = setTargetName(s.target) + ' – ' + s.name;
+        rows.forEach((n, i) => {
+            const id = s.items[i], x = ConfigMgr.equipItem(id);
+            const sel = n.getChildByName('Selected'); if (sel) sel.active = i === slotIdx;
+            const ib = n.getChildByName('IconBox');
+            itemPicture(ib ? ib.getChildByName('Icon') : null, id);
+            set(n, 'Name', x.name);
+            set(n, 'Sub', slotName(x.slot) + ' – ' + s.name);
+            const own = eq.owned(id).length;
+            set(n, 'Owned', own > 0 ? 'x' + own : '', GREEN);
+        });
+        // Details.
+        if (v.detail) {
+            const ib = v.detail.getChildByName('IconBox');
+            itemPicture(ib ? ib.getChildByName('Icon') : null, itemId);
+        }
+        if (v.itemName) v.itemName.string = it.name;
+        if (v.itemTag) { v.itemTag.string = setTargetName(s.target) + ' · ' + slotName(slot); v.itemTag.color = hex(s.color); }
+        if (v.itemSet) v.itemSet.string = L('STR_FORGE_SET', { name: s.name });
+        if (v.owned) v.owned.string = L('STR_FORGE_OWNED', { n: eq.owned(itemId).length });
+        if (v.effect) v.effect.string = it.description;
+        if (v.bonusTitle) v.bonusTitle.string = L('STR_FORGE_BONUS').toUpperCase();
+        if (v.bonus) {
+            v.bonus.string = '3/5 ' + s.bonus3.name + ': ' + s.bonus3.text + '\n5/5 ' + s.bonus5.name + ': ' + s.bonus5.text;
+            // Long bonus texts: smaller font so they stay above the materials (about 9 lines of 14 px).
+            const chars = v.bonus.string.length, perLine = 48;
+            v.bonus.fontSize = chars > perLine * 9 ? 10 : 11;
+            v.bonus.lineHeight = chars > perLine * 9 ? 13 : 14;
+        }
+        // Materials: Raw Gemstones (tiles), then material and gold.
+        const parts = eq.costParts(itemId);
+        if (v.gems) {
+            v.gems.destroyAllChildren();
+            const g = tpl.getChildByName('GemTile')!, gw = PrefabUi.size(g).width, gems = parts.filter(p => eq.isGem(p.key));
+            const step = Math.min(gw + 4, PrefabUi.size(v.gems).width / Math.max(1, gems.length));
+            gems.forEach((p, i) => {
+                const n = instantiate(g);
+                v.gems!.addChild(n);
+                n.active = true;
+                n.setPosition((i - (gems.length - 1) / 2) * step, 0, 0);
+                setPicture(n.getChildByName('Icon'), uiFrame('gem_raw'), cfg.gemColors[p.key]);
+                const nm = set(n, 'Name', L('STR_GEM_' + p.key.toUpperCase()));
+                // Long names (Vietnamese "Thạch anh tím") get a smaller font to stay in the tile.
+                if (nm) nm.fontSize = Math.min(9, Math.max(7, Math.floor(gw / (nm.string.length * 0.6))));
+                set(n, 'Amount', p.have + '/' + p.need, p.have >= p.need ? GREEN : RED);
+            });
+        }
+        if (v.resRow) {
+            v.resRow.destroyAllChildren();
+            const res = parts.filter(p => !eq.isGem(p.key)), w = PrefabUi.size(v.resRow).width;
+            res.forEach((p, i) => {
+                const x0 = -w / 2 + i * (w / res.length) + 6;
+                resIcon(v.resRow!, p.key, 22, x0 + 11, 0);
+                text(v.resRow!, p.have.toLocaleString('en-US') + ' / ' + p.need.toLocaleString('en-US'), 14, x0 + 28, 0, { ax: 0, bold: true, color: p.have >= p.need ? GREEN : RED });
+            });
+        }
+        if (v.craftBar) {
+            v.craftBar.destroyAllChildren();
+            const ok = eq.canCraft(itemId) && rm.isPreparation;
+            const size = PrefabUi.size(v.craftBar);
+            templateButton(v.craftBar, L('STR_FORGE_CRAFT'), {
+                width: size.width, height: size.height, fontSize: 20, color: ok ? COLORS.buttonOk : COLORS.textDim, name: 'CraftButton',
+                onClick: () => {
+                    const err = eq.craft(itemId);
+                    if (err) { toast(parent, err); return; }
+                    G.main.playSfx('upgrade');
+                    toast(parent, L('STR_FORGE_CRAFTED', { name: it.name }), true);
+                    render();
+                },
+            });
+        }
+    };
+    render();
+    return v;
+}

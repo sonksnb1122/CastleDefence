@@ -14,6 +14,8 @@ export interface BuffEntry { key: string; value: number; towerId?: string; }
 
 /** Equipment slots of a 6-star hero (heroes.json "sixStar.equipmentSlots"); item ids, null = empty. */
 export type EquipmentSlots = { [slot: string]: string | null };
+/** A crafted equipment piece: uid + equipment.json item id. */
+export interface EquipItem { uid: number; id: string; }
 /** Where a 6-star hero is deployed: a tower or a building (by uid), at most one hero per tower / building. */
 export interface HeroDeploy { kind: 'tower' | 'building'; uid: number; }
 /** What a 6-star hero has more than the others: class formation (placeholder), equipment, deployment. */
@@ -62,6 +64,11 @@ export interface SaveData {
     heroStars?: { [heroId: string]: number };
     /** 6-star heroes: class formation, equipment and deployment. */
     heroSix?: { [heroId: string]: HeroSixSave };
+    /** Raw Gemstones (equipment crafting): ruby, sapphire, emerald, amethyst, topaz, aquamarine. */
+    gems?: { [gem: string]: number };
+    /** Crafted equipment (equipment.json items), each with its own uid; equipped ones are in heroSix equipment. */
+    items?: EquipItem[];
+    nextItemUid?: number;
     /** Passives that recharge (Last Stand, Bulwark): wave from which each one works again. */
     passiveReady?: { [passiveId: string]: number };
     /** Spoils of War: a boss was defeated, the next building production is multiplied. */

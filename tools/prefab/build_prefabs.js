@@ -1008,6 +1008,93 @@ function heroDeployPopup() {
   save(w, 'popups/HeroDeploy', p.root, 'HeroDeployView', 'popups', refs);
 }
 
+/**
+ * Equipment crafting (popups/Forge, views/ForgeWindow.ts), like the user's reference picture: slot tabs on the
+ * left (SlotTab copies), set chips grouped by tower + the set header + the 5 items of the set (ItemRow copies) in the
+ * middle, the selected item on the right (picture, name, set, effect, set bonuses 3/5 and 5/5, Raw Gemstones
+ * (GemTile copies), material + gold, Craft button).
+ */
+function forgePopup() {
+  const W = 980, H = 560;
+  const w = new PrefabWriter('Forge');
+  const p = popup(w, 'Forge', 'Craft Equipment', W, H);
+  const refs = p.refs, b = p.box;
+  refs.veil = w.objs[p.root]._children.map(r => r.__id__).find(i => w.objs[i]._name === 'Veil');
+  const tile = { path: 'sprites/ui/info_tile', scale: 1 };
+  const GOLD = '#f2c14e', SOFT = '#e6e9f5';
+  const OUT = { color: hex('#131549'), width: 2 };
+  const L0 = -W / 2 + 34, R0 = W / 2 - 34;
+  // Left: slot tabs.
+  const LW = 172, LC = L0 + LW / 2;
+  refs.slotTitle = lab(w, label(w, b, 'SlotTitle', 'EQUIPMENT TYPE', LC, 226, 15, { bold: true, color: GOLD, outline: OUT }));
+  refs.slotTabs = w.node('SlotTabs', b, { x: LC, y: 196, w: LW, h: 10 });
+  // Middle: set chips, set header, item list.
+  const MX0 = L0 + LW + 12, MW = 372, MC = MX0 + MW / 2;
+  refs.chooseTitle = lab(w, label(w, b, 'ChooseTitle', 'CHOOSE EQUIPMENT', MX0, 226, 15, { ax: 0, bold: true, color: GOLD, outline: OUT }));
+  refs.chips = w.node('Chips', b, { x: MC, y: 182, w: MW, h: 56 });
+  refs.setHeader = w.node('SetHeader', b, { x: MC, y: 132, w: MW, h: 34 });
+  sliced(w, refs.setHeader, 'Bg', tile, 0, 0, MW, 34, hex('#7d86b5'));
+  refs.setName = lab(w, label(w, refs.setHeader, 'Title', 'Crossbow – Precision Hunter', 0, 0, 16, { bold: true, color: GOLD, outline: OUT }));
+  refs.prevSet = w.node('Prev', refs.setHeader, { x: -MW / 2 + 22, w: 40, h: 34 });
+  label(w, refs.prevSet, 'Label', '◀', 0, 0, 18, { bold: true, color: GOLD, outline: OUT });
+  refs.nextSet = w.node('Next', refs.setHeader, { x: MW / 2 - 22, w: 40, h: 34 });
+  label(w, refs.nextSet, 'Label', '▶', 0, 0, 18, { bold: true, color: GOLD, outline: OUT });
+  refs.items = w.node('Items', b, { x: MC, y: 106, w: MW, h: 10 });
+  // Right: details of the selected item.
+  const RX0 = MX0 + MW + 14, RW = R0 - RX0, RC = RX0 + RW / 2;
+  const det = refs.detail = w.node('Detail', b, { x: RC, y: 0, w: RW, h: H - 80 });
+  sliced(w, det, 'Bg', tile, 0, 0, RW, H - 84, hex('#5d6699'));
+  const DL = -RW / 2 + 14;
+  const ib = w.node('IconBox', det, { x: DL + 40, y: 198, w: 80, h: 80 });
+  box(w, ib, 'Frame', 0, 0, 80, 80, hex(GOLD));
+  box(w, ib, 'Fill', 0, 0, 76, 76, hex('#1b1f3f'));
+  w.sprite(w.node('Icon', ib, { w: 72, h: 72 }), null);
+  refs.itemName = lab(w, label(w, det, 'Name', 'Ballista Bow', DL + 92, 222, 18, { ax: 0, bold: true, color: GOLD, outline: OUT }));
+  refs.itemTag = lab(w, label(w, det, 'Tag', 'Crossbow · Weapon', DL + 92, 198, 13, { ax: 0, bold: true, color: '#c8ffbe', outline: OUT }));
+  refs.itemSet = lab(w, label(w, det, 'Set', 'Set: Precision Hunter', DL + 92, 176, 13, { ax: 0, bold: true, color: SOFT, outline: OUT }));
+  refs.owned = lab(w, label(w, det, 'Owned', 'Owned: 0', DL + 92, 156, 12, { ax: 0, bold: true, color: '#c9cfe6', outline: OUT }));
+  box(w, det, 'Line1', 0, 140, RW - 24, 2, hex(GOLD, 100));
+  refs.effectTitle = lab(w, label(w, det, 'EffectTitle', 'EQUIPMENT EFFECT', DL, 126, 13, { ax: 0, bold: true, color: GOLD, outline: OUT }));
+  refs.effect = lab(w, label(w, det, 'Effect', 'Projectile speed +20%.', DL, 114, 13, { ax: 0, ay: 1, width: RW - 28, align: 0, bold: true, color: SOFT, outline: OUT, lineHeight: 16 }));
+  refs.bonusTitle = lab(w, label(w, det, 'BonusTitle', 'SET BONUS', DL, 70, 13, { ax: 0, bold: true, color: GOLD, outline: OUT }));
+  refs.bonus = lab(w, label(w, det, 'Bonus', '3/5: ...', DL, 58, 11, { ax: 0, ay: 1, width: RW - 28, align: 0, bold: true, color: SOFT, outline: OUT, lineHeight: 14 }));
+  box(w, det, 'Line2', 0, -96, RW - 24, 2, hex(GOLD, 100));
+  refs.matTitle = lab(w, label(w, det, 'MatTitle', 'MATERIALS', DL, -108, 13, { ax: 0, bold: true, color: GOLD, outline: OUT }));
+  refs.gems = w.node('Gems', det, { y: -142, w: RW - 20, h: 52 });
+  refs.resRow = w.node('ResRow', det, { y: -184, w: RW - 20, h: 26 });
+  refs.craftBar = w.node('CraftBar', det, { y: -224, w: 220, h: 46 });
+  // Templates (inactive).
+  const tpl = refs.templates = w.node('Templates', b, { active: false });
+  const tab = w.node('SlotTab', tpl, { w: LW, h: 58 });
+  sliced(w, tab, 'Bg', tile, 0, 0, LW, 54, hex('#7d86b5'));
+  box(w, tab, 'Selected', 0, 0, LW, 54, hex('#b06cff', 120));
+  w.sprite(w.node('Icon', tab, { x: -LW / 2 + 30, w: 40, h: 40 }), null);
+  label(w, tab, 'Label', 'Weapon', -LW / 2 + 58, 0, 15, { ax: 0, bold: true, outline: OUT });
+  const chip = w.node('Chip', tpl, { w: 30, h: 30 });
+  box(w, chip, 'Frame', 0, 0, 30, 30, hex(GOLD));
+  box(w, chip, 'Fill', 0, 0, 26, 26, hex('#1b1f3f'));
+  w.sprite(w.node('Icon', chip, { w: 22, h: 22 }), null);
+  label(w, chip, 'Letter', 'A', 9, -8, 10, { bold: true, color: '#ffffff', outline: OUT });
+  label(w, tpl, 'GroupLabel', 'Crossbow', 0, 0, 10, { bold: true, color: '#e6e9f5', outline: OUT });
+  const row = w.node('ItemRow', tpl, { w: MW, h: 58 });
+  sliced(w, row, 'Bg', tile, 0, 0, MW, 54, hex('#7d86b5'));
+  box(w, row, 'Selected', 0, 0, MW, 54, hex('#b06cff', 120));
+  const rib = w.node('IconBox', row, { x: -MW / 2 + 32, w: 46, h: 46 });
+  box(w, rib, 'Frame', 0, 0, 46, 46, hex(GOLD, 200));
+  box(w, rib, 'Fill', 0, 0, 42, 42, hex('#1b1f3f'));
+  w.sprite(w.node('Icon', rib, { w: 40, h: 40 }), null);
+  label(w, row, 'Name', 'Ballista Bow', -MW / 2 + 66, 9, 16, { ax: 0, bold: true, color: '#ffffff', outline: OUT });
+  label(w, row, 'Sub', 'Weapon – Precision Hunter', -MW / 2 + 66, -12, 12, { ax: 0, bold: true, color: '#c9cfe6', outline: OUT });
+  label(w, row, 'Owned', 'x2', MW / 2 - 16, 0, 15, { ax: 1, bold: true, color: '#8ff07e', outline: OUT });
+  const gt = w.node('GemTile', tpl, { w: 50, h: 52 });
+  box(w, gt, 'Frame', 0, 0, 48, 52, hex('#1b1f3f', 200));
+  w.sprite(w.node('Icon', gt, { y: 10, w: 28, h: 28 }), null);
+  label(w, gt, 'Name', 'Ruby', 0, -10, 9, { bold: true, color: '#ffffff', outline: OUT });
+  label(w, gt, 'Amount', '4/128', 0, -21, 10, { bold: true, color: '#8ff07e', outline: OUT });
+  refs.buttonBar = w.node('ButtonBar', b, { x: MC, y: -H / 2 + 36, w: 180, h: 44 });
+  save(w, 'popups/Forge', p.root, 'ForgeView', 'popups', refs);
+}
+
 // ------------------------------------------------------------------ items
 
 function topBarItem() {
@@ -1439,7 +1526,7 @@ function guideButtonItem() {
 const ALL = [pausePopup, settingsPopup, saveLoadPopup, researchTreePopup, heroInfoPopup, popupTemplate, buttonTemplate, newHeroPopup,
   topBarItem, defTabItem, saveSlotItem, buildRowItem, heroCardItem, skillCardItem, towerItem, levelTagItem, arcButtonItem, toastItem,
   loadingScreen, mainMenuScreen, inCastleScreen, outCastleScreen, heroRecruitScreen, tradeScreen,
-  tutorialFrameItem, tutorialsPopup, guideButtonItem, towerInfoPopup, techInfoPopup, baseInfoPopup, guideWindowPopup, sharpEyePopup, buffListPopup, waveStatsPopup, heroPromotePopup, heroUpgradedPopup, heroDeployPopup];
+  tutorialFrameItem, tutorialsPopup, guideButtonItem, towerInfoPopup, techInfoPopup, baseInfoPopup, guideWindowPopup, sharpEyePopup, buffListPopup, waveStatsPopup, heroPromotePopup, heroUpgradedPopup, heroDeployPopup, forgePopup];
 // guideStageItem / guideRowItem: the old Guide list items (replaced by popups/GuideWindow in v171), kept for reference.
 // "--only=a,b": only these generator functions (e.g. new prefabs), so the prefabs tuned in the editor are not overwritten.
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);

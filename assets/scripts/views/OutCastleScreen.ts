@@ -1139,6 +1139,8 @@ export class OutCastleScreen implements CombatEvents {
         if (this.combat.coresFromKills > 0) rewards.push({ label: L('STR_CORES_BOSSES'), cost: { core: this.combat.coresFromKills } });
         if (this.combat.crystalsFromKills > 0) rewards.push({ label: L('STR_CRYSTALS_GIFT'), cost: { crystal: this.combat.crystalsFromKills } });
         if (this.combat.soulsFromKills > 0) rewards.push({ label: L('STR_SOULS_BOSSES'), cost: { soul: this.combat.soulsFromKills } });
+        const gems = Object.keys(this.combat.gemsFromKills).reduce((n, k) => n + this.combat.gemsFromKills[k], 0);
+        if (gems > 0) rewards.push({ label: L('STR_GEMS_DROPPED'), cost: { gem: gems } as any });
         waveStatsWindow(this.root, L('STR_WAVE_CLEARED', { n: wave }), rewards, Object.keys(gained).length > 0 ? gained : null, this.combat.stats);
     }
 

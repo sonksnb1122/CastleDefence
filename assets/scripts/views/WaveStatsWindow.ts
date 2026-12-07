@@ -6,7 +6,8 @@ import { ConfigMgr } from '../core/ConfigMgr';
 import { G } from '../core/Globals';
 import { PrefabUi } from './common/PrefabUi';
 import { templateButton } from './common/ButtonTemplate';
-import { ScrollList, hex, resIcon } from './common/UIKit';
+import { ScrollList, hex, resIcon, sprite } from './common/UIKit';
+import { Assets } from '../core/Assets';
 import { WaveStatsView } from './popups/WaveStatsView';
 
 /** Tower order of the tables. */
@@ -128,19 +129,27 @@ export function waveStatsWindow(parent: Node, title: string, rewards: Array<{ la
     // Battle Summary: one row per reward, centred in the card.
     if (v.rewards) {
         const rowT = tpl.getChildByName('RewardRow')!;
-        const gap = 26, y0 = (rewards.length - 1) * gap / 2;
+        // Up to 5 rows (gold, Energy Cores, Crystals of Life, Soul Fragments, Raw Gemstones): tighter when > 3.
+        const many = rewards.length > 3;
+        const gap = many ? Math.min(26, 80 / rewards.length) : 26, y0 = (rewards.length - 1) * gap / 2;
         rewards.forEach((r, i) => {
             const row = instantiate(rowT);
             v.rewards!.addChild(row);
             row.active = true;
             row.setPosition(0, y0 - i * gap, 0);
-            const key = RESOURCES.find(k => !!r.cost[k]) || 'gold';
+            const key = RESOURCES.concat(['gem']).find(k => !!r.cost[k]) || 'gold';
             const icon = row.getChildByName('Icon');
             const ix = icon ? icon.position.x : 0;
             if (icon) icon.destroy();
-            resIcon(row, key, 24, ix, 0);
-            set(row, 'Amount', Math.round(r.cost[key] || 0).toLocaleString('en-US'));
-            fit(set(row, 'Label', r.label), ix + PrefabUi.size(row).width / 2 - 18, 11);
+            const isz = many ? 18 : 24;
+            if (key === 'gem') {
+                // Raw Gemstones: not a resource, the gem picture (building.json uiIcons gem_raw).
+                const c = ConfigMgr.uiIcon('gem_raw');
+                const f = c ? Assets.frames(c.path, c.size, c.size)[0] : null;
+                if (f) { const sp = sprite(row, f, isz, isz, ix, 0); sp.color = hex('#e8a8ff'); }
+            } else resIcon(row, key, isz, ix, 0);
+            set(row, 'Amount', Math.round(r.cost[key] || 0).toLocaleString('en-US'), undefined, many ? 14 : undefined);
+            fit(set(row, 'Label', r.label, undefined, many ? 13 : undefined), ix + PrefabUi.size(row).width / 2 - 18, 10);
         });
     }
 

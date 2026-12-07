@@ -82,6 +82,9 @@ export class SaveCodec {
             boughtBooks: {},
             heroStars: {},
             heroSix: {},
+            gems: {},
+            items: [],
+            nextItemUid: 1,
             passiveReady: {},
             spoilsPending: !!raw.spoilsPending,
         };
@@ -162,6 +165,15 @@ export class SaveCodec {
             const def = ConfigMgr.heroDef(h);
             if (def) { const k = Math.min(6 - def.stars, Math.floor(n(stars[h], 0))); if (k > 0) d.heroStars![h] = k; }
         }
+        // Raw Gemstones and crafted equipment (only known items; uids unique).
+        const gems = raw.gems && typeof raw.gems === 'object' ? raw.gems : {};
+        for (const g of (ConfigMgr.equipment.gems as string[])) { const v = Math.floor(n(gems[g], 0)); if (v > 0) d.gems![g] = v; }
+        const seen: { [uid: number]: boolean } = {};
+        for (const it of (Array.isArray(raw.items) ? raw.items : [])) {
+            const uid = Math.floor(n(it && it.uid, 0));
+            if (uid > 0 && !seen[uid] && ConfigMgr.equipItem(it.id)) { seen[uid] = true; d.items!.push({ uid, id: it.id }); }
+        }
+        d.nextItemUid = Math.max(Math.floor(n(raw.nextItemUid, 1)), 1 + d.items!.reduce((m, it) => Math.max(m, it.uid), 0));
         // 6-star heroes: class formation, equipment slots (only known slots) and a deployment to an existing target.
         const six = raw.heroSix && typeof raw.heroSix === 'object' ? raw.heroSix : {};
         const slots: string[] = (ConfigMgr.heroes.sixStar && ConfigMgr.heroes.sixStar.equipmentSlots) || [];

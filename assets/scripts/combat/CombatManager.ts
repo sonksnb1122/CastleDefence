@@ -60,6 +60,8 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
     crystalsFromKills = 0;
     /** Soul Fragments dropped by the bosses this wave (from wave 150, waves.json "bossSoulDrop"). */
     soulsFromKills = 0;
+    /** Raw Gemstones dropped by mutants and bosses this wave (equipment.json "gemDrop"), by kind. */
+    gemsFromKills: { [gem: string]: number } = {};
     /** Statistics of the running (or last) wave, see WaveStats. */
     stats = new WaveStats();
     /** Active skills (skills.json). */
@@ -162,6 +164,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         this.coresFromKills = 0;
         this.crystalsFromKills = 0;
         this.soulsFromKills = 0;
+        this.gemsFromKills = {};
         this.gameOver = false;
         this.focus = null;
         this.active = true;
@@ -463,6 +466,17 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
                 this.soulsFromKills += souls;
                 this.rm.add({ soul: souls });
                 this.float('+' + souls, e.x + 8, e.y + 70, '#d2a2ff', 20, true, 'soul');
+            }
+        }
+        // Raw Gemstones (hero equipment crafting): mutants by chance, every boss a few.
+        if (e.boss || e.mutant) {
+            const gems = this.rm.equipment.rollDrop(e.boss ? 'boss' : 'mutant', this.wave);
+            const kinds = Object.keys(gems);
+            if (kinds.length) {
+                this.rm.equipment.addGems(gems);
+                let n = 0;
+                for (const k of kinds) { this.gemsFromKills[k] = (this.gemsFromKills[k] || 0) + gems[k]; n += gems[k]; }
+                this.float('+' + n + ' ◆', e.x - 14, e.y + 96, ConfigMgr.equipment.gemColors[kinds[0]] || '#ffffff', 18, true);
             }
         }
         G.main.playSfx('die_' + e.def.id, e.def.sfx && e.def.sfx.die);

@@ -20,7 +20,7 @@ ROOT = os.getcwd()
 CSV = os.path.join(ROOT, 'assets/resources/i18n/Text.csv')
 CONFIG = os.path.join(ROOT, 'assets/resources/config')
 SCRIPTS = os.path.join(ROOT, 'assets/scripts')
-FILES = ['building', 'tower', 'enemy', 'waves', 'heroes', 'herobuff', 'research', 'effects', 'skills', 'guide']
+FILES = ['building', 'tower', 'enemy', 'waves', 'heroes', 'herobuff', 'research', 'effects', 'skills', 'guide', 'equipment']
 TEXT_KEYS = ['name', 'description', 'title', 'text', 'unit']
 
 

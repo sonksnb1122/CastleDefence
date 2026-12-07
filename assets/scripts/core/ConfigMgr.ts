@@ -25,8 +25,10 @@ export class ConfigMgr {
 
     /** Tutorials (guide.json, views/Tutorial.ts). */
     static guide: any = null;
+    /** Hero equipment: sets, items, Raw Gemstones (equipment.json). */
+    static equipment: any = null;
 
-    private static readonly FILES = ['building', 'tower', 'enemy', 'waves', 'heroes', 'herobuff', 'research', 'effects', 'skills', 'guide'];
+    private static readonly FILES = ['building', 'tower', 'enemy', 'waves', 'heroes', 'herobuff', 'research', 'effects', 'skills', 'guide', 'equipment'];
 
     static load(done: () => void) {
         let remaining = ConfigMgr.FILES.length;
@@ -198,6 +200,15 @@ export class ConfigMgr {
         for (const k in (st.buttons || {})) { const b = st.buttons[k]; if (b.frame) out.push(b.frame); if (b.fill) out.push(b.fill); }
         if (st.topBar) { if (st.topBar.path) out.push(st.topBar.path); if (st.topBar.center && st.topBar.center.path) out.push(st.topBar.center.path); }
         return out;
+    }
+
+    /** An equipment piece of equipment.json (by id), or null. */
+    static equipItem(id: string): any {
+        return (ConfigMgr.equipment && ConfigMgr.equipment.items.find((i: any) => i.id === id)) || null;
+    }
+    /** An equipment set of equipment.json (by id), or null. */
+    static equipSet(id: string): any {
+        return (ConfigMgr.equipment && ConfigMgr.equipment.sets.find((s: any) => s.id === id)) || null;
     }
 
     /** Picture of an icon button (building.json "uiIcons": pause, play): texture path and cell size, or null. */

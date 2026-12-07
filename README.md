@@ -36,6 +36,7 @@ The game design (mechanics, how to play, balance rules, art direction) is in [`d
 - [Heroes](docs/heroes.md): heroes, the Market, hero skills and Energy Cores
 - [Research](docs/research.md): the research tree
 - [Active skills](docs/active-skills.md): active skills and the Crystal of Life
+- [Hero equipment](docs/equipment.md): Raw Gemstones, equipment sets, crafting
 - [Art and audio](docs/art-and-audio.md): art style, UI, music and sound
 
 ---
@@ -253,6 +254,8 @@ The `tools/` folder is outside the game assets.
   `--only`: `node build_prefabs.js <project> ui_frames.json --only=guidePopup,guideRowItem` (function names).
   `new_ui_meta.py <project>/assets <name...>` writes the sprite-frame meta of a new `sprites/ui` picture and adds it to
   `ui_frames.json` (run it from `tools/prefab`, it imports `ui_metas.py`).
+- `tools/ui/make_equipment_icons.py <project>`: draws the placeholder pictures `sprites/ui/equip_<slot>.png` and
+  `gem_raw.png` (96 x 96 pixel art in greys, tinted in game).
 - `tools/ui/make_tower_icons.py <project>`: draws `sprites/ui/tower_icon_<id>.png` (48 x 48: the top level tower, base +
   idle weapon, cropped) and `tower_icon_skill.png` (skill book) for the tables of the wave summary window.
 - `tools/ui/make_guide_icons.py`: draws `sprites/ui/red_dot.png` and `sprites/ui/check_tick.png` (Guide red dot and tick).

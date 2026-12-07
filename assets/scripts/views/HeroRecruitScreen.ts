@@ -19,6 +19,7 @@ import { openPopup } from './common/PopupTemplate';
 import { PrefabButton, PrefabUi } from './common/PrefabUi';
 import { COLORS, ScrollList, costRow, hex, mk, panel, sprite, text } from './common/UIKit';
 import { equipmentSlotNames, heroPromoteWindow, heroUpgradedWindow } from './HeroPromoteWindow';
+import { forgeWindow } from './ForgeWindow';
 import { templateButton } from './common/ButtonTemplate';
 import { deployTargetName } from './HeroDeploy';
 
@@ -157,6 +158,12 @@ export class HeroRecruitScreen {
         this.ownedTitle = v.ownedTitle!;
         this.lockedTitle = v.lockedTitle!;
         new PrefabButton(v.backButton, () => G.main.goto('inCastle'));
+        // Equipment crafting (Forge): a button next to Back, same size.
+        if (v.backButton) {
+            const bs = PrefabUi.size(v.backButton), bp = v.backButton.position;
+            const forge = templateButton(v.backButton.parent!, L('STR_FORGE_BTN'), { width: bs.width, height: bs.height, fontSize: 18, color: COLORS.buttonAlt, name: 'ForgeButton', onClick: () => forgeWindow(this.root) });
+            forge.node.setPosition(bp.x + bs.width + 12, bp.y, 0);
+        }
         this.recruitBtn = new PrefabButton(v.recruitButton, () => this.recruit());
         this.costNode = v.recruitCost!;
         this.rebuild();
