@@ -567,6 +567,7 @@ STR_ST_OTHER,Other,Khác
 STR_ST_DOT,{name} (damage over time),{name} (sát thương theo thời gian)
 STR_ST_MAXHP,{name} (max HP),{name} (HP tối đa)
 STR_ST_STORM,Arcane Storm (max HP per Arcane stack),Bão Ma Pháp (HP tối đa mỗi tầng Bí thuật)
+STR_ST_SKY_HUNTER,Sky Hunter (true damage on flying enemies),Thợ săn Bầu trời (sát thương chuẩn lên quái bay)
 STR_ST_CHAIN,{name} (chain),{name} (chuỗi)
 STR_ST_DAMAGE,{name} (damage),{name} (sát thương)
 STR_FL_FROZEN,FROZEN,ĐÓNG BĂNG
@@ -1227,7 +1228,7 @@ effects.statusEffects.slow.description,Reduces movement speed by value %.,Giảm
 effects.statusEffects.stun.name,Stun,Choáng
 effects.statusEffects.stun.description,"Prevents movement. Cannot be applied again until immunityAfter seconds after it ends; a stunning hit during that time deals 4% of the max HP instead (1/3 on bosses, at most 4x the hit).","Không thể di chuyển. Không thể bị choáng lại cho đến immunityAfter giây sau khi hết; đòn gây choáng trong thời gian đó gây 4% HP tối đa thay vào đó (1/3 với boss, tối đa 4 lần đòn đánh)."
 effects.statusEffects.bleed.name,Grievous Wound,Vết thương Hiểm
-effects.statusEffects.bleed.description,"Physical damage every tick (only the first stack can be resisted): the flat damage of the effect per stack. Each stack also makes the enemy take physicTakenPct % more damage from the Crossbows, their effects included (Sky Hunter: x2 on flying enemies, x1.1 on bosses).","Sát thương vật lý mỗi nhịp (chỉ tầng đầu tiên có thể bị kháng): sát thương cố định của hiệu ứng mỗi tầng. Mỗi tầng còn khiến quái nhận thêm physicTakenPct % sát thương từ Nỏ, tính cả hiệu ứng của chúng (Thợ săn Bầu trời: x2 với quái bay, x1.1 với boss)."
+effects.statusEffects.bleed.description,"Physical damage every tick (only the first stack can be resisted): the flat damage of the effect per stack. Each stack also makes the enemy take physicTakenPct % more damage from the Crossbows, their effects included.","Sát thương vật lý mỗi nhịp (chỉ tầng đầu tiên có thể bị kháng): sát thương cố định của hiệu ứng mỗi tầng. Mỗi tầng còn khiến quái nhận thêm physicTakenPct % sát thương từ Nỏ, tính cả hiệu ứng của chúng."
 effects.statusEffects.burn.name,Burn,Thiêu đốt
 effects.statusEffects.burn.description,Magic damage every tick.,Sát thương phép mỗi nhịp.
 effects.statusEffects.armor_break.name,Armor Break,Phá Giáp
@@ -1309,7 +1310,7 @@ skills.passives.p_long_shot.description,Passive: Crossbow damage ignores 20 poin
 skills.passives.p_hemorrhage.name,Hemorrhage,Xuất huyết
 skills.passives.p_hemorrhage.description,"Passive: an enemy dying with Grievous Wound stacks bursts: every enemy within 150 px loses 5% of its max HP per stack (1/3 on bosses, no other limit), as Crossbow damage.","Bị động: quái chết khi còn tầng Vết thương Hiểm sẽ nổ: mọi quái trong 150 px mất 5% HP tối đa mỗi tầng (1/3 với boss, không giới hạn khác), tính là sát thương Nỏ."
 skills.passives.p_deep_cuts.name,Sky Hunter,Thợ săn Bầu trời
-skills.passives.p_deep_cuts.description,"Passive: Grievous Wound is twice as strong on flying enemies (Crossbow damage taken per stack x2, e.g. 30 / 40 / 50% with Mastery), x1.1 on bosses.","Bị động: Vết thương Hiểm mạnh gấp đôi với quái bay (sát thương Nỏ nhận thêm mỗi tầng x2, ví dụ 30 / 40 / 50% với Tinh thông), x1.1 với boss."
+skills.passives.p_deep_cuts.description,"Passive: every Crossbow hit on a flying enemy (the target and every enemy a Piercing Bolt goes through) also deals 10% of its max HP as true damage (no defense, no final reduction; Undead Mage minions too).","Bị động: mỗi đòn của Nỏ trúng quái bay (mục tiêu và mọi quái bị Tên Xuyên đi qua) gây thêm 10% máu tối đa dưới dạng sát thương chuẩn (bỏ qua phòng thủ và giảm sát thương cuối; cả lính triệu hồi của Pháp sư Bất tử)."
 skills.passives.p_prey.name,Cull the Weak,Diệt Kẻ Yếu
 skills.passives.p_prey.description,"Passive: Crossbow damage ignores part of the final damage reduction of a normal enemy (not bosses) with little HP left: 5 points under 50% HP, 10 under 30%, 20 under 10%.","Bị động: sát thương Nỏ bỏ qua một phần giảm sát thương cuối của quái thường (không phải boss) sắp chết: 5 điểm khi dưới 50% HP, 10 khi dưới 30%, 20 khi dưới 10%."
 skills.passives.p_open_season.name,Focus Takedown,Hạ gục Tập trung

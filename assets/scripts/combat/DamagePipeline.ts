@@ -70,22 +70,16 @@ export class DamagePipeline {
 
     /**
      * Extra damage taken (%) by an enemy from a tower hit of one damage type, by source: Hunter's Mark and Grievous
-     * Wound (Crossbow damage, its effects too; Sky Hunter: wound x2 on flying enemies, x1.1 on bosses) and Arcane
-     * Vulnerability (magic).
+     * Wound (Crossbow damage, its effects too) and Arcane Vulnerability (magic).
      */
     ampSources(e: Enemy, towerId: string, type: DamageType): Array<{ key: string; name: string; pct: number }> {
         const out: Array<{ key: string; name: string; pct: number }> = [];
-        let sky = 1;
-        if (this.cm.hasPassive('p_deep_cuts')) {
-            const p = passiveParams('p_deep_cuts');
-            sky = e.boss ? (p.bossMul || 1.1) : (e.def.flying ? (p.flyingMul || 2) : 1);
-        }
         for (const s of e.statuses) {
             if (s.def.type === 'mark') {
                 if (s.def.towerIds && s.def.towerIds.indexOf(towerId) >= 0) out.push({ key: 'amp_hunter_' + towerId, name: L('STR_ST_MARK_BONUS'), pct: s.value * s.stacks });
                 else if (s.def.damageTypes && s.def.damageTypes.indexOf(type) >= 0) out.push({ key: 'amp_arcane_' + towerId, name: L('STR_ST_ARCANE_BONUS'), pct: s.value * s.stacks });
             } else if (s.def.type === 'bleed' && towerId === 'crossbow' && s.def.physicTakenPct > 0) {
-                out.push({ key: 'amp_wound_crossbow', name: L('STR_ST_WOUND_TAKEN'), pct: s.def.physicTakenPct * sky * s.stacks });
+                out.push({ key: 'amp_wound_crossbow', name: L('STR_ST_WOUND_TAKEN'), pct: s.def.physicTakenPct * s.stacks });
             }
         }
         // Bitter Cold: a Crystal effect hit (ctxEffect set) on an enemy slowed in the last `time` s.

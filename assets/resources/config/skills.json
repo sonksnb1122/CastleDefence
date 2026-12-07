@@ -680,12 +680,11 @@
     {
       "id": "p_deep_cuts",
       "name": "Sky Hunter",
-      "description": "Passive: Grievous Wound is twice as strong on flying enemies (Crossbow damage taken per stack x2, e.g. 30 / 40 / 50% with Mastery), x1.1 on bosses.",
+      "description": "Passive: every Crossbow hit on a flying enemy (the target and every enemy a Piercing Bolt goes through) also deals 10% of its max HP as true damage (no defense, no final reduction; Undead Mage minions too).",
       "requiresEffect": "bleeding_bolt",
       "buffs": [],
       "params": {
-        "flyingMul": 2,
-        "bossMul": 1.1
+        "flyingMaxHpPct": 10
       }
     },
     {

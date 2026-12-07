@@ -116,7 +116,7 @@ that effect is unlocked. Numbers are in each passive's `"params"`.
 | Piercing Bolt | Skewer | Piercing Bolt goes through 4 enemies (flat damage) without Mastery, then 6 / 7 / 8 at 100 / 125 / 150% of the hit with Mastery 1 / 2 / 3. |
 | Piercing Bolt | Piercing Shot (id p_long_shot) | Crossbow damage ignores 20 points of the final damage reduction (70% -> 50%). |
 | Grievous Wound | Hemorrhage | An enemy dying with wound stacks bursts: every enemy within 150 px loses 5% of its max HP per stack (1/3 on bosses, no other limit). |
-| Grievous Wound | Sky Hunter (id p_deep_cuts) | Grievous Wound x2 on flying enemies (30 / 40 / 50% Crossbow damage taken per stack with Mastery), x1.1 on bosses. |
+| Grievous Wound | Sky Hunter (id p_deep_cuts) | Every Crossbow hit on a flying enemy (the target and every enemy a Piercing Bolt goes through) also deals 10% of its max HP as true damage (no defense, no final reduction; Undead Mage minions too). |
 | Hunter's Mark | Cull the Weak (id p_prey) | Crossbow damage ignores 5 / 10 / 20 points of the final damage reduction of a normal enemy under 50 / 30 / 10% HP. |
 | Hunter's Mark | Focus Takedown (id p_open_season) | Every Crossbow hit also deals 2% of the max HP per Hunter's Mark stack (1/3 on bosses, no other limit). |
 | Frost Explosion | Deep Freeze | A slowed enemy hit by Frost 2 more times is frozen (stunned) for 1 s. |

@@ -45,7 +45,7 @@
       "id": "bleed",
       "type": "bleed",
       "name": "Grievous Wound",
-      "description": "Physical damage every tick (only the first stack can be resisted): the flat damage of the effect per stack. Each stack also makes the enemy take physicTakenPct % more damage from the Crossbows, their effects included (Sky Hunter: x2 on flying enemies, x1.1 on bosses).",
+      "description": "Physical damage every tick (only the first stack can be resisted): the flat damage of the effect per stack. Each stack also makes the enemy take physicTakenPct % more damage from the Crossbows, their effects included.",
       "duration": 6,
       "value": 20,
       "tickInterval": 1,

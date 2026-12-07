@@ -30,8 +30,8 @@ Every tower hit goes through one pipeline (`DamagePipeline.computeDamage`):
 3. **Effective defense** = enemy defense × 2 − reductions (*Armor / Spell Piercing*, Armor Break, heroes).
    It can go below 0: the enemy then takes more damage. Multiplier = 1 − effective defense / 100.
 4. **Damage types:** a tower with two types (Catapult) computes both and keeps the higher one.
-5. **Marks:** Hunter's Mark and Grievous Wound (Crossbow damage, its effect damage too; Sky Hunter: wound x2 on flying
-   enemies, x1.1 on bosses) and Arcane Vulnerability (magic) add their % per stack; the wave statistics show each one apart.
+5. **Marks:** Hunter's Mark and Grievous Wound (Crossbow damage, its effect damage too) and Arcane Vulnerability
+   (magic) add their % per stack; the wave statistics show each one apart.
 6. **Enemy abilities:** physical damage reduction, area damage reduction (area shots only).
 7. **Passives:** Aftershock (7 s after a Shockwave stun). Bitter Cold raises the Crystal effect damage (step 5, with
    the Arcane Vulnerability stacks) for 8 s after a slow.
@@ -56,6 +56,10 @@ Every tower hit goes through one pipeline (`DamagePipeline.computeDamage`):
   full tower damage before defense: base (level + flat research, Masterwork included) × Halo × damage %.
   Heavy Impact Mastery has no limit (an effect "capHitMul" would limit it to that many base hits) and uses its own
   boss share ("bossMul": 30%, up to 100% with Crushing Weight).
+- **Sky Hunter** (passive): every Crossbow hit on a flying enemy (its target and every enemy a Piercing Bolt goes
+  through) also deals 10% of its max HP as true damage (skills.json `p_deep_cuts` "flyingMaxHpPct"): no defense, no
+  final reduction, no crit, no mark bonus; Gift from Death applies. It is damage, not a status, so the Undead Mage
+  minions (immune to every status) take it too.
 - **Hero skills:** true damage, a share of the max HP (bosses take half), +*Arcane Amplifier* %; no defense,
   no final damage reduction, no crit. Their description says so ("True damage: ignores every defense and damage
   reduction").

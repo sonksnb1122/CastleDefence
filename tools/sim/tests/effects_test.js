@@ -276,13 +276,22 @@ const P = (...ids) => setPassives(...ids);
     cm.explode(shot('crossbow', [], 99999), h.x, h.y, h, null);
     const hm = cm.stats.effects.hemorrhage;
     ok(!h.alive && lost(n) === Math.floor(n.maxHp * 0.15) && lost(far) === 0 && hm && hm.damage > 0, 'Hemorrhage: 3 stacks -> 15% max HP to the enemies within 150 px (' + lost(n) + ' of ' + n.maxHp + ')'); }
-  // Sky Hunter (p_deep_cuts): wound x2 on flying enemies, x1.1 on bosses
+  // Sky Hunter (p_deep_cuts): every Crossbow hit on a flying enemy (target + pierced) deals 10% max HP as true damage
   P('p_deep_cuts'); clearField();
-  { const fl = enemy(600, 300, { id: 'demon' }), gr = enemy(600, 400), bo = enemy(600, 500); bo.boss = true;
-    const sw = shot('crossbow', [['bleeding_bolt', 10, 0]], 1);
-    for (const x of [fl, gr, bo]) for (let i = 0; i < 3; i++) cm.explode(sw, x.x, x.y, x, null);
-    const d = x => cm.computeDamage(shot('crossbow', [], 100), x).amount;
-    ok(d(fl) === 160 && d(gr) === 130 && d(bo) === 133, 'Sky Hunter: wound x2 on flying (+60%), x1 on ground (+30%), x1.1 on bosses (+33%) (' + [d(fl), d(gr), d(bo)] + ')'); }
+  { const fl = enemy(600, 300, { id: 'demon', hpMul: 1000 }), gr = enemy(600, 400, { hpMul: 1000 });
+    fl.finalReduce = 70; fl.physicDef = 90; gr.finalReduce = 70;
+    cm.stats.reset(1, []);
+    for (const x of [fl, gr]) cm.explode(shot('crossbow', [], 1), x.x, x.y, x, null);
+    const sk = cm.stats.effects.sky_hunter;
+    ok(lost(fl) - 1 === Math.floor(fl.maxHp * 0.1) && lost(gr) === 1 && sk && sk.damage > 0,
+      'Sky Hunter: a 1-damage Crossbow hit takes 10% max HP from a flying enemy (true damage: 70% final reduction and DEF ignored), nothing extra on a ground enemy (' + lost(fl) + ' of ' + fl.maxHp + ')');
+    const m = enemy(600, 300, { id: 'demon', hpMul: 1000 }); m.immuneAll = true;
+    cm.explode(shot('catapult', [], 1), m.x, m.y, m, null); const l0 = lost(m);
+    cm.explode(shot('crossbow', [], 1), m.x, m.y, m, null);
+    ok(l0 <= 1 && lost(m) - l0 >= Math.floor(m.maxHp * 0.1), 'Sky Hunter: Crossbow only, and it hits status-immune minions too');
+    clearField(); const t = enemy(600, 300, { hpMul: 1000 }), pf = enemy(700, 300, { id: 'demon', hpMul: 1000 });
+    cm.explode(pshot('crossbow', [['piercing_bolt', 1, 0]], 1), t.x, t.y, t, null);
+    ok(lost(pf) >= Math.floor(pf.maxHp * 0.1), 'Sky Hunter: a flying enemy pierced by Piercing Bolt takes it too (' + lost(pf) + ')'); }
 }
 {
   // Cull the Weak (p_prey): ignore 5 / 10 / 20 points of the final reduction under 50 / 30 / 10% HP (normal enemies, Crossbow)

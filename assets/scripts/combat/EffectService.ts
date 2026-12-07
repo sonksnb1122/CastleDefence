@@ -83,6 +83,7 @@ export class EffectService {
             }
             this.cm.applyDamage(e, this.cm.computeDamage(shot, e, 1, bonus));
             this.cm.ctxFlat.length = 0;
+            this.skyHunterHit(shot, e);
             if (!e.alive) continue;
             // Post-damage effects: status effects on the enemies that were hit.
             const procs = this.cm.rollStatuses(shot, e, statusCount, chance, ready, hitDamage);
@@ -141,6 +142,7 @@ export class EffectService {
                 this.cm.ctxEffect = { key: ef.id, name: ef.name };
                 this.cm.applyDamage(next, share && share.amount > flat.amount ? share : flat);
                 // Mastery "hpPct": every jump / pierced enemy also loses that share of its max HP (x Overload, 1/3 on bosses).
+                if (skewer) this.skyHunterHit(shot, next);
                 if (ef.hpPct > 0 && next.alive) this.cm.hitAsEffect(next, Math.max(1, Math.floor(next.maxHp * ef.hpPct * k / 100 * this.cm.percentHpMul(next))), ef.id + '_hp', L('STR_ST_MAXHP', { name: ef.name }), shot.towerId, false);
                 if (storm > 0 && next.alive) {
                     const stacks = next.stacksOf('arcane_mark');
@@ -166,6 +168,20 @@ export class EffectService {
             if (shot.towerId === 'catapult') G.main.playSfx('explode');
             else G.main.playSfx('hit_' + shot.towerId, shot.isAoe ? 'explode' : 'hit');
         }
+    }
+
+    /**
+     * Sky Hunter (p_deep_cuts): every Crossbow hit on a flying enemy (the target and every enemy a Piercing Bolt
+     * goes through) also deals "flyingMaxHpPct" % of its max HP as true damage (no defense, no final reduction, no
+     * crit, no mark bonus; Gift from Death applies). It is damage, not a status: Undead Mage minions take it too.
+     */
+    skyHunterHit(shot: ShotInfo, e: Enemy) {
+        if (shot.towerId !== 'crossbow' || !e.alive || !e.def.flying || !this.cm.hasPassive('p_deep_cuts')) return;
+        const pct = passiveParams('p_deep_cuts').flyingMaxHpPct || 10;
+        const prevTrue = this.cm.ctxTrue;
+        this.cm.ctxTrue = true;
+        this.cm.hitAsEffect(e, this.cm.trueDamage(e, e.maxHp * pct / 100), 'sky_hunter', L('STR_ST_SKY_HUNTER'), 'crossbow', false);
+        this.cm.ctxTrue = prevTrue;
     }
 
     /** Heavy Impact bonus: flat (after defense), or a share of the max HP (Mastery) when bigger; Crusher / Giant Slayer passives. */
