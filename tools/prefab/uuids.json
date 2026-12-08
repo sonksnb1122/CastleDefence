@@ -105,5 +105,7 @@
   "script:StorageView": "654325ef-cacb-40c3-87c7-f0fab5e0930f",
   "prefab:popups/Storage": "2605083a-7c5f-4953-9b5d-f403da382df1",
   "script:GemStorageView": "80f4ea81-4a3c-4fa0-9392-2c5b8e6e98ae",
-  "prefab:popups/GemStorage": "9c22be5a-051d-41a5-ad46-2f5f795681ac"
+  "prefab:popups/GemStorage": "9c22be5a-051d-41a5-ad46-2f5f795681ac",
+  "script:GemFusionView": "25c3a179-7e37-4788-af19-34907f765be3",
+  "prefab:popups/GemFusion": "2b95d21c-1709-4bd3-97a6-6e32843115e2"
 }

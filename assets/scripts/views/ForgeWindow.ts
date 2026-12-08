@@ -7,7 +7,7 @@ import { ResourceMgr } from '../core/ResourceMgr';
 import { PrefabUi } from './common/PrefabUi';
 import { templateButton } from './common/ButtonTemplate';
 import { toast } from './common/Popups';
-import { COLORS, hex, panel, resIcon, sprite, text } from './common/UIKit';
+import { COLORS, hex, mk, panel, resIcon, sprite, text } from './common/UIKit';
 import { openPopup } from './common/PopupTemplate';
 import { towerName } from './SkillCards';
 import { ForgeView } from './popups/ForgeView';
@@ -263,12 +263,10 @@ export function forgeWindow(parent: Node): ForgeView {
                 { text: L('STR_FORGE_PICK_DONE'), color: COLORS.buttonOk },
             ],
         });
-        const box = new Node('GemPicker');
-        p.content.addChild(box);
+        // UI nodes (mk: layer UI_2D + UITransform): a bare new Node() breaks the UI rendering and the touches.
+        const box = mk('GemPicker', p.content);
         const cell = (parent: Node, rarity: string, size: number, x: number, y: number, count: string, fn: () => void, dim = false) => {
-            const n = new Node('Gem_' + rarity);
-            parent.addChild(n);
-            n.setPosition(x, y, 0);
+            const n = mk('Gem_' + rarity, parent, x, y, size, size);
             sprite(n, uiFrame('gem_bg_' + rarity), size, size);
             const g = sprite(n, uiFrame('gem_' + kind), size * 0.82, size * 0.82);
             sprite(n, uiFrame('gem_frame_' + rarity), size, size);

@@ -378,6 +378,28 @@ STR_GS_RAW,Raw: not awakened yet. Used to craft equipment.,Đá thô: chưa Awak
 STR_GS_SOCKETS,Socketable on (later),Khảm được vào (sau này)
 STR_GS_QUANTITY,Quantity: {n},Số lượng: {n}
 STR_GS_USE,Use (Forge),Dùng (Chế tạo)
+STR_GF_BTN,Fuse,Ghép
+STR_GS_USE_SHORT,Forge,Chế tạo
+STR_GF_TITLE,Gem Fusion,Ghép nâng cấp phẩm chất
+STR_GF_BANNER,"Fuse 2 Raw Gemstones of the same rarity
+to get the next rarity","Ghép 2 đá thô cùng phẩm chất
+để nâng lên phẩm chất cao hơn"
+STR_GF_PICK_TWO,Choose 2 Raw Gemstones of the same kind and rarity.,Hãy chọn 2 đá thô cùng loại và cùng phẩm chất.
+STR_GF_SAME,The 2 gems must have the same kind and rarity.,2 viên phải cùng loại và cùng phẩm chất.
+STR_GF_MAX,Legendary is the highest rarity.,Huyền thoại là phẩm chất cao nhất.
+STR_GF_PICK_A,Tap a slot to choose the gems.,Chạm vào ô để chọn đá.
+STR_GF_PICK_A_TITLE,Choose the Raw Gemstones,Chọn đá thô
+STR_GF_PICK_BODY,Only Raw Gemstones (not awakened) can be fused: 2 of the stack are used.,Chỉ đá thô (chưa Awakening) mới ghép được: dùng 2 viên của ô đã chọn.
+STR_GF_PICK_NONE,No Raw Gemstone to fuse here (filters on the left).,Không có đá thô nào để ghép (xem bộ lọc bên trái).
+STR_GF_SLOT_A,Gem 1,Viên 1
+STR_GF_SLOT_B,Gem 2,Viên 2
+STR_GF_NOW,Current rarity,Phẩm chất hiện tại
+STR_GF_AFTER,After the fusion,Phẩm chất sau khi ghép
+STR_GF_COST,Cost: {cost},Tốn phí: {cost}
+STR_GF_FUSE,Fuse now,Ghép ngay
+STR_GF_RESULT,Result,Kết quả
+STR_GF_RESULT_DONE,Fused!,Ghép thành công!
+STR_GF_RAW_ATTRS,Awakening could give,Khi Awakening có thể có
 STR_GS_AWAKEN,Awakening,Awakening
 STR_GS_AWAKEN_TITLE,Awakening: {name},Awakening: {name}
 STR_GS_AWAKEN_BODY,"Awaken 1 Raw Gemstone. Cost: {cost}.

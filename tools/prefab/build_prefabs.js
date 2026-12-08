@@ -1096,6 +1096,92 @@ function forgePopup() {
 }
 
 /**
+ * Gemstone Fusion (popups/GemFusion, views/GemFusionWindow.ts), like the user's reference picture: filters on the
+ * left (they choose what the gem picker shows), in the middle the banner, gem A + gem B -> result (tap a slot to
+ * choose a gem), the comparison (current rarity -> after the fusion), the cost and the button (made in code);
+ * on the right the result (picture, rarity, attributes, description).
+ */
+function gemFusionPopup() {
+  const W = 980, H = 560;
+  const w = new PrefabWriter('GemFusion');
+  const p = popup(w, 'GemFusion', 'Gem Fusion', W, H);
+  const refs = p.refs, b = p.box;
+  refs.veil = w.objs[p.root]._children.map(r => r.__id__).find(i => w.objs[i]._name === 'Veil');
+  const tile = { path: 'sprites/ui/info_tile', scale: 1 };
+  const GOLD = '#f2c14e', SOFT = '#e6e9f5';
+  const OUT = { color: hex('#131549'), width: 2 };
+  const L0 = -W / 2 + 34, R0 = W / 2 - 34;
+  const LW = 170, LC = L0 + LW / 2;
+  sliced(w, b, 'FilterBg', tile, LC, -6, LW + 8, 476, hex('#5d6699'));
+  refs.filters = w.node('Filters', b, { x: LC, y: 228, w: LW, h: 10 });
+  // Middle.
+  const MX0 = L0 + LW + 14, RW = 230, MW = R0 - RW - 14 - MX0, MC = MX0 + MW / 2;
+  sliced(w, b, 'MidBg', tile, MC, -6, MW, 476, hex('#5d6699'));
+  sliced(w, b, 'BannerBg', tile, MC, 200, MW - 30, 56, hex('#3b3f8a'));
+  refs.banner = lab(w, label(w, b, 'Banner', 'Fuse 2 gems of the same rarity\nto get the next rarity', MC, 200, 15, { width: MW - 60, bold: true, color: SOFT, outline: OUT, lineHeight: 19 }));
+  const slot = (name, x, size) => {
+    const n = w.node(name, b, { x: MC + x, y: 86, w: size, h: size });
+    w.sprite(w.node('Bg', n, { w: size, h: size }), frameUuid('sprites/ui/gem_bg_common'));
+    w.sprite(w.node('Icon', n, { w: size * 0.86, h: size * 0.86 }), null);
+    w.sprite(w.node('Frame', n, { w: size, h: size }), frameUuid('sprites/ui/gem_frame_common'));
+    label(w, n, 'Empty', '+', 0, 0, 40, { bold: true, color: '#9aa0b8', outline: OUT });
+    sliced(w, n, 'TagBg', tile, 0, -size / 2 - 18, size + 20, 26, hex('#2a2d63'));
+    label(w, n, 'Tag', 'Epic', 0, -size / 2 - 18, 14, { bold: true, color: SOFT, outline: OUT });
+    return n;
+  };
+  refs.slotA = slot('SlotA', -156, 86);
+  label(w, b, 'Plus', '+', MC - 78, 86, 40, { bold: true, color: GOLD, outline: OUT });
+  refs.slotB = slot('SlotB', 0, 86);
+  label(w, b, 'Arrow', '»', MC + 78, 86, 44, { bold: true, color: GOLD, outline: OUT });
+  refs.slotR = slot('SlotR', 156, 100);
+  // Comparison.
+  const cw = (MW - 80) / 2;
+  sliced(w, b, 'CompareBg', tile, MC, -96, MW - 30, 150, hex('#2a2d63'));
+  const col = (name, x, color) => {
+    const n = w.node(name, b, { x: MC + x, y: -96, w: cw, h: 140 });
+    sliced(w, n, 'TitleBg', tile, 0, 52, cw, 26, hex(color));
+    label(w, n, 'Title', 'Current', 0, 52, 13, { bold: true, color: '#ffffff', outline: OUT });
+    label(w, n, 'Rarity', 'Epic', 0, 26, 16, { bold: true, color: '#d39cff', outline: OUT });
+    label(w, n, 'Lines', '+15% Damage', 0, 12, 13, { ay: 1, width: cw - 12, bold: true, color: SOFT, outline: OUT, lineHeight: 17 });
+    return n;
+  };
+  refs.colNow = col('Now', -(cw / 2 + 20), '#6a3fb0');
+  label(w, b, 'Arrow2', '»', MC, -96, 40, { bold: true, color: GOLD, outline: OUT });
+  refs.colAfter = col('After', cw / 2 + 20, '#b07a1e');
+  // Cost and button.
+  const cost = w.node('Cost', b, { x: MC - 70, y: -204, w: MW - 170, h: 40 });
+  sliced(w, cost, 'Bg', tile, 0, 0, MW - 180, 40, hex('#2a2d63'));
+  refs.costLabel = lab(w, label(w, cost, 'Label', 'Cost: 2,000', 0, 0, 15, { width: MW - 200, bold: true, color: SOFT, outline: OUT }));
+  refs.fuseBar = w.node('FuseBar', b, { x: MC + MW / 2 - 84, y: -204, w: 150, h: 44 });
+  // Right: result.
+  const RC = R0 - RW / 2;
+  const det = refs.result = w.node('Result', b, { x: RC, y: 0, w: RW, h: 476 });
+  sliced(w, det, 'Bg', tile, 0, -6, RW, 476, hex('#5d6699'));
+  sliced(w, det, 'HeaderBg', tile, 0, 210, RW - 20, 36, hex('#b07a1e'));
+  refs.resultTitle = lab(w, label(w, det, 'Title', 'Result', 0, 210, 17, { bold: true, color: '#ffffff', outline: OUT }));
+  const big = w.node('Gem', det, { y: 118, w: 120, h: 120 });
+  w.sprite(w.node('Bg', big, { w: 120, h: 120 }), frameUuid('sprites/ui/gem_bg_legendary'));
+  w.sprite(w.node('Icon', big, { w: 104, h: 104 }), null);
+  w.sprite(w.node('Frame', big, { w: 120, h: 120 }), frameUuid('sprites/ui/gem_frame_legendary'));
+  refs.resultGem = big;
+  refs.resultRarity = lab(w, label(w, det, 'Rarity', 'Legendary', 0, 40, 18, { bold: true, color: '#ffc76b', outline: OUT }));
+  refs.resultAttrTitle = lab(w, label(w, det, 'AttrTitle', '◆ NEW ATTRIBUTES ◆', 0, 12, 13, { bold: true, color: GOLD, outline: OUT }));
+  refs.resultLines = lab(w, label(w, det, 'Lines', '+20% Damage', -RW / 2 + 14, -2, 13, { ax: 0, ay: 1, width: RW - 28, align: 0, bold: true, color: SOFT, outline: OUT, lineHeight: 18 }));
+  refs.resultDesc = lab(w, label(w, det, 'Desc', 'A gem of legendary power.', 0, -150, 12, { ay: 1, width: RW - 28, bold: true, color: '#c9cfe6', outline: OUT, lineHeight: 15 }));
+  // Templates.
+  const tpl = refs.templates = w.node('Templates', b, { active: false });
+  const fr = w.node('FilterRow', tpl, { w: LW, h: 34 });
+  sliced(w, fr, 'Bg', tile, 0, 0, LW - 8, 32, hex('#7d86b5'));
+  box(w, fr, 'Selected', 0, 0, LW - 8, 32, hex('#f2a93b', 200));
+  w.sprite(w.node('Icon', fr, { x: -LW / 2 + 24, w: 26, h: 26 }), null);
+  label(w, fr, 'Label', 'Ruby', -LW / 2 + 42, 0, 14, { ax: 0, bold: true, outline: OUT });
+  label(w, fr, 'Count', '12', LW / 2 - 14, 0, 12, { ax: 1, bold: true, color: '#c9cfe6', outline: OUT });
+  label(w, tpl, 'GroupHeader', '★ BY RARITY', 0, 0, 14, { bold: true, color: GOLD, outline: OUT });
+  refs.buttonBar = w.node('ButtonBar', b, { x: LC + 50, y: -H / 2 + 34, w: 180, h: 44 });
+  save(w, 'popups/GemFusion', p.root, 'GemFusionView', 'popups', refs);
+}
+
+/**
  * Gemstone Storage (popups/GemStorage, views/GemStorageWindow.ts), like the user's reference picture: filters on the
  * left (All, the 6 kinds, By rarity; FilterRow / GroupHeader copies made in code), the gems in a grid in the middle
  * (one Cell per kind + rarity with the count at the bottom right, background and frame in the rarity's gradient;
@@ -1766,7 +1852,7 @@ function guideButtonItem() {
 const ALL = [pausePopup, settingsPopup, saveLoadPopup, researchTreePopup, heroInfoPopup, popupTemplate, buttonTemplate, newHeroPopup,
   topBarItem, defTabItem, saveSlotItem, buildRowItem, heroCardItem, skillCardItem, towerItem, levelTagItem, arcButtonItem, toastItem,
   loadingScreen, mainMenuScreen, inCastleScreen, outCastleScreen, heroRecruitScreen, tradeScreen,
-  tutorialFrameItem, tutorialsPopup, guideButtonItem, towerInfoPopup, techInfoPopup, baseInfoPopup, guideWindowPopup, sharpEyePopup, buffListPopup, waveStatsPopup, heroPromotePopup, heroUpgradedPopup, heroDeployPopup, forgePopup, heroEquipPopup, storagePopup, gemStoragePopup];
+  tutorialFrameItem, tutorialsPopup, guideButtonItem, towerInfoPopup, techInfoPopup, baseInfoPopup, guideWindowPopup, sharpEyePopup, buffListPopup, waveStatsPopup, heroPromotePopup, heroUpgradedPopup, heroDeployPopup, forgePopup, heroEquipPopup, storagePopup, gemStoragePopup, gemFusionPopup];
 // guideStageItem / guideRowItem: the old Guide list items (replaced by popups/GuideWindow in v171), kept for reference.
 // "--only=a,b": only these generator functions (e.g. new prefabs), so the prefabs tuned in the editor are not overwritten.
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);

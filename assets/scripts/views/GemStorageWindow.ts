@@ -12,6 +12,7 @@ import { G } from '../core/Globals';
 import { forgeWindow, setPicture, uiFrame } from './ForgeWindow';
 import { towerName } from './SkillCards';
 import { GemStorageView } from './popups/GemStorageView';
+import { gemFusionWindow } from './GemFusionWindow';
 
 type Filter = { kind: 'all' } | { kind: 'gem'; gem: string } | { kind: 'rarity'; rarity: string };
 /** A cell: a stack of raw gems (kind + rarity, count) or one awakened gem (uid). */
@@ -225,16 +226,24 @@ export function gemStorageWindow(parent: Node, onSwitch?: () => void): GemStorag
         // Use: Raw Gemstones craft equipment (Awakening and sockets come later).
         if (v.actionBar) {
             v.actionBar.destroyAllChildren();
-            const size = PrefabUi.size(v.actionBar), bw = Math.floor((size.width - 10) / 2);
+            const size = PrefabUi.size(v.actionBar), bw = Math.floor((size.width - 10) / 2), b3 = Math.floor((size.width - 12) / 3);
             if (awakened) {
                 // Sockets come in the next part.
                 templateButton(v.actionBar, L('STR_GS_SOCKET'), { width: Math.min(220, size.width), height: size.height, fontSize: 17, color: COLORS.textDim, name: 'SocketButton', onClick: () => toast(parent, L('STR_GS_SOCKET_LATER')) });
             } else {
+                // Raw gem: Awakening, Fusion (raw gems only), Use (Forge).
                 const block = eq.awakenBlock(gem, rarity);
-                const a = templateButton(v.actionBar, L('STR_GS_AWAKEN'), { width: bw, height: size.height, fontSize: 16, color: block ? COLORS.textDim : COLORS.buttonOk, name: 'AwakenButton', onClick: () => openAwaken(gem, rarity) });
-                a.node.setPosition(-bw / 2 - 5, 0, 0);
-                const u = templateButton(v.actionBar, L('STR_GS_USE'), { width: bw, height: size.height, fontSize: 16, color: COLORS.buttonAlt, name: 'UseButton', onClick: () => { v.close(); forgeWindow(parent); } });
-                u.node.setPosition(bw / 2 + 5, 0, 0);
+                const a = templateButton(v.actionBar, L('STR_GS_AWAKEN'), { width: b3, height: size.height, fontSize: 14, color: block ? COLORS.textDim : COLORS.buttonOk, name: 'AwakenButton', onClick: () => openAwaken(gem, rarity) });
+                a.node.setPosition(-b3 - 6, 0, 0);
+                // Legendary is the top rarity: no fusion window for it (only a message).
+                const top = !eq.nextRarity(rarity);
+                const f = templateButton(v.actionBar, L('STR_GF_BTN'), { width: b3, height: size.height, fontSize: 14, color: top ? COLORS.textDim : COLORS.button, name: 'FusionButton', onClick: () => {
+                    if (top) { toast(parent, L('STR_GF_MAX')); return; }
+                    gemFusionWindow(parent, { kind: gem, rarity }, () => rebuild());
+                } });
+                f.node.setPosition(0, 0, 0);
+                const u = templateButton(v.actionBar, L('STR_GS_USE_SHORT'), { width: b3, height: size.height, fontSize: 14, color: COLORS.buttonAlt, name: 'UseButton', onClick: () => { v.close(); forgeWindow(parent); } });
+                u.node.setPosition(b3 + 6, 0, 0);
             }
         }
     };

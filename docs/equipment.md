@@ -15,9 +15,9 @@ Part of the [Castle Defense documentation](README.md).
 | 3b | Set bonuses 3/5 and 5/5 in combat (10 tower sets) | done (v197) |
 | 4 | Production set bonuses (Farm, Lumber & Quarry, Base, Research Lab) | done (v198) |
 | 5a | Gemstone Awakening | done (v199) |
-| 5b | Sockets in towers | next |
+| 5d | Fusion (2 raw -> 1 raw of the next rarity) | done (v202) |
+| 5b | Sockets in towers | later |
 | 5c | Sockets in buildings | later |
-| 5d | Fusion (3 -> 1 of the next rarity) | later |
 | 5e | Resonance (3 gems of a family in a tower) | later |
 | 5f | Boss gemstones | later |
 
@@ -170,6 +170,19 @@ The pieces at the Research Lab: Production speed and Resource yield lower the re
 - The equipment cells (storage, hero slots) take the rarity's gradient background and frame, as the gems;
   the storage can sort by rarity. Dismantling gives back Common gems.
 - Raw gems have no attribute: what Awakening can give is shown grey in the Gemstone Storage.
+
+## Gemstone Fusion (part 5d, done before 5b / 5c at the user's request)
+
+- Window `popups/GemFusion` (`views/GemFusionWindow.ts`), like the user's reference picture; opened with "Fuse"
+  on a raw gem in the Gemstone Storage (that stack chosen).
+- User rules: only Raw Gemstones (not awakened) can be fused; 2 gems of the same kind and rarity (the reference
+  picture, not 3 as in design 9.1) -> 1 Raw Gemstone of the next rarity. Legendary is the top: its Fuse button is
+  grey and only shows a message.
+- Cost by the result's rarity (`equipment.json` gemFusion.costs, temporary): Uncommon 500 gold; Rare 1,500 gold +
+  2 Crystals of Life; Epic 4,000 + 5; Legendary 10,000 + 10.
+- Slots: tap one to choose the stack (the filters on the left choose what the picker shows); both gems come from
+  it. The comparison and the result show what Awakening could give at each rarity, grey (a raw gem has no
+  attribute). After a fusion the slots stay on the same stack to fuse again.
 
 ## Gemstone Awakening (part 5a)
 

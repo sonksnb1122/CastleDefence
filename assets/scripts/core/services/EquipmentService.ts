@@ -9,6 +9,9 @@ import type { ResourceMgr } from '../ResourceMgr';
  * where their hero is deployed when the place suits them (placeStats); the wall stats work for the whole castle
  * (wallStat). Set bonuses come in part 3b.
  */
+/** A gem chosen in a window: an awakened gem (uid) or a raw stack (kind + rarity). */
+export interface GemRef { uid?: number; kind?: string; rarity?: string; }
+
 export class EquipmentService {
     constructor(private rm: ResourceMgr) { }
 
@@ -212,6 +215,48 @@ export class EquipmentService {
         this.gemItems.push(g);
         this.rm.notify();
         return g;
+    }
+
+    // ------------------------------------------------------------------ Fusion (part 5d)
+    /** The rarity after this one, or '' (Legendary). */
+    nextRarity(rarity: string): string { const rs = this.rarities, i = rs.indexOf(rarity); return i >= 0 && i < rs.length - 1 ? rs[i + 1] : ''; }
+
+    /** Cost of fusing two gems of this rarity (equipment.json gemFusion.costs of the result's rarity). */
+    fusionCost(rarity: string): Cost {
+        const f = ConfigMgr.equipment.gemFusion, n = this.nextRarity(rarity);
+        return Object.assign({}, (f && f.costs && n && f.costs[n]) || {});
+    }
+
+    /**
+     * Why two raw stacks cannot be fused, or null. Only Raw Gemstones (user decision): same kind and rarity
+     * (2 of the stack), not Legendary, the cost.
+     */
+    fusionBlock(a: GemRef | null, b: GemRef | null): string | null {
+        if (!this.rm.isPreparation) return L('STR_EQ_NOT_IN_COMBAT');
+        if (!a || !b || a.uid || b.uid || !a.kind || !a.rarity) return L('STR_GF_PICK_TWO');
+        if (a.kind !== b.kind || a.rarity !== b.rarity) return L('STR_GF_SAME');
+        if (!this.nextRarity(a.rarity)) return L('STR_GF_MAX');
+        if (this.gemAt(a.kind, a.rarity) < 2) return L('STR_NOT_ENOUGH');
+        if (!this.rm.canAfford(this.fusionCost(a.rarity))) return L('STR_NOT_ENOUGH');
+        return null;
+    }
+
+    /** kind / rarity (/ affixes) of a gem reference, or null when it is gone. */
+    refGem(r: GemRef): { kind: string; rarity: string; affixes?: number[]; locked?: boolean } | null {
+        if (r.uid) return this.gemItem(r.uid);
+        return r.kind && r.rarity && this.gemAt(r.kind, r.rarity) > 0 ? { kind: r.kind, rarity: r.rarity } : null;
+    }
+
+    /** Fuse 2 Raw Gemstones of a stack (fusionBlock rules) into 1 of the next rarity. The result, or the error. */
+    fuse(a: GemRef, b: GemRef): GemRef | string {
+        const err = this.fusionBlock(a, b);
+        if (err) return err;
+        const next = this.nextRarity(a.rarity!);
+        this.rm.spend(this.fusionCost(a.rarity!));
+        this.addGems({ [a.kind!]: -2 }, a.rarity!);
+        this.addGems({ [a.kind!]: 1 }, next);
+        this.rm.notify();
+        return { kind: a.kind, rarity: next };
     }
 
     /** The affixes of an awakened gem with their values (affix value x rarity power %). */
