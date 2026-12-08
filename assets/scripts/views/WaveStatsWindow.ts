@@ -143,10 +143,10 @@ export function waveStatsWindow(parent: Node, title: string, rewards: Array<{ la
             if (icon) icon.destroy();
             const isz = many ? 18 : 24;
             if (key === 'gem') {
-                // Raw Gemstones: not a resource, the gem picture (building.json uiIcons gem_raw).
-                const c = ConfigMgr.uiIcon('gem_raw');
+                // Raw Gemstones: not a resource, a gem picture (building.json uiIcons gem_amethyst).
+                const c = ConfigMgr.uiIcon('gem_amethyst');
                 const f = c ? Assets.frames(c.path, c.size, c.size)[0] : null;
-                if (f) { const sp = sprite(row, f, isz, isz, ix, 0); sp.color = hex('#e8a8ff'); }
+                if (f) sprite(row, f, isz, isz, ix, 0);
             } else resIcon(row, key, isz, ix, 0);
             set(row, 'Amount', Math.round(r.cost[key] || 0).toLocaleString('en-US'), undefined, many ? 14 : undefined);
             fit(set(row, 'Label', r.label, undefined, many ? 13 : undefined), ix + PrefabUi.size(row).width / 2 - 18, 10);

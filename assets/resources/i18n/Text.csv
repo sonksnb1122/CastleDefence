@@ -343,6 +343,88 @@ STR_ST_LOCKED,This piece is locked. Unlock it to dismantle it.,Món này đã kh
 STR_ST_WORN,A hero wears this piece. Take it off to dismantle it.,Món này đang được hero mặc. Tháo ra để tách.
 STR_ST_FULL,The storage is full (pieces worn by heroes do not count). Dismantle some pieces first.,Kho đã đầy (món hero đang mặc không tính). Hãy tách bớt trang bị.
 STR_FL_EQ_BARRIER,Barrier Block x{n},Barrier Block x{n}
+STR_GS_BTN,Gemstones,Kho Gemstone
+STR_GS_TO_EQUIPMENT,Equipment,Kho trang bị
+STR_GS_TITLE,Gemstone Storage,Kho Gemstone
+STR_GS_EMPTY,No gemstone yet. Mutants and bosses drop Raw Gemstones.,Chưa có gemstone. Mutant và boss rơi đá thô.
+STR_GS_BY_RARITY,By rarity,Theo phẩm chất
+STR_GS_SORT_RARITY,Sort: Rarity,Xếp: Phẩm chất
+STR_GS_SORT_KIND,Sort: Kind,Xếp: Loại đá
+STR_GS_SORT_COUNT,Sort: Quantity,Xếp: Số lượng
+STR_GS_RARITY,Rarity: {name},Phẩm chất: {name}
+STR_GS_RAW,Raw: not awakened yet. Used to craft equipment.,Đá thô: chưa Awakening. Dùng để chế tạo trang bị.
+STR_GS_ATTRS,Attributes after Awakening ({n}),Thuộc tính khi Awakening ({n})
+STR_GS_SOCKETS,Socketable on (later),Khảm được vào (sau này)
+STR_GS_QUANTITY,Quantity: {n},Số lượng: {n}
+STR_GS_USE,Use (Forge),Dùng (Chế tạo)
+STR_RARITY_COMMON,Common,Thường
+STR_RARITY_UNCOMMON,Uncommon,Khá
+STR_RARITY_RARE,Rare,Hiếm
+STR_RARITY_EPIC,Epic,Sử thi
+STR_RARITY_LEGENDARY,Legendary,Huyền thoại
+STR_GEMTYPE_OFFENSIVE,Offensive,Tấn công
+STR_GEMTYPE_DEFENSIVE,Defensive,Phòng thủ
+STR_GEMTYPE_UTILITY,Utility,Tiện ích
+STR_GEMTYPE_MAGIC,Magic,Phép thuật
+STR_GEMTYPE_ECONOMY,Economy,Kinh tế
+STR_GEMTYPE_SUPPORT,Support,Hỗ trợ
+equipment.gemRarities.common.name,Common,Thường
+equipment.gemRarities.uncommon.name,Uncommon,Khá
+equipment.gemRarities.rare.name,Rare,Hiếm
+equipment.gemRarities.epic.name,Epic,Sử thi
+equipment.gemRarities.legendary.name,Legendary,Huyền thoại
+equipment.gemInfo.ruby.description,"A gemstone of immense power, embodying the will of destruction.","Viên đá mang sức mạnh khổng lồ, hiện thân của ý chí hủy diệt."
+equipment.gemInfo.ruby.affixes.0.name,Bloodlust,Khát máu
+equipment.gemInfo.ruby.affixes.0.text,Damage +{v}%,Sát thương +{v}%
+equipment.gemInfo.ruby.affixes.1.name,Precision,Chính xác
+equipment.gemInfo.ruby.affixes.1.text,Critical chance +{v}%,Tỉ lệ chí mạng +{v}%
+equipment.gemInfo.ruby.affixes.2.name,Execution,Hành quyết
+equipment.gemInfo.ruby.affixes.2.text,Damage +{v}% on enemies under 25% HP,Sát thương +{v}% lên quái dưới 25% máu
+equipment.gemInfo.ruby.affixes.3.name,Rampage,Cuồng nộ
+equipment.gemInfo.ruby.affixes.3.text,Attack speed +{v}%,Tốc đánh +{v}%
+equipment.gemInfo.sapphire.description,"A cold, unyielding stone that hardens whatever it touches.","Viên đá lạnh lẽo, kiên cố, làm cứng mọi thứ nó chạm vào."
+equipment.gemInfo.sapphire.affixes.0.name,Fortitude,Kiên cường
+equipment.gemInfo.sapphire.affixes.0.text,Tower HP +{v}%,Máu tháp +{v}%
+equipment.gemInfo.sapphire.affixes.1.name,Reinforcement,Gia cố
+equipment.gemInfo.sapphire.affixes.1.text,Armor +{v}%,Giáp +{v}%
+equipment.gemInfo.sapphire.affixes.2.name,Resilience,Bền bỉ
+equipment.gemInfo.sapphire.affixes.2.text,Crowd control time -{v}%,Thời gian bị khống chế -{v}%
+equipment.gemInfo.sapphire.affixes.3.name,Aegis,Khiên thần
+equipment.gemInfo.sapphire.affixes.3.text,Damage taken -{v}%,Sát thương phải nhận -{v}%
+equipment.gemInfo.emerald.description,A living stone that quickens every mechanism around it.,"Viên đá sống động, tăng tốc mọi cơ cấu xung quanh."
+equipment.gemInfo.emerald.affixes.0.name,Swiftness,Thần tốc
+equipment.gemInfo.emerald.affixes.0.text,Projectile speed +{v}%,Tốc độ đạn +{v}%
+equipment.gemInfo.emerald.affixes.1.name,Precision Gear,Bánh răng chuẩn xác
+equipment.gemInfo.emerald.affixes.1.text,Attack range +{v}%,Tầm bắn +{v}%
+equipment.gemInfo.emerald.affixes.2.name,Efficiency,Hiệu suất
+equipment.gemInfo.emerald.affixes.2.text,Attack cooldown -{v}%,Thời gian hồi đòn -{v}%
+equipment.gemInfo.emerald.affixes.3.name,Persistence,Dai dẳng
+equipment.gemInfo.emerald.affixes.3.text,Debuff duration +{v}%,Thời gian debuff +{v}%
+equipment.gemInfo.amethyst.description,"A stone humming with arcane power, amplifying every spell.","Viên đá ngân vang năng lượng huyền bí, khuếch đại mọi phép thuật."
+equipment.gemInfo.amethyst.affixes.0.name,Amplification,Khuếch đại
+equipment.gemInfo.amethyst.affixes.0.text,Effect damage +{v}%,Sát thương hiệu ứng +{v}%
+equipment.gemInfo.amethyst.affixes.1.name,Resonance,Cộng hưởng
+equipment.gemInfo.amethyst.affixes.1.text,Effect radius +{v}%,Bán kính hiệu ứng +{v}%
+equipment.gemInfo.amethyst.affixes.2.name,Arcane Flow,Dòng chảy huyền bí
+equipment.gemInfo.amethyst.affixes.2.text,Effect cooldown -{v}%,Hồi chiêu hiệu ứng -{v}%
+equipment.gemInfo.amethyst.affixes.3.name,Overcharge,Quá tải
+equipment.gemInfo.amethyst.affixes.3.text,Effect chance +{v}%,Tỉ lệ kích hoạt hiệu ứng +{v}%
+equipment.gemInfo.topaz.description,A golden stone that draws wealth to its keeper.,Viên đá vàng thu hút của cải về cho người giữ nó.
+equipment.gemInfo.topaz.affixes.0.name,Fortune,Tài lộc
+equipment.gemInfo.topaz.affixes.0.text,Gold from enemies +{v}%,Vàng từ quái +{v}%
+equipment.gemInfo.topaz.affixes.1.name,Bounty,Tiền thưởng
+equipment.gemInfo.topaz.affixes.1.text,{v}% chance of extra gold per kill,{v}% cơ hội nhận thêm vàng mỗi lần hạ quái
+equipment.gemInfo.topaz.affixes.2.name,Scavenger,Nhặt nhạnh
+equipment.gemInfo.topaz.affixes.2.text,Material drop chance +{v}%,Tỉ lệ rơi vật liệu +{v}%
+equipment.gemInfo.aquamarine.description,A calm stone of the deep sea that protects and restores.,"Viên đá tĩnh lặng của biển sâu, bảo vệ và hồi phục."
+equipment.gemInfo.aquamarine.affixes.0.name,Vitality,Sinh lực
+equipment.gemInfo.aquamarine.affixes.0.text,Healing +{v}%,Hồi máu +{v}%
+equipment.gemInfo.aquamarine.affixes.1.name,Protection,Bảo hộ
+equipment.gemInfo.aquamarine.affixes.1.text,Shield +{v}%,Khiên +{v}%
+equipment.gemInfo.aquamarine.affixes.2.name,Inspiration,Cảm hứng
+equipment.gemInfo.aquamarine.affixes.2.text,Buff duration +{v}%,Thời gian buff +{v}%
+equipment.gemInfo.aquamarine.affixes.3.name,Harmony,Hài hòa
+equipment.gemInfo.aquamarine.affixes.3.text,Aura radius +{v}%,Bán kính hào quang +{v}%
 STR_ST_NO_HERO,No 6-star hero yet.,Chưa có hero 6 sao.
 STR_ST_EQUIP_TITLE,Equip: {name},Mặc: {name}
 STR_ST_EQUIP_BODY,Choose the 6-star hero who wears this piece.,Chọn hero 6 sao sẽ mặc món này.

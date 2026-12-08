@@ -79,13 +79,47 @@ export class EquipmentService {
     /** Raw Gemstone kinds, in order (ruby, sapphire, emerald, amethyst, topaz, aquamarine). */
     get gemKinds(): string[] { return ConfigMgr.equipment.gems; }
 
-    gem(kind: string): number { return (this.rm.data.gems && this.rm.data.gems[kind]) || 0; }
+    /** Rarity ids, lowest first (common, uncommon, rare, epic, legendary). */
+    get rarities(): string[] { return (ConfigMgr.equipment.gemRarities as any[]).map(r => r.id); }
 
-    addGems(g: { [kind: string]: number }) {
+    /** The gems of a kind by rarity (a plain number, as tests or older data may set, is taken as Common). */
+    private bag(kind: string): { [rarity: string]: number } {
         const d = this.rm.data;
         if (!d.gems) d.gems = {};
-        for (const k in g) d.gems[k] = Math.max(0, (d.gems[k] || 0) + g[k]);
+        const b: any = d.gems[kind];
+        if (typeof b === 'number') d.gems[kind] = b > 0 ? { common: b } : {};
+        else if (!b) d.gems[kind] = {};
+        return d.gems[kind];
     }
+
+    /** Gems of a kind, every rarity (what crafting can pay with). */
+    gem(kind: string): number { const b = this.bag(kind); let n = 0; for (const r in b) n += b[r] || 0; return n; }
+
+    /** Gems of a kind and a rarity. */
+    gemAt(kind: string, rarity: string): number { return this.bag(kind)[rarity] || 0; }
+
+    /** Add (or remove, negative) gems of one rarity, Common by default. */
+    addGems(g: { [kind: string]: number }, rarity = 'common') {
+        for (const k in g) {
+            const b = this.bag(k), v = Math.max(0, (b[rarity] || 0) + g[k]);
+            if (v > 0) b[rarity] = v; else delete b[rarity];
+        }
+    }
+
+    /** Pay n gems of a kind, the lowest rarity first. False (nothing paid) when there are not enough. */
+    spendGems(kind: string, n: number): boolean {
+        if (this.gem(kind) < n) return false;
+        const b = this.bag(kind);
+        for (const r of this.rarities) {
+            if (n <= 0) break;
+            const take = Math.min(n, b[r] || 0);
+            if (take > 0) { b[r] -= take; n -= take; if (!b[r]) delete b[r]; }
+        }
+        return true;
+    }
+
+    /** Total gems kept (every kind and rarity). */
+    get gemTotal(): number { return this.gemKinds.reduce((n, k) => n + this.gem(k), 0); }
 
     /** Is k a Raw Gemstone (and not a resource) in a crafting cost? */
     isGem(k: string): boolean { return this.gemKinds.indexOf(k) >= 0; }
@@ -109,11 +143,11 @@ export class EquipmentService {
         if (!this.rm.isPreparation) return L('STR_EQ_NOT_IN_COMBAT');
         if (!this.canCraft(itemId)) return L('STR_NOT_ENOUGH');
         if (this.count >= this.capacity) return L('STR_ST_FULL');
-        const res: Cost = {}, gems: { [k: string]: number } = {};
-        for (const k in it.cost) { if (this.isGem(k)) gems[k] = -it.cost[k]; else res[k] = it.cost[k]; }
+        // Gems: the lowest rarity first (equipment needs any Raw Gemstone of the kind).
+        const res: Cost = {};
+        for (const k in it.cost) { if (this.isGem(k)) this.spendGems(k, it.cost[k]); else res[k] = it.cost[k]; }
         const d = this.rm.data;
         if (!d.items) d.items = [];
-        this.addGems(gems);
         this.rm.spend(res);
         d.items.push({ uid: d.nextItemUid || 1, id: itemId });
         d.nextItemUid = (d.nextItemUid || 1) + 1;
@@ -123,17 +157,28 @@ export class EquipmentService {
 
     /**
      * Raw Gemstones dropped by an enemy (equipment.json "gemDrop"): mutants mutantChance % for 1 gem; bosses
-     * bossMin..bossMax gems + 1 per bossPerWaves waves. Random kinds. Returns what dropped (may be empty).
+     * bossMin..bossMax gems + 1 per bossPerWaves waves. Random kinds; the rarity of each gem by the gemRarities
+     * mutantWeight / bossWeight. Returns what dropped (may be empty).
      */
-    rollDrop(kind: 'boss' | 'mutant', wave: number, rnd: () => number = Math.random): { [gem: string]: number } {
+    rollDrop(kind: 'boss' | 'mutant', wave: number, rnd: () => number = Math.random): Array<{ kind: string; rarity: string }> {
         const g = ConfigMgr.equipment.gemDrop || {};
         let n = 0;
         if (kind === 'boss') n = (g.bossMin || 0) + Math.floor(rnd() * ((g.bossMax || 0) - (g.bossMin || 0) + 1)) + (g.bossPerWaves > 0 ? Math.floor(wave / g.bossPerWaves) : 0);
         else if (rnd() * 100 < (g.mutantChance || 0)) n = 1;
-        const out: { [gem: string]: number } = {};
-        for (let i = 0; i < n; i++) { const k = this.gemKinds[Math.floor(rnd() * this.gemKinds.length)]; out[k] = (out[k] || 0) + 1; }
+        const rs = ConfigMgr.equipment.gemRarities as any[], wk = kind === 'boss' ? 'bossWeight' : 'mutantWeight';
+        const total = rs.reduce((t, r) => t + (r[wk] || 0), 0);
+        const out: Array<{ kind: string; rarity: string }> = [];
+        for (let i = 0; i < n; i++) {
+            const k = this.gemKinds[Math.floor(rnd() * this.gemKinds.length)];
+            let x = rnd() * total, rarity = rs[0].id;
+            for (const r of rs) { x -= r[wk] || 0; if (x < 0) { rarity = r.id; break; } }
+            out.push({ kind: k, rarity });
+        }
         return out;
     }
+
+    /** Add dropped gems (rollDrop). */
+    addDrop(list: Array<{ kind: string; rarity: string }>) { for (const g of list) this.addGems({ [g.kind]: 1 }, g.rarity); }
 
     // ------------------------------------------------------------------ storage
     /**
@@ -157,8 +202,8 @@ export class EquipmentService {
     }
 
     /**
-     * What dismantling a piece gives back: dismantleRefund % (50) of its crafting cost, Raw Gemstones and resources,
-     * never gold. Gems and resources are apart (gems go to data.gems).
+     * What dismantling a piece gives back: dismantleRefund % (50) of its crafting cost, Raw Gemstones (Common) and
+     * resources, never gold. Gems and resources are apart (gems go to data.gems).
      */
     dismantleValue(uid: number): { gems: { [kind: string]: number }; res: Cost } {
         const it = this.item(uid), def = it ? ConfigMgr.equipItem(it.id) : null, out = { gems: {} as { [kind: string]: number }, res: {} as Cost };

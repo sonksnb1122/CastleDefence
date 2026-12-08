@@ -11,6 +11,7 @@ import { toast } from './common/Popups';
 import { COLORS, ScrollList, hex, panel, resIcon, text } from './common/UIKit';
 import { itemPicture, setPicture, setTargetName, slotName, uiFrame } from './ForgeWindow';
 import { StorageView } from './popups/StorageView';
+import { gemFrame, gemStorageWindow } from './GemStorageWindow';
 
 const GREEN = '#8ff07e', RED = '#ff6b6b';
 type Filter = { kind: 'all' } | { kind: 'slot'; slot: string } | { kind: 'target'; target: string };
@@ -44,7 +45,16 @@ export function storageWindow(parent: Node, onClose?: () => void): StorageView {
     if (v.backing) v.backing.addComponent(BlockInputEvents);
     const close = () => { v.close(); if (onClose) onClose(); };
     if (v.veil) v.veil.on(Node.EventType.TOUCH_END, close);
-    if (v.buttonBar) templateButton(v.buttonBar, L('STR_CLOSE'), { width: 170, onClick: close });
+    if (v.buttonBar) {
+        // Close, and the switch to the Gemstone Storage (it comes back here).
+        const c = templateButton(v.buttonBar, L('STR_CLOSE'), { width: 170, onClick: close });
+        c.node.setPosition(95, 0, 0);
+        const g = templateButton(v.buttonBar, L('STR_GS_BTN'), { width: 170, color: COLORS.buttonAlt, name: 'GemStorageButton', onClick: () => {
+            v.close();
+            gemStorageWindow(parent, () => storageWindow(parent, onClose));
+        } });
+        g.node.setPosition(-95, 0, 0);
+    }
     const tpl = v.templates!;
     const set = (n: Node, name: string, s: string, color?: string) => { const l = PrefabUi.child(n, name, Label); if (l) { l.string = s; if (color) l.color = hex(color); } return l; };
     if (v.attrTitle) v.attrTitle.string = '◆ ' + L('STR_ST_ATTRS').toUpperCase() + ' ◆';
@@ -207,7 +217,7 @@ export function storageWindow(parent: Node, onClose?: () => void): StorageView {
                 v.recipe!.addChild(t);
                 t.active = true;
                 t.setPosition((i - (parts.length - 1) / 2) * step, 0, 0);
-                if (eq.isGem(p.key)) setPicture(t.getChildByName('Icon'), uiFrame('gem_raw'), cfg.gemColors[p.key]);
+                if (eq.isGem(p.key)) setPicture(t.getChildByName('Icon'), gemFrame(p.key), '#ffffff');
                 else { const ic = t.getChildByName('Icon'); if (ic) ic.active = false; resIcon(t, p.key, 24, 0, 8); }
                 const am = set(t, 'Amount', (eq.isGem(p.key) ? p.have : short(p.have)) + '/' + short(p.need), p.have >= p.need ? GREEN : RED);
                 if (am) am.fontSize = am.string.length > 7 ? 8 : 10;

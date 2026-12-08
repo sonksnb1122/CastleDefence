@@ -103,5 +103,7 @@
   "script:HeroEquipView": "861005bb-1b31-42c9-8314-c904b503e933",
   "prefab:popups/HeroEquip": "00baaf42-faf7-465a-851f-8d68d016f11a",
   "script:StorageView": "654325ef-cacb-40c3-87c7-f0fab5e0930f",
-  "prefab:popups/Storage": "2605083a-7c5f-4953-9b5d-f403da382df1"
+  "prefab:popups/Storage": "2605083a-7c5f-4953-9b5d-f403da382df1",
+  "script:GemStorageView": "80f4ea81-4a3c-4fa0-9392-2c5b8e6e98ae",
+  "prefab:popups/GemStorage": "9c22be5a-051d-41a5-ad46-2f5f795681ac"
 }

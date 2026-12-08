@@ -1096,6 +1096,88 @@ function forgePopup() {
 }
 
 /**
+ * Gemstone Storage (popups/GemStorage, views/GemStorageWindow.ts), like the user's reference picture: filters on the
+ * left (All, the 6 kinds, By rarity; FilterRow / GroupHeader copies made in code), the gems in a grid in the middle
+ * (one Cell per kind + rarity with the count at the bottom right, background and frame in the rarity's gradient;
+ * sort button and total above), the selected gem on the right (kind, type, rarity, description, attributes after
+ * Awakening, towers it can be socketed in, quantity) with Use. No capacity.
+ */
+function gemStoragePopup() {
+  const W = 980, H = 560;
+  const w = new PrefabWriter('GemStorage');
+  const p = popup(w, 'GemStorage', 'Gemstone Storage', W, H);
+  const refs = p.refs, b = p.box;
+  refs.veil = w.objs[p.root]._children.map(r => r.__id__).find(i => w.objs[i]._name === 'Veil');
+  const tile = { path: 'sprites/ui/info_tile', scale: 1 };
+  const GOLD = '#f2c14e', SOFT = '#e6e9f5';
+  const OUT = { color: hex('#131549'), width: 2 };
+  const L0 = -W / 2 + 34, R0 = W / 2 - 34;
+  // Left: filters.
+  const LW = 170, LC = L0 + LW / 2;
+  sliced(w, b, 'FilterBg', tile, LC, -6, LW + 8, 476, hex('#5d6699'));
+  refs.filters = w.node('Filters', b, { x: LC, y: 228, w: LW, h: 10 });
+  // Middle: sort + total, the grid.
+  const MX0 = L0 + LW + 14, MW = 382, MC = MX0 + MW / 2;
+  refs.sortBar = w.node('SortBar', b, { x: MX0 + 80, y: 212, w: 160, h: 36 });
+  const cnt = w.node('Count', b, { x: MX0 + MW - 70, y: 212, w: 140, h: 36 });
+  sliced(w, cnt, 'Bg', tile, 0, 0, 140, 36, hex('#7d86b5'));
+  w.sprite(w.node('Icon', cnt, { x: -46, w: 30, h: 30 }), frameUuid('sprites/ui/gem_amethyst'));
+  refs.countLabel = lab(w, label(w, cnt, 'Label', '78', 14, 0, 17, { bold: true, color: SOFT, outline: OUT }));
+  sliced(w, b, 'GridBg', tile, MC, -12, MW + 8, 412, hex('#5d6699'));
+  refs.grid = w.node('Grid', b, { x: MC, y: -12, w: MW, h: 404 });
+  refs.emptyHint = lab(w, label(w, b, 'EmptyHint', 'No gemstone yet.', MC, 40, 15, { width: MW - 40, bold: true, color: '#c9cfe6', outline: OUT }));
+  // Right: the selected gem.
+  const RX0 = MX0 + MW + 14, RW = R0 - RX0, RC = RX0 + RW / 2;
+  const det = refs.detail = w.node('Detail', b, { x: RC, y: 0, w: RW, h: H - 80 });
+  sliced(w, det, 'Bg', tile, 0, 0, RW, H - 84, hex('#5d6699'));
+  const DL = -RW / 2 + 14;
+  refs.headerBg = sliced(w, det, 'HeaderBg', tile, 0, 210, RW - 12, 48, hex('#6a3fb0'));
+  refs.gemName = lab(w, label(w, det, 'GemName', 'Ruby', 0, 219, 19, { bold: true, color: GOLD, outline: OUT }));
+  refs.gemType = lab(w, label(w, det, 'GemType', 'Offensive', 0, 199, 13, { bold: true, color: '#ff8a8a', outline: OUT }));
+  const gb = refs.gemBox = w.node('GemBox', det, { x: DL + 54, y: 132, w: 104, h: 104 });
+  w.sprite(w.node('Bg', gb, { w: 104, h: 104 }), frameUuid('sprites/ui/gem_bg_legendary'));
+  w.sprite(w.node('Icon', gb, { w: 90, h: 90 }), frameUuid('sprites/ui/gem_ruby'));
+  w.sprite(w.node('Frame', gb, { w: 104, h: 104 }), frameUuid('sprites/ui/gem_frame_legendary'));
+  refs.rarity = lab(w, label(w, det, 'Rarity', 'Legendary', DL + 116, 172, 15, { ax: 0, bold: true, color: '#ffc76b', outline: OUT }));
+  refs.description = lab(w, label(w, det, 'Description', 'A gemstone of immense power.', DL + 116, 158, 12, { ax: 0, ay: 1, width: RW - 134, align: 0, bold: true, color: SOFT, outline: OUT, lineHeight: 15 }));
+  box(w, det, 'Line1', 0, 72, RW - 24, 2, hex(GOLD, 100));
+  refs.attrTitle = lab(w, label(w, det, 'AttrTitle', '◆ ATTRIBUTES ◆', 0, 60, 14, { bold: true, color: GOLD, outline: OUT }));
+  refs.attrs = w.node('Attrs', det, { y: 48, w: RW - 28, h: 10 });
+  box(w, det, 'Line2', 0, -36, RW - 24, 2, hex(GOLD, 100));
+  refs.socketTitle = lab(w, label(w, det, 'SocketTitle', '◆ SOCKETABLE ON ◆', 0, -48, 14, { bold: true, color: GOLD, outline: OUT }));
+  refs.sockets = w.node('Sockets', det, { y: -100, w: RW - 20, h: 76 });
+  box(w, det, 'Line3', 0, -146, RW - 24, 2, hex(GOLD, 100));
+  const q = w.node('Quantity', det, { y: -166, w: RW - 20, h: 30 });
+  refs.quantityIcon = w.node('Icon', q, { x: -70, w: 28, h: 28 });
+  w.sprite(refs.quantityIcon, frameUuid('sprites/ui/gem_ruby'));
+  refs.quantity = lab(w, label(w, q, 'Label', 'Quantity: 24', -50, 0, 16, { ax: 0, bold: true, color: SOFT, outline: OUT }));
+  refs.actionBar = w.node('ActionBar', det, { y: -210, w: RW - 20, h: 40 });
+  // Templates (inactive).
+  const tpl = refs.templates = w.node('Templates', b, { active: false });
+  const fr = w.node('FilterRow', tpl, { w: LW, h: 34 });
+  sliced(w, fr, 'Bg', tile, 0, 0, LW - 8, 32, hex('#7d86b5'));
+  box(w, fr, 'Selected', 0, 0, LW - 8, 32, hex('#f2a93b', 200));
+  w.sprite(w.node('Icon', fr, { x: -LW / 2 + 24, w: 26, h: 26 }), null);
+  label(w, fr, 'Label', 'Ruby', -LW / 2 + 42, 0, 14, { ax: 0, bold: true, outline: OUT });
+  label(w, fr, 'Count', '12', LW / 2 - 14, 0, 12, { ax: 1, bold: true, color: '#c9cfe6', outline: OUT });
+  label(w, tpl, 'GroupHeader', '★ BY RARITY', 0, 0, 14, { bold: true, color: GOLD, outline: OUT });
+  const cell = w.node('Cell', tpl, { w: 70, h: 70 });
+  box(w, cell, 'Selected', 0, 0, 78, 78, hex('#fff1b8', 230));
+  w.sprite(w.node('Bg', cell, { w: 68, h: 68 }), frameUuid('sprites/ui/gem_bg_common'));
+  w.sprite(w.node('Icon', cell, { w: 56, h: 56 }), null);
+  w.sprite(w.node('Frame', cell, { w: 68, h: 68 }), frameUuid('sprites/ui/gem_frame_common'));
+  label(w, cell, 'Count', '24', 30, -22, 17, { ax: 1, bold: true, color: '#ffffff', outline: { color: hex('#131549'), width: 3 } });
+  const ar = w.node('AttrRow', tpl, { w: RW - 28, h: 20 });
+  label(w, ar, 'Label', 'Damage', -(RW - 28) / 2, 0, 13, { ax: 0, bold: true, color: SOFT, outline: OUT });
+  label(w, ar, 'Value', '+8%', (RW - 28) / 2, 0, 14, { ax: 1, bold: true, color: '#8ff07e', outline: OUT });
+  const so = w.node('SocketIcon', tpl, { w: 58, h: 76 });
+  w.sprite(w.node('Icon', so, { y: 10, w: 28, h: 56 }), null);
+  label(w, so, 'Label', 'Crossbow', 0, -30, 10, { width: 62, bold: true, color: SOFT, outline: OUT });
+  refs.buttonBar = w.node('ButtonBar', b, { x: MC, y: -H / 2 + 34, w: 360, h: 44 });
+  save(w, 'popups/GemStorage', p.root, 'GemStorageView', 'popups', refs);
+}
+
+/**
  * Equipment Storage (popups/Storage, views/StorageWindow.ts), like the user's reference picture: filters on the left
  * (All, the 5 slots, By set: the tower groups; FilterRow / GroupHeader copies made in code), the pieces in a grid in
  * the middle (Cell copies in a scroll list; sort button and count / capacity above), the selected piece on the right
@@ -1684,7 +1766,7 @@ function guideButtonItem() {
 const ALL = [pausePopup, settingsPopup, saveLoadPopup, researchTreePopup, heroInfoPopup, popupTemplate, buttonTemplate, newHeroPopup,
   topBarItem, defTabItem, saveSlotItem, buildRowItem, heroCardItem, skillCardItem, towerItem, levelTagItem, arcButtonItem, toastItem,
   loadingScreen, mainMenuScreen, inCastleScreen, outCastleScreen, heroRecruitScreen, tradeScreen,
-  tutorialFrameItem, tutorialsPopup, guideButtonItem, towerInfoPopup, techInfoPopup, baseInfoPopup, guideWindowPopup, sharpEyePopup, buffListPopup, waveStatsPopup, heroPromotePopup, heroUpgradedPopup, heroDeployPopup, forgePopup, heroEquipPopup, storagePopup];
+  tutorialFrameItem, tutorialsPopup, guideButtonItem, towerInfoPopup, techInfoPopup, baseInfoPopup, guideWindowPopup, sharpEyePopup, buffListPopup, waveStatsPopup, heroPromotePopup, heroUpgradedPopup, heroDeployPopup, forgePopup, heroEquipPopup, storagePopup, gemStoragePopup];
 // guideStageItem / guideRowItem: the old Guide list items (replaced by popups/GuideWindow in v171), kept for reference.
 // "--only=a,b": only these generator functions (e.g. new prefabs), so the prefabs tuned in the editor are not overwritten.
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);

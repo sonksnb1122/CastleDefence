@@ -438,5 +438,181 @@
    0,
    0
   ]
+ },
+ "sprites/ui/gem_ruby": {
+  "uuid": "03fb8281-60b3-4710-b436-92c04ac3e2cd",
+  "w": 96,
+  "h": 96,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/gem_sapphire": {
+  "uuid": "568aebb4-356c-446b-a84e-9ff7923fb402",
+  "w": 96,
+  "h": 96,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/gem_emerald": {
+  "uuid": "2d337f83-1320-4cc4-926f-2ca859be8cf5",
+  "w": 96,
+  "h": 96,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/gem_amethyst": {
+  "uuid": "bf4163fd-3851-4c05-b494-dd44c240968c",
+  "w": 96,
+  "h": 96,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/gem_topaz": {
+  "uuid": "0ff13740-a93e-4d5b-ae1e-6ae11ce66e64",
+  "w": 96,
+  "h": 96,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/gem_aquamarine": {
+  "uuid": "2bb1be05-f2ec-4a8e-8766-0fabe64c4b3a",
+  "w": 96,
+  "h": 96,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/gem_bg_common": {
+  "uuid": "c97cad6f-dc90-42ca-802f-5a1e3d0b92cf",
+  "w": 96,
+  "h": 96,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/gem_frame_common": {
+  "uuid": "da63f15e-5a63-406b-bd80-5c0ddd21e859",
+  "w": 96,
+  "h": 96,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/gem_bg_uncommon": {
+  "uuid": "221151ea-0b9b-4c95-a1fa-7df62f92efb6",
+  "w": 96,
+  "h": 96,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/gem_frame_uncommon": {
+  "uuid": "1d233588-a57c-4004-bae2-d41e65fc58e8",
+  "w": 96,
+  "h": 96,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/gem_bg_rare": {
+  "uuid": "f9db8979-f2c2-4576-af26-10ff69d1342c",
+  "w": 96,
+  "h": 96,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/gem_frame_rare": {
+  "uuid": "bef1651b-0eac-459c-b846-b528c21e1aeb",
+  "w": 96,
+  "h": 96,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/gem_bg_epic": {
+  "uuid": "ed627134-74d8-4750-b142-32b8772f8513",
+  "w": 96,
+  "h": 96,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/gem_frame_epic": {
+  "uuid": "bfa97bbe-e734-47c0-a088-d00005249e6b",
+  "w": 96,
+  "h": 96,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/gem_bg_legendary": {
+  "uuid": "c2c277e2-99b9-4ac7-8685-caf3daef9d0a",
+  "w": 96,
+  "h": 96,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "sprites/ui/gem_frame_legendary": {
+  "uuid": "89274bcd-c112-493c-adab-e4db683c22b6",
+  "w": 96,
+  "h": 96,
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ]
  }
 }

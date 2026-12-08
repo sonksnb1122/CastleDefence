@@ -166,8 +166,15 @@ export class SaveCodec {
             if (def) { const k = Math.min(6 - def.stars, Math.floor(n(stars[h], 0))); if (k > 0) d.heroStars![h] = k; }
         }
         // Raw Gemstones and crafted equipment (only known items; uids unique).
+        // Gems by kind and rarity; an older save kept a number per kind: those become Common.
         const gems = raw.gems && typeof raw.gems === 'object' ? raw.gems : {};
-        for (const g of (ConfigMgr.equipment.gems as string[])) { const v = Math.floor(n(gems[g], 0)); if (v > 0) d.gems![g] = v; }
+        const rarities = (ConfigMgr.equipment.gemRarities as any[]).map(r => r.id);
+        for (const g of (ConfigMgr.equipment.gems as string[])) {
+            const src = typeof gems[g] === 'number' ? { common: gems[g] } : gems[g] && typeof gems[g] === 'object' ? gems[g] : {};
+            const bag: { [rarity: string]: number } = {};
+            for (const r of rarities) { const v = Math.floor(n(src[r], 0)); if (v > 0) bag[r] = v; }
+            if (Object.keys(bag).length) d.gems![g] = bag;
+        }
         const seen: { [uid: number]: boolean } = {};
         for (const it of (Array.isArray(raw.items) ? raw.items : [])) {
             const uid = Math.floor(n(it && it.uid, 0));

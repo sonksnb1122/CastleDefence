@@ -479,12 +479,13 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         // Raw Gemstones (hero equipment crafting): mutants by chance, every boss a few.
         if (e.boss || e.mutant) {
             const gems = this.rm.equipment.rollDrop(e.boss ? 'boss' : 'mutant', this.wave);
-            const kinds = Object.keys(gems);
-            if (kinds.length) {
-                this.rm.equipment.addGems(gems);
-                let n = 0;
-                for (const k of kinds) { this.gemsFromKills[k] = (this.gemsFromKills[k] || 0) + gems[k]; n += gems[k]; }
-                this.float('+' + n + ' ◆', e.x - 14, e.y + 96, ConfigMgr.equipment.gemColors[kinds[0]] || '#ffffff', 18, true);
+            if (gems.length) {
+                this.rm.equipment.addDrop(gems);
+                for (const g of gems) this.gemsFromKills[g.kind] = (this.gemsFromKills[g.kind] || 0) + 1;
+                // The float takes the color of the best rarity dropped.
+                const rs = ConfigMgr.equipment.gemRarities as any[];
+                const best = rs[Math.max(...gems.map(g => rs.findIndex(r => r.id === g.rarity)))];
+                this.float('+' + gems.length + ' ◆', e.x - 14, e.y + 96, best ? best.color : '#ffffff', 18, true);
             }
         }
         G.main.playSfx('die_' + e.def.id, e.def.sfx && e.def.sfx.die);

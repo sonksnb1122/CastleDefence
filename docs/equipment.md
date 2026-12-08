@@ -11,6 +11,7 @@ Part of the [Castle Defense documentation](README.md).
 | 2 | Hero equipment window: equip / unequip the 5 slots, set count (3/5, 5/5) | done (v192) |
 | 2b | Equipment Storage: grid of all pieces, filters, sort, lock, sell, equip from the storage | done (v193) |
 | 3a | Equipment stats in combat where the hero is deployed (wall for the stats that need tower HP) | done (v194) |
+| 2c | Gemstone Storage, Raw Gemstones with a rarity, gem pictures | done (v196) |
 | 3b | Set bonuses 3/5 and 5/5 in combat | next |
 | 4 | Production set (hero deployed in Farm, Lumber & Quarry, Research Lab) | later |
 | 5+ | Gemstone awakening, sockets (towers, buildings), fusion, resonance, boss gemstones | later |
@@ -18,10 +19,28 @@ Part of the [Castle Defense documentation](README.md).
 ## Raw Gemstones
 
 - Six kinds: Ruby, Sapphire, Emerald, Amethyst, Topaz, Aquamarine (`equipment.json` "gems", "gemColors").
-  They are not resources (no top bar): they live in the save (`gems`) and are shown where they are used.
+  They are not resources (no top bar): they live in the save (`gems[kind][rarity]`) and in the Gemstone Storage.
+- Rarity (v196, user decision): every Raw Gemstone drops with a rarity, Common / Uncommon / Rare / Epic / Legendary
+  (`equipment.json` "gemRarities", design 7.1: colors, attributes 1/1/2/2/3 and power 100-200% after Awakening).
+  Drop weights (temporary): mutant 60 / 25 / 10 / 4 / 1, boss 30 / 30 / 22 / 13 / 5.
+- Crafting needs any gem of the kind and pays the lowest rarity first; dismantling gives back Common gems.
+  An older save (a number per kind) loads as Common.
 - Drop (`equipment.json` "gemDrop", temporary numbers): every mutant has a 25% chance to drop 1 random gem; every
-  boss drops 2 to 4 random gems + 1 per 50 waves. The wave summary shows "Raw Gemstones: n".
-- Picture: `sprites/ui/gem_raw` (placeholder from `tools/ui/make_equipment_icons.py`), tinted with the gem color.
+  boss drops 2 to 4 random gems + 1 per 50 waves. The wave summary shows "Raw Gemstones: n"; the float above the
+  enemy takes the color of the best rarity.
+- Pictures: `sprites/ui/gem_<kind>` (the user's art `tools/ui/src/gemstones.png`, cut by
+  `tools/ui/make_gem_icons.py`), and per rarity `gem_bg_<rarity>` / `gem_frame_<rarity>` (gradient background and
+  frame of a gem cell, same tool).
+
+## Gemstone Storage (part 2c)
+
+- Opened from the Equipment Storage ("Gemstones" button at the bottom; "Equipment" goes back). Prefab
+  `popups/GemStorage`, code `views/GemStorageWindow.ts`, like the user's reference picture. No capacity.
+- One cell per kind + rarity with the count at the bottom right; background and frame in the rarity's gradient.
+- Filters: All, the 6 kinds, By rarity. Sort: rarity (best first), kind, quantity. Total at the top.
+- Right: kind and type (Offensive, Defensive, Utility, Magic, Economy, Support), rarity, description, the attributes
+  it can get with Awakening (design 6.3 values x the rarity's power; preview, `gemInfo` in equipment.json), the
+  towers / buildings it can be socketed in later (design 6.4 / 8), the quantity, and Use (opens the Forge).
 
 ## Hero equipment window (part 2)
 

@@ -170,7 +170,7 @@ export function forgeWindow(parent: Node): ForgeView {
                 v.gems!.addChild(n);
                 n.active = true;
                 n.setPosition((i - (gems.length - 1) / 2) * step, 0, 0);
-                setPicture(n.getChildByName('Icon'), uiFrame('gem_raw'), cfg.gemColors[p.key]);
+                setPicture(n.getChildByName('Icon'), uiFrame('gem_' + p.key), '#ffffff');
                 const nm = set(n, 'Name', L('STR_GEM_' + p.key.toUpperCase()));
                 // Long names (Vietnamese "Thạch anh tím") get a smaller font to stay in the tile.
                 if (nm) nm.fontSize = Math.min(9, Math.max(7, Math.floor(gw / (nm.string.length * 0.6))));

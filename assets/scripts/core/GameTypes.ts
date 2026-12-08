@@ -66,7 +66,8 @@ export interface SaveData {
     /** 6-star heroes: class formation, equipment and deployment. */
     heroSix?: { [heroId: string]: HeroSixSave };
     /** Raw Gemstones (equipment crafting): ruby, sapphire, emerald, amethyst, topaz, aquamarine. */
-    gems?: { [gem: string]: number };
+    /** Raw Gemstones by kind, then by rarity (equipment.json gemRarities): gems.ruby.rare = 3. */
+    gems?: { [gem: string]: { [rarity: string]: number } };
     /** Crafted equipment (equipment.json items), each with its own uid; equipped ones are in heroSix equipment. */
     items?: EquipItem[];
     nextItemUid?: number;
