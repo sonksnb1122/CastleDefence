@@ -76,7 +76,19 @@ export function openDeployPicker(root: Node, kind: 'tower' | 'building', uid: nu
         const fit = pieces.filter(d => rm.equipment.suits(d.target, kind, uid));
         const items = pieces.length;
         set('ActiveTitle', L('STR_DEPLOY_WORKS').toUpperCase());
-        const act = set('Active', fit.length ? fit.map(d => '• ' + d.description).join('\n') : L('STR_DEPLOY_NO_WORK'));
+        // + the set bonuses reached with those pieces (3/5, 5/5).
+        const sets: { [id: string]: number } = {};
+        for (const d of fit) sets[d.set] = (sets[d.set] || 0) + 1;
+        const bonus: string[] = [];
+        for (const sid in sets) {
+            const sd = ConfigMgr.equipSet(sid);
+            if (sets[sid] >= 3) bonus.push('✔ 3/5 ' + sd.bonus3.name);
+            if (sets[sid] >= 5) bonus.push('✔ 5/5 ' + sd.bonus5.name);
+        }
+        // Pieces on one wrapped paragraph, the bonuses after it; smaller text when it is long (5 lines fit).
+        const text = fit.length ? fit.map(d => '• ' + d.description.replace(/\.$/, '')).join('  ') + (bonus.length ? '\n' + bonus.join('   ') : '') : L('STR_DEPLOY_NO_WORK');
+        const act = set('Active', text);
+        if (act && fit.length) { const long = text.length > 110; act.fontSize = long ? 11 : 13; act.lineHeight = long ? 13 : 16; }
         if (act) act.color = hex(fit.length ? '#8ff07e' : '#c9cfe6');
         set('OtherTitle', L('STR_DEPLOY_KINGDOM').toUpperCase());
         set('Other', buffs.map(buffLine).join('\n') || '-');

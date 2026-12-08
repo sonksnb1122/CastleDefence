@@ -116,7 +116,10 @@ export class DamagePipeline {
     equipDamagePct(shot: ShotInfo, e: Enemy): number {
         const q = shot.eq;
         if (!q) return 0;
-        let v = 0;
+        let v = shot.setPct || 0;
+        // Crater Maker (catapult_siege 3/5): enemies at the center of the impact take more.
+        const c = this.cm.ctxCenter;
+        if (c && !this.cm.ctxEffect) { const dx = e.x - c.x, dy = e.y - c.y; if (dx * dx + dy * dy <= c.r * c.r) v += c.pct; }
         if (q.damageVsElite && (e.mutant || e.boss)) v += q.damageVsElite;
         if (q.damageVsBoss && e.boss) v += q.damageVsBoss;
         if (q.damageVsArmored && EquipCombat.armored(e)) v += q.damageVsArmored;

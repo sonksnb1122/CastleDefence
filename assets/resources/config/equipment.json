@@ -25,6 +25,80 @@
     "topaz": "#ffb020",
     "aquamarine": "#3fe0d8"
   },
+  "setRules": {
+    "_doc": "Set bonuses in combat (part 3b, temporary numbers). A bonus works where the hero wearing the set is deployed: 3 pieces for the 3/5 bonus, 5 for both. Times in s, % of the shot's base damage unless said. Halo sets work on the wall (towers have no HP): their shields absorb wall damage. production_builder (part 4) works in the castle building its hero is deployed in: production % (3/5), a productionPct chance per wave of goldenPct % more (5/5); in the Research Lab (research is bought at once, no energy): research cost -labCostPct % and Energy Core cost -labCorePct % (3/5), cost -labCostPct5 % more (5/5).",
+    "crossbow_hunter": {
+      "stackPct": 2,
+      "maxStacks": 5,
+      "resetTime": 2,
+      "apexPct": 25,
+      "apexCooldown": 8
+    },
+    "crossbow_rapid": {
+      "killCut": 0.5,
+      "cutCooldown": 1,
+      "reloadChance": 25,
+      "reloadCooldown": 4
+    },
+    "crystal_amplifier": {
+      "effectPct": 20,
+      "blastPct": 20,
+      "blastRadius": 70,
+      "blastCooldown": 8
+    },
+    "crystal_conduit": {
+      "stackPen": 3,
+      "maxStacks": 3,
+      "stackTime": 5,
+      "fullPen": 20,
+      "fullCooldown": 10
+    },
+    "catapult_siege": {
+      "areaPct": 15,
+      "centerShare": 35,
+      "centerPct": 10,
+      "aftershockPct": 20,
+      "aftershockTime": 2
+    },
+    "catapult_control": {
+      "chance": 35,
+      "delay": 0.6,
+      "damagePct": 15,
+      "radiusPct": 80,
+      "slow": 20,
+      "slowTime": 1.5,
+      "tremorMin": 3,
+      "tremorPct": 15,
+      "tremorRadiusPct": 120
+    },
+    "halo_restoration": {
+      "lowHpPct": 40,
+      "mendPct": 20,
+      "shieldPct": 5,
+      "shieldTime": 4,
+      "shieldCooldown": 10
+    },
+    "halo_protector": {
+      "shieldPct": 5,
+      "shieldTime": 6,
+      "cooldown": 10,
+      "leftoverPct": 30
+    },
+    "ballista_piercer": {
+      "defPerStack": 6,
+      "maxStacks": 3,
+      "time": 4,
+      "bossMul": 0.5,
+      "capPct": 20,
+      "lockTime": 3
+    },
+    "ballista_sentinel": {
+      "farPct": 15,
+      "extraChance": 20,
+      "extraPct": 30
+    },
+    "production_builder": {"productionPct": 12, "goldenChance": 10, "goldenPct": 50, "labCostPct": 10, "labCorePct": 5, "labCostPct5": 5}
+  },
   "combat": {
     "_doc": "Equipment stats in combat (part 3a). armoredDef: an enemy with at least this physical defense is 'armored' (damageVsArmored). knockbackPx / knockbackTime: push of a Catapult knockback (knockback = chance % per enemy hit, bosses never; knockbackDistance = +% distance). refundPct: cooldownRefund cuts this % of the tower's attack wait. waveBarrier [min, max]: Barrier Block charges at the start of a wave from a Halo Spire whose hero wears a shieldDuration piece. wallTakenMin: the wall damage taken can go down by at most this % from equipment.",
     "armoredDef": 15,
@@ -106,7 +180,7 @@
       },
       "bonus5": {
         "name": "Cataclysmic Resonance",
-        "text": "After a special effect, a resonance blast deals 20% effect damage in the same area (8 s cooldown, it cannot trigger itself)."
+        "text": "After a special effect, a resonance blast deals 20% of the shot damage around the impact (8 s cooldown, it cannot trigger itself)."
       },
       "items": [
         "crystal_amplifier_weapon",
@@ -124,11 +198,11 @@
       "color": "#8fa8ff",
       "bonus3": {
         "name": "Sustained Resonance",
-        "text": "Each special effect gives 1 Resonance stack for 5 s: effect cooldown -3% per stack (3 stacks at most)."
+        "text": "Each special effect gives 1 Resonance stack for 5 s: its effects ignore 3% more enemy effect resistance per stack (3 stacks at most)."
       },
       "bonus5": {
         "name": "Infinite Circuit",
-        "text": "At 3 Resonance stacks, the next special effect gets -20% cooldown after it ends (10 s internal cooldown)."
+        "text": "At 3 Resonance stacks, the next status ignores 20% more effect resistance (10 s cooldown)."
       },
       "items": [
         "crystal_conduit_weapon",
@@ -190,11 +264,11 @@
       "color": "#f0e68c",
       "bonus3": {
         "name": "Renewed Grace",
-        "text": "A tower healed by the Halo under 40% HP gets +20% healing (internal cooldown per target)."
+        "text": "When the wall is under 40% HP, Halo mending +20%."
       },
       "bonus5": {
         "name": "Miracle of Renewal",
-        "text": "Healing a target under 40% HP also gives it a shield of 5% max HP for 4 s (once per 10 s per target)."
+        "text": "A mending while the wall is under 40% HP also gives the wall a shield of 5% of its max HP for 4 s (once per 10 s)."
       },
       "items": [
         "halo_restoration_weapon",
@@ -212,11 +286,11 @@
       "color": "#b7e3ff",
       "bonus3": {
         "name": "Divine Aegis",
-        "text": "After each support cycle, the Halo shields the lowest-HP target in range (5% of its max HP; no new shield while one is up; own cooldown)."
+        "text": "After a Halo pulse, the wall gets a shield of 5% of its max HP for 6 s (not while it is up; 10 s cooldown)."
       },
       "bonus5": {
         "name": "Sanctuary Network",
-        "text": "When a Divine Aegis shield ends, 30% of what is left goes to a nearby tower without such a shield (once per shield)."
+        "text": "When a Divine Aegis shield ends, 30% of what is left heals the wall."
       },
       "items": [
         "halo_protector_weapon",
@@ -278,11 +352,11 @@
       "color": "#7fe0d0",
       "bonus3": {
         "name": "Prosperity Engine",
-        "text": "Farm: food production +12%. Lumber & Quarry: production +12%. Research Lab: research speed +10% and research energy +5%. Only the building the hero is in; no stacking."
+        "text": "Production of the building the hero is in +12% (Farm, Lumber & Quarry, Base). Research Lab: research cost -10% and Energy Core cost -5% (research is bought at once)."
       },
       "bonus5": {
         "name": "Golden Age",
-        "text": "Farm / Lumber & Quarry: each production cycle has a 10% chance to give 50% more. Research Lab: research cost -5% more. No stacking."
+        "text": "Each wave, 10% chance that the building produces 50% more. Research Lab: research cost -5% more."
       },
       "items": [
         "production_builder_weapon",
@@ -1548,7 +1622,7 @@
       "slot": "gloves",
       "set": "production_builder",
       "target": "production",
-      "description": "Production speed +10%.",
+      "description": "Production speed +10% (Research Lab: research cost -10%).",
       "stats": [
         {
           "key": "productionSpeed",
@@ -1572,7 +1646,7 @@
       "slot": "ring",
       "set": "production_builder",
       "target": "production",
-      "description": "Resource yield +5% (resources made by the building).",
+      "description": "Resource yield +5% (Research Lab: research cost -5%).",
       "stats": [
         {
           "key": "resourceYield",

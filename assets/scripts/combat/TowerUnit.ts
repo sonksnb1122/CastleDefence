@@ -4,6 +4,7 @@ import { Assets } from '../core/Assets';
 import { EffectScaling } from './EffectScaling';
 import { ConfigMgr } from '../core/ConfigMgr';
 import { ShotInfo, TowerSave } from '../core/GameTypes';
+import { SetBonuses } from './SetBonuses';
 import { ResourceMgr } from '../core/ResourceMgr';
 import { hex, mk, sprite, text } from '../views/common/UIKit';
 import { PrefabUi } from '../views/common/PrefabUi';
@@ -21,10 +22,11 @@ const NO_EQ: { [stat: string]: number } = {};
 /**
  * A special effect with the equipment stats of its tower: effectDamage (chain flat / share / max HP part,
  * damage of bleed / burn), effectRadius (chain jump ranges, pierce width), effectDuration + debuffDuration (its
- * status lasts longer). The effect object is a copy; the config is not changed.
+ * status lasts longer); `power` (set bonus Arcane Overload) multiplies the chain damage and the status value.
+ * The effect object is a copy; the config is not changed.
  */
-export function equipEffect(ef: any, eq: { [stat: string]: number }): any {
-    const dmg = 1 + (eq.effectDamage || 0) / 100, rad = 1 + (eq.effectRadius || 0) / 100;
+export function equipEffect(ef: any, eq: { [stat: string]: number }, power = 1): any {
+    const dmg = (1 + (eq.effectDamage || 0) / 100) * power, rad = 1 + (eq.effectRadius || 0) / 100;
     const dur = 1 + ((eq.effectDuration || 0) + (eq.debuffDuration || 0)) / 100;
     if (dmg === 1 && rad === 1 && dur === 1) return ef;
     if (ef.kind === 'chain') {
@@ -36,6 +38,7 @@ export function equipEffect(ef: any, eq: { [stat: string]: number }): any {
         const s = Object.assign({}, st);
         if (typeof s.duration === 'number') s.duration *= dur;
         if ((s.type === 'bleed' || s.type === 'burn') && typeof s.value === 'number') s.value *= dmg;
+        else if (power !== 1 && typeof s.value === 'number') s.value *= power;
         ef.status = s;
     }
     return ef;
@@ -96,7 +99,12 @@ export class TowerUnit {
     private rangeNode: Node;
     private firing = false;
     private spawned = false;
-    private cooldown = 0;
+    /** Seconds before the next shot (set bonuses can cut it). */
+    cooldown = 0;
+    /** Set bonus state (stacks, cooldowns; SetBonuses), cleared every wave. */
+    setState: any = {};
+    /** Seconds since the tower was made (set bonus cooldowns). */
+    clock = 0;
     private placeholder: Node | null = null;
     /**
      * Visual scale of the tower body: tower.json battlefield.towerScale x the tower's "baseScale" (Ballista 1.5).
@@ -198,6 +206,9 @@ export class TowerUnit {
         else { let i = 0; for (let k = 1; k < 3; k++) if (this.killStacks[k] < this.killStacks[i]) i = k; this.killStacks[i] = 3; }
     }
 
+    /** Set bonus tier here (0, 3 or 5): pieces of the set worn by the deployed hero (none in the menu battle). */
+    setTier(set: string): number { return this.demo ? 0 : ResourceMgr.inst.equipment.setTier('tower', this.save.uid, set); }
+
     /** Cut the wait before the next shot by pct % of the attack interval (equipment groupHitCooldown, cooldownRefund). */
     cutCooldown(pct: number) { if (this.cooldown > 0) this.cooldown -= this.stats().interval * pct / 100; }
 
@@ -246,7 +257,9 @@ export class TowerUnit {
         const sk = TowerUnit.skillMul;
         // Flat research bonuses (tier 1) are added to the level values, then the % buffs apply.
         const attackSpeed = (this.lv.attackSpeed + rm.buff('attackSpeedFlat', id)) * (1 + this.halo.attackSpeedPct / 100) * (1 + (rm.buff('attackSpeed', id) + eqAspd) / 100) * sk.attackSpeed;
-        const explosionBuff = (this.def.explosionBuffable || this.def.statusArea ? rm.buff('explosionRange', id) : 0) + (eq.splashRadius || 0);
+        // Crater Maker (catapult_siege 3/5): impact area +areaPct %.
+        const crater = this.setTier('catapult_siege') >= 3 ? SetBonuses.rule('catapult_siege').areaPct || 15 : 0;
+        const explosionBuff = (this.def.explosionBuffable || this.def.statusArea ? rm.buff('explosionRange', id) : 0) + (eq.splashRadius || 0) + crater;
         // Halo Spire: its halo radius is the level's range (+ equipment "auraRadius"); range research is for the weapons.
         const range = this.isHalo ? this.lv.attackRange * (1 + (eq.auraRadius || 0) / 100)
             : (this.lv.attackRange + rm.buff('attackRangeFlat', id)) * (1 + (rm.buff('attackRange', id) + eqRange) / 100);
@@ -359,7 +372,9 @@ export class TowerUnit {
             const researched = this.researchBuff('effect:' + e.id);
             // effectChanceMul (per tower level, e.g. Crystal Lv 3 x2) multiplies the chance and its cap.
             const mul = this.lv.effectChanceMul || 1;
-            effects.push(equipEffect(Object.assign({}, r, { unlocked: true, chance: researched * mul, maxChance: (ConfigMgr.tower.defaults.maxEffectChance || 50) * mul }), eq));
+            // Arcane Overload (crystal_amplifier 3/5): its special effects are stronger.
+            const power = this.setTier('crystal_amplifier') >= 3 ? 1 + (SetBonuses.rule('crystal_amplifier').effectPct || 20) / 100 : 1;
+            effects.push(equipEffect(Object.assign({}, r, { unlocked: true, chance: researched * mul, maxChance: (ConfigMgr.tower.defaults.maxEffectChance || 50) * mul }), eq, power));
         }
         return withEq({
             towerUid: this.save.uid, towerId: this.save.id, level: this.save.level,
@@ -376,6 +391,7 @@ export class TowerUnit {
         this.cooldown -= dt;
         if (this.isHalo) { this.updateHalo(dt, host); return; }
         for (const id in this.effectCooldowns) if (this.effectCooldowns[id] > 0) this.effectCooldowns[id] -= dt;
+        this.clock += dt;
         if (this.killStacks.length) { for (let i = 0; i < this.killStacks.length; i++) this.killStacks[i] -= dt; this.killStacks = this.killStacks.filter(t => t > 0); }
 
         let aligned = false;
@@ -457,6 +473,10 @@ export class TowerUnit {
         const mx = this.cx + Math.cos(facing) * sp.projectile.muzzle * k;
         const my = this.cy + Math.sin(facing) * sp.projectile.muzzle * k;
         if (this.isBallista) this.shotsLeft--;
-        host.spawnProjectile(this, this.makeShot(), this.target, mx, my, facing * RAD2DEG);
+        const shot = this.makeShot();
+        // Set bonuses when firing (Predator's Focus / Apex Predator): extra damage % of this shot.
+        const sets = (host as any).sets;
+        if (sets && !this.demo) { const pct = sets.onFire(this, this.target); if (pct) shot.setPct = pct; }
+        host.spawnProjectile(this, shot, this.target, mx, my, facing * RAD2DEG);
     }
 }

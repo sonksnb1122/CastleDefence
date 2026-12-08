@@ -407,9 +407,8 @@ export class InCastleScreen {
             const all = same.reduce((a, x) => a + (rm.production(x)[k] || 0), 0);
             production.push({ key: k, caption: L('STR_BI_PER_WAVE', { res }), value: fmt(prod[k] || 0), color: COL[k] || '#ffffff' });
             production.push({ key: k, caption: L('STR_BI_ALL_KIND', { res }), value: fmt(all), color: COL[k] || '#ffffff' });
-            // % buffs (research, heroes) + equipment of the hero deployed here (productionSpeed, resourceYield).
-            const q = rm.equipment.placeStats('building', b.uid);
-            const flat = rm.buff(k + 'ProductionFlat'), pctB = rm.buff(k + 'Production') + (q.productionSpeed || 0) + (q.resourceYield || 0);
+            // % buffs (research, heroes) + equipment of the hero deployed here (pieces + production set 3/5).
+            const flat = rm.buff(k + 'ProductionFlat'), pctB = rm.buff(k + 'Production') + rm.buildings.equipProductionPct(b);
             groups.push({ title: L('STR_BI_BREAKDOWN'), rows: [
                 [L('STR_BI_BASE_LV', { lv: b.level }), '+' + lv.production[k]],
                 [L('STR_BI_FLAT'), '+' + flat],

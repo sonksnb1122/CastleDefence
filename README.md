@@ -196,7 +196,8 @@ The `tools/` folder is outside the game assets.
   - `node tools/sim/bot.js <maxWave> [variant] [seed]`: one game (variants: `good` the normal bot, `full` buys every
     technology and promotes the heroes, `lazy`, `slow`, `heroes`); its environment options are listed in the file.
   - `tools/sim/tests/effects_test.js` (every tower effect, hero passive, Ballista, Halo Overload and the Crystal of Life tier, 281 checks),
-    `tests/equipment_test.js` (equipment stats where their hero is deployed, 76 checks) and `tests/smoke.js` (a quick
+    `tests/equipment_test.js` (equipment stats where their hero is deployed, 76 checks), `tests/set_bonus_test.js`
+    (set bonuses, 196 checks) and `tests/smoke.js` (a quick
     game): run them after a combat change.
   - `fakecc.js` is a small fake of the Cocos `cc` module (nodes, sprites, labels, prefabs, bundles from the asset
     folders): enough to run the game logic and the UI code with no window. A full 132-wave game takes about 2.5

@@ -33,14 +33,24 @@ export class BuildingService {
     }
 
     /**
-     * Production of one building per wave, buffs included. Equipment of the hero deployed there (production set):
-     * "productionSpeed" and "resourceYield" are added to its production % buffs.
+     * Production % from the equipment of the hero deployed in a building: "productionSpeed" + "resourceYield" of
+     * the pieces, + Prosperity Engine (production_builder 3/5, setRules productionPct).
+     */
+    equipProductionPct(b: BuildingSave): number {
+        const eq = this.rm.equipment, q = eq.placeStats('building', b.uid);
+        const set = eq.setTier('building', b.uid, 'production_builder') >= 3 ? eq.setRule('production_builder').productionPct || 12 : 0;
+        return (q.productionSpeed || 0) + (q.resourceYield || 0) + set;
+    }
+
+    /**
+     * Production of one building per wave, buffs included; the equipment % of its hero (equipProductionPct) is
+     * added to its production % buffs. Golden Age (5/5) is rolled when the wave pays (ResourceMgr.completeWave).
      */
     production(b: BuildingSave): Cost {
         const lv = ConfigMgr.buildingLevel(b.id, b.level);
         const out: Cost = {};
         if (lv && lv.production) {
-            const q = this.rm.equipment.placeStats('building', b.uid), eq = (q.productionSpeed || 0) + (q.resourceYield || 0);
+            const eq = this.equipProductionPct(b);
             for (const r in lv.production) out[r] = Math.floor((lv.production[r] + this.rm.buff(r + 'ProductionFlat')) * (1 + (this.rm.buff(r + 'Production') + eq) / 100));
         }
         return out;

@@ -17,6 +17,7 @@ import { ITowerHost, TowerUnit } from './TowerUnit';
 import { SpawnEntry, WaveMgr, WavePlan } from './WaveMgr';
 import { WaveStats } from './WaveStats';
 import { EquipCombat } from './EquipCombat';
+import { SetBonuses } from './SetBonuses';
 import { ISkillHost, SkillManager } from './SkillManager';
 import { passiveParams } from './EffectScaling';
 import { DamagePipeline } from './DamagePipeline';
@@ -79,6 +80,8 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
     ctxTowerUid = 0;
     /** The enemy a projectile hit directly while its explosion is applied (equipment impact / splash damage). */
     ctxPrimary: Enemy | null = null;
+    /** Center of the impact being applied (set bonus Crater Maker): radius and extra damage %. */
+    ctxCenter: { x: number; y: number; r: number; pct: number } | null = null;
     /** The whole hit belongs to this effect (chain jump, Bleed burst, stun-immune hit). */
     ctxEffect: { key: string; name: string } | null = null;
     /** The current hit is true damage (Ballista bolt): no final reduction. */
@@ -135,6 +138,8 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
     readonly targeting = new TargetingService(this);
     readonly damage = new DamagePipeline(this);
     readonly effects = new EffectService(this);
+    /** Equipment set bonuses in combat (part 3b). */
+    readonly sets = new SetBonuses(this);
 
     /** Research + hero buff; in demo mode the menu battle's own buffs (DemoBuffs), never the player data. */
     buff(key: string, towerId?: string): number { return this.demo ? DemoBuffs.buff(key, towerId) : this.rm.buff(key, towerId); }
@@ -161,6 +166,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         this.shieldRaised.clear();   // every Halo Spire raises one shield per wave
         this.overloadAt.clear(); this.overloadUsed.clear();
         for (const t of this.towers) t.killStacks.length = 0;
+        this.sets.reset();
         for (const t of this.towers) if (t.isBallista) t.resetShots();
         this.wave = wave;
         this.plan = WaveMgr.build(wave);
@@ -251,6 +257,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         if (this.active) {
             if (this.lastStandTime > 0) this.lastStandTime -= dt;
             if (this.bulwarkTime > 0) this.bulwarkTime -= dt;
+            if (!this.demo) this.sets.update(dt);
             this.elapsed += dt;
             this.stats.time += dt;
             if (this.overloadAt.size) this.updateOverload();
@@ -443,7 +450,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         e.rewarded = true;
         if (!this.demo) this.stats.kills++;
         // Equipment "killAttackSpeed" of the tower whose hit killed it.
-        if (this.ctxTowerUid) { const t = this.towerByUid(this.ctxTowerUid); if (t) t.onKill(); }
+        if (this.ctxTowerUid) { const t = this.towerByUid(this.ctxTowerUid); if (t && typeof t.onKill === 'function') { t.onKill(); this.sets.onKill(t); } }
         if (!this.demo) this.onKillPassives(e);
         const gold = this.demo ? e.goldReward : this.rm.killGold(e.goldReward) + (!e.boss && this.hasPassive('p_treasure_hunter') ? (passiveParams('p_treasure_hunter').gold || 1) : 0);
         this.float('+' + gold, e.x + 8, e.y - 6, '#f2c14e', 15, true, 'gold');
@@ -661,6 +668,13 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         if (bless > 0) {
             amount = Math.min(amount, Math.floor(this.rm.wallMaxHp() * bless / 100));
             this.skills.barrierHit(y);
+        }
+        // Halo set shields (Divine Aegis, Miracle of Renewal) take the hit first.
+        if (this.sets.shields.length) {
+            const left = this.sets.absorb(amount);
+            if (left < amount) this.float(L('STR_SET_ABSORB', { n: amount - left }), this.wallRightX - 20, y + 40, '#9fe8ff', 15, true);
+            amount = left;
+            if (amount <= 0) { this.events.onWallChanged(); return; }
         }
         // Last Stand: the wall stays at 1 HP for a while instead of falling.
         if (this.rm.data.wallHp - amount < 1 && this.lastStandTime <= 0 && this.passiveReady('p_last_stand')) {
@@ -889,15 +903,19 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         if (every > 0 && this.buff('haloMend') > 0 && t.haloCount % every === 0) {
             const max = this.rm.wallMaxHp();
             const lost = max - this.rm.data.wallHp;
-            // Equipment of the spire's hero: "healing" and "healOverTime" raise the mending rate (+x % of mendPct).
-            const q = t.eq();
-            const heal = lost * (t.lv.mendPct || 0) / 100 * (1 + ((q.healing || 0) + (q.healOverTime || 0)) / 100);
+            // Equipment of the spire's hero: "healing" and "healOverTime" raise the mending rate (+x % of mendPct);
+            // Renewed Grace (halo_restoration 3/5) too when the wall is low.
+            const q = t.eq(), setPct = this.sets.mendPct(t), wasLow = setPct > 0;
+            const heal = lost * (t.lv.mendPct || 0) / 100 * (1 + ((q.healing || 0) + (q.healOverTime || 0) + setPct) / 100);
             if (heal > 0) {
                 this.rm.data.wallHp = Math.min(max, this.rm.data.wallHp + heal);
                 this.rm.notify();
                 this.float('+' + Math.max(1, Math.round(heal)), this.wallRightX + 6, t.cy, '#6ad66a', 16, true);
             }
+            this.sets.afterMend(t, wasLow);
         }
+        // Divine Aegis (halo_protector 3/5): after each pulse.
+        this.sets.afterPulse(t);
     }
 
     /**

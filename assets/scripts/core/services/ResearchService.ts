@@ -117,13 +117,17 @@ export class ResearchService {
     cost(id: string): Cost {
         const t = ConfigMgr.techDef(id);
         const lv = this.level(id);
-        const discount = Math.min(90, this.rm.buff('researchCostReduce'));
+        // Research discount buffs + the production hero in the Research Lab (EquipmentService.researchDiscount).
+        const eqd = this.rm.equipment.researchDiscount();
+        const discount = Math.min(90, this.rm.buff('researchCostReduce') + eqd.cost);
         const keys: string[] | null = Array.isArray(t.growthKeys) ? t.growthKeys : null;
         const out: Cost = {};
         for (const k in t.baseCost) {
             const growth = !keys || keys.indexOf(k) >= 0 ? Math.pow(t.costGrowth, lv) : 1;
-            // Energy Cores and Crystals of Life (special research) are never discounted.
-            out[k] = Math.ceil(t.baseCost[k] * growth * (1 - (k === 'core' || k === 'crystal' || k === 'soul' ? 0 : discount) / 100));
+            // Energy Cores and Crystals of Life (special research) are never discounted, except Energy Cores by the
+            // production set (Prosperity Engine).
+            const d = k === 'core' ? eqd.core : k === 'crystal' || k === 'soul' ? 0 : discount;
+            out[k] = Math.ceil(t.baseCost[k] * growth * (1 - d / 100));
         }
         return out;
     }

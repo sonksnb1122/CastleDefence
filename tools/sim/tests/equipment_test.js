@@ -231,7 +231,7 @@ const unit = id => cm.towers.find(u => u.save.id === id);
   const q = eq.placeStats('building', 9101);
   ok(q.productionSpeed === 10 && q.resourceYield === 5 && q.buildSpeed === 8 && !q.towerDamageTaken, 'farm: production pieces only');
   const pb = rm.buff('foodProduction'), lv = ConfigMgr.buildingLevel('farm', 1).production.food + rm.buff('foodProductionFlat');
-  ok(rm.production(farm).food === Math.floor(lv * (1 + (pb + 15) / 100)), 'production +15% (' + p0 + ' -> ' + rm.production(farm).food + ')');
+  ok(rm.production(farm).food === Math.floor(lv * (1 + (pb + 15 + 12) / 100)), 'production +15% (+12% production set 3/5) (' + p0 + ' -> ' + rm.production(farm).food + ')');
   ok(JSON.stringify(rm.buildingUpgradeCost(farm)) === JSON.stringify(c0), 'upgrade cost unchanged (buildSpeed: debuffs later)');
   ok(cap0 === 100 && eq.capacity === 115, 'storage capacity 100 -> 115');
   hs.undeploy(H[0]);

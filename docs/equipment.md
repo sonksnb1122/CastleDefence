@@ -12,8 +12,8 @@ Part of the [Castle Defense documentation](README.md).
 | 2b | Equipment Storage: grid of all pieces, filters, sort, lock, sell, equip from the storage | done (v193) |
 | 3a | Equipment stats in combat where the hero is deployed (wall for the stats that need tower HP) | done (v194) |
 | 2c | Gemstone Storage, Raw Gemstones with a rarity, gem pictures | done (v196) |
-| 3b | Set bonuses 3/5 and 5/5 in combat | next |
-| 4 | Production set (hero deployed in Farm, Lumber & Quarry, Research Lab) | later |
+| 3b | Set bonuses 3/5 and 5/5 in combat (10 tower sets) | done (v197) |
+| 4 | Production set bonuses (Farm, Lumber & Quarry, Base, Research Lab) | done (v198) |
 | 5+ | Gemstone awakening, sockets (towers, buildings), fusion, resonance, boss gemstones | later |
 
 ## Raw Gemstones
@@ -110,12 +110,48 @@ Rules (user decisions v194):
 | healPulse, shieldCooldown | Halo pulse frequency +x% / interval -x% (its attack speed) |
 | shield, auraRadius | Halo shield HP +x%, halo radius +x% |
 | shieldDuration | at the start of a wave: 1-3 Barrier Block charges at random (per Halo Spire with this piece) |
-| productionSpeed, resourceYield | production of the building +x% (added to its production buffs) |
+| productionSpeed, resourceYield | production of the building +x% (added to its production buffs); in the Research Lab: research cost -x% |
 | buildSpeed | later: debuffs taken -x% (enemies that debuff towers come later; no effect yet) |
 | storage | Equipment Storage capacity +x% (100 -> 115) |
 
 The item descriptions in equipment.json / Text.csv say what each piece really does. The deploy window lists the
 pieces that work at that place.
+
+## Set bonuses in combat (part 3b)
+
+A bonus works in the tower where the hero wearing the set is deployed (`EquipmentService.placeSets` / `setTier`):
+3 pieces of the set for the 3/5 bonus, 5 for both. Code `combat/SetBonuses.ts` (tower state in
+`TowerUnit.setState`, cleared every wave); numbers in `equipment.json` "setRules" (temporary). As for the item
+stats, the Halo sets work on the wall (towers have no HP) and the Crystal Conduit set on the effect resistance
+(the effects have no cooldown). The deploy window lists the bonuses reached.
+
+| Set | 3/5 | 5/5 |
+|---|---|---|
+| Precision Hunter (Crossbow) | +2% damage per previous hit on the same target, 5 stacks; a new target or 2 s without a shot clears them | at 5 stacks the shot uses them for +25% (8 s per target) |
+| Rapid Volley (Crossbow) | a kill cuts 0.5 s from the wait before the next shot (1 s between two) | a kill: 25% chance to reload at once (4 s) |
+| Arcane Amplifier (Crystal) | its special effects x1.2 (chain damage, status value) | after a special effect, a blast of 20% of the shot damage around the impact (70 px at least; 8 s) |
+| Conduit (Crystal) | each special effect: a Resonance stack for 5 s, 3 at most: its statuses ignore 3% enemy resistance per stack | at 3 stacks the next status ignores 20% more (10 s) |
+| Siege (Catapult) | explosion +15%; enemies in the center 35% of the radius +10% damage | the enemies hit take 20% of the shot damage over 2 s (no stacking, half on bosses) |
+| Control (Catapult) | 35% chance: Aftershock 0.6 s later, 15% damage and a 20% slow for 1.5 s in 80% of the radius | an Aftershock on 3+ enemies: a tremor, 15% damage and the slow in 120% of the radius |
+| Restoration (Halo) | wall under 40%: mending +20% | a mending with the wall under 40%: wall shield of 5% of its max HP for 4 s (once per 10 s) |
+| Protector (Halo) | after a pulse: wall shield of 5% for 6 s (not while it is up; 10 s) | when that shield ends, 30% of what is left heals the wall |
+| Piercer (Ballista) | each hit: a Breach stack (-6 defense, 4 s, 3 stacks; half on bosses) that helps the other towers | at 3 stacks the next hit +20% and uses them; no Breach for 3 s |
+| Sentinel (Ballista) | outer half of the range: +15% damage | outer half: 20% chance of an extra hit of 30% of it |
+
+Set shields on the wall absorb its damage before Last Stand / Bulwark ("Shield -n").
+
+## Production set (part 4)
+
+The production set works in the castle building its hero is deployed in (Farm, Lumber & Quarry, Base, Research
+Lab). Research is bought at once and has no energy, so the Research Lab parts of the design are research costs
+(`EquipmentService.researchDiscount`, added to the research discount buffs; the best Lab counts).
+
+| | 3/5 Prosperity Engine | 5/5 Golden Age |
+|---|---|---|
+| Farm, Lumber & Quarry, Base | production +12% (added to the production %, `BuildingService.equipProductionPct`) | each wave 10% chance: that building produces 50% more ("Golden Age" message after the wave) |
+| Research Lab | research cost -10%, Energy Core cost -5% (cores have no other discount) | research cost -5% more |
+
+The pieces at the Research Lab: Production speed and Resource yield lower the research cost by their %.
 
 ## Equipment data
 

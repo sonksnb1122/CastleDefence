@@ -52,6 +52,55 @@ export class EquipmentService {
         return out;
     }
 
+    /**
+     * Set pieces worn at a tower / building by its deployed hero (only pieces that suit it): set id -> count.
+     * Bonus tiers: setTier.
+     */
+    placeSets(kind: 'tower' | 'building', uid: number): { [set: string]: number } {
+        const st = this.placeStats(kind, uid);   // refreshes the cache revision
+        void st;
+        const key = 'sets:' + kind + ':' + uid;
+        let out = this.statCache[key];
+        if (out) return out;
+        out = {};
+        const hero = this.rm.heroes.heroAt(kind, uid);
+        if (hero) {
+            const w = this.worn(hero);
+            for (const k in w) {
+                const it = w[k], d = it ? ConfigMgr.equipItem(it.id) : null;
+                if (d && this.suits(d.target, kind, uid)) out[d.set] = (out[d.set] || 0) + 1;
+            }
+        }
+        this.statCache[key] = out;
+        return out;
+    }
+
+    /** equipment.json setRules of a set (numbers of its bonuses). */
+    setRule(set: string): any { const r = ConfigMgr.equipment && ConfigMgr.equipment.setRules; return (r && r[set]) || {}; }
+
+    /**
+     * Research Lab with a production hero (research is bought at once and has no energy): research cost -% from
+     * the pieces (productionSpeed + resourceYield), Prosperity Engine (3/5: labCostPct, and labCorePct on Energy
+     * Cores) and Golden Age (5/5: labCostPct5 more). The best Research Lab counts.
+     */
+    researchDiscount(): { cost: number; core: number } {
+        let best = { cost: 0, core: 0 };
+        for (const b of this.rm.data.buildings) {
+            if (b.id !== 'research') continue;
+            const q = this.placeStats('building', b.uid), tier = this.setTier('building', b.uid, 'production_builder'), r = this.setRule('production_builder');
+            const cost = (q.productionSpeed || 0) + (q.resourceYield || 0) + (tier >= 3 ? r.labCostPct || 10 : 0) + (tier >= 5 ? r.labCostPct5 || 5 : 0);
+            const core = tier >= 3 ? r.labCorePct || 5 : 0;
+            if (cost + core > best.cost + best.core) best = { cost, core };
+        }
+        return best;
+    }
+
+    /** Bonus tier of a set at a place: 5 (5/5 and 3/5 bonuses), 3 (3/5 bonus) or 0. */
+    setTier(kind: 'tower' | 'building', uid: number, set: string): number {
+        const n = this.placeSets(kind, uid)[set] || 0;
+        return n >= 5 ? 5 : n >= 3 ? 3 : 0;
+    }
+
     /** A wall stat summed over every deployed hero (only the pieces that suit their place). */
     wallStat(key: string): number {
         let v = 0;

@@ -1,6 +1,7 @@
 import { L } from '../core/Loc';
 import { ShotInfo } from '../core/GameTypes';
 import { EquipCombat } from './EquipCombat';
+import { SetBonuses } from './SetBonuses';
 import { ConfigMgr } from '../core/ConfigMgr';
 import { G } from '../core/Globals';
 import { passiveParams } from './EffectScaling';
@@ -32,7 +33,12 @@ export class EffectService {
         this.cm.ctxTowerUid = shot.towerUid;
         this.cm.ctxEffect = null;
         this.cm.ctxTrue = true;
-        this.cm.applyDamage(primary!, { amount: this.cm.ballistaDamage(shot, primary!), crit: false, dodged: false });
+        // Set bonuses of the Ballista (Farshot Discipline, Execution Breach, Breach Protocol, Horizon's Judgment).
+        const t0 = this.cm.demo ? null : this.cm.towerByUid(shot.towerUid), tw = t0 && typeof t0.setTier === 'function' ? t0 : null;
+        const pct = tw ? this.cm.sets.ballistaPct(shot, tw, primary!) : 0;
+        const amount = Math.max(1, Math.floor(this.cm.ballistaDamage(shot, primary!) * (1 + pct / 100)));
+        this.cm.applyDamage(primary!, { amount, crit: false, dodged: false });
+        if (tw) this.cm.sets.afterBallista(shot, tw, primary!, amount);
         this.cm.ctxTrue = false;
         this.cm.ctxTowerUid = 0;
     }
@@ -64,6 +70,12 @@ export class EffectService {
         const q = shot.eq || null;
         // Equipment impact / splash damage: the enemy hit directly vs the others of the explosion.
         this.cm.ctxPrimary = q && (q.impactDamage || q.splashDamage) ? primary : null;
+        // Crater Maker (catapult_siege 3/5): the center of the impact (centerShare % of the radius) takes centerPct % more.
+        const setsOn = !!tower && !this.cm.demo && typeof tower.setTier === 'function';
+        if (setsOn && tower!.setTier('catapult_siege') >= 3) {
+            const r = SetBonuses.rule('catapult_siege');
+            this.cm.ctxCenter = { x, y, r: shot.explosionRange * (r.centerShare || 35) / 100, pct: r.centerPct || 10 };
+        }
         // "effectChance" (Arcane Mastery research, heroes) adds percentage points on top of the effect's
         // own chance and above its cap: a researched effect at 50% becomes 75% with +25%.
         const extra = this.cm.buff('effectChance', shot.towerId);
@@ -185,9 +197,11 @@ export class EffectService {
             // Equipment "cooldownRefund": chance % after a special effect to cut combat.refundPct % of that wait.
             if (q.cooldownRefund && procced && Math.random() * 100 < q.cooldownRefund) tower.cutCooldown(EquipCombat.cfg().refundPct || 20);
         }
+        if (setsOn) this.cm.sets.afterExplode(shot, tower!, x, y, hit, procced);
         this.cm.ctxTower = '';
         this.cm.ctxTowerUid = 0;
         this.cm.ctxPrimary = null;
+        this.cm.ctxCenter = null;
         if (!this.cm.demo) {
             // Catapult stones crash down (explode), the other towers have their own hit sound.
             if (shot.towerId === 'catapult') G.main.playSfx('explode');
@@ -306,7 +320,8 @@ export class EffectService {
         // Equipment of the tower's hero: "effectCooldown" (-x) and "energyGen" (+x) ignore x % of the enemy's effect
         // resistance (the effects have no cooldown and the towers no energy).
         const q = src && typeof src.eq === 'function' ? src.eq() : null;
-        const pen = q ? Math.max(0, (q.energyGen || 0) - (q.effectCooldown || 0)) : 0;
+        // + Sustained Resonance / Infinite Circuit (crystal_conduit set).
+        const pen = (q ? Math.max(0, (q.energyGen || 0) - (q.effectCooldown || 0)) : 0) + (src && typeof src.setTier === 'function' && !this.cm.demo ? this.cm.sets.resistPen(src) : 0);
         if (e.isImmune(def.type)) {
             // Stun immunity: a stunning hit that lands during the immunity deals a share of the max HP instead (effects.json "immuneHit").
             if (def.immuneHit && def.immuneHit.maxHpPct > 0 && !e.resists(def, pen)) { // the hit must still beat the resistance

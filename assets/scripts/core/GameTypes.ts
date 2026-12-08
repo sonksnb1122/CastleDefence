@@ -115,4 +115,6 @@ export interface ShotInfo {
      */
     eq?: { [stat: string]: number };
     from?: { x: number; y: number; range: number };
+    /** Extra damage % of this shot from set bonuses (Predator's Focus / Apex Predator). */
+    setPct?: number;
 }

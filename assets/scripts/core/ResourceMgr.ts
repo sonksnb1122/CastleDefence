@@ -123,13 +123,25 @@ export class ResourceMgr {
      * Finish a wave: pay building production exactly once, advance the wave
      * counter and return to Preparation. Returns the production that was paid.
      */
+    /** Buildings whose Golden Age (production set 5/5) paid more at the last wave end (wave summary). */
+    goldenAge: string[] = [];
+
     completeWave(wave: number): Cost {
         const gained: Cost = {};
         const firstTime = wave > this.data.lastRewardedWave;
         if (firstTime) {
             this.data.lastRewardedWave = wave;
+            this.goldenAge = [];
             for (const b of this.data.buildings) {
                 const p = this.production(b);
+                // Golden Age (production_builder 5/5): goldenChance % that this building gives goldenPct % more.
+                if (Object.keys(p).length && this.equipment.setTier('building', b.uid, 'production_builder') >= 5) {
+                    const r = this.equipment.setRule('production_builder');
+                    if (Math.random() * 100 < (r.goldenChance || 10)) {
+                        for (const k in p) p[k] = Math.floor(p[k] * (1 + (r.goldenPct || 50) / 100));
+                        this.goldenAge.push(b.id);
+                    }
+                }
                 for (const r in p) gained[r] = (gained[r] || 0) + p[r];
             }
             // Spoils of War: the production after a boss kill is multiplied.
