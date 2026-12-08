@@ -85,6 +85,8 @@ export class SaveCodec {
             gems: {},
             items: [],
             nextItemUid: 1,
+            gemItems: [],
+            nextGemUid: 1,
             passiveReady: {},
             spoilsPending: !!raw.spoilsPending,
         };
@@ -178,9 +180,27 @@ export class SaveCodec {
         const seen: { [uid: number]: boolean } = {};
         for (const it of (Array.isArray(raw.items) ? raw.items : [])) {
             const uid = Math.floor(n(it && it.uid, 0));
-            if (uid > 0 && !seen[uid] && ConfigMgr.equipItem(it.id)) { seen[uid] = true; d.items!.push(it.locked === true ? { uid, id: it.id, locked: true } : { uid, id: it.id }); }
+            if (uid > 0 && !seen[uid] && ConfigMgr.equipItem(it.id)) {
+                seen[uid] = true;
+                const e: any = { uid, id: it.id };
+                if (typeof it.rarity === 'string' && (ConfigMgr.equipment.gemRarities as any[]).some(r => r.id === it.rarity)) e.rarity = it.rarity;
+                if (it.locked === true) e.locked = true;
+                d.items!.push(e);
+            }
         }
         d.nextItemUid = Math.max(Math.floor(n(raw.nextItemUid, 1)), 1 + d.items!.reduce((m, it) => Math.max(m, it.uid), 0));
+        // Awakened gems: known kind and rarity, affixes valid (no repeat, as many as the rarity gives), unique uids.
+        const gseen: { [uid: number]: boolean } = {};
+        for (const g of (Array.isArray(raw.gemItems) ? raw.gemItems : [])) {
+            const uid = Math.floor(n(g && g.uid, 0)), info = g && ConfigMgr.equipment.gemInfo ? ConfigMgr.equipment.gemInfo[g.kind] : null;
+            const r = g ? (ConfigMgr.equipment.gemRarities as any[]).find(x => x.id === g.rarity) : null;
+            if (uid <= 0 || gseen[uid] || !info || !r || !Array.isArray(g.affixes)) continue;
+            const aff = g.affixes.map((x: any) => Math.floor(n(x, -1)));
+            if (aff.length !== Math.min(r.attributes, info.affixes.length) || aff.some((x: number, i: number) => x < 0 || x >= info.affixes.length || aff.indexOf(x) !== i)) continue;
+            gseen[uid] = true;
+            d.gemItems!.push(g.locked === true ? { uid, kind: g.kind, rarity: g.rarity, affixes: aff, locked: true } : { uid, kind: g.kind, rarity: g.rarity, affixes: aff });
+        }
+        d.nextGemUid = Math.max(Math.floor(n(raw.nextGemUid, 1)), 1 + d.gemItems!.reduce((m, g) => Math.max(m, g.uid), 0));
         // 6-star heroes: class formation, equipment slots (only known slots) and a deployment to an existing target.
         const six = raw.heroSix && typeof raw.heroSix === 'object' ? raw.heroSix : {};
         const worn: { [uid: number]: boolean } = {};

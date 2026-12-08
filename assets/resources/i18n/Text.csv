@@ -286,6 +286,16 @@ STR_FORGE_CRAFT,Craft,Chế tạo
 STR_FORGE_SET,Set: {name},Bộ: {name}
 STR_FORGE_OWNED,Owned: {n},Đang có: {n}
 STR_FORGE_CRAFTED,{name} crafted!,Đã chế tạo {name}!
+STR_FORGE_CHANCES,Rarity chances: {list},Tỉ lệ phẩm chất: {list}
+STR_FORGE_PICK_HINT,Tap the gem tiles to choose the gems: their rarity gives the piece its rarity (stats +15% to +150%).,Chạm ô đá để chọn đá: phẩm chất đá quyết định phẩm chất trang bị (chỉ số +15% đến +150%).
+STR_FORGE_PICK_GEMS,Choose the Raw Gemstones first (tap the gem tiles).,Hãy chọn đá thô trước (chạm vào ô đá).
+STR_FORGE_PICK_TITLE,Choose: {gem},Chọn: {gem}
+STR_FORGE_PICK_BODY,Tap a gem to use it ({n} needed); tap a chosen gem to take it back. The share of each rarity is the chance of the piece to get it.,Chạm vào đá để dùng (cần {n}); chạm vào đá đã chọn để bỏ ra. Tỉ lệ mỗi phẩm chất trong đá đã chọn là tỉ lệ trang bị đạt phẩm chất đó.
+STR_FORGE_PICK_CHOSEN,Chosen: {n} / {need},Đã chọn: {n} / {need}
+STR_FORGE_PICK_CLEAR,Clear,Bỏ hết
+STR_FORGE_PICK_DONE,Done,Xong
+STR_FORGE_CRAFTED_RARITY,Crafted: {name} ({rarity}),Đã chế tạo: {name} ({rarity})
+STR_ST_SORT_RARITY,Sort: Rarity,Xếp: Phẩm chất
 STR_EQ_NOT_IN_COMBAT,Craft between waves.,Chỉ chế tạo được giữa các đợt.
 STR_EQ_PRODUCTION,Production,Sản xuất
 STR_GEMS_DROPPED,Raw Gemstones:,Đá thô:
@@ -365,10 +375,20 @@ STR_GS_SORT_KIND,Sort: Kind,Xếp: Loại đá
 STR_GS_SORT_COUNT,Sort: Quantity,Xếp: Số lượng
 STR_GS_RARITY,Rarity: {name},Phẩm chất: {name}
 STR_GS_RAW,Raw: not awakened yet. Used to craft equipment.,Đá thô: chưa Awakening. Dùng để chế tạo trang bị.
-STR_GS_ATTRS,Attributes after Awakening ({n}),Thuộc tính khi Awakening ({n})
 STR_GS_SOCKETS,Socketable on (later),Khảm được vào (sau này)
 STR_GS_QUANTITY,Quantity: {n},Số lượng: {n}
 STR_GS_USE,Use (Forge),Dùng (Chế tạo)
+STR_GS_AWAKEN,Awakening,Awakening
+STR_GS_AWAKEN_TITLE,Awakening: {name},Awakening: {name}
+STR_GS_AWAKEN_BODY,"Awaken 1 Raw Gemstone. Cost: {cost}.
+The gem gets ★ {main} and {n} more attribute(s) at random.","Awakening 1 đá thô. Chi phí: {cost}.
+Gem nhận ★ {main} và thêm {n} thuộc tính ngẫu nhiên."
+STR_GS_AWAKEN_DONE,Awakening complete!,Awakening thành công!
+STR_GS_AWAKENED,Awakened: its attributes work once it is socketed (next part).,Đã Awakening: thuộc tính có hiệu lực khi được khảm (phần sau).
+STR_GS_ATTRS_RANDOM,Awakening: ★ + {n} at random,Awakening: ★ + {n} ngẫu nhiên
+STR_GS_NOT_SOCKETED,Not socketed,Chưa khảm
+STR_GS_SOCKET,Socket,Khảm
+STR_GS_SOCKET_LATER,Sockets come in the next part.,Khảm sẽ có ở phần sau.
 STR_RARITY_COMMON,Common,Thường
 STR_RARITY_UNCOMMON,Uncommon,Khá
 STR_RARITY_RARE,Rare,Hiếm

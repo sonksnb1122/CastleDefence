@@ -72,9 +72,10 @@ export function openDeployPicker(root: Node, kind: 'tower' | 'building', uid: nu
         set('Where', isHere ? L('STR_DEPLOY_HERE') : dep ? L('STR_DEPLOY_AT', { where: deployTargetName(dep.kind, dep.uid) }) : L('STR_DEPLOY_FREE'));
         const buffs: BuffEntry[] = (rm.data.heroRolls[id] || []).concat(def.passive ? def.passive.buffs : []);
         // Only the equipment works at this place (the pieces that suit it); the hero's buffs are kingdom-wide.
-        const worn = rm.equipment.worn(id), pieces = Object.keys(worn).map(k => worn[k]).filter(x => !!x).map(x => ConfigMgr.equipItem(x!.id));
-        const fit = pieces.filter(d => rm.equipment.suits(d.target, kind, uid));
-        const items = pieces.length;
+        const worn = rm.equipment.worn(id), owned = Object.keys(worn).map(k => worn[k]!).filter(x => !!x);
+        const fitItems = owned.filter(x => rm.equipment.suits(ConfigMgr.equipItem(x.id).target, kind, uid));
+        const fit = fitItems.map(x => ConfigMgr.equipItem(x.id));
+        const items = owned.length;
         set('ActiveTitle', L('STR_DEPLOY_WORKS').toUpperCase());
         // + the set bonuses reached with those pieces (3/5, 5/5).
         const sets: { [id: string]: number } = {};
@@ -86,7 +87,7 @@ export function openDeployPicker(root: Node, kind: 'tower' | 'building', uid: nu
             if (sets[sid] >= 5) bonus.push('✔ 5/5 ' + sd.bonus5.name);
         }
         // Pieces on one wrapped paragraph, the bonuses after it; smaller text when it is long (5 lines fit).
-        const text = fit.length ? fit.map(d => '• ' + d.description.replace(/\.$/, '')).join('  ') + (bonus.length ? '\n' + bonus.join('   ') : '') : L('STR_DEPLOY_NO_WORK');
+        const text = fit.length ? fitItems.map(x => '• ' + rm.equipment.itemText(x).replace(/\.$/, '')).join('  ') + (bonus.length ? '\n' + bonus.join('   ') : '') : L('STR_DEPLOY_NO_WORK');
         const act = set('Active', text);
         if (act && fit.length) { const long = text.length > 110; act.fontSize = long ? 11 : 13; act.lineHeight = long ? 13 : 16; }
         if (act) act.color = hex(fit.length ? '#8ff07e' : '#c9cfe6');

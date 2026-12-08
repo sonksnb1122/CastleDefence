@@ -6,12 +6,16 @@ import { ResourceMgr } from '../core/ResourceMgr';
 import { PrefabUi } from './common/PrefabUi';
 import { templateButton } from './common/ButtonTemplate';
 import { COLORS, ScrollList, hex } from './common/UIKit';
+import { openPopup } from './common/PopupTemplate';
+import { toast } from './common/Popups';
+import { G } from '../core/Globals';
 import { forgeWindow, setPicture, uiFrame } from './ForgeWindow';
 import { towerName } from './SkillCards';
 import { GemStorageView } from './popups/GemStorageView';
 
 type Filter = { kind: 'all' } | { kind: 'gem'; gem: string } | { kind: 'rarity'; rarity: string };
-type Stack = { gem: string; rarity: string; count: number };
+/** A cell: a stack of raw gems (kind + rarity, count) or one awakened gem (uid). */
+type Stack = { gem: string; rarity: string; count: number; uid?: number };
 const SORTS = ['rarity', 'kind', 'count'];
 
 /** Name of a gem kind / a rarity in the current language. */
@@ -62,17 +66,20 @@ export function gemStorageWindow(parent: Node, onSwitch?: () => void): GemStorag
     const rIdx = (r: string) => rarities.findIndex(x => x.id === r);
     const all = (): Stack[] => {
         const out: Stack[] = [];
+        for (const g of eq.gemItems) out.push({ gem: g.kind, rarity: g.rarity, count: 1, uid: g.uid });
         for (const k of kinds) for (const r of rarities) { const c = eq.gemAt(k, r.id); if (c > 0) out.push({ gem: k, rarity: r.id, count: c }); }
         return out;
     };
     const pass = (s: Stack, f: Filter) => f.kind === 'all' || (f.kind === 'gem' ? s.gem === f.gem : s.rarity === f.rarity);
     const shown = (): Stack[] => all().filter(s => pass(s, filter)).sort((a, b) => {
+        // Awakened gems first (newest first among equals), then the raw stacks.
         const kind = kinds.indexOf(a.gem) - kinds.indexOf(b.gem), rar = rIdx(b.rarity) - rIdx(a.rarity);
-        if (sort === 'kind') return kind || rar;
-        if (sort === 'count') return b.count - a.count || rar || kind;
-        return rar || kind;
+        const aw = (b.uid ? 1 : 0) - (a.uid ? 1 : 0), uid = (b.uid || 0) - (a.uid || 0);
+        if (sort === 'kind') return aw || kind || rar || uid;
+        if (sort === 'count') return b.count - a.count || aw || rar || kind || uid;
+        return aw || rar || kind || uid;
     });
-    const key = (s: Stack) => s.gem + ':' + s.rarity;
+    const key = (s: Stack) => s.uid ? 'a:' + s.uid : s.gem + ':' + s.rarity;
 
     // Left: filters (all, the 6 kinds, then the rarities).
     const filterRows: Array<{ n: Node; f: Filter }> = [];
@@ -138,7 +145,8 @@ export function gemStorageWindow(parent: Node, onSwitch?: () => void): GemStorag
                 n.active = true;
                 n.setPosition((i % COLS - (COLS - 1) / 2) * step, -step / 2 - Math.floor(i / COLS) * step - 2, 0);
                 paintGemCell(n, s.gem, s.rarity);
-                set(n, 'Count', String(s.count));
+                // Raw stack: its count; awakened gem: a gold star.
+                set(n, 'Count', s.uid ? '✦' : String(s.count), s.uid ? '#ffd76a' : '#ffffff');
                 const sel = n.getChildByName('Selected'); if (sel) sel.active = key(s) === selected;
                 list.tap(n, () => {
                     selected = key(s);
@@ -154,7 +162,8 @@ export function gemStorageWindow(parent: Node, onSwitch?: () => void): GemStorag
 
     // Right: the selected gem.
     const detail = () => {
-        const [gem, rarity] = selected ? selected.split(':') : ['', ''];
+        const awakened = selected.startsWith('a:') ? eq.gemItem(+selected.slice(2)) : null;
+        const [gem, rarity] = awakened ? [awakened.kind, awakened.rarity] : selected ? selected.split(':') : ['', ''];
         if (v.detail) for (const c of v.detail.children) if (c.name !== 'Bg') c.active = !!gem;
         if (!gem) return;
         const r = rarityDef(rarity), info = (cfg.gemInfo || {})[gem] || {};
@@ -162,23 +171,27 @@ export function gemStorageWindow(parent: Node, onSwitch?: () => void): GemStorag
         if (v.gemName) v.gemName.string = gemName(gem);
         if (v.gemType) { v.gemType.string = L('STR_GEMTYPE_' + String(info.type || '').toUpperCase()); v.gemType.color = hex(r.color); }
         if (v.gemBox) paintGemCell(v.gemBox, gem, rarity);
-        if (v.rarity) { v.rarity.string = L('STR_GS_RARITY', { name: rarityName(rarity) }); v.rarity.color = hex(r.color); }
-        if (v.description) v.description.string = (info.description || '') + '\n' + L('STR_GS_RAW');
-        // Attributes after Awakening: r.attributes of these, at r.power % of the Common value.
-        if (v.attrTitle) v.attrTitle.string = '◆ ' + L('STR_GS_ATTRS', { n: r.attributes }).toUpperCase() + ' ◆';
+        if (v.rarity) { v.rarity.string = L('STR_GS_RARITY', { name: rarityName(rarity) }) + (awakened ? '  ✦' : ''); v.rarity.color = hex(r.color); }
+        if (v.description) v.description.string = (info.description || '') + '\n' + L(awakened ? 'STR_GS_AWAKENED' : 'STR_GS_RAW');
+        // Attributes: an awakened gem's own (★ = main); a raw gem: what Awakening gives (★ main always, the others
+        // at random), r.attributes of these at r.power % of the Common value.
+        const n0 = Math.min(r.attributes, (info.affixes || []).length);
+        if (v.attrTitle) v.attrTitle.string = '◆ ' + (awakened ? L('STR_ST_ATTRS') : L('STR_GS_ATTRS_RANDOM', { n: n0 - 1 })).toUpperCase() + ' ◆';
+        const rows: Array<{ name: string; text: string; main: boolean; dim: boolean }> = awakened
+            ? eq.gemAffixes(awakened).map(a => ({ name: a.name, text: a.text, main: a.main, dim: false }))
+            : (info.affixes || []).map((a: any, i: number) => ({ name: a.name, text: String(a.text).replace('{v}', String(Math.round(a.value * r.power / 100 * 10) / 10)), main: i === 0, dim: true }));
         if (v.attrs) {
             v.attrs.destroyAllChildren();
             const ar = tpl.getChildByName('AttrRow')!, ah = PrefabUi.size(ar).height;
-            (info.affixes || []).slice(0, 4).forEach((a: any, i: number) => {
+            rows.slice(0, 4).forEach((a, i) => {
                 const n = instantiate(ar);
                 v.attrs!.addChild(n);
                 n.active = true;
                 n.setPosition(0, -ah / 2 - i * ah, 0);
-                const val = Math.round(a.value * r.power / 100 * 10) / 10;
-                const text = String(a.text).replace('{v}', String(val));
-                const m = /([+\-]\d+(?:\.\d+)?%)/.exec(text);
-                set(n, 'Label', a.name + ': ' + (m ? text.replace(m[1], '').replace(/\s+/g, ' ').trim() : text), '#c9cfe6');
-                set(n, 'Value', m ? m[1] : '', '#8ff07e');
+                const m = /([+\-]\d+(?:\.\d+)?%)/.exec(a.text);
+                // A raw gem has no attribute: what Awakening can give is grey (dim), not to be taken as its own.
+                set(n, 'Label', (a.main ? '★ ' : '') + a.name + ': ' + (m ? a.text.replace(m[1], '').replace(/\s+/g, ' ').trim() : a.text), a.dim ? '#8a8fa3' : a.main ? '#ffd76a' : '#c9cfe6');
+                set(n, 'Value', m ? m[1] : '', a.dim ? '#8a8fa3' : '#8ff07e');
                 const l = PrefabUi.child(n, 'Label', Label); if (l && l.string.length > 38) l.fontSize = 11;
             });
         }
@@ -208,13 +221,46 @@ export function gemStorageWindow(parent: Node, onSwitch?: () => void): GemStorag
             });
         }
         setPicture(v.quantityIcon, gemFrame(gem));
-        if (v.quantity) v.quantity.string = L('STR_GS_QUANTITY', { n: eq.gemAt(gem, rarity) });
+        if (v.quantity) v.quantity.string = awakened ? L('STR_GS_NOT_SOCKETED') : L('STR_GS_QUANTITY', { n: eq.gemAt(gem, rarity) });
         // Use: Raw Gemstones craft equipment (Awakening and sockets come later).
         if (v.actionBar) {
             v.actionBar.destroyAllChildren();
-            const size = PrefabUi.size(v.actionBar);
-            templateButton(v.actionBar, L('STR_GS_USE'), { width: Math.min(220, size.width), height: size.height, fontSize: 17, color: COLORS.buttonOk, name: 'UseButton', onClick: () => { v.close(); forgeWindow(parent); } });
+            const size = PrefabUi.size(v.actionBar), bw = Math.floor((size.width - 10) / 2);
+            if (awakened) {
+                // Sockets come in the next part.
+                templateButton(v.actionBar, L('STR_GS_SOCKET'), { width: Math.min(220, size.width), height: size.height, fontSize: 17, color: COLORS.textDim, name: 'SocketButton', onClick: () => toast(parent, L('STR_GS_SOCKET_LATER')) });
+            } else {
+                const block = eq.awakenBlock(gem, rarity);
+                const a = templateButton(v.actionBar, L('STR_GS_AWAKEN'), { width: bw, height: size.height, fontSize: 16, color: block ? COLORS.textDim : COLORS.buttonOk, name: 'AwakenButton', onClick: () => openAwaken(gem, rarity) });
+                a.node.setPosition(-bw / 2 - 5, 0, 0);
+                const u = templateButton(v.actionBar, L('STR_GS_USE'), { width: bw, height: size.height, fontSize: 16, color: COLORS.buttonAlt, name: 'UseButton', onClick: () => { v.close(); forgeWindow(parent); } });
+                u.node.setPosition(bw / 2 + 5, 0, 0);
+            }
         }
+    };
+
+    // Awakening: 1 raw gem + the cost of its rarity -> an awakened gem (★ main affix + random ones).
+    const openAwaken = (gem: string, rarity: string) => {
+        const cost = eq.awakenCost(rarity), r = rarityDef(rarity), info = cfg.gemInfo[gem];
+        const n = Math.min(r.attributes, info.affixes.length);
+        const have = Object.keys(cost).map(k => (rm.get(k) >= cost[k] ? '' : '✘ ') + ResourceMgr.costText({ [k]: cost[k] })).join(', ');
+        const block = eq.awakenBlock(gem, rarity);
+        openPopup(v.node, {
+            title: L('STR_GS_AWAKEN_TITLE', { name: gemName(gem) + ' – ' + rarityName(rarity) }), width: 520, height: 290,
+            body: L('STR_GS_AWAKEN_BODY', { cost: have, main: info.affixes[0].name, n: n - 1 }) + (block ? '\n' + block : ''),
+            buttons: [
+                { text: L('STR_GS_AWAKEN'), color: block ? COLORS.textDim : COLORS.buttonOk, onClick: () => {
+                    const res = eq.awaken(gem, rarity);
+                    if (typeof res === 'string') { toast(parent, res); return; }
+                    G.main.playSfx('upgrade');
+                    selected = 'a:' + res.uid;
+                    rebuild();
+                    const lines = eq.gemAffixes(res).map(a => (a.main ? '★ ' : '• ') + a.name + ': ' + a.text).join('\n');
+                    openPopup(v.node, { title: L('STR_GS_AWAKEN_DONE'), width: 480, height: 200 + 22 * res.affixes.length, body: gemName(gem) + ' – ' + rarityName(rarity) + '\n' + lines, buttons: [{ text: L('STR_CLOSE') }] });
+                } },
+                { text: L('STR_CANCEL') },
+            ],
+        });
     };
 
     rebuild();

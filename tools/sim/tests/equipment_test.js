@@ -43,6 +43,9 @@ let passed = 0;
 const ok = (c, m) => { assert(c, m); passed++; };
 Math.random = (() => { let s = 7; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })();
 const eq = rm.equipment, hs = rm.heroes;
+// The pieces made here have no rarity (Common): its bonus is set to 0 so the checks use the item values
+// (the rarity bonus is checked in the harness equip_test).
+ConfigMgr.equipment.itemRarity.bonus = Object.assign({}, ConfigMgr.equipment.itemRarity.bonus, { common: 0 });
 cm.wave = 1; cm.active = false;
 ConfigMgr.waves.wallHitCap = null; ConfigMgr.waves.blessing = null;
 function clearField() { for (const e of cm.enemies) { e.alive = false; e.removed = true; } tick(); cm.enemies.length = 0; }

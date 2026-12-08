@@ -14,7 +14,12 @@ Part of the [Castle Defense documentation](README.md).
 | 2c | Gemstone Storage, Raw Gemstones with a rarity, gem pictures | done (v196) |
 | 3b | Set bonuses 3/5 and 5/5 in combat (10 tower sets) | done (v197) |
 | 4 | Production set bonuses (Farm, Lumber & Quarry, Base, Research Lab) | done (v198) |
-| 5+ | Gemstone awakening, sockets (towers, buildings), fusion, resonance, boss gemstones | later |
+| 5a | Gemstone Awakening | done (v199) |
+| 5b | Sockets in towers | next |
+| 5c | Sockets in buildings | later |
+| 5d | Fusion (3 -> 1 of the next rarity) | later |
+| 5e | Resonance (3 gems of a family in a tower) | later |
+| 5f | Boss gemstones | later |
 
 ## Raw Gemstones
 
@@ -152,6 +157,33 @@ Lab). Research is bought at once and has no energy, so the Research Lab parts of
 | Research Lab | research cost -10%, Energy Core cost -5% (cores have no other discount) | research cost -5% more |
 
 The pieces at the Research Lab: Production speed and Resource yield lower the research cost by their %.
+
+## Equipment rarity (v201)
+
+- Every crafted piece has a rarity (Common, Uncommon, Rare, Epic, Legendary; `items[].rarity`, older pieces are
+  Common). Its stats are the item stats + 15 / 35 / 65 / 100 / 150 % (`equipment.json` itemRarity.bonus); the texts
+  (storage, hero window, deploy window) show the values of its rarity (`EquipmentService.itemStats` / `itemText`).
+- Crafting: the player chooses the Raw Gemstones (no auto fill). In the Forge, a tap on a gem tile opens a mini
+  storage of that kind (one cell per rarity with what is left; tap = use one, tap a chosen gem = take it back).
+  The share of each rarity among all the chosen gems is the chance of the piece to get it (70% Epic gems -> 70%
+  Epic); the line above the materials shows the chances. Craft works only when every kind is chosen.
+- The equipment cells (storage, hero slots) take the rarity's gradient background and frame, as the gems;
+  the storage can sort by rarity. Dismantling gives back Common gems.
+- Raw gems have no attribute: what Awakening can give is shown grey in the Gemstone Storage.
+
+## Gemstone Awakening (part 5a)
+
+- In the Gemstone Storage, a raw gem's "Awakening" button: 1 Raw Gemstone of that kind and rarity + the cost of its
+  rarity (`equipment.json` gemAwakening.costs, design 7.2: Energy Core, Crystal of Life, Soul Fragment, Gold) ->
+  an awakened gem. Between waves only.
+- Attributes (user decision): only raw gems share a cell; an awakened gem is a single piece (`data.gemItems`:
+  uid, kind, rarity, affixes, locked) with its own cell (gold ✦ instead of a count). It gets `attributes` affixes of
+  its rarity (1 / 1 / 2 / 2 / 3): the first affix of its kind (★ main) always, the others at random without repeat
+  (design 7.1). Value = affix value x rarity power (100 / 125 / 150 / 175 / 200%).
+- The detail shows a raw gem's possible attributes (★ main, the random ones dimmed) and an awakened gem's own.
+  The attributes work once the gem is socketed (5b / 5c); the "Socket" button is a placeholder.
+- Save: gemItems with an unknown kind / rarity, a repeated affix, the wrong number of affixes or a repeated uid are
+  dropped when loading.
 
 ## Equipment data
 

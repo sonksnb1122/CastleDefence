@@ -14,9 +14,17 @@ export interface BuffEntry { key: string; value: number; towerId?: string; }
 
 /** Equipment slots of a 6-star hero (heroes.json "sixStar.equipmentSlots"): uid of the crafted piece (SaveData.items), null = empty. */
 export type EquipmentSlots = { [slot: string]: number | null };
-/** A crafted equipment piece: uid + equipment.json item id. */
-/** A crafted equipment piece: uid, item id, locked (a locked piece cannot be sold). */
-export interface EquipItem { uid: number; id: string; locked?: boolean; }
+/**
+ * An awakened gemstone: kind, rarity, affixes = indexes in equipment.json gemInfo[kind].affixes (the first is the
+ * main one), locked.
+ */
+export interface GemItem { uid: number; kind: string; rarity: string; affixes: number[]; locked?: boolean; }
+
+/**
+ * A crafted equipment piece: uid, item id, rarity (gemRarities id; none = Common, older saves), locked (a locked
+ * piece cannot be dismantled).
+ */
+export interface EquipItem { uid: number; id: string; rarity?: string; locked?: boolean; }
 /** Where a 6-star hero is deployed: a tower or a building (by uid), at most one hero per tower / building. */
 export interface HeroDeploy { kind: 'tower' | 'building'; uid: number; }
 /** What a 6-star hero has more than the others: class formation (placeholder), equipment, deployment. */
@@ -71,6 +79,9 @@ export interface SaveData {
     /** Crafted equipment (equipment.json items), each with its own uid; equipped ones are in heroSix equipment. */
     items?: EquipItem[];
     nextItemUid?: number;
+    /** Awakened gemstones (single pieces; raw ones stack in `gems`). */
+    gemItems?: GemItem[];
+    nextGemUid?: number;
     /** Passives that recharge (Last Stand, Bulwark): wave from which each one works again. */
     passiveReady?: { [passiveId: string]: number };
     /** Spoils of War: a boss was defeated, the next building production is multiplied. */

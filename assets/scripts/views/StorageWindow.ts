@@ -9,13 +9,13 @@ import { templateButton } from './common/ButtonTemplate';
 import { openPopup } from './common/PopupTemplate';
 import { toast } from './common/Popups';
 import { COLORS, ScrollList, hex, panel, resIcon, text } from './common/UIKit';
-import { itemPicture, setPicture, setTargetName, slotName, uiFrame } from './ForgeWindow';
+import { itemPicture, itemRarityLabel, paintRarityBox, setPicture, setTargetName, slotName, uiFrame } from './ForgeWindow';
 import { StorageView } from './popups/StorageView';
 import { gemFrame, gemStorageWindow } from './GemStorageWindow';
 
 const GREEN = '#8ff07e', RED = '#ff6b6b';
 type Filter = { kind: 'all' } | { kind: 'slot'; slot: string } | { kind: 'target'; target: string };
-const SORTS = ['set', 'slot', 'new'];
+const SORTS = ['set', 'slot', 'rarity', 'new'];
 
 /**
  * "Projectile speed +20%." -> label / value: the first signed value (+n / -n, with %) goes to the right, the rest of
@@ -74,7 +74,8 @@ export function storageWindow(parent: Node, onClose?: () => void): StorageView {
         return list.sort((a, b) => {
             if (sort === 'new') return b.uid - a.uid;
             const ka = key(a), kb = key(b);
-            const [p, q] = sort === 'set' ? [0, 1] : [1, 0];
+            if (sort === 'rarity') { const r = eq.rarities.indexOf(eq.itemRarity(b)) - eq.rarities.indexOf(eq.itemRarity(a)); if (r) return r; }
+            const [p, q] = sort === 'slot' ? [1, 0] : [0, 1];
             return ka[p] - kb[p] || ka[q] - kb[q] || a.uid - b.uid;
         });
     };
@@ -149,8 +150,10 @@ export function storageWindow(parent: Node, onClose?: () => void): StorageView {
                 list.content.addChild(n);
                 n.active = true;
                 n.setPosition((i % COLS - (COLS - 1) / 2) * step, -step / 2 - Math.floor(i / COLS) * step - 2, 0);
-                const fs = n.getChildByName('Frame')!.getComponent(Sprite); if (fs) fs.color = hex(s.color);
+                // Background and frame in the piece's rarity colors (as the gems); the picture in its set color.
+                void s;
                 itemPicture(n.getChildByName('Icon'), it.id);
+                paintRarityBox(n, eq.itemRarity(it));
                 paintCell(n, it);
                 list.tap(n, () => { selected = it.uid; for (const u in cells) paintCell(cells[u], eq.item(+u)!); detail(); });
                 cells[it.uid] = n;
@@ -170,12 +173,12 @@ export function storageWindow(parent: Node, onClose?: () => void): StorageView {
         if (v.setName) v.setName.string = s.name;
         if (v.setTarget) v.setTarget.string = L('STR_ST_SET_OF', { target: setTargetName(s.target) });
         if (v.itemBox) {
-            const f = v.itemBox.getChildByName('Frame'), sp = f ? f.getComponent(Sprite) : null;
-            if (sp) sp.color = hex(s.color);
             itemPicture(v.itemBox.getChildByName('Icon'), it.id);
+            paintRarityBox(v.itemBox, eq.itemRarity(it));
         }
         if (v.itemName) v.itemName.string = d.name;
-        if (v.itemTag) { v.itemTag.string = slotName(d.slot) + ' · ' + setTargetName(d.target); v.itemTag.color = hex(s.color); }
+        const rl = itemRarityLabel(eq.itemRarity(it));
+        if (v.itemTag) { v.itemTag.string = rl.name + ' · ' + slotName(d.slot) + ' · ' + setTargetName(d.target); v.itemTag.color = hex(rl.color); }
         if (v.status) {
             v.status.string = (who ? L('STR_HE_WORN_BY', { name: ConfigMgr.heroDef(who).name }) : L('STR_ST_FREE')) + (it.locked ? '  ·  ' + L('STR_ST_LOCKED_TAG') : '');
             v.status.color = hex(who ? '#ffd36b' : GREEN);
@@ -185,7 +188,7 @@ export function storageWindow(parent: Node, onClose?: () => void): StorageView {
         if (v.attrs) {
             v.attrs.destroyAllChildren();
             const ar = tpl.getChildByName('AttrRow')!, ah = PrefabUi.size(ar).height;
-            statLines(d.description).slice(0, 3).forEach((a, i) => {
+            statLines(eq.itemText(it)).slice(0, 3).forEach((a, i) => {
                 const n = instantiate(ar);
                 v.attrs!.addChild(n);
                 n.active = true;

@@ -1,6 +1,6 @@
 import { ConfigMgr } from '../ConfigMgr';
 import { L } from '../Loc';
-import { Cost, EquipItem } from '../GameTypes';
+import { Cost, EquipItem, GemItem } from '../GameTypes';
 import type { ResourceMgr } from '../ResourceMgr';
 
 /**
@@ -45,7 +45,7 @@ export class EquipmentService {
             for (const k in w) {
                 const it = w[k], d = it ? ConfigMgr.equipItem(it.id) : null;
                 if (!d || !this.suits(d.target, kind, uid)) continue;
-                for (const s of d.stats) out[s.key] = (out[s.key] || 0) + s.value;
+                for (const s of this.itemStats(it!)) out[s.key] = (out[s.key] || 0) + s.value;
             }
         }
         this.statCache[key] = out;
@@ -168,7 +168,60 @@ export class EquipmentService {
     }
 
     /** Total gems kept (every kind and rarity). */
-    get gemTotal(): number { return this.gemKinds.reduce((n, k) => n + this.gem(k), 0); }
+    get gemTotal(): number { return this.gemKinds.reduce((n, k) => n + this.gem(k), 0) + this.gemItems.length; }
+
+    // ------------------------------------------------------------------ Awakening (part 5a)
+    /** Awakened gems (single pieces). */
+    get gemItems(): GemItem[] { const d = this.rm.data; if (!d.gemItems) d.gemItems = []; return d.gemItems; }
+
+    gemItem(uid: number): GemItem | null { return this.gemItems.find(g => g.uid === uid) || null; }
+
+    /** Cost of awakening a Raw Gemstone of this rarity (equipment.json gemAwakening.costs). */
+    awakenCost(rarity: string): Cost {
+        const a = ConfigMgr.equipment.gemAwakening;
+        return Object.assign({}, (a && a.costs && a.costs[rarity]) || {});
+    }
+
+    /** Why a raw gem cannot be awakened now (combat, no gem, cost), or null. */
+    awakenBlock(kind: string, rarity: string): string | null {
+        if (!this.rm.isPreparation) return L('STR_EQ_NOT_IN_COMBAT');
+        if (this.gemAt(kind, rarity) <= 0) return L('STR_NOT_ENOUGH');
+        if (!this.rm.canAfford(this.awakenCost(rarity))) return L('STR_NOT_ENOUGH');
+        return null;
+    }
+
+    /**
+     * Awaken 1 Raw Gemstone of a kind and rarity: pays the cost, the raw gem becomes an awakened gem with
+     * gemRarities.attributes affixes: the main one (first of gemInfo[kind].affixes) always, the others at random.
+     * Returns the new gem, or the error text.
+     */
+    awaken(kind: string, rarity: string, rnd: () => number = Math.random): GemItem | string {
+        const err = this.awakenBlock(kind, rarity);
+        if (err) return err;
+        const info = ConfigMgr.equipment.gemInfo[kind], r = (ConfigMgr.equipment.gemRarities as any[]).find(x => x.id === rarity);
+        const n = Math.min(r.attributes, info.affixes.length);
+        const pool: number[] = [];
+        for (let i = 1; i < info.affixes.length; i++) pool.push(i);
+        const affixes = [0];
+        while (affixes.length < n) affixes.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+        this.rm.spend(this.awakenCost(rarity));
+        this.addGems({ [kind]: -1 }, rarity);
+        const d = this.rm.data;
+        const g: GemItem = { uid: d.nextGemUid || 1, kind, rarity, affixes };
+        d.nextGemUid = g.uid + 1;
+        this.gemItems.push(g);
+        this.rm.notify();
+        return g;
+    }
+
+    /** The affixes of an awakened gem with their values (affix value x rarity power %). */
+    gemAffixes(g: GemItem): Array<{ name: string; text: string; value: number; main: boolean }> {
+        const info = ConfigMgr.equipment.gemInfo[g.kind], r = (ConfigMgr.equipment.gemRarities as any[]).find(x => x.id === g.rarity);
+        return g.affixes.map((i, k) => {
+            const a = info.affixes[i], value = Math.round(a.value * (r ? r.power : 100) / 100 * 10) / 10;
+            return { name: a.name, text: String(a.text).replace('{v}', String(value)), value, main: k === 0 };
+        });
+    }
 
     /** Is k a Raw Gemstone (and not a resource) in a crafting cost? */
     isGem(k: string): boolean { return this.gemKinds.indexOf(k) >= 0; }
@@ -185,21 +238,101 @@ export class EquipmentService {
     /** Crafted pieces of an item id. */
     owned(itemId: string): EquipItem[] { return (this.rm.data.items || []).filter(i => i.id === itemId); }
 
-    /** Craft an item: pays the gems + resources, adds the piece to the inventory. Error text or null. */
-    craft(itemId: string): string | null {
+    // ------------------------------------------------------------------ equipment rarity (v201)
+    /** Rarity of a piece (older pieces: Common). */
+    itemRarity(it: EquipItem): string { return it.rarity || 'common'; }
+
+    /** Bonus % of a rarity on the item stats (equipment.json itemRarity.bonus: 15 / 35 / 65 / 100 / 150). */
+    rarityBonus(rarity: string): number { const r = ConfigMgr.equipment.itemRarity; return (r && r.bonus && r.bonus[rarity]) || 0; }
+
+    /** Stats of a piece: the item stats + its rarity bonus % (rounded to 0.1). */
+    itemStats(it: EquipItem): Array<{ key: string; value: number }> {
+        const d = ConfigMgr.equipItem(it.id), k = 1 + this.rarityBonus(this.itemRarity(it)) / 100;
+        return d ? (d.stats as any[]).map(s => ({ key: s.key, value: Math.round(s.value * k * 10) / 10 })) : [];
+    }
+
+    /** Effect text of a piece: the item description with its stat values of this rarity. */
+    itemText(it: EquipItem | { id: string; rarity?: string }): string {
+        const d = ConfigMgr.equipItem(it.id);
+        if (!d) return '';
+        let text: string = d.description;
+        const st = this.itemStats(it as EquipItem);
+        (d.stats as any[]).forEach((s, i) => {
+            const v = Math.abs(s.value), nv = Math.abs(st[i].value);
+            if (v !== nv) text = text.replace(new RegExp('(^|[^\\d.])' + String(v).replace('.', '\\.') + '(?![\\d.])'), '$1' + nv);
+        });
+        return text;
+    }
+
+    /**
+     * Gems chosen for a crafting ("picks": kind -> rarity -> count). The default choice (tests, quick crafting): for each gem kind of the cost, the lowest rarities first.
+     * The Forge makes the player choose (no auto fill).
+     */
+    autoPicks(itemId: string): { [kind: string]: { [rarity: string]: number } } {
+        const it = ConfigMgr.equipItem(itemId), out: { [kind: string]: { [rarity: string]: number } } = {};
+        if (!it) return out;
+        for (const k in it.cost) {
+            if (!this.isGem(k)) continue;
+            let need = it.cost[k];
+            out[k] = {};
+            for (const r of this.rarities) { const take = Math.min(need, this.gemAt(k, r)); if (take > 0) { out[k][r] = take; need -= take; } }
+        }
+        return out;
+    }
+
+    /** Chance of each rarity of the crafted piece: the share of each rarity among the chosen gems. */
+    rarityChances(picks: { [kind: string]: { [rarity: string]: number } }): Array<{ rarity: string; pct: number }> {
+        const n: { [r: string]: number } = {};
+        let total = 0;
+        for (const k in picks) for (const r in picks[k]) { n[r] = (n[r] || 0) + picks[k][r]; total += picks[k][r]; }
+        if (!total) return [];
+        return this.rarities.slice().reverse().filter(r => n[r] > 0).map(r => ({ rarity: r, pct: n[r] / total * 100 }));
+    }
+
+    /** Why these gems cannot pay the item (wrong count for a kind, not owned), or null. */
+    picksBlock(itemId: string, picks: { [kind: string]: { [rarity: string]: number } }): string | null {
+        const it = ConfigMgr.equipItem(itemId);
+        if (!it) return L('STR_ERR_NO_TARGET');
+        for (const k in it.cost) {
+            if (!this.isGem(k)) continue;
+            const p = picks[k] || {};
+            let sum = 0;
+            for (const r in p) { if (p[r] > this.gemAt(k, r) || p[r] < 0) return L('STR_NOT_ENOUGH'); sum += p[r]; }
+            if (sum !== it.cost[k]) return L('STR_FORGE_PICK_GEMS');
+        }
+        return null;
+    }
+
+    /** The last piece crafted (Forge result). */
+    lastCrafted: EquipItem | null = null;
+
+    /**
+     * Craft an item with the chosen Raw Gemstones (`picks`; autoPicks when not given): pays them + the resources,
+     * rolls the piece's rarity from their rarities (rarityChances), adds it to the storage. Error text or null
+     * (the piece: lastCrafted).
+     */
+    craft(itemId: string, picks?: { [kind: string]: { [rarity: string]: number } }, rnd: () => number = Math.random): string | null {
         const it = ConfigMgr.equipItem(itemId);
         if (!it) return L('STR_ERR_NO_TARGET');
         if (!this.rm.isPreparation) return L('STR_EQ_NOT_IN_COMBAT');
         if (!this.canCraft(itemId)) return L('STR_NOT_ENOUGH');
         if (this.count >= this.capacity) return L('STR_ST_FULL');
-        // Gems: the lowest rarity first (equipment needs any Raw Gemstone of the kind).
+        const p = picks || this.autoPicks(itemId);
+        const err = this.picksBlock(itemId, p);
+        if (err) return err;
+        let x = rnd() * 100, rarity = 'common';
+        const ch = this.rarityChances(p);
+        for (const c of ch) { x -= c.pct; rarity = c.rarity; if (x < 0) break; }
         const res: Cost = {};
-        for (const k in it.cost) { if (this.isGem(k)) this.spendGems(k, it.cost[k]); else res[k] = it.cost[k]; }
+        for (const k in it.cost) if (!this.isGem(k)) res[k] = it.cost[k];
+        for (const k in p) for (const r in p[k]) if (p[k][r] > 0) this.addGems({ [k]: -p[k][r] }, r);
         const d = this.rm.data;
         if (!d.items) d.items = [];
         this.rm.spend(res);
-        d.items.push({ uid: d.nextItemUid || 1, id: itemId });
-        d.nextItemUid = (d.nextItemUid || 1) + 1;
+        const piece: EquipItem = { uid: d.nextItemUid || 1, id: itemId, rarity };
+        d.items.push(piece);
+        d.nextItemUid = piece.uid + 1;
+        this.lastCrafted = piece;
         this.rm.notify();
         return null;
     }
