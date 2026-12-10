@@ -211,6 +211,10 @@ The `tools/` folder is outside the game assets.
   [combat|halo|boss|research|all]`. Needs Python + Pillow.
 - `tools/research/badge_icon.py <src> <dst>`: a research icon with the Crystal of Life badge in its corner (Tier 4
   icons); `--crop x,y,w,h --pixel` for a frame of a pixel-art sheet.
+- `tools/buildings/make_building_sprites.py <project>`: the castle building animations from the user's sheets in
+  `art/buildings/` (`castle` / `farm` / `mine` / `lab` `_sheet_<level>.png`, 9 frames on a 3 x 3 grid): every frame
+  fitted in a 256 px square cell, one strip of 9 cells per level in `sprites/buildings/<name>_l<level>_anim.png`
+  (same file names, so the metas stay; building.json sprite: cellW / cellH 256, 9 frames). Needs Pillow + NumPy.
 - `tools/towers/prepare_shield.py`: makes the Halo Spire shield sheets of `art/halo` (loop 10, collapse 8 frames,
   2 rows each; cells 108 x 256 px: the right 2/5 of the bubble, cut edge faded) from the two "Shield Round Magic" 512 px sheets and prints the bubble radius for tower.json.
   The halo atlas uses linear filtering, so the shield (drawn bigger than its cells) stays smooth instead of blocky.
