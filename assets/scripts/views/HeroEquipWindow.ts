@@ -9,7 +9,7 @@ import { openPopup } from './common/PopupTemplate';
 import { toast } from './common/Popups';
 import { COLORS, ScrollList, hex, panel, sprite, text } from './common/UIKit';
 import { CardArt } from './HeroRecruitScreen';
-import { emptySlotPicture, itemFrame, itemPicture, itemRarityLabel, paintRarityBox, setPicture, setTargetName, slotName, uiFrame } from './ForgeWindow';
+import { emptySlotPicture, itemFrame, itemPicture, itemRarityLabel, paintRarityBox, setBonusLines, setPicture, setTargetName, slotName, uiFrame } from './ForgeWindow';
 import { HeroEquipView } from './popups/HeroEquipView';
 
 /** Where each slot box stands around the card (x, y from the card center): weapon, gloves, pendant left; armor, ring right. */
@@ -122,7 +122,7 @@ export function heroEquipWindow(parent: Node, heroId: string | undefined, onClos
             const n = rows[id], sel = n.getChildByName('Selected');
             if (sel) sel.active = id === selected;
             const best = eq.setCounts(id)[0];
-            set(n, 'Set', best ? ConfigMgr.equipSet(best.set).name + ' ' + best.count + '/5' : L('STR_HE_NO_SET'), best && best.count >= 3 ? '#8ff07e' : '#c9cfe6');
+            set(n, 'Set', best ? ConfigMgr.equipSet(best.set).name + ' ' + best.count + '/5' : L('STR_HE_NO_SET'), best && eq.heroSetInfo(id, best.set).b3 ? '#8ff07e' : '#c9cfe6');
         }
         if (!selected) {
             if (v.heroName) v.heroName.string = L('STR_DEPLOY_NONE');
@@ -156,7 +156,8 @@ export function heroEquipWindow(parent: Node, heroId: string | undefined, onClos
         const counts = eq.setCounts(selected), best = counts[0];
         const s = best ? ConfigMgr.equipSet(best.set) : null;
         if (v.setName) { v.setName.string = s ? s.name + ' (' + setTargetName(s.target) + ')' : L('STR_HE_NO_SET'); v.setName.color = hex(s ? s.color : '#c9cfe6'); }
-        if (v.setCount) { v.setCount.string = best ? L('STR_HE_ACTIVE_N', { n: best.count }) : ''; v.setCount.color = hex(best && best.count >= 3 ? '#8ff07e' : '#c9cfe6'); }
+        const lv = best ? eq.heroSetInfo(selected, best.set) : null;
+        if (v.setCount) { v.setCount.string = best ? L('STR_HE_ACTIVE_N', { n: best.count }) : ''; v.setCount.color = hex(lv && lv.b3 ? '#8ff07e' : '#c9cfe6'); }
         if (v.miniSlots) {
             v.miniSlots.destroyAllChildren();
             if (s) {
@@ -176,8 +177,8 @@ export function heroEquipWindow(parent: Node, heroId: string | undefined, onClos
             }
         }
         if (v.bonus) {
-            v.bonus.string = s ? (best!.count >= 3 ? '✔ ' : '○ ') + '3/5 ' + s.bonus3.name + ': ' + s.bonus3.text + '\n' + (best!.count >= 5 ? '✔ ' : '○ ') + '5/5 ' + s.bonus5.name + ': ' + s.bonus5.text : L('STR_HE_SET_HINT');
-            v.bonus.color = hex(best && best.count >= 3 ? '#c8ffbe' : '#e6e9f5');
+            v.bonus.string = s ? setBonusLines(s, lv) : L('STR_HE_SET_HINT');
+            v.bonus.color = hex(lv && lv.b3 ? '#c8ffbe' : '#e6e9f5');
         }
         if (v.otherSets) v.otherSets.string = counts.length > 1 ? L('STR_HE_OTHER_SETS', { list: counts.slice(1).map(c => ConfigMgr.equipSet(c.set).name + ' ' + c.count + '/5').join(', ') }) : '';
         if (v.details) {

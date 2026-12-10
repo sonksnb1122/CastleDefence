@@ -59,7 +59,9 @@ export class DamagePipeline {
             flatBonus *= 1 + pct / 100;
         }
         normal += flatBonus;
-        const critRate = Math.max(0, Math.min(100, shot.critRate + this.cm.buff('critRate', shot.towerId) + (shot.eq ? shot.eq.critRate || 0 : 0)));
+        const rawCrit = shot.critRate + this.cm.buff('critRate', shot.towerId) + (shot.eq ? shot.eq.critRate || 0 : 0);
+        const critRate = Math.max(0, Math.min(100, rawCrit));
+        this.critOver = Math.max(0, rawCrit - 100);
         let critDamage = shot.critDamage + this.cm.buff('critDamage', shot.towerId);
         if (e.exposed > 0 && this.cm.hasPassive('p_exposed')) critDamage += passiveParams('p_exposed').critDamage || 50;
         const crit = Math.random() * 100 < critRate;
@@ -109,15 +111,10 @@ export class DamagePipeline {
         return v;
     }
 
-    /** Set bonus damage % of a hit (shot.setPct, Crater Maker center); only with equipment (shot.eq). */
+    /** Set bonus damage % of a hit (shot.setPct); only with equipment (shot.eq). */
     equipDamagePct(shot: ShotInfo, e: Enemy): number {
-        const q = shot.eq;
-        if (!q) return 0;
-        let v = shot.setPct || 0;
-        // Crater Maker (catapult_siege 3/5): enemies at the center of the impact take more.
-        const c = this.cm.ctxCenter;
-        if (c && !this.cm.ctxEffect) { const dx = e.x - c.x, dy = e.y - c.y; if (dx * dx + dy * dy <= c.r * c.r) v += c.pct; }
-        return v;
+        void e;
+        return shot.eq ? shot.setPct || 0 : 0;
     }
 
     /**
@@ -144,11 +141,12 @@ export class DamagePipeline {
         // Crossbow effect damage (Piercing Bolt flat, Hemorrhage, ...): raised by its marks like its hits
         // (computeDamage results already are: they carry ampParts).
         if ((this.cm.ctxTower === 'crossbow' || (this.cm.ctxTower === 'crystal' && this.cm.ctxEffect)) && !res.ampParts && !this.cm.ctxTrue && res.amount > 0) res = this.ampEffect(e, res, this.cm.ctxTower);
-        if (e.finalReduce > 0 && this.cm.ctxTower !== 'skill' && !this.cm.ctxTrue) {
+        if (e.finalReduceNow > 0 && this.cm.ctxTower !== 'skill' && !this.cm.ctxTrue) {
             const amount = this.cm.reduceFinal(e, res.amount, this.cm.ctxTower), k = res.amount > 0 ? amount / res.amount : 1;
             res = { amount, crit: res.crit, dodged: false, flat: res.flat ? res.flat * k : res.flat, amp: res.amp ? res.amp * k : res.amp, ampType: res.ampType,
                 ampParts: res.ampParts ? res.ampParts.map(p => ({ key: p.key, name: p.name, amount: p.amount * k })) : undefined };
         }
+        this.critOver = 0;   // only for the hit just computed
         if (!this.cm.demo && this.cm.ctxTower) this.cm.recordHit(e, res);
         const shielded = e.shieldHp > 0;
         const died = e.takeDamage(res.amount);
@@ -173,9 +171,22 @@ export class DamagePipeline {
         return { amount, crit: res.crit, dodged: res.dodged, flat: res.flat, amp, ampType: 'physic', ampParts: src.map(p => ({ key: p.key, name: p.name, amount: amp * p.pct / pct })) };
     }
 
-    /** Damage left after the enemy's final damage reduction (at least 1), less the points this tower ignores. */
+    /**
+     * Crit chance over 100% of the hit being computed (computeDamage, 0 otherwise): Precision Hunter 5/5 turns it
+     * into final reduction points ignored.
+     */
+    private critOver = 0;
+
+    /** Points ignored from set bonuses by the hit of the tower being applied (cm.ctxTowerUid). */
+    private setIgnore(e: Enemy): number {
+        if (this.cm.demo || !this.cm.ctxTowerUid) return 0;
+        const t = this.cm.towerByUid(this.cm.ctxTowerUid);
+        return t && typeof t.setInfo === 'function' ? this.cm.sets.finalIgnore(t, e, this.critOver) : 0;
+    }
+
+    /** Damage left after the enemy's final damage reduction (at least 1; Armor Piercer cut), less the points this tower ignores. */
     reduceFinal(e: Enemy, amount: number, towerId = ''): number {
-        const fr = Math.max(0, e.finalReduce - this.finalIgnore(e, towerId));
+        const fr = Math.max(0, e.finalReduceNow - this.finalIgnore(e, towerId) - this.setIgnore(e));
         return fr > 0 ? Math.max(1, Math.floor(amount * (1 - fr / 100))) : amount;
     }
 

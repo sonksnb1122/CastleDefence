@@ -3,6 +3,7 @@ import { L } from '../core/Loc';
 import { ConfigMgr } from '../core/ConfigMgr';
 import { G } from '../core/Globals';
 import { ResourceMgr } from '../core/ResourceMgr';
+import { EquipmentService } from '../core/services/EquipmentService';
 import { BuffEntry } from '../core/GameTypes';
 import { PrefabUi } from './common/PrefabUi';
 import { HeroDeployView } from './popups/HeroDeployView';
@@ -77,14 +78,14 @@ export function openDeployPicker(root: Node, kind: 'tower' | 'building', uid: nu
         const fit = fitItems.map(x => ConfigMgr.equipItem(x.id));
         const items = owned.length;
         set('ActiveTitle', L('STR_DEPLOY_WORKS').toUpperCase());
-        // + the set bonuses reached with those pieces (3/5, 5/5).
-        const sets: { [id: string]: number } = {};
-        for (const d of fit) sets[d.set] = (sets[d.set] || 0) + 1;
+        // + the set bonuses reached with those pieces (3/5, 5/5; rule H: their rarities decide the levels).
+        const sets: { [id: string]: number[] } = {};
+        for (const x of fitItems) { const d = ConfigMgr.equipItem(x.id); (sets[d.set] = sets[d.set] || []).push(Math.max(0, rm.equipment.rarities.indexOf(rm.equipment.itemRarity(x)))); }
         const bonus: string[] = [];
         for (const sid in sets) {
-            const sd = ConfigMgr.equipSet(sid);
-            if (sets[sid] >= 3) bonus.push('✔ 3/5 ' + sd.bonus3.name);
-            if (sets[sid] >= 5) bonus.push('✔ 5/5 ' + sd.bonus5.name);
+            const sd = ConfigMgr.equipSet(sid), lv = EquipmentService.setLevels(sets[sid]);
+            if (lv.b3) bonus.push('✔ 3/5 ' + sd.bonus3.name + ' (' + L('STR_SET_LEVEL', { n: lv.b3 }) + ')');
+            if (lv.b5) bonus.push('✔ 5/5 ' + sd.bonus5.name + ' (' + L('STR_SET_LEVEL', { n: lv.b5 }) + ')');
         }
         // Pieces on one wrapped paragraph, the bonuses after it; smaller text when it is long (5 lines fit).
         const text = fit.length ? fitItems.map(x => '• ' + rm.equipment.itemText(x).replace(/\.$/, '')).join('  ') + (bonus.length ? '\n' + bonus.join('   ') : '') : L('STR_DEPLOY_NO_WORK');

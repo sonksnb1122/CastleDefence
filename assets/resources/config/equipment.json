@@ -26,78 +26,161 @@
     "aquamarine": "#3fe0d8"
   },
   "setRules": {
-    "_doc": "Set bonuses in combat (part 3b, temporary numbers). A bonus works where the hero wearing the set is deployed: 3 pieces for the 3/5 bonus, 5 for both. Times in s, % of the shot's base damage unless said. Halo sets work on the wall (towers have no HP): their shields absorb wall damage. production_builder (part 4) works in the castle building its hero is deployed in: production % (3/5), a productionPct chance per wave of goldenPct % more (5/5); in the Research Lab (research is bought at once, no energy): research cost -labCostPct % and Energy Core cost -labCorePct % (3/5), cost -labCostPct5 % more (5/5).",
+    "_doc": "Set bonuses (v211, Equipment_Set_Proposal part 2). Rule H: the rarities of the pieces worn decide the bonus levels (EquipmentService.setLevels): at least 5 Rare+ or 3 Epic+ or 1 Legendary -> 3/5 and 5/5 at level 1; 5 Epic+ or 3 Legendary -> 3/5 level 2, 5/5 level 1; 5 Legendary -> both level 2; less: no bonus. A [a, b] number = level 1 / level 2; a 5-number list = by the lowest rarity of the set's pieces worn (Common..Legendary). Summoned skills (skills.json) deal skillNormalMul x their damage / push / stun on normal enemies and skillBossMul x on bosses. 'Normal' enemies = every enemy but bosses. Ignoring immuneAll / the status resistance: the statuses of that tower land through the immunity to all effects (a short immunity after a stun still blocks) / are never resisted.",
+    "skillNormalMul": 0.5,
+    "skillBossMul": 0.3,
     "crossbow_hunter": {
-      "stackPct": 2,
-      "maxStacks": 5,
-      "resetTime": 2,
-      "apexPct": 25,
-      "apexCooldown": 8
+      "_doc": "3/5: the Hunter's Mark of this tower ignores immuneAll (level 2: and the resistance), a landing puts markStacks stacks. 5/5: a hit of this tower on an enemy at full Mark stacks: a normal enemy under executePct % HP dies; a boss loses bossCurrentPct % of its current HP. 5/5 also: crit chance over 100% ignores that many points of the final damage reduction.",
+      "markStacks": [
+        2,
+        3
+      ],
+      "executePct": [
+        10,
+        20
+      ],
+      "bossCurrentPct": [
+        3,
+        5
+      ]
     },
     "crossbow_rapid": {
-      "killCut": 0.5,
-      "cutCooldown": 1,
-      "reloadChance": 25,
-      "reloadCooldown": 4
+      "_doc": "3/5: every 2nd shot fires shots projectiles at once (other targets in range first). 5/5: the statuses of this tower ignore immuneAll (level 2: and the resistance); its hits ignore finalIgnore points of the final damage reduction of normal enemies.",
+      "every": 2,
+      "shots": [
+        2,
+        4
+      ],
+      "finalIgnore": [
+        20,
+        40
+      ]
     },
     "crystal_amplifier": {
-      "effectPct": 20,
-      "blastPct": 20,
-      "blastRadius": 70,
-      "blastCooldown": 8
+      "_doc": "3/5: the statuses of this tower ignore immuneAll (level 2: and the resistance), a landing puts stacks stacks. 5/5: every hit of this tower deals perStackPct % of the max HP per Arcane Vulnerability stack of the enemy (bosses: bossPerStackPct).",
+      "stacks": [
+        2,
+        3
+      ],
+      "perStackPct": [
+        2,
+        3
+      ],
+      "bossPerStackPct": [
+        0.2,
+        0.3
+      ]
     },
     "crystal_conduit": {
-      "stackPen": 3,
-      "maxStacks": 3,
-      "stackTime": 5,
-      "fullPen": 20,
-      "fullCooldown": 10
+      "_doc": "3/5: the statuses of this tower ignore immuneAll (level 2: and the resistance); a hit on a normal enemy under executePct % HP kills it. 5/5: every kills kills of this tower, its next shot casts the skill at its impact.",
+      "executePct": [
+        10,
+        15
+      ],
+      "kills": 10,
+      "skill": "lightning_cast"
     },
     "catapult_siege": {
-      "areaPct": 15,
-      "centerShare": 35,
-      "centerPct": 10,
-      "aftershockPct": 20,
-      "aftershockTime": 2
+      "_doc": "3/5: Heavy Impact of this tower deals bossHeavyPct % more to bosses (by the lowest rarity). 5/5: every kills kills of this tower, its next shot casts the skill at its impact.",
+      "bossHeavyPct": [
+        30,
+        40,
+        50,
+        60,
+        80
+      ],
+      "kills": 20,
+      "skill": "rock_fall"
     },
     "catapult_control": {
-      "chance": 35,
-      "delay": 0.6,
-      "damagePct": 15,
-      "radiusPct": 80,
-      "slow": 20,
-      "slowTime": 1.5,
-      "tremorMin": 3,
-      "tremorPct": 15,
-      "tremorRadiusPct": 120
+      "_doc": "3/5: the statuses of this tower ignore immuneAll (level 2: and the resistance). 5/5: every castEvery s of a wave (the first one too), the skill is cast.",
+      "castEvery": [
+        30,
+        20
+      ],
+      "skill": "crater_impact"
     },
     "halo_restoration": {
+      "_doc": "3/5: the mending of this spire is multiplied by mendMul while the wall is under lowHpPct % HP. 5/5: once per wave, when the wall falls under rescueHpPct %: it gets rescueHealPct % of its max HP back at once and the spire's shield rises again with full HP.",
       "lowHpPct": 40,
-      "mendPct": 20,
-      "shieldPct": 5,
-      "shieldTime": 4,
-      "shieldCooldown": 10
+      "mendMul": [
+        2,
+        3
+      ],
+      "rescueHpPct": 20,
+      "rescueHealPct": [
+        35,
+        50
+      ]
     },
     "halo_protector": {
-      "shieldPct": 5,
-      "shieldTime": 6,
-      "cooldown": 10,
-      "leftoverPct": 30
+      "_doc": "3/5: once per wave, when the wall falls under lowHpPct %: heals healPct % of its max HP heals times, healEvery s apart (the first at once). 5/5: while the spire's shield is broken, the skill is cast every castEvery s; the Empowering Halo of the spire is multiplied by haloMul.",
+      "lowHpPct": 20,
+      "healPct": [
+        10,
+        15
+      ],
+      "heals": 5,
+      "healEvery": [
+        10,
+        8
+      ],
+      "castEvery": [
+        30,
+        25
+      ],
+      "skill": "air_burst",
+      "haloMul": [
+        2,
+        3
+      ]
     },
     "ballista_piercer": {
-      "defPerStack": 6,
-      "maxStacks": 3,
-      "time": 4,
-      "bossMul": 0.5,
-      "capPct": 20,
-      "lockTime": 3
+      "_doc": "3/5: a hit on a boss lowers its final damage reduction by finalCut points for cutTime s. 5/5: every nth bolt in a row on the same boss deals twice its max HP share.",
+      "finalCut": [
+        10,
+        15
+      ],
+      "cutTime": 6,
+      "nth": [
+        3,
+        2
+      ]
     },
     "ballista_sentinel": {
-      "farPct": 15,
-      "extraChance": 20,
-      "extraPct": 30
+      "_doc": "3/5: an Undead Mage killed by this Ballista summons summonMul of its minions (0.5: half, 0: none). 5/5: the bolt explodes at its target (blastRadius px): normal enemies lose blastPct % of their max HP.",
+      "summonMul": [
+        0.5,
+        0
+      ],
+      "blastRadius": 100,
+      "blastPct": [
+        20,
+        35
+      ]
     },
-    "production_builder": {"productionPct": 12, "goldenChance": 10, "goldenPct": 50, "labCostPct": 10, "labCorePct": 5, "labCostPct5": 5}
+    "production_builder": {
+      "_doc": "Works in the castle building its hero is deployed in. 3/5 (by the lowest rarity): production +productionPct % (Farm, Lumber & Quarry); in the Research Lab endless research cost -endlessCut %. 5/5: after every wave perWave resources (once, however many buildings have it).",
+      "productionPct": [
+        5,
+        10,
+        15,
+        20,
+        25
+      ],
+      "endlessCut": [
+        3,
+        6,
+        9,
+        12,
+        15
+      ],
+      "perWave": {
+        "core": 10,
+        "crystal": 5,
+        "soul": 2
+      }
+    }
   },
   "combat": {
     "_doc": "Equipment stats in combat (v205; where each stat works: EquipCombat.ts). knockbackTime: time of the Catapult knockback push (its distance: the item's knockbackPx). centerPx: radius around the impact center of centerHpPct. bossBreakTime: Armor Break of bossArmorBreak (s). boltPathWidth: width of the Ballista bolt path (pathHits, pathResistCut); wallTakenMin: the wall damage taken can go down by at most this % from equipment.",
@@ -133,12 +216,12 @@
       "description": "Hunts single targets: dangerous targets first, steady damage.",
       "color": "#7bd36a",
       "bonus3": {
-        "name": "Predator's Focus",
-        "text": "Every hit on the same target adds 2% damage against it (5 stacks at most); changing target or stopping for a while clears the stacks."
+        "name": "Relentless Mark",
+        "text": "This tower's Hunter's Mark goes through immunity to all effects (Lv 2: never resisted); each landing puts 2 stacks (Lv 2: 3)."
       },
       "bonus5": {
-        "name": "Apex Predator",
-        "text": "At 5 stacks of Predator's Focus, the next hit uses them all for +25% damage (8 s cooldown per target; not from extra damage)."
+        "name": "Final Verdict",
+        "text": "Hits on enemies at full Mark stacks: a normal enemy under 10% HP (Lv 2: 20%) dies; a boss loses 3% (Lv 2: 5%) of its current HP. Crit chance over 100% ignores as many points of final damage reduction."
       },
       "items": [
         "crossbow_hunter_weapon",
@@ -155,12 +238,12 @@
       "description": "Fast shots and target switching: clears small and medium enemies.",
       "color": "#e8b64c",
       "bonus3": {
-        "name": "Relentless Volley",
-        "text": "Each kill cuts 0.5 s from the wait before the next shot (internal cooldown)."
+        "name": "Twin Volley",
+        "text": "Every 2nd shot fires 2 bolts at once (Lv 2: 4), at other enemies in range first."
       },
       "bonus5": {
-        "name": "Endless Barrage",
-        "text": "Each kill has a 25% chance to reload the next shot at once (4 s internal cooldown)."
+        "name": "Unstoppable Barrage",
+        "text": "This tower's effects go through immunity to all effects (Lv 2: never resisted); its hits ignore 20 points (Lv 2: 40) of the final damage reduction of normal enemies."
       },
       "items": [
         "crossbow_rapid_weapon",
@@ -177,12 +260,12 @@
       "description": "Stronger magic effects: more effect damage and a bigger area.",
       "color": "#62c8f5",
       "bonus3": {
-        "name": "Arcane Overload",
-        "text": "The Crystal's special effects are 20% stronger (internal cooldown; they do not trigger more often)."
+        "name": "Deep Resonance",
+        "text": "This tower's effects go through immunity to all effects (Lv 2: never resisted); each landing puts 2 stacks (Lv 2: 3)."
       },
       "bonus5": {
-        "name": "Cataclysmic Resonance",
-        "text": "After a special effect, a resonance blast deals 20% of the shot damage around the impact (8 s cooldown, it cannot trigger itself)."
+        "name": "Arcane Collapse",
+        "text": "Every hit of this tower deals 2% (Lv 2: 3%) of the enemy's max HP per Arcane Vulnerability stack (bosses: 0.2% / 0.3% per stack)."
       },
       "items": [
         "crystal_amplifier_weapon",
@@ -199,12 +282,12 @@
       "description": "Steady energy: shorter cooldowns, effects more often.",
       "color": "#8fa8ff",
       "bonus3": {
-        "name": "Sustained Resonance",
-        "text": "Each special effect gives 1 Resonance stack for 5 s: its effects ignore 3% more enemy effect resistance per stack (3 stacks at most)."
+        "name": "Overcharge",
+        "text": "This tower's effects go through immunity to all effects (Lv 2: never resisted); its hits kill normal enemies under 10% HP (Lv 2: 15%)."
       },
       "bonus5": {
-        "name": "Infinite Circuit",
-        "text": "At 3 Resonance stacks, the next status ignores 20% more effect resistance (10 s cooldown)."
+        "name": "Thunder Call",
+        "text": "Every 10 kills of this tower, its next shot casts Lightning Cast at its impact (50% power on normal enemies, 30% on bosses)."
       },
       "items": [
         "crystal_conduit_weapon",
@@ -221,12 +304,12 @@
       "description": "Area damage: big groups and large targets.",
       "color": "#e0874a",
       "bonus3": {
-        "name": "Crater Maker",
-        "text": "Impact area +15%; enemies at the center take a small extra share of the base damage (capped, it does not repeat)."
+        "name": "Titan Breaker",
+        "text": "Heavy Impact of this tower deals 30/40/50/60/80% more to bosses (by the lowest rarity of the set's pieces worn)."
       },
       "bonus5": {
-        "name": "Grand Impact",
-        "text": "The impact leaves aftershocks for 2 s: 20% of the base damage in total over time (does not stack; bosses by the boss rule)."
+        "name": "Avalanche",
+        "text": "Every 20 kills of this tower, its next shot casts Rock Fall at its impact (50% power on normal enemies, 30% on bosses)."
       },
       "items": [
         "catapult_siege_weapon",
@@ -243,12 +326,12 @@
       "description": "Crowd control: slows the enemy advance and buys time.",
       "color": "#c9a25a",
       "bonus3": {
-        "name": "Aftershock",
-        "text": "Hits may leave an Aftershock after a short delay: small extra damage and a short slow (bosses by the boss rule)."
+        "name": "Iron Will",
+        "text": "This tower's effects go through immunity to all effects (Lv 2: never resisted)."
       },
       "bonus5": {
-        "name": "Seismic Collapse",
-        "text": "An Aftershock that hits 3+ enemies makes a small tremor: 15% of the base damage and a short slow (no new Aftershock)."
+        "name": "Crater Call",
+        "text": "Every 30 s (Lv 2: 20 s) of a wave, Crater Impact is cast (the first one 30 / 20 s after the start; 50% power on normal enemies, 30% on bosses)."
       },
       "items": [
         "catapult_control_weapon",
@@ -265,12 +348,12 @@
       "description": "Strong healing: keeps towers up and recovers after a fight.",
       "color": "#f0e68c",
       "bonus3": {
-        "name": "Renewed Grace",
-        "text": "When the wall is under 40% HP, Halo mending +20%."
+        "name": "Desperate Grace",
+        "text": "While the wall is under 40% HP, this spire's mending is doubled (Lv 2: x3)."
       },
       "bonus5": {
-        "name": "Miracle of Renewal",
-        "text": "A mending while the wall is under 40% HP also gives the wall a shield of 5% of its max HP for 4 s (once per 10 s)."
+        "name": "Last Miracle",
+        "text": "Once per wave, when the wall falls under 20% HP: it gets 35% (Lv 2: 50%) of its max HP back at once and the spire's shield rises again with full HP."
       },
       "items": [
         "halo_restoration_weapon",
@@ -287,12 +370,12 @@
       "description": "Shields and damage reduction for the towers in range.",
       "color": "#b7e3ff",
       "bonus3": {
-        "name": "Divine Aegis",
-        "text": "After a Halo pulse, the wall gets a shield of 5% of its max HP for 6 s (not while it is up; 10 s cooldown)."
+        "name": "Guardian Vow",
+        "text": "Once per wave, when the wall falls under 20% HP: it heals 10% (Lv 2: 15%) of its max HP 5 times, 10 s (Lv 2: 8 s) apart (the first at once)."
       },
       "bonus5": {
-        "name": "Sanctuary Network",
-        "text": "When a Divine Aegis shield ends, 30% of what is left heals the wall."
+        "name": "Heaven's Wrath",
+        "text": "While this spire's shield is broken, Air Burst is cast every 30 s (Lv 2: 25 s; 50% power on normal enemies, 30% on bosses); its Empowering Halo is doubled (Lv 2: x3)."
       },
       "items": [
         "halo_protector_weapon",
@@ -309,12 +392,12 @@
       "description": "Breaks defenses: armored enemies and bosses.",
       "color": "#b07ae0",
       "bonus3": {
-        "name": "Breach Protocol",
-        "text": "Hits in a row on the same target lower part of its armor for a short time (stack cap; weaker on bosses; no new damage type)."
+        "name": "Armor Crack",
+        "text": "Hits on a boss lower its final damage reduction by 10 points (Lv 2: 15) for 6 s."
       },
       "bonus5": {
-        "name": "Execution Breach",
-        "text": "When Breach Protocol is at its cap, the next Ballista hit deals +20% damage; then the target cannot get Breach stacks for 3 s."
+        "name": "Executioner's Rhythm",
+        "text": "Every 3rd bolt in a row (Lv 2: every 2nd) on the same boss deals twice its max HP share."
       },
       "items": [
         "ballista_piercer_weapon",
@@ -331,12 +414,12 @@
       "description": "Long range: spots enemies early and keeps the pressure on their path.",
       "color": "#9ad0c8",
       "bonus3": {
-        "name": "Farshot Discipline",
-        "text": "Targets in the outer half of the range take +15% damage."
+        "name": "Silence the Dead",
+        "text": "An Undead Mage killed by this Ballista summons only half of its minions (Lv 2: none) when it dies."
       },
       "bonus5": {
-        "name": "Horizon's Judgment",
-        "text": "Hits on targets in the outer half of the range have a 20% chance to fire an extra shot of 30% base damage (no crit, it cannot trigger itself)."
+        "name": "Shatter Bolt",
+        "text": "The bolt explodes at its target (100 px): normal enemies in it lose 20% (Lv 2: 35%) of their max HP."
       },
       "items": [
         "ballista_sentinel_weapon",
@@ -354,11 +437,11 @@
       "color": "#7fe0d0",
       "bonus3": {
         "name": "Prosperity Engine",
-        "text": "Production of the building the hero is in +12% (Farm, Lumber & Quarry, Base). Research Lab: research cost -10% and Energy Core cost -5% (research is bought at once)."
+        "text": "In its building: production +5/10/15/20/25%; in the Research Lab: endless research cost -3/6/9/12/15% (by the lowest rarity of the set's pieces worn)."
       },
       "bonus5": {
-        "name": "Golden Age",
-        "text": "Each wave, 10% chance that the building produces 50% more. Research Lab: research cost -5% more."
+        "name": "Royal Treasury",
+        "text": "After every wave: 10 Energy Cores, 5 Crystals of Life, 2 Soul Fragments (once, however many buildings have it)."
       },
       "items": [
         "production_builder_weapon",

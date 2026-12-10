@@ -132,6 +132,11 @@ export class Enemy {
     /** Equipment "pathResistCut" (Ballista): % of the status resistance removed, and its seconds left. */
     resistCut = 0;
     resistCutTime = 0;
+    /** Armor Piercer 3/5 (set): points off the final damage reduction, and its seconds left. */
+    finalCut = 0;
+    finalCutTime = 0;
+    /** Long Range Sentinel 3/5 (set): share of its death summon an Undead Mage still casts (1: all). */
+    summonMul = 1;
     private shieldSprite: Sprite | null = null;
     private shieldAnim: SpriteAnim | null = null;
     private shieldCollapsing = false;
@@ -202,7 +207,7 @@ export class Enemy {
         this.spellCasts = (def.spells || []).map(() => 0);
         this.spellMax = (def.spells || []).map((_: any, i: number) => (stats.spellMax && stats.spellMax[i] !== undefined) ? stats.spellMax[i] : Infinity);
         this.shieldHp = 0; this.shieldMax = 0; this.shieldTime = 0; this.shieldCollapsing = false;
-        this.shieldCutNext = 0; this.resistCut = 0; this.resistCutTime = 0;
+        this.shieldCutNext = 0; this.resistCut = 0; this.resistCutTime = 0; this.finalCut = 0; this.finalCutTime = 0; this.summonMul = 1;
         if (this.shieldSprite) this.shieldSprite.node.active = false;
         this.hastePct = 0; this.hasteTime = 0;
         const scale = (def.scale || 1) * stats.scale;
@@ -328,6 +333,9 @@ export class Enemy {
 
     /** True while the enemy cannot get this status type again (see "immunityAfter"). */
     isImmune(type: string): boolean { return this.immuneAll || (this.immune[type] || 0) > 0; }
+
+    /** Immune to one status type now (its short immunity after a stun), immuneAll aside (set bonuses go through it). */
+    isImmuneOnly(type: string): boolean { return (this.immune[type] || 0) > 0; }
 
     /**
      * Turned into a mutant during the battle (Undead Mage "mutate"): the multipliers of the mutant type (damage
@@ -692,6 +700,15 @@ export class Enemy {
         this.shieldAnim!.play(frames, c.frameTime || 0.07, false);
     }
 
+    /** Armor Piercer 3/5: final damage reduction -pts points for `time` s (the stronger cut stays, the time is renewed). */
+    cutFinal(pts: number, time: number) {
+        if (this.finalCutTime <= 0 || pts >= this.finalCut) this.finalCut = pts;
+        this.finalCutTime = Math.max(this.finalCutTime, time);
+    }
+
+    /** Final damage reduction now (less an Armor Piercer cut). */
+    get finalReduceNow(): number { return Math.max(0, this.finalReduce - (this.finalCutTime > 0 ? this.finalCut : 0)); }
+
     /** Equipment "pathResistCut": status resistance -pct % for `time` s (Infinity: for good; the stronger cut stays). */
     cutResist(pct: number, time: number) {
         if (this.resistCutTime <= 0 || pct >= this.resistCut) this.resistCut = pct;
@@ -700,6 +717,7 @@ export class Enemy {
 
     private updateShield(dt: number) {
         if (this.resistCutTime > 0) this.resistCutTime -= dt;
+        if (this.finalCutTime > 0) this.finalCutTime -= dt;
         if (this.shieldTime > 0) { this.shieldTime -= dt; if (this.shieldTime <= 0 && this.shieldHp > 0) this.breakShield(); }
         if (!this.shieldSprite || !this.shieldSprite.node.active) return;
         const ended = this.shieldAnim!.update(dt);

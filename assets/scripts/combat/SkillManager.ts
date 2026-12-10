@@ -79,37 +79,41 @@ export class SkillManager {
     }
 
     // ------------------------------------------------------------------ casting
-    /** Cast a skill. Targeted skills ("target": "area") need the world point (x, y). */
-    cast(def: any, x = 0, y = 0) {
+    /**
+     * Cast a skill. Targeted skills ("target": "area") need the world point (x, y). `scale`: a skill summoned by a
+     * set bonus: its damage, push and stun are multiplied (normal enemies / bosses).
+     */
+    cast(def: any, x = 0, y = 0, scale: { normal: number; boss: number } | null = null) {
         const ef = def.effect || {};
+        const k = (e: Enemy) => scale ? (e.boss ? scale.boss : scale.normal) : 1;
         const v = def.vfx || {};
         const hitAt = (v.hitFrame || 0) * (v.frameTime || 0.06);
         this.host.skillCast(def);
         switch (ef.type) {
             case 'knockback':
                 this.placeFx(def, x, y);
-                this.later(hitAt, () => { for (const e of this.alive()) e.push(ef.distance || 200, 0, ef.time || 0.4); });
+                this.later(hitAt, () => { for (const e of this.alive()) e.push((ef.distance || 200) * k(e), 0, ef.time || 0.4); });
                 break;
             case 'stunAll': {
                 this.placeFx(def, x, y);
                 const stun = ConfigMgr.statusDef('stun');
                 this.later(hitAt, () => {
                     for (const e of this.alive()) {
-                        e.forceStun(stun, ef.duration || 5);
-                        this.damage(e, def, ef.damagePct);
+                        e.forceStun(stun, (ef.duration || 5) * k(e));
+                        this.damage(e, def, ef.damagePct * k(e));
                     }
                 });
                 break;
             }
             case 'globalDamage':
                 this.placeFx(def, x, y);
-                this.later(hitAt, () => { for (const e of this.alive()) this.damage(e, def, ef.damagePct); });
+                this.later(hitAt, () => { for (const e of this.alive()) this.damage(e, def, ef.damagePct * k(e)); });
                 break;
             case 'areaDamage': {
                 const r = SkillManager.areaDiameter(def) / 2;
                 this.ring(x, y, r, def);
                 this.placeFx(def, x, y);
-                this.later(hitAt, () => { for (const e of this.inside(x, y, r)) this.damage(e, def, ef.damagePct); });
+                this.later(hitAt, () => { for (const e of this.inside(x, y, r)) this.damage(e, def, ef.damagePct * k(e)); });
                 break;
             }
             case 'gravity': {

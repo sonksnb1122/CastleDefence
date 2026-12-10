@@ -17,7 +17,7 @@ Part of the [Castle Defense documentation](README.md).
 | 5a | Gemstone Awakening | done (v199) |
 | 5d | Fusion (2 raw -> 1 raw of the next rarity) | done (v202) |
 | 6a | New item stats (*Equipment_Set_Proposal*, 55 pieces, one value per rarity) | done (v205) |
-| 6b | New set bonuses of the proposal + rarity needed to activate them (rule H) | next |
+| 6b | New set bonuses of the proposal + rarity needed to activate them (rule H) | done (v211) |
 | 5b | Sockets in towers | later |
 | 5c | Sockets in buildings | later |
 | 5e | Resonance (3 gems of a family in a tower) | later |
@@ -176,42 +176,44 @@ Rules:
 
 The deploy window lists the pieces that work at that place.
 
-## Set bonuses in combat (part 3b)
+## Set bonuses (v211, *Equipment_Set_Proposal* part 2)
 
-A bonus works in the tower where the hero wearing the set is deployed (`EquipmentService.placeSets` / `setTier`):
-3 pieces of the set for the 3/5 bonus, 5 for both. Code `combat/SetBonuses.ts` (tower state in
-`TowerUnit.setState`, cleared every wave); numbers in `equipment.json` "setRules" (temporary). As for the item
-stats, the Halo sets work on the wall (towers have no HP) and the Crystal Conduit set on the effect resistance
-(the effects have no cooldown). The deploy window lists the bonuses reached.
+Rule H: the rarities of the set's pieces worn decide the bonus levels (`EquipmentService.setLevels`):
+
+| Pieces worn (rarity or better) | 3/5 bonus | 5/5 bonus |
+|---|---|---|
+| 5 Rare, or 3 Epic, or 1 Legendary | level 1 | level 1 |
+| 5 Epic, or 3 Legendary | level 2 | level 1 |
+| 5 Legendary | level 2 | level 2 |
+| less | none | none |
+
+- A bonus works where the hero is deployed (the pieces that suit the place). "Lv 2" values in the texts are the
+  level 2 numbers; the Siege Breaker 3/5 and Master Builder 3/5 have 5 numbers, read at the lowest rarity of the
+  set's pieces worn (user's answer). Numbers: `equipment.json` setRules; code: `combat/SetBonuses.ts`.
+- "Normal" enemies = every enemy but bosses (user's answer). Summoned skills (Lightning Cast, Rock Fall, Crater
+  Impact, Air Burst) have 50% of their damage / push / stun on normal enemies and 30% on bosses (user's answer).
+- Ignoring immuneAll: the statuses of that tower land through the immunity to all effects (the short immunity
+  after a stun still blocks); level 2 "never resisted" = the status resistance is ignored.
+- Max HP / current HP shares of the set bonuses (Final Verdict on bosses, Arcane Collapse, Shatter Bolt) and the
+  executions are true damage: exactly that share (no defense, no final reduction, not raised by the marks).
+- Choices to confirm: Armor Crack (Armor Piercer 3/5) is a debuff on the boss (final reduction -10 / -15 points for
+  6 s, for every tower); Twin Volley's extra bolts go to other enemies in range first; Master Builder 3/5 production
+  +% counts in the building of the hero (Farm, Lumber & Quarry).
+- The windows show each bonus as ✔ (with its level) or ○ ("needs better rarity" when there are enough pieces).
 
 | Set | 3/5 | 5/5 |
 |---|---|---|
-| Precision Hunter (Crossbow) | +2% damage per previous hit on the same target, 5 stacks; a new target or 2 s without a shot clears them | at 5 stacks the shot uses them for +25% (8 s per target) |
-| Rapid Volley (Crossbow) | a kill cuts 0.5 s from the wait before the next shot (1 s between two) | a kill: 25% chance to reload at once (4 s) |
-| Arcane Amplifier (Crystal) | its special effects x1.2 (chain damage, status value) | after a special effect, a blast of 20% of the shot damage around the impact (70 px at least; 8 s) |
-| Conduit (Crystal) | each special effect: a Resonance stack for 5 s, 3 at most: its statuses ignore 3% enemy resistance per stack | at 3 stacks the next status ignores 20% more (10 s) |
-| Siege (Catapult) | explosion +15%; enemies in the center 35% of the radius +10% damage | the enemies hit take 20% of the shot damage over 2 s (no stacking, half on bosses) |
-| Control (Catapult) | 35% chance: Aftershock 0.6 s later, 15% damage and a 20% slow for 1.5 s in 80% of the radius | an Aftershock on 3+ enemies: a tremor, 15% damage and the slow in 120% of the radius |
-| Restoration (Halo) | wall under 40%: mending +20% | a mending with the wall under 40%: wall shield of 5% of its max HP for 4 s (once per 10 s) |
-| Protector (Halo) | after a pulse: wall shield of 5% for 6 s (not while it is up; 10 s) | when that shield ends, 30% of what is left heals the wall |
-| Piercer (Ballista) | each hit: a Breach stack (-6 defense, 4 s, 3 stacks; half on bosses) that helps the other towers | at 3 stacks the next hit +20% and uses them; no Breach for 3 s |
-| Sentinel (Ballista) | outer half of the range: +15% damage | outer half: 20% chance of an extra hit of 30% of it |
-
-Set shields on the wall absorb its damage before Last Stand / Bulwark ("Shield -n").
-
-## Production set (part 4)
-
-The production set works in the castle building its hero is deployed in (Farm, Lumber & Quarry, Base, Research
-Lab). Research is bought at once and has no energy, so the Research Lab parts of the design are research costs
-(`EquipmentService.researchDiscount`, added to the research discount buffs; the best Lab counts).
-
-| | 3/5 Prosperity Engine | 5/5 Golden Age |
-|---|---|---|
-| Farm, Lumber & Quarry, Base | production +12% (added to the production %, `BuildingService.equipProductionPct`) | each wave 10% chance: that building produces 50% more ("Golden Age" message after the wave) |
-| Research Lab | research cost -10%, Energy Core cost -5% (cores have no other discount) | research cost -5% more |
-
-The pieces themselves (v205): see *Equipment stats* above (production multiplier, endless research cost, crafting
-cost, Soul Fragments).
+| crossbow_hunter | Relentless Mark: This tower's Hunter's Mark goes through immunity to all effects (Lv 2: never resisted); each landing puts 2 stacks (Lv 2: 3). | Final Verdict: Hits on enemies at full Mark stacks: a normal enemy under 10% HP (Lv 2: 20%) dies; a boss loses 3% (Lv 2: 5%) of its current HP. Crit chance over 100% ignores as many points of final damage reduction. |
+| crossbow_rapid | Twin Volley: Every 2nd shot fires 2 bolts at once (Lv 2: 4), at other enemies in range first. | Unstoppable Barrage: This tower's effects go through immunity to all effects (Lv 2: never resisted); its hits ignore 20 points (Lv 2: 40) of the final damage reduction of normal enemies. |
+| crystal_amplifier | Deep Resonance: This tower's effects go through immunity to all effects (Lv 2: never resisted); each landing puts 2 stacks (Lv 2: 3). | Arcane Collapse: Every hit of this tower deals 2% (Lv 2: 3%) of the enemy's max HP per Arcane Vulnerability stack (bosses: 0.2% / 0.3% per stack). |
+| crystal_conduit | Overcharge: This tower's effects go through immunity to all effects (Lv 2: never resisted); its hits kill normal enemies under 10% HP (Lv 2: 15%). | Thunder Call: Every 10 kills of this tower, its next shot casts Lightning Cast at its impact (50% power on normal enemies, 30% on bosses). |
+| catapult_siege | Titan Breaker: Heavy Impact of this tower deals 30/40/50/60/80% more to bosses (by the lowest rarity of the set's pieces worn). | Avalanche: Every 20 kills of this tower, its next shot casts Rock Fall at its impact (50% power on normal enemies, 30% on bosses). |
+| catapult_control | Iron Will: This tower's effects go through immunity to all effects (Lv 2: never resisted). | Crater Call: Every 30 s (Lv 2: 20 s) of a wave, Crater Impact is cast (the first one 30 / 20 s after the start; 50% power on normal enemies, 30% on bosses). |
+| halo_restoration | Desperate Grace: While the wall is under 40% HP, this spire's mending is doubled (Lv 2: x3). | Last Miracle: Once per wave, when the wall falls under 20% HP: it gets 35% (Lv 2: 50%) of its max HP back at once and the spire's shield rises again with full HP. |
+| halo_protector | Guardian Vow: Once per wave, when the wall falls under 20% HP: it heals 10% (Lv 2: 15%) of its max HP 5 times, 10 s (Lv 2: 8 s) apart (the first at once). | Heaven's Wrath: While this spire's shield is broken, Air Burst is cast every 30 s (Lv 2: 25 s; 50% power on normal enemies, 30% on bosses); its Empowering Halo is doubled (Lv 2: x3). |
+| ballista_piercer | Armor Crack: Hits on a boss lower its final damage reduction by 10 points (Lv 2: 15) for 6 s. | Executioner's Rhythm: Every 3rd bolt in a row (Lv 2: every 2nd) on the same boss deals twice its max HP share. |
+| ballista_sentinel | Silence the Dead: An Undead Mage killed by this Ballista summons only half of its minions (Lv 2: none) when it dies. | Shatter Bolt: The bolt explodes at its target (100 px): normal enemies in it lose 20% (Lv 2: 35%) of their max HP. |
+| production_builder | Prosperity Engine: In its building: production +5/10/15/20/25%; in the Research Lab: endless research cost -3/6/9/12/15% (by the lowest rarity of the set's pieces worn). | Royal Treasury: After every wave: 10 Energy Cores, 5 Crystals of Life, 2 Soul Fragments (once, however many buildings have it). |
 
 ## Equipment rarity (v201)
 

@@ -1142,11 +1142,9 @@ export class OutCastleScreen implements CombatEvents {
         const gems = Object.keys(this.combat.gemsFromKills).reduce((n, k) => n + this.combat.gemsFromKills[k], 0);
         if (gems > 0) rewards.push({ label: L('STR_GEMS_DROPPED'), cost: { gem: gems } as any });
         waveStatsWindow(this.root, L('STR_WAVE_CLEARED', { n: wave }), rewards, Object.keys(gained).length > 0 ? gained : null, this.combat.stats);
-        // Golden Age (production set 5/5): which buildings paid more this time (above the summary).
-        if (this.rm.goldenAge.length) {
-            const names = this.rm.goldenAge.map(id => { const d = ConfigMgr.buildingDef(id); return d ? d.name : id; }).join(', ');
-            toast(this.root, L('STR_SET_GOLDEN_AGE', { names }));
-        }
+        // Master Builder 5/5 (production set): what it gave this time (above the summary).
+        const bb = this.rm.builderBonus;
+        if (bb) toast(this.root, L('STR_SET_BUILDER5_GOT', { core: bb.core || 0, crystal: bb.crystal || 0, soul: bb.soul || 0 }));
     }
 
     onGameOver(wave: number) {

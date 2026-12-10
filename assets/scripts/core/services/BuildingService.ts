@@ -32,10 +32,16 @@ export class BuildingService {
         return !!ConfigMgr.buildingDef(id) && Placement.placementOk(this.list, id, x, y, ignoreUid);
     }
 
-    /** Production % from Prosperity Engine (production_builder 3/5, setRules productionPct) of the hero deployed in a building. */
+    /**
+     * Production % from Master Builder 3/5 (production set, setRules productionPct by the lowest rarity of its
+     * pieces) of the hero deployed in a building (not the Base, not the Research Lab).
+     */
     equipProductionPct(b: BuildingSave): number {
-        const eq = this.rm.equipment;
-        return eq.setTier('building', b.uid, 'production_builder') >= 3 ? eq.setRule('production_builder').productionPct || 12 : 0;
+        if (b.id === 'base' || b.id === 'research') return 0;
+        const eq = this.rm.equipment, s = eq.setInfo('building', b.uid, 'production_builder');
+        if (!s.b3) return 0;
+        const v = eq.setRule('production_builder').productionPct;
+        return Array.isArray(v) ? v[Math.min(v.length - 1, s.low)] : v || 0;
     }
 
     /**

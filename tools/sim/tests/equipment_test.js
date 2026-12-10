@@ -311,8 +311,8 @@ const one = (hero, id, towerId, rarity = 'common') => { hs.undeploy(hero); wear(
   near(q.prodMul, 1.5 * 1.5 * 2 * 1.5, 'farm: the 4 production multipliers multiply');
   ok(q.towerHp === undefined, 'farm: production pieces only');
   const lv = ConfigMgr.buildingLevel('farm', 1).production.food + rm.buff('foodProductionFlat'), pb = rm.buff('foodProduction');
-  // 4 pieces of the set: Prosperity Engine (3/5, +12%) too.
-  ok(rm.production(farm).food === Math.floor(lv * (1 + (pb + 12) / 100) * 6.75), 'production x6.75 (+12% set 3/5) (' + p0 + ' -> ' + rm.production(farm).food + ')');
+  // 4 Common pieces of the set: no set bonus (rule H needs rarity).
+  ok(rm.production(farm).food === Math.floor(lv * (1 + pb / 100) * 6.75), 'production x6.75, no set bonus with Common pieces (' + p0 + ' -> ' + rm.production(farm).food + ')');
   // Base: no production multiplier; crafting cost and Soul Fragments.
   hs.undeploy(H[0]); wear(H[0], ['production_builder_weapon', 'production_builder_pendant'], 'legendary');
   ok(base && hs.deploy(H[0], 'building', base.uid) === null, 'deploy in the Base');

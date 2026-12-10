@@ -123,26 +123,23 @@ export class ResourceMgr {
      * Finish a wave: pay building production exactly once, advance the wave
      * counter and return to Preparation. Returns the production that was paid.
      */
-    /** Buildings whose Golden Age (production set 5/5) paid more at the last wave end (wave summary). */
-    goldenAge: string[] = [];
+    /** What Master Builder 5/5 (production set) gave at the last wave end, or null (wave summary). */
+    builderBonus: Cost | null = null;
 
     completeWave(wave: number): Cost {
         const gained: Cost = {};
         const firstTime = wave > this.data.lastRewardedWave;
         if (firstTime) {
             this.data.lastRewardedWave = wave;
-            this.goldenAge = [];
+            this.builderBonus = null;
             for (const b of this.data.buildings) {
                 const p = this.production(b);
-                // Golden Age (production_builder 5/5): goldenChance % that this building gives goldenPct % more.
-                if (Object.keys(p).length && this.equipment.setTier('building', b.uid, 'production_builder') >= 5) {
-                    const r = this.equipment.setRule('production_builder');
-                    if (Math.random() * 100 < (r.goldenChance || 10)) {
-                        for (const k in p) p[k] = Math.floor(p[k] * (1 + (r.goldenPct || 50) / 100));
-                        this.goldenAge.push(b.id);
-                    }
-                }
                 for (const r in p) gained[r] = (gained[r] || 0) + p[r];
+                // Master Builder 5/5 (production set): perWave resources, once however many buildings have it.
+                if (!this.builderBonus && this.equipment.setTier('building', b.uid, 'production_builder') >= 5) {
+                    const per = this.equipment.setRule('production_builder').perWave || {};
+                    this.builderBonus = Object.assign({}, per);
+                }
             }
             // Spoils of War: the production after a boss kill is multiplied.
             if (this.data.spoilsPending) {
@@ -155,6 +152,7 @@ export class ResourceMgr {
             // Equipment "soulChance" (production pieces at the Base): 1 Soul Fragment at that chance.
             const soul = this.equipment.buildingStat('base', 'soulChance');
             if (soul > 0 && Math.random() * 100 < soul) gained.soul = (gained.soul || 0) + 1;
+            if (this.builderBonus) for (const k in this.builderBonus) gained[k] = (gained[k] || 0) + (this.builderBonus as any)[k];
         }
         this.data.highestWave = Math.max(this.data.highestWave, wave);
         this.data.currentWave = wave + 1;

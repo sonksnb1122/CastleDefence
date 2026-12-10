@@ -77,8 +77,6 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
     ctxTower = '';
     /** Uid of the tower whose hit is being applied (its kills: TowerUnit.onKill, Hemorrhage / Rupture equipment), 0 otherwise. */
     ctxTowerUid = 0;
-    /** Center of the impact being applied (set bonus Crater Maker): radius and extra damage %. */
-    ctxCenter: { x: number; y: number; r: number; pct: number } | null = null;
     /** The whole hit belongs to this effect (chain jump, Bleed burst, stun-immune hit). */
     ctxEffect: { key: string; name: string } | null = null;
     /** The current hit is true damage (Ballista bolt): no final reduction. */
@@ -446,9 +444,13 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         if (e.rewarded) return;
         e.rewarded = true;
         if (!this.demo) this.stats.kills++;
-        // Equipment "killAttackSpeed" of the tower whose hit killed it.
+        // The tower whose hit killed it: its equipment (killReload) and set bonuses (kill counts; Long Range
+        // Sentinel 3/5: an Undead Mage summons less on death).
         const killer = this.ctxTowerUid ? this.towerByUid(this.ctxTowerUid) : null;
-        if (killer && typeof killer.onKill === 'function') { killer.onKill(); this.sets.onKill(killer); }
+        if (killer && typeof killer.onKill === 'function') {
+            killer.onKill();
+            if (!this.demo) { this.sets.onKill(killer); if (killer.isBallista) e.summonMul = this.sets.summonMul(killer); }
+        }
         if (!this.demo) this.onKillPassives(e, killer && typeof killer.eq === 'function' ? killer.eq() : null);
         const gold = this.demo ? e.goldReward : this.rm.killGold(e.goldReward) + (!e.boss && this.hasPassive('p_treasure_hunter') ? (passiveParams('p_treasure_hunter').gold || 1) : 0);
         this.float('+' + gold, e.x + 8, e.y - 6, '#f2c14e', 15, true, 'gold');
@@ -668,13 +670,6 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
             amount = Math.min(amount, Math.floor(this.rm.wallMaxHp() * bless / 100));
             this.skills.barrierHit(y);
         }
-        // Halo set shields (Divine Aegis, Miracle of Renewal) take the hit first.
-        if (this.sets.shields.length) {
-            const left = this.sets.absorb(amount);
-            if (left < amount) this.float(L('STR_SET_ABSORB', { n: amount - left }), this.wallRightX - 20, y + 40, '#9fe8ff', 15, true);
-            amount = left;
-            if (amount <= 0) { this.events.onWallChanged(); return; }
-        }
         // Last Stand: the wall stays at 1 HP for a while instead of falling.
         if (this.rm.data.wallHp - amount < 1 && this.lastStandTime <= 0 && this.passiveReady('p_last_stand')) {
             this.lastStandTime = passiveParams('p_last_stand').time || 20;
@@ -692,6 +687,8 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         }
         this.float('-' + amount, this.wallRightX - 20, y + 20, '#ff6b6b', 18, true);
         G.main.playSfx('wall_hit', 'hit');
+        // Halo set bonuses when the wall gets low (Divine Restoration 5/5, Celestial Protector 3/5).
+        if (!destroyed && !this.demo) this.sets.afterWallHit();
         this.events.onWallChanged();
         if (destroyed && !this.gameOver) {
             this.gameOver = true;
@@ -860,29 +857,43 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
      * wall mending (research "Mending Halo"): every "mendEvery" activations it restores "mendPct" % of the
      * missing wall HP. Several spires mend one after the other (each one from the wall HP left by the previous one).
      */
-    emitHalo(t: TowerUnit) {
+    /** Raises a Halo Spire's shield (full HP; the spire's level "shield" sprite). */
+    raiseHaloShield(t: TowerUnit) {
         const cfg = t.lv.sprite.shield;
-        if (cfg && !this.shieldRaised.has(t)) {
-            this.shieldRaised.add(t);
-            const pct = this.shieldPct(t);
-            const max = Math.max(1, Math.floor((this.demo ? DEMO_WALL.hp : this.rm.wallMaxHp()) * pct.hp / 100));
-            const f = this.takeHalo();
-            const r = t.stats().range;
-            // Only the right part of the bubble is drawn (cells cut at "keepFrom" x radius right of the center):
-            // the cell is placed so the bubble center stays on the spire.
-            const k = r / (cfg.ringRadius || 65);
-            const cw = cfg.loop.cellW || cfg.loop.cell, ch = cfg.loop.cellH || cfg.loop.cell;
-            const ui = f.node.getComponent(UITransform)!;
-            ui.setAnchorPoint(0.5, 0.5);
-            ui.setContentSize(cw * k, ch * k);
-            f.node.setPosition(t.cx + (cw / 2 - (cfg.centerX === undefined ? cw / 2 : cfg.centerX)) * k, t.cy, 0);
-            f.node.active = Display.effects;
-            const sp = f.node.getComponent(Sprite);
-            if (sp) sp.color = new Color(255, 255, 255, cfg.opacity === undefined ? 255 : cfg.opacity);
-            const sh = { t, x: t.cx, y: t.cy, r, hp: max, max, defPct: pct.def, f, state: 'loop' as const, cfg };
-            this.playShield(sh, 'loop');
-            this.shields.push(sh);
-        }
+        if (!cfg) return;
+        this.shieldRaised.add(t);
+        const pct = this.shieldPct(t);
+        const max = Math.max(1, Math.floor((this.demo ? DEMO_WALL.hp : this.rm.wallMaxHp()) * pct.hp / 100));
+        const f = this.takeHalo();
+        const r = t.stats().range;
+        // Only the right part of the bubble is drawn (cells cut at "keepFrom" x radius right of the center):
+        // the cell is placed so the bubble center stays on the spire.
+        const k = r / (cfg.ringRadius || 65);
+        const cw = cfg.loop.cellW || cfg.loop.cell, ch = cfg.loop.cellH || cfg.loop.cell;
+        const ui = f.node.getComponent(UITransform)!;
+        ui.setAnchorPoint(0.5, 0.5);
+        ui.setContentSize(cw * k, ch * k);
+        f.node.setPosition(t.cx + (cw / 2 - (cfg.centerX === undefined ? cw / 2 : cfg.centerX)) * k, t.cy, 0);
+        f.node.active = Display.effects;
+        const sp = f.node.getComponent(Sprite);
+        if (sp) sp.color = new Color(255, 255, 255, cfg.opacity === undefined ? 255 : cfg.opacity);
+        const sh = { t, x: t.cx, y: t.cy, r, hp: max, max, defPct: pct.def, f, state: 'loop' as const, cfg };
+        this.playShield(sh, 'loop');
+        this.shields.push(sh);
+    }
+
+    /** Set bonus Divine Restoration 5/5: the spire's shield gets its full HP back, or rises again when broken. */
+    refreshHaloShield(t: TowerUnit) {
+        const sh = this.shields.find(h => h.t === t && h.state !== 'collapse');
+        if (sh) { sh.hp = sh.max; return; }
+        this.raiseHaloShield(t);
+    }
+
+    /** The spire raised its shield this wave and it is broken now (set bonus Celestial Protector 5/5). */
+    haloShieldBroken(t: TowerUnit): boolean { return this.shieldRaised.has(t) && !this.shields.some(h => h.t === t && h.state !== 'collapse'); }
+
+    emitHalo(t: TowerUnit) {
+        if (t.lv.sprite.shield && !this.shieldRaised.has(t)) this.raiseHaloShield(t);
         if (this.demo) return;
         t.haloCount++;
         // Equipment "mendFewer": the wall is mended that many activations sooner (every 1 at least).
@@ -890,19 +901,16 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         if (every > 0 && this.buff('haloMend') > 0 && t.haloCount % every === 0) {
             const max = this.rm.wallMaxHp();
             const lost = max - this.rm.data.wallHp;
-            // Equipment of the spire's hero: "healMul" multiplies the mending; Renewed Grace (halo_restoration 3/5)
-            // raises it when the wall is low.
-            const q = t.eq(), setPct = this.sets.mendPct(t), wasLow = setPct > 0;
-            const heal = lost * (t.lv.mendPct || 0) / 100 * (1 + setPct / 100) * (q.healMul || 1);
+            // Equipment of the spire's hero: "healMul" multiplies the mending; Divine Restoration 3/5 (set) too
+            // when the wall is low.
+            const q = t.eq();
+            const heal = lost * (t.lv.mendPct || 0) / 100 * this.sets.mendMul(t) * (q.healMul || 1);
             if (heal > 0) {
                 this.rm.data.wallHp = Math.min(max, this.rm.data.wallHp + heal);
                 this.rm.notify();
                 this.float('+' + Math.max(1, Math.round(heal)), this.wallRightX + 6, t.cy, '#6ad66a', 16, true);
             }
-            this.sets.afterMend(t, wasLow);
         }
-        // Divine Aegis (halo_protector 3/5): after each pulse.
-        this.sets.afterPulse(t);
     }
 
     /**
@@ -1030,16 +1038,18 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
             const n = used.get(h.uid) || 0;
             if (n >= (h.lv.buffTargets || 0)) continue;
             const a = h.def.aura || {};
-            t.halo.damagePct = (a.damagePctPerLevel || 0) * level; t.halo.attackSpeedPct = (a.attackSpeedPctPerLevel || 0) * level; t.halo.from = h.uid;
+            // Celestial Protector 5/5 (set): the spire's Empowering Halo is multiplied.
+            const hm = this.demo ? 1 : this.sets.haloMul(h);
+            t.halo.damagePct = (a.damagePctPerLevel || 0) * level * hm; t.halo.attackSpeedPct = (a.attackSpeedPctPerLevel || 0) * level * hm; t.halo.from = h.uid;
             // Equipment "haloDefIgnore" of the spire's hero: the towers it buffs ignore that much DEF.
-            t.halo.defIgnore = this.demo ? 0 : h.eq().haloDefIgnore || 0;
+            t.halo.defIgnore = this.demo ? 0 : (h.eq().haloDefIgnore || 0) * hm;
             used.set(h.uid, n + 1);
         }
     }
 
     // ------------------------------------------------------------------ boss spells
     /** Minions waiting for their summoning circle (spawn a moment after the cast). */
-    summons: Array<{ t: number; x: number; y: number; spell: any }> = [];
+    summons: Array<{ t: number; x: number; y: number; spell: any; mul?: number }> = [];
 
     /**
      * A boss spell takes effect (enemy.json "spells", at the cast frame of its animation):
@@ -1057,7 +1067,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         }
         if (sp.type === 'summon') {
             const feet = this.feet(e);
-            this.summons.push({ t: sp.spawnDelay || 0, x: feet.x, y: e.y, spell: sp });
+            if (e.summonMul > 0) this.summons.push({ t: sp.spawnDelay || 0, x: feet.x, y: e.y, spell: sp, mul: e.summonMul });
             const h = sp.haste;
             if (h) {
                 const r2 = (h.radius || 250) * (h.radius || 250);
@@ -1111,7 +1121,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
             const tpl = (this.plan && this.plan.entries.find(x => !x.boss && !x.mutant)) || { hpMul: 1, damageMul: 1, speedMul: 1, goldMul: 1, defAdd: 0 } as any;
             const bf = ConfigMgr.tower.battlefield;
             const r = sm.radius || 80;
-            const count = sm.countByWave ? WaveMgr.stepValue(sm.countByWave, this.wave) : (sm.count || 3);
+            const count = Math.floor((sm.countByWave ? WaveMgr.stepValue(sm.countByWave, this.wave) : (sm.count || 3)) * (m.mul === undefined ? 1 : m.mul));
             for (let k = 0; k < count; k++) {
                 const id = ids[Math.floor(Math.random() * ids.length)];
                 const x = Math.min(bf.spawnX, m.x + 20 + Math.random() * r);

@@ -1,7 +1,6 @@
 import { L } from '../core/Loc';
 import { ShotInfo } from '../core/GameTypes';
 import { EquipCombat } from './EquipCombat';
-import { SetBonuses } from './SetBonuses';
 import { ConfigMgr } from '../core/ConfigMgr';
 import { G } from '../core/Globals';
 import { passiveParams } from './EffectScaling';
@@ -34,15 +33,15 @@ export class EffectService {
         this.cm.ctxTowerUid = shot.towerUid;
         this.cm.ctxEffect = null;
         this.cm.ctxTrue = true;
-        // Set bonuses of the Ballista (Farshot Discipline, Execution Breach, Breach Protocol, Horizon's Judgment).
-        const t0 = this.cm.demo ? null : this.cm.towerByUid(shot.towerUid), tw = t0 && typeof t0.setTier === 'function' ? t0 : null;
-        const pct = tw ? this.cm.sets.ballistaPct(shot, tw, primary!) : 0;
+        // Set bonuses of the Ballista (Armor Piercer, Long Range Sentinel).
+        const t0 = this.cm.demo ? null : this.cm.towerByUid(shot.towerUid), tw = t0 && typeof t0.setInfo === 'function' ? t0 : null;
+        const pct = tw ? this.cm.sets.ballistaPct(tw, primary!) : 0;
         // Equipment on bosses (before the hit, so a shield cut lets more damage through): bossShieldCut, bossArmorBreak.
         const q = shot.eq || null;
         if (q && primary!.boss) this.bossEquip(q, primary!, shot.towerUid);
         const amount = Math.max(1, Math.floor(this.cm.ballistaDamage(shot, primary!) * (1 + pct / 100)));
         this.cm.applyDamage(primary!, { amount, crit: false, dodged: false });
-        if (tw) this.cm.sets.afterBallista(shot, tw, primary!, amount);
+        if (tw) this.cm.sets.afterBallista(shot, tw, primary!);
         if (q && tw && (q.pathHits || q.pathResistCut)) this.boltPath(shot, tw, primary!, q);
         this.cm.ctxTrue = false;
         this.cm.ctxTowerUid = 0;
@@ -107,12 +106,8 @@ export class EffectService {
         this.cm.ctxTower = shot.towerId;
         this.cm.ctxTowerUid = shot.towerUid;
         const q = shot.eq || null;
-        // Crater Maker (catapult_siege 3/5): the center of the impact (centerShare % of the radius) takes centerPct % more.
-        const setsOn = !!tower && !this.cm.demo && typeof tower.setTier === 'function';
-        if (setsOn && tower!.setTier('catapult_siege') >= 3) {
-            const r = SetBonuses.rule('catapult_siege');
-            this.cm.ctxCenter = { x, y, r: shot.explosionRange * (r.centerShare || 35) / 100, pct: r.centerPct || 10 };
-        }
+        // Set bonuses of the tower (SetBonuses): hits, kills, Heavy Impact on bosses, summoned skills.
+        const setsOn = !!tower && !this.cm.demo && typeof tower.setInfo === 'function';
         // "effectChance" (Arcane Mastery research, heroes) adds percentage points on top of the effect's
         // own chance and above its cap: a researched effect at 50% becomes 75% with +25%.
         const extra = this.cm.buff('effectChance', shot.towerId);
@@ -130,7 +125,8 @@ export class EffectService {
             this.cm.ctxFlat.length = 0;
             for (const ef of shot.effects) {
                 if (ef.kind === 'bonusMaxHp' && ready(ef) && Math.random() * 100 < chance(ef)) {
-                    const b = this.cm.heavyBonus(ef, shot, e);
+                    // Siege Breaker 3/5: more on bosses.
+                    const b = this.cm.heavyBonus(ef, shot, e) * (setsOn ? this.cm.sets.heavyBossMul(tower!, e) : 1);
                     bonus += b;
                     procced = true;
                     if (st) { st.trigger(ef.id, ef.name, shot.towerId, true); this.cm.ctxFlat.push({ key: ef.id, name: ef.name, amount: b }); }
@@ -144,6 +140,7 @@ export class EffectService {
             this.cm.ctxFlat.length = 0;
             this.skyHunterHit(shot, e);
             if (q) this.hitEquip(shot, q, e, x, y);
+            if (setsOn) this.cm.sets.afterHit(shot, tower!, e);
             if (!e.alive) continue;
             // Equipment "knockback": chance % to push the enemies of the right half of the explosion (away from
             // the wall) "knockbackPx" px (not bosses).
@@ -209,6 +206,7 @@ export class EffectService {
                 this.cm.applyDamage(next, share && share.amount > flat.amount ? share : flat);
                 // Mastery "hpPct": every jump / pierced enemy also loses that share of its max HP (x Overload, 1/3 on bosses).
                 if (skewer) this.skyHunterHit(shot, next);
+                if (setsOn) this.cm.sets.afterHit(shot, tower!, next);
                 if (ef.hpPct > 0 && next.alive) this.cm.hitAsEffect(next, Math.max(1, Math.floor(next.maxHp * ef.hpPct * k / 100 * this.cm.percentHpMul(next))), ef.id + '_hp', L('STR_ST_MAXHP', { name: ef.name }), shot.towerId, false);
                 if (storm > 0 && next.alive) {
                     const stacks = next.stacksOf('arcane_mark');
@@ -229,10 +227,9 @@ export class EffectService {
             if (st && jumped) st.trigger(ef.id, ef.name, shot.towerId, true);
             if (jumped) procced = true;
         }
-        if (setsOn) this.cm.sets.afterExplode(shot, tower!, x, y, hit, procced);
+        if (setsOn) this.cm.sets.afterExplode(tower!, x, y);
         this.cm.ctxTower = '';
         this.cm.ctxTowerUid = 0;
-        this.cm.ctxCenter = null;
         if (!this.cm.demo) {
             // Catapult stones crash down (explode), the other towers have their own hit sound.
             if (shot.towerId === 'catapult') G.main.playSfx('explode');
@@ -363,11 +360,14 @@ export class EffectService {
         const src = this.cm.towerByUid(sourceUid);
         const srcId = src ? src.save.id : '';
         // Equipment of the tower's hero: its slow ignores the resistance with "slowPower", its Stun and Armor Break
-        // with "firstResist" (the first stack cannot be resisted). + Sustained Resonance / Infinite Circuit (crystal_conduit set).
+        // with "firstResist" (the first stack cannot be resisted). Set bonuses (SetBonuses.statusMods): through
+        // immuneAll, never resisted, extra stacks.
         const q = src && typeof src.eq === 'function' ? src.eq() : null;
-        const full = !!q && ((q.slowPower > 0 && def.type === 'slow') || (q.firstResist > 0 && (def.type === 'stun' || def.type === 'armorBreak')));
-        const pen = full ? 100 : (src && typeof src.setTier === 'function' && !this.cm.demo ? this.cm.sets.resistPen(src) : 0);
-        if (e.isImmune(def.type)) {
+        const mods = src && typeof src.setInfo === 'function' && !this.cm.demo ? this.cm.sets.statusMods(src, def) : null;
+        const full = (!!q && ((q.slowPower > 0 && def.type === 'slow') || (q.firstResist > 0 && (def.type === 'stun' || def.type === 'armorBreak')))) || (!!mods && mods.fullPen);
+        const pen = full ? 100 : 0;
+        const immune = mods && mods.ignoreAll ? e.isImmuneOnly(def.type) : e.isImmune(def.type);
+        if (immune) {
             // Stun immunity: a stunning hit that lands during the immunity deals a share of the max HP instead (effects.json "immuneHit").
             if (def.immuneHit && def.immuneHit.maxHpPct > 0 && !e.resists(def, pen)) { // the hit must still beat the resistance
                 const amount = Math.max(1, Math.floor(this.cm.capPercentHp(e.maxHp * def.immuneHit.maxHpPct / 100 * this.cm.percentHpMul(e), hitDamage, srcId)));
@@ -385,6 +385,8 @@ export class EffectService {
             if (def.type !== 'mark' && def.type !== 'bleed') this.cm.enemyFloat(e, L('STR_FL_RESIST'), '#aaaaaa', 12);
             return 'resisted';
         }
+        // Set bonuses: a landing puts more stacks (Precision Hunter / Arcane Amplifier 3/5).
+        if (mods) for (let k = 1; k < mods.stacks; k++) e.applyStatus(def, sourceUid, durationMul, valueMul, 100);
         // Burst at full stacks (Bleed x5, Deep Cuts: one stack earlier): the stacks are removed and the enemy loses a share of its max HP.
         const burst = def.burstAtMaxStacks;
         if (burst && e.stacksOf(def.id) >= Math.max(1, burst.stacks || def.maxStacks || 1)) {

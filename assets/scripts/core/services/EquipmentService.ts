@@ -91,20 +91,18 @@ export class EquipmentService {
     setRule(set: string): any { const r = ConfigMgr.equipment && ConfigMgr.equipment.setRules; return (r && r[set]) || {}; }
 
     /**
-     * Research Lab with a production hero (research is bought at once and has no energy): research cost -% from
-     * Prosperity Engine (3/5: labCostPct, and labCorePct on Energy Cores) and Golden Age (5/5: labCostPct5 more);
-     * `endless`: cost -% of the endless technologies (every resource) from the pieces ("endlessCut"). The best
-     * Research Lab counts.
+     * Research Lab with a production hero: `endless` = cost -% of the endless technologies (every resource) from
+     * the pieces ("endlessCut") + Master Builder 3/5 (setRules endlessCut by the lowest rarity of the set's pieces).
+     * cost / core (finite research) stay 0 since v211. The best Research Lab counts.
      */
     researchDiscount(): { cost: number; core: number; endless: number } {
-        let best = { cost: 0, core: 0, endless: 0 };
+        const best = { cost: 0, core: 0, endless: 0 };
         for (const b of this.rm.data.buildings) {
             if (b.id !== 'research') continue;
-            const q = this.placeStats('building', b.uid), tier = this.setTier('building', b.uid, 'production_builder'), r = this.setRule('production_builder');
-            const cost = (tier >= 3 ? r.labCostPct || 10 : 0) + (tier >= 5 ? r.labCostPct5 || 5 : 0);
-            const core = tier >= 3 ? r.labCorePct || 5 : 0;
-            if (cost + core > best.cost + best.core) best = { cost, core, endless: best.endless };
-            best.endless = Math.max(best.endless, q.endlessCut || 0);
+            const q = this.placeStats('building', b.uid), s = this.setInfo('building', b.uid, 'production_builder');
+            const v = this.setRule('production_builder').endlessCut;
+            const set = s.b3 ? (Array.isArray(v) ? v[Math.min(v.length - 1, s.low)] : v || 0) : 0;
+            best.endless = Math.max(best.endless, (q.endlessCut || 0) + set);
         }
         return best;
     }
@@ -130,10 +128,54 @@ export class EquipmentService {
         return this.placeStats('building', uid).prodMul || 1;
     }
 
-    /** Bonus tier of a set at a place: 5 (5/5 and 3/5 bonuses), 3 (3/5 bonus) or 0. */
+    /**
+     * Rule H (v211): levels of a set's bonuses from the rarities of its pieces worn (rarity indexes, 0 Common ..
+     * 4 Legendary). Rarity step: 1 = at least 5 Rare+ or 3 Epic+ or 1 Legendary; 2 = at least 5 Epic+ or 3
+     * Legendary; 3 = 5 Legendary. b3 (3/5 bonus, 3+ pieces): level 1 at step 1, level 2 from step 2. b5 (5/5 bonus,
+     * 5 pieces): level 1 at steps 1-2, level 2 at step 3. Below step 1: no bonus. low: the lowest rarity index of the
+     * pieces (bonuses with one number per rarity).
+     */
+    static setLevels(rar: number[]): { pieces: number; b3: number; b5: number; low: number; step: number } {
+        const n = rar.length, ge = (r: number) => rar.filter(x => x >= r).length;
+        const step = ge(4) >= 5 ? 3 : ge(3) >= 5 || ge(4) >= 3 ? 2 : ge(2) >= 5 || ge(3) >= 3 || ge(4) >= 1 ? 1 : 0;
+        return {
+            pieces: n, step,
+            b3: n >= 3 && step >= 1 ? (step >= 2 ? 2 : 1) : 0,
+            b5: n >= 5 && step >= 1 ? (step >= 3 ? 2 : 1) : 0,
+            low: n ? Math.min(...rar) : 0,
+        };
+    }
+
+    /** Rarity indexes of a hero's worn pieces of a set (`kind` / `uid`: only the ones that suit that place). */
+    private setRarities(heroId: string, set: string, kind?: 'tower' | 'building', uid = 0): number[] {
+        const out: number[] = [], w = this.worn(heroId);
+        for (const k in w) {
+            const it = w[k], d = it ? ConfigMgr.equipItem(it.id) : null;
+            if (!d || d.set !== set || (kind && !this.suits(d.target, kind, uid))) continue;
+            out.push(Math.max(0, this.rarities.indexOf(this.itemRarity(it!))));
+        }
+        return out;
+    }
+
+    /** Rule H levels of a set at a place (the deployed hero's pieces that suit it). */
+    setInfo(kind: 'tower' | 'building', uid: number, set: string): { pieces: number; b3: number; b5: number; low: number; step: number } {
+        this.placeStats(kind, uid);   // refreshes the cache revision
+        const key = 'setinfo:' + kind + ':' + uid + ':' + set;
+        let out = this.statCache[key] as any;
+        if (out) return out;
+        const hero = this.rm.heroes.heroAt(kind, uid);
+        out = EquipmentService.setLevels(hero ? this.setRarities(hero, set, kind, uid) : []);
+        this.statCache[key] = out;
+        return out;
+    }
+
+    /** Rule H levels of a set on a hero (every worn piece of it, wherever the hero is). */
+    heroSetInfo(heroId: string, set: string) { return EquipmentService.setLevels(this.setRarities(heroId, set)); }
+
+    /** Bonus tier of a set at a place (rule H): 5 (5/5 and 3/5 bonuses), 3 (3/5 bonus) or 0. Levels: setInfo. */
     setTier(kind: 'tower' | 'building', uid: number, set: string): number {
-        const n = this.placeSets(kind, uid)[set] || 0;
-        return n >= 5 ? 5 : n >= 3 ? 3 : 0;
+        const s = this.setInfo(kind, uid, set);
+        return s.b5 ? 5 : s.b3 ? 3 : 0;
     }
 
     /** A wall stat summed over every deployed hero (only the pieces that suit their place). */

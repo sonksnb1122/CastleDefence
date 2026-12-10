@@ -9,7 +9,7 @@ import { templateButton } from './common/ButtonTemplate';
 import { openPopup } from './common/PopupTemplate';
 import { toast } from './common/Popups';
 import { COLORS, ScrollList, hex, panel, resIcon, text } from './common/UIKit';
-import { itemPicture, itemRarityLabel, paintRarityBox, setPicture, setTargetName, slotName, uiFrame } from './ForgeWindow';
+import { itemPicture, itemRarityLabel, paintRarityBox, setBonusLines, setPicture, setTargetName, slotName, uiFrame } from './ForgeWindow';
 import { StorageView } from './popups/StorageView';
 import { gemFrame, gemStorageWindow } from './GemStorageWindow';
 
@@ -199,13 +199,13 @@ export function storageWindow(parent: Node, onClose?: () => void): StorageView {
                 set(n, 'Value', a.value, a.value.charAt(0) === '+' ? GREEN : a.value ? '#ffb36b' : undefined);
             });
         }
-        // Set bonus: pieces of the set worn by its hero, or owned (different pieces).
-        const n = who ? ((eq.setCounts(who).find(c => c.set === s.id) || { count: 0 }).count)
-            : (s.items as string[]).filter(id => eq.owned(id).length > 0).length;
+        // Set bonus: pieces of the set worn by its hero (rule H levels), or owned (different pieces).
+        const lv = who ? eq.heroSetInfo(who, s.id) : null;
+        const n = lv ? lv.pieces : (s.items as string[]).filter(id => eq.owned(id).length > 0).length;
         if (v.bonusTitle) v.bonusTitle.string = '◆ ' + L(who ? 'STR_ST_BONUS_WORN' : 'STR_ST_BONUS_OWNED', { n }).toUpperCase() + ' ◆';
         if (v.bonus) {
-            v.bonus.string = (n >= 3 ? '✔ ' : '○ ') + '3/5 ' + s.bonus3.name + ': ' + s.bonus3.text + '\n' + (n >= 5 ? '✔ ' : '○ ') + '5/5 ' + s.bonus5.name + ': ' + s.bonus5.text;
-            v.bonus.color = hex(n >= 3 ? '#c8ffbe' : '#c9cfe6');
+            v.bonus.string = setBonusLines(s, lv || { pieces: n, b3: 0, b5: 0 });
+            v.bonus.color = hex(lv && lv.b3 ? '#c8ffbe' : '#c9cfe6');
             // Long bonus texts: smaller font so they stay above the recipe (about 8 lines).
             const chars = v.bonus.string.length;
             v.bonus.fontSize = chars > 380 ? 9 : chars > 320 ? 10 : 11;

@@ -67,6 +67,20 @@ export function paintRarityBox(n: Node | null, rarity: string) {
     if (icon && n.children.indexOf(frame) < n.children.indexOf(icon)) frame.setSiblingIndex(n.children.indexOf(icon));
 }
 
+/**
+ * The two bonus lines of a set. `lv`: rule H levels of the pieces worn (EquipmentService.setLevels / heroSetInfo),
+ * or null (no hero: plain lines). ✔ = active (with its level), ○ = not active ("needs better rarity" when there
+ * are enough pieces but not the rarity).
+ */
+export function setBonusLines(s: any, lv: { pieces: number; b3: number; b5: number } | null): string {
+    const line = (need: number, level: number, b: any) => {
+        if (!lv) return need + '/5 ' + b.name + ': ' + b.text;
+        if (level > 0) return '✔ ' + need + '/5 ' + b.name + ' (' + L('STR_SET_LEVEL', { n: level }) + '): ' + b.text;
+        return '○ ' + need + '/5 ' + b.name + (lv.pieces >= need ? ' (' + L('STR_SET_NO_RARITY') + ')' : '') + ': ' + b.text;
+    };
+    return line(3, lv ? lv.b3 : 0, s.bonus3) + '\n' + line(5, lv ? lv.b5 : 0, s.bonus5);
+}
+
 /** Rarity name and color of an equipment piece. */
 export function itemRarityLabel(rarity: string): { name: string; color: string } {
     const r = (ConfigMgr.equipment.gemRarities as any[]).find(x => x.id === rarity);
@@ -217,7 +231,7 @@ export function forgeWindow(parent: Node): ForgeView {
         }
         if (v.bonusTitle) v.bonusTitle.string = L('STR_FORGE_BONUS').toUpperCase();
         if (v.bonus) {
-            v.bonus.string = '3/5 ' + s.bonus3.name + ': ' + s.bonus3.text + '\n5/5 ' + s.bonus5.name + ': ' + s.bonus5.text;
+            v.bonus.string = setBonusLines(s, null) + '\n' + L('STR_SET_RULE_H');
             // Long bonus texts: smaller font so they stay above the materials (about 9 lines of 14 px).
             const chars = v.bonus.string.length, perLine = 48;
             v.bonus.fontSize = chars > perLine * 9 ? 10 : 11;
