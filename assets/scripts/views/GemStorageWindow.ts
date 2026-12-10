@@ -9,7 +9,7 @@ import { COLORS, ScrollList, hex } from './common/UIKit';
 import { openPopup } from './common/PopupTemplate';
 import { toast } from './common/Popups';
 import { G } from '../core/Globals';
-import { forgeWindow, setPicture, uiFrame } from './ForgeWindow';
+import { GEM_IN_CELL, forgeWindow, setPicture, uiFrame } from './ForgeWindow';
 import { towerName } from './SkillCards';
 import { GemStorageView } from './popups/GemStorageView';
 import { gemFusionWindow } from './GemFusionWindow';
@@ -27,11 +27,13 @@ export function rarityDef(rarity: string): any { return (ConfigMgr.equipment.gem
 /** A gem picture (building.json uiIcons gem_<kind>, the user's art). */
 export function gemFrame(kind: string) { return uiFrame('gem_' + kind); }
 
-/** Cell of a gem: background and frame in the rarity's gradient, the gem picture. */
+/** Cell of a gem: background and frame in the rarity's gradient, the gem picture (GEM_IN_CELL of the frame's size). */
 export function paintGemCell(n: Node, kind: string, rarity: string) {
     setPicture(n.getChildByName('Bg'), uiFrame('gem_bg_' + rarity));
-    setPicture(n.getChildByName('Icon'), gemFrame(kind));
-    setPicture(n.getChildByName('Frame'), uiFrame('gem_frame_' + rarity));
+    const icon = n.getChildByName('Icon'), frame = n.getChildByName('Frame');
+    setPicture(icon, gemFrame(kind));
+    setPicture(frame, uiFrame('gem_frame_' + rarity));
+    if (icon && frame) { const fs = PrefabUi.size(frame); PrefabUi.setSize(icon, fs.width * GEM_IN_CELL, fs.height * GEM_IN_CELL); }
 }
 
 /**
@@ -93,7 +95,7 @@ export function gemStorageWindow(parent: Node, onSwitch?: () => void): GemStorag
             n.active = true;
             n.setPosition(0, y - rh / 2, 0);
             y -= rh;
-            setPicture(n.getChildByName('Icon'), frame);
+            setPicture(n.getChildByName('Icon'), frame, '#ffffff');
             set(n, 'Label', name, color);
             n.on(Node.EventType.TOUCH_END, () => { filter = f; rebuild(); });
             filterRows.push({ n, f });

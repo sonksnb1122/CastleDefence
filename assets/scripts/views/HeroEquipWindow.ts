@@ -9,7 +9,7 @@ import { openPopup } from './common/PopupTemplate';
 import { toast } from './common/Popups';
 import { COLORS, ScrollList, hex, panel, sprite, text } from './common/UIKit';
 import { CardArt } from './HeroRecruitScreen';
-import { itemPicture, itemRarityLabel, paintRarityBox, setPicture, setTargetName, slotName, uiFrame } from './ForgeWindow';
+import { emptySlotPicture, itemFrame, itemPicture, itemRarityLabel, paintRarityBox, setPicture, setTargetName, slotName, uiFrame } from './ForgeWindow';
 import { HeroEquipView } from './popups/HeroEquipView';
 
 /** Where each slot box stands around the card (x, y from the card center): weapon, gloves, pendant left; armor, ring right. */
@@ -95,8 +95,8 @@ export function heroEquipWindow(parent: Node, heroId: string | undefined, onClos
             const d = ConfigMgr.equipItem(it.id), s = ConfigMgr.equipSet(d.set), who = eq.wornBy(it.uid), mine = who === heroIdNow;
             const y = -rowH / 2 - i * rowH, w = W - 70;
             panel(list.content, 0, y, w, rowH - 6, i % 2 ? '#1b1f3f' : '#232858', null, 220);
-            const f = uiFrame('equip_' + d.slot);
-            if (f) { const sp = sprite(list.content, f, 36, 36, -w / 2 + 26, y); sp.color = hex(s.color); }
+            const f = itemFrame(it.id);
+            if (f) sprite(list.content, f, 36, 36, -w / 2 + 26, y);
             const rl = itemRarityLabel(eq.itemRarity(it));
             text(list.content, d.name + '  (' + rl.name + ')', 15, -w / 2 + 52, y + 8, { ax: 0, bold: true, color: mine ? COLORS.accent : rl.color });
             text(list.content, setTargetName(s.target) + ' – ' + s.name + (who ? '  ·  ' + L('STR_HE_WORN_BY', { name: ConfigMgr.heroDef(who).name }) : ''), 12, -w / 2 + 52, y - 11, { ax: 0, bold: true, color: who ? COLORS.textDim : COLORS.good });
@@ -142,9 +142,11 @@ export function heroEquipWindow(parent: Node, heroId: string | undefined, onClos
         const worn = eq.worn(selected);
         for (const slot in boxes) {
             const it = worn[slot];
-            itemPicture(boxes[slot].getChildByName('Icon'), it ? it.id : '');
+            // An empty slot shows its default picture (no "+").
+            if (it) itemPicture(boxes[slot].getChildByName('Icon'), it.id);
+            else emptySlotPicture(boxes[slot].getChildByName('Icon'), slot);
             paintRarityBox(boxes[slot], it ? eq.itemRarity(it) : '');
-            const e = boxes[slot].getChildByName('Empty'); if (e) e.active = !it;
+            const e = boxes[slot].getChildByName('Empty'); if (e) e.active = false;
         }
         // Effects of the pieces worn (they work in the matching tower when the hero is deployed: part 3).
         const lines = (ConfigMgr.equipment.slots as string[]).filter(k => worn[k]).map(k => '• ' + eq.itemText(worn[k]!));
@@ -187,7 +189,7 @@ export function heroEquipWindow(parent: Node, heroId: string | undefined, onClos
                 n.active = true;
                 n.setPosition(0, -dh / 2 - i * (dh + 1), 0);
                 const it = worn[k];
-                setPicture(n.getChildByName('Icon'), uiFrame('equip_' + k), it ? ConfigMgr.equipSet(ConfigMgr.equipItem(it.id).set).color : '#5a5f78');
+                if (it) itemPicture(n.getChildByName('Icon'), it.id); else emptySlotPicture(n.getChildByName('Icon'), k);
                 set(n, 'Slot', slotName(k));
                 set(n, 'Piece', it ? ConfigMgr.equipItem(it.id).name : '-', it ? '#c8ffbe' : '#9aa0b8');
             });

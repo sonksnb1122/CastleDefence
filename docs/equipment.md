@@ -81,6 +81,15 @@ Part of the [Castle Defense documentation](README.md).
   cannot be dismantled; only between waves. The lock is saved (`items[].locked`).
 - Placeholder pictures `sprites/ui/equip_lock` and `equip_chest` (`tools/ui/make_equipment_icons.py`).
 
+## Pictures (v209, the user's art)
+
+- Every piece has its own picture (`sprites/equipment/<item id>.png`, equipment.json items[].icon), shown untinted
+  in the storage, the Forge, the hero windows and the hero list.
+- Empty slots show the slot's default picture (`equip_<slot>`, light blue), also used by the slot filters and tabs.
+- Rarity cells (pieces and gems): the user's frames (grey / green / blue / purple / orange, a gem at the top and the
+  bottom) over the rarity gradient background that was used before (`gem_bg_<rarity>` fills the frame's inner panel).
+- Made by `tools/ui/make_equipment_art.py` from `art/equipment/`.
+
 ## Equipment stats (v205, *Equipment_Set_Proposal*)
 
 Rules:

@@ -179,6 +179,8 @@ export class ConfigMgr {
         for (const s of ConfigMgr.effects.statusEffects) if (s.visual && s.visual.icon) out.push(s.visual.icon);
         for (const s of ((ConfigMgr.skills && ConfigMgr.skills.skills) || [])) if (s.vfx && s.vfx.path) out.push(s.vfx.path);
         for (const t of ((ConfigMgr.research && ConfigMgr.research.techs) || [])) if (t.icon) out.push(t.icon);
+        // Equipment pieces (equipment.json items[].icon, v209).
+        for (const it of ((ConfigMgr.equipment && ConfigMgr.equipment.items) || [])) if (it.icon) out.push(it.icon);
         return out;
     }
 
@@ -210,6 +212,9 @@ export class ConfigMgr {
     static equipSet(id: string): any {
         return (ConfigMgr.equipment && ConfigMgr.equipment.sets.find((s: any) => s.id === id)) || null;
     }
+
+    /** Cell size of the uiIcons pictures (building.json uiIcons.size, 96); the equipment pictures use it too. */
+    static uiIconSize(): number { const cfg = ConfigMgr.building.uiIcons; return (cfg && cfg.size) || 96; }
 
     /** Picture of an icon button (building.json "uiIcons": pause, play): texture path and cell size, or null. */
     static uiIcon(name: string): { path: string; size: number } | null {

@@ -14,6 +14,12 @@ import { ForgeView } from './popups/ForgeView';
 
 const GREEN = '#8ff07e', RED = '#ff6b6b';
 
+/**
+ * Size of a gem picture in its cell (share of the cell): the rarity frames (v209, the user's art) have a wide border,
+ * the gem stays inside their inner panel.
+ */
+export const GEM_IN_CELL = 0.62;
+
 /** Picture of a building.json uiIcons entry (equip_<slot>, gem_raw). */
 export function uiFrame(name: string): SpriteFrame | null {
     const c = ConfigMgr.uiIcon(name);
@@ -67,10 +73,22 @@ export function itemRarityLabel(rarity: string): { name: string; color: string }
     return { name: L('STR_RARITY_' + rarity.toUpperCase()), color: r ? r.color : '#ffffff' };
 }
 
-/** Picture of an equipment piece: its slot picture, tinted with the color of its set. */
+/** Picture of an equipment piece (equipment.json items[].icon, the user's art, v209; its slot picture without one). */
+export function itemFrame(itemId: string): SpriteFrame | null {
+    const it = ConfigMgr.equipItem(itemId);
+    if (!it) return null;
+    if (it.icon) { const f = Assets.frames(it.icon, ConfigMgr.uiIconSize(), ConfigMgr.uiIconSize())[0]; if (f) return f; }
+    return uiFrame('equip_' + it.slot);
+}
+
+/** Shows an equipment piece's picture ('' or an unknown id: hidden). */
 export function itemPicture(n: Node | null, itemId: string) {
-    const it = ConfigMgr.equipItem(itemId), set = it ? ConfigMgr.equipSet(it.set) : null;
-    setPicture(n, it ? uiFrame('equip_' + it.slot) : null, set ? set.color : undefined);
+    setPicture(n, itemFrame(itemId), '#ffffff');
+}
+
+/** A slot's picture when nothing is worn there (the user's empty-slot art). */
+export function emptySlotPicture(n: Node | null, slot: string) {
+    setPicture(n, uiFrame('equip_' + slot), '#ffffff');
 }
 
 /**
@@ -111,7 +129,7 @@ export function forgeWindow(parent: Node): ForgeView {
             v.slotTabs!.addChild(n);
             n.active = true;
             n.setPosition(0, -th / 2 - i * (th + 6), 0);
-            setPicture(n.getChildByName('Icon'), uiFrame('equip_' + s), '#e6e9f5');
+            setPicture(n.getChildByName('Icon'), uiFrame('equip_' + s), '#ffffff');
             set(n, 'Label', slotName(s));
             tap(n, () => { slotIdx = i; render(); });
             tabs.push(n);
@@ -276,7 +294,7 @@ export function forgeWindow(parent: Node): ForgeView {
         const cell = (parent: Node, rarity: string, size: number, x: number, y: number, count: string, fn: () => void, dim = false) => {
             const n = mk('Gem_' + rarity, parent, x, y, size, size);
             sprite(n, uiFrame('gem_bg_' + rarity), size, size);
-            const g = sprite(n, uiFrame('gem_' + kind), size * 0.82, size * 0.82);
+            const g = sprite(n, uiFrame('gem_' + kind), size * GEM_IN_CELL, size * GEM_IN_CELL);
             sprite(n, uiFrame('gem_frame_' + rarity), size, size);
             if (dim) g.color = hex('#55596b');
             if (count) text(n, count, size > 56 ? 16 : 13, size / 2 - 4, -size / 2 + 10, { ax: 1, bold: true, color: '#ffffff' });

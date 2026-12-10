@@ -9,7 +9,7 @@ import { templateButton } from './common/ButtonTemplate';
 import { openPopup } from './common/PopupTemplate';
 import { toast } from './common/Popups';
 import { COLORS, ScrollList, hex, mk, sprite, text } from './common/UIKit';
-import { setPicture, uiFrame } from './ForgeWindow';
+import { GEM_IN_CELL, setPicture, uiFrame } from './ForgeWindow';
 import { gemFrame, gemName, paintGemCell, rarityDef, rarityName } from './GemStorageWindow';
 import { GemFusionView } from './popups/GemFusionView';
 
@@ -67,7 +67,7 @@ export function gemFusionWindow(parent: Node, start?: GemRef | null, onClose?: (
             n.active = true;
             n.setPosition(0, y - rh / 2, 0);
             y -= rh;
-            setPicture(n.getChildByName('Icon'), frame);
+            setPicture(n.getChildByName('Icon'), frame, '#ffffff');
             set(n, 'Label', name, color);
             n.on(Node.EventType.TOUCH_END, () => { filter = f; render(); openPicker('a'); });
             filterRows.push({ n, f });
@@ -95,7 +95,7 @@ export function gemFusionWindow(parent: Node, start?: GemRef | null, onClose?: (
             // A UI node (layer UI_2D + UITransform; a bare new Node() breaks the rendering and the touches).
             const n = mk('Pick_' + i, sl.content, (i % cols - (cols - 1) / 2) * step, -step / 2 - Math.floor(i / cols) * step, 68, 68);
             sprite(n, uiFrame('gem_bg_' + c.rarity), 68, 68);
-            sprite(n, gemFrame(c.kind), 58, 58);
+            sprite(n, gemFrame(c.kind), 68 * GEM_IN_CELL, 68 * GEM_IN_CELL);
             sprite(n, uiFrame('gem_frame_' + c.rarity), 68, 68);
             text(n, String(c.count), 15, 30, -22, { ax: 1, bold: true, color: '#ffffff' });
             sl.tap(n, () => { choose(c.ref); p.close(); render(); });

@@ -98,7 +98,7 @@ export function storageWindow(parent: Node, onClose?: () => void): StorageView {
             filterRows.push({ n, f });
         };
         addRow({ kind: 'all' }, 'equip_chest', '#f2c14e', L('STR_ST_ALL'));
-        for (const s of slots) addRow({ kind: 'slot', slot: s }, 'equip_' + s, '#e6e9f5', slotName(s));
+        for (const s of slots) addRow({ kind: 'slot', slot: s }, 'equip_' + s, '#ffffff', slotName(s));
         const h = instantiate(gh);
         v.filters.addChild(h);
         h.active = true;

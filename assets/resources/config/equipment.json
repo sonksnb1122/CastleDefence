@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_doc": "Hero equipment (design v2 from the user). 11 sets (2 per tower + 1 production set) x 5 slots. Crafted from Raw Gemstones (gems), material and gold. Item stats (v205, Equipment_Set_Proposal): one value per rarity (stats[].values, Common..Legendary); the description shows them with {0}, {1} (stat order). Keys ending in 'Mul' are multipliers (x, multiplied with each other and apart from the research / hero buffs, rule A); the other keys are summed. target: the tower type the set is for (production = every castle building). Item ids: <set>_<slot>.",
+  "_doc": "Hero equipment (design v2 from the user). 11 sets (2 per tower + 1 production set) x 5 slots. Crafted from Raw Gemstones (gems), material and gold. Item stats (v205, Equipment_Set_Proposal): one value per rarity (stats[].values, Common..Legendary); the description shows them with {0}, {1} (stat order). Keys ending in 'Mul' are multipliers (x, multiplied with each other and apart from the research / hero buffs, rule A); the other keys are summed. target: the tower type the set is for (production = every castle building). Item ids: <set>_<slot>; icon: its picture (sprites/equipment/<id>, tools/ui/make_equipment_art.py).",
   "slots": [
     "weapon",
     "armor",
@@ -372,6 +372,8 @@
   "items": [
     {
       "id": "crossbow_hunter_weapon",
+
+      "icon": "sprites/equipment/crossbow_hunter_weapon",
       "name": "Ballista Bow",
       "slot": "weapon",
       "set": "crossbow_hunter",
@@ -396,6 +398,8 @@
     },
     {
       "id": "crossbow_hunter_armor",
+
+      "icon": "sprites/equipment/crossbow_hunter_armor",
       "name": "Ranger's Mantle",
       "slot": "armor",
       "set": "crossbow_hunter",
@@ -420,6 +424,8 @@
     },
     {
       "id": "crossbow_hunter_gloves",
+
+      "icon": "sprites/equipment/crossbow_hunter_gloves",
       "name": "Falconer's Grip",
       "slot": "gloves",
       "set": "crossbow_hunter",
@@ -444,6 +450,8 @@
     },
     {
       "id": "crossbow_hunter_ring",
+
+      "icon": "sprites/equipment/crossbow_hunter_ring",
       "name": "Hunter's Compass",
       "slot": "ring",
       "set": "crossbow_hunter",
@@ -468,6 +476,8 @@
     },
     {
       "id": "crossbow_hunter_pendant",
+
+      "icon": "sprites/equipment/crossbow_hunter_pendant",
       "name": "Mark of the Prey",
       "slot": "pendant",
       "set": "crossbow_hunter",
@@ -492,6 +502,8 @@
     },
     {
       "id": "crossbow_rapid_weapon",
+
+      "icon": "sprites/equipment/crossbow_rapid_weapon",
       "name": "Repeater Bow",
       "slot": "weapon",
       "set": "crossbow_rapid",
@@ -516,6 +528,8 @@
     },
     {
       "id": "crossbow_rapid_armor",
+
+      "icon": "sprites/equipment/crossbow_rapid_armor",
       "name": "Windrunner Vest",
       "slot": "armor",
       "set": "crossbow_rapid",
@@ -540,6 +554,8 @@
     },
     {
       "id": "crossbow_rapid_gloves",
+
+      "icon": "sprites/equipment/crossbow_rapid_gloves",
       "name": "Quickdraw Gauntlets",
       "slot": "gloves",
       "set": "crossbow_rapid",
@@ -564,6 +580,8 @@
     },
     {
       "id": "crossbow_rapid_ring",
+
+      "icon": "sprites/equipment/crossbow_rapid_ring",
       "name": "Bloodletter Ring",
       "slot": "ring",
       "set": "crossbow_rapid",
@@ -588,6 +606,8 @@
     },
     {
       "id": "crossbow_rapid_pendant",
+
+      "icon": "sprites/equipment/crossbow_rapid_pendant",
       "name": "Momentum Charm",
       "slot": "pendant",
       "set": "crossbow_rapid",
@@ -616,6 +636,8 @@
     },
     {
       "id": "crystal_amplifier_weapon",
+
+      "icon": "sprites/equipment/crystal_amplifier_weapon",
       "name": "Runic Staff",
       "slot": "weapon",
       "set": "crystal_amplifier",
@@ -640,6 +662,8 @@
     },
     {
       "id": "crystal_amplifier_armor",
+
+      "icon": "sprites/equipment/crystal_amplifier_armor",
       "name": "Arcane Mantle",
       "slot": "armor",
       "set": "crystal_amplifier",
@@ -664,6 +688,8 @@
     },
     {
       "id": "crystal_amplifier_gloves",
+
+      "icon": "sprites/equipment/crystal_amplifier_gloves",
       "name": "Spellweaver Gloves",
       "slot": "gloves",
       "set": "crystal_amplifier",
@@ -688,6 +714,8 @@
     },
     {
       "id": "crystal_amplifier_ring",
+
+      "icon": "sprites/equipment/crystal_amplifier_ring",
       "name": "Prism Ring",
       "slot": "ring",
       "set": "crystal_amplifier",
@@ -712,6 +740,8 @@
     },
     {
       "id": "crystal_amplifier_pendant",
+
+      "icon": "sprites/equipment/crystal_amplifier_pendant",
       "name": "Resonance Pendant",
       "slot": "pendant",
       "set": "crystal_amplifier",
@@ -736,6 +766,8 @@
     },
     {
       "id": "crystal_conduit_weapon",
+
+      "icon": "sprites/equipment/crystal_conduit_weapon",
       "name": "Astral Wand",
       "slot": "weapon",
       "set": "crystal_conduit",
@@ -760,6 +792,8 @@
     },
     {
       "id": "crystal_conduit_armor",
+
+      "icon": "sprites/equipment/crystal_conduit_armor",
       "name": "Manaweave Robe",
       "slot": "armor",
       "set": "crystal_conduit",
@@ -784,6 +818,8 @@
     },
     {
       "id": "crystal_conduit_gloves",
+
+      "icon": "sprites/equipment/crystal_conduit_gloves",
       "name": "Channeling Grips",
       "slot": "gloves",
       "set": "crystal_conduit",
@@ -808,6 +844,8 @@
     },
     {
       "id": "crystal_conduit_ring",
+
+      "icon": "sprites/equipment/crystal_conduit_ring",
       "name": "Mana Core",
       "slot": "ring",
       "set": "crystal_conduit",
@@ -832,6 +870,8 @@
     },
     {
       "id": "crystal_conduit_pendant",
+
+      "icon": "sprites/equipment/crystal_conduit_pendant",
       "name": "Echo Pendant",
       "slot": "pendant",
       "set": "crystal_conduit",
@@ -856,6 +896,8 @@
     },
     {
       "id": "catapult_siege_weapon",
+
+      "icon": "sprites/equipment/catapult_siege_weapon",
       "name": "Siege Maul",
       "slot": "weapon",
       "set": "catapult_siege",
@@ -880,6 +922,8 @@
     },
     {
       "id": "catapult_siege_armor",
+
+      "icon": "sprites/equipment/catapult_siege_armor",
       "name": "Stonebreaker Plate",
       "slot": "armor",
       "set": "catapult_siege",
@@ -904,6 +948,8 @@
     },
     {
       "id": "catapult_siege_gloves",
+
+      "icon": "sprites/equipment/catapult_siege_gloves",
       "name": "Demolition Grips",
       "slot": "gloves",
       "set": "catapult_siege",
@@ -928,6 +974,8 @@
     },
     {
       "id": "catapult_siege_ring",
+
+      "icon": "sprites/equipment/catapult_siege_ring",
       "name": "Shatter Ring",
       "slot": "ring",
       "set": "catapult_siege",
@@ -952,6 +1000,8 @@
     },
     {
       "id": "catapult_siege_pendant",
+
+      "icon": "sprites/equipment/catapult_siege_pendant",
       "name": "Warlord's Insignia",
       "slot": "pendant",
       "set": "catapult_siege",
@@ -976,6 +1026,8 @@
     },
     {
       "id": "catapult_control_weapon",
+
+      "icon": "sprites/equipment/catapult_control_weapon",
       "name": "Quake Hammer",
       "slot": "weapon",
       "set": "catapult_control",
@@ -1004,6 +1056,8 @@
     },
     {
       "id": "catapult_control_armor",
+
+      "icon": "sprites/equipment/catapult_control_armor",
       "name": "Siegebreaker Armor",
       "slot": "armor",
       "set": "catapult_control",
@@ -1028,6 +1082,8 @@
     },
     {
       "id": "catapult_control_gloves",
+
+      "icon": "sprites/equipment/catapult_control_gloves",
       "name": "Impact Gauntlets",
       "slot": "gloves",
       "set": "catapult_control",
@@ -1052,6 +1108,8 @@
     },
     {
       "id": "catapult_control_ring",
+
+      "icon": "sprites/equipment/catapult_control_ring",
       "name": "Tremor Ring",
       "slot": "ring",
       "set": "catapult_control",
@@ -1076,6 +1134,8 @@
     },
     {
       "id": "catapult_control_pendant",
+
+      "icon": "sprites/equipment/catapult_control_pendant",
       "name": "Siege Horn",
       "slot": "pendant",
       "set": "catapult_control",
@@ -1100,6 +1160,8 @@
     },
     {
       "id": "halo_restoration_weapon",
+
+      "icon": "sprites/equipment/halo_restoration_weapon",
       "name": "Radiant Scepter",
       "slot": "weapon",
       "set": "halo_restoration",
@@ -1124,6 +1186,8 @@
     },
     {
       "id": "halo_restoration_armor",
+
+      "icon": "sprites/equipment/halo_restoration_armor",
       "name": "Sanctuary Plate",
       "slot": "armor",
       "set": "halo_restoration",
@@ -1148,6 +1212,8 @@
     },
     {
       "id": "halo_restoration_gloves",
+
+      "icon": "sprites/equipment/halo_restoration_gloves",
       "name": "Gracekeeper Gloves",
       "slot": "gloves",
       "set": "halo_restoration",
@@ -1172,6 +1238,8 @@
     },
     {
       "id": "halo_restoration_ring",
+
+      "icon": "sprites/equipment/halo_restoration_ring",
       "name": "Vitality Ring",
       "slot": "ring",
       "set": "halo_restoration",
@@ -1200,6 +1268,8 @@
     },
     {
       "id": "halo_restoration_pendant",
+
+      "icon": "sprites/equipment/halo_restoration_pendant",
       "name": "Heart of Sanctuary",
       "slot": "pendant",
       "set": "halo_restoration",
@@ -1224,6 +1294,8 @@
     },
     {
       "id": "halo_protector_weapon",
+
+      "icon": "sprites/equipment/halo_protector_weapon",
       "name": "Aegis Scepter",
       "slot": "weapon",
       "set": "halo_protector",
@@ -1248,6 +1320,8 @@
     },
     {
       "id": "halo_protector_armor",
+
+      "icon": "sprites/equipment/halo_protector_armor",
       "name": "Celestial Guard",
       "slot": "armor",
       "set": "halo_protector",
@@ -1272,6 +1346,8 @@
     },
     {
       "id": "halo_protector_gloves",
+
+      "icon": "sprites/equipment/halo_protector_gloves",
       "name": "Warding Gloves",
       "slot": "gloves",
       "set": "halo_protector",
@@ -1296,6 +1372,8 @@
     },
     {
       "id": "halo_protector_ring",
+
+      "icon": "sprites/equipment/halo_protector_ring",
       "name": "Aegis Ring",
       "slot": "ring",
       "set": "halo_protector",
@@ -1320,6 +1398,8 @@
     },
     {
       "id": "halo_protector_pendant",
+
+      "icon": "sprites/equipment/halo_protector_pendant",
       "name": "Blessing Talisman",
       "slot": "pendant",
       "set": "halo_protector",
@@ -1344,6 +1424,8 @@
     },
     {
       "id": "ballista_piercer_weapon",
+
+      "icon": "sprites/equipment/ballista_piercer_weapon",
       "name": "Dragonslayer Bolt",
       "slot": "weapon",
       "set": "ballista_piercer",
@@ -1368,6 +1450,8 @@
     },
     {
       "id": "ballista_piercer_armor",
+
+      "icon": "sprites/equipment/ballista_piercer_armor",
       "name": "Iron Vanguard",
       "slot": "armor",
       "set": "ballista_piercer",
@@ -1392,6 +1476,8 @@
     },
     {
       "id": "ballista_piercer_gloves",
+
+      "icon": "sprites/equipment/ballista_piercer_gloves",
       "name": "Piercer's Grip",
       "slot": "gloves",
       "set": "ballista_piercer",
@@ -1416,6 +1502,8 @@
     },
     {
       "id": "ballista_piercer_ring",
+
+      "icon": "sprites/equipment/ballista_piercer_ring",
       "name": "Fracture Ring",
       "slot": "ring",
       "set": "ballista_piercer",
@@ -1440,6 +1528,8 @@
     },
     {
       "id": "ballista_piercer_pendant",
+
+      "icon": "sprites/equipment/ballista_piercer_pendant",
       "name": "Slayer's Mark",
       "slot": "pendant",
       "set": "ballista_piercer",
@@ -1464,6 +1554,8 @@
     },
     {
       "id": "ballista_sentinel_weapon",
+
+      "icon": "sprites/equipment/ballista_sentinel_weapon",
       "name": "Skyhunter Lance",
       "slot": "weapon",
       "set": "ballista_sentinel",
@@ -1488,6 +1580,8 @@
     },
     {
       "id": "ballista_sentinel_armor",
+
+      "icon": "sprites/equipment/ballista_sentinel_armor",
       "name": "Watchtower Carapace",
       "slot": "armor",
       "set": "ballista_sentinel",
@@ -1512,6 +1606,8 @@
     },
     {
       "id": "ballista_sentinel_gloves",
+
+      "icon": "sprites/equipment/ballista_sentinel_gloves",
       "name": "Eagle Claw",
       "slot": "gloves",
       "set": "ballista_sentinel",
@@ -1536,6 +1632,8 @@
     },
     {
       "id": "ballista_sentinel_ring",
+
+      "icon": "sprites/equipment/ballista_sentinel_ring",
       "name": "Horizon Ring",
       "slot": "ring",
       "set": "ballista_sentinel",
@@ -1560,6 +1658,8 @@
     },
     {
       "id": "ballista_sentinel_pendant",
+
+      "icon": "sprites/equipment/ballista_sentinel_pendant",
       "name": "Sentinel Pendant",
       "slot": "pendant",
       "set": "ballista_sentinel",
@@ -1584,6 +1684,8 @@
     },
     {
       "id": "production_builder_weapon",
+
+      "icon": "sprites/equipment/production_builder_weapon",
       "name": "Artisan's Toolkit",
       "slot": "weapon",
       "set": "production_builder",
@@ -1612,6 +1714,8 @@
     },
     {
       "id": "production_builder_armor",
+
+      "icon": "sprites/equipment/production_builder_armor",
       "name": "Steward's Coat",
       "slot": "armor",
       "set": "production_builder",
@@ -1636,6 +1740,8 @@
     },
     {
       "id": "production_builder_gloves",
+
+      "icon": "sprites/equipment/production_builder_gloves",
       "name": "Foreman's Gloves",
       "slot": "gloves",
       "set": "production_builder",
@@ -1664,6 +1770,8 @@
     },
     {
       "id": "production_builder_ring",
+
+      "icon": "sprites/equipment/production_builder_ring",
       "name": "Merchant's Signet",
       "slot": "ring",
       "set": "production_builder",
@@ -1692,6 +1800,8 @@
     },
     {
       "id": "production_builder_pendant",
+
+      "icon": "sprites/equipment/production_builder_pendant",
       "name": "Architect's Emblem",
       "slot": "pendant",
       "set": "production_builder",

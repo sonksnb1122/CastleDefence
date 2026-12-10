@@ -261,8 +261,14 @@ The `tools/` folder is outside the game assets.
   `--only`: `node build_prefabs.js <project> ui_frames.json --only=guidePopup,guideRowItem` (function names).
   `new_ui_meta.py <project>/assets <name...>` writes the sprite-frame meta of a new `sprites/ui` picture and adds it to
   `ui_frames.json` (run it from `tools/prefab`, it imports `ui_metas.py`).
-- `tools/ui/make_equipment_icons.py <project>`: draws the placeholder pictures `sprites/ui/equip_<slot>.png` and
-  `gem_raw.png` (96 x 96 pixel art in greys, tinted in game).
+- `tools/ui/make_equipment_icons.py <project>`: draws the placeholder pictures `gem_raw.png`, `equip_lock.png`,
+  `equip_chest.png` (96 x 96 pixel art in greys, tinted in game).
+- `tools/ui/make_equipment_art.py <project>`: the equipment pictures from the user's art in `art/equipment/`
+  (`items_<tower>.png`: 2 sets x 5 pieces, row 1 = the tower's first set in equipment.json; `items_production.png`: 3 + 2
+  pieces; `frames_and_slots.png`: the 5 rarity frames and the 5 empty-slot pictures): `sprites/equipment/<item id>.png`
+  (equipment.json items[].icon), `sprites/ui/equip_<slot>.png` (empty slots), `sprites/ui/gem_frame_<rarity>.png` (the
+  frame, inner panel cut out) and `gem_bg_<rarity>.png` (the rarity gradient in that panel). 96 x 96. Needs Pillow,
+  NumPy, SciPy.
 - `tools/ui/make_tower_icons.py <project>`: draws `sprites/ui/tower_icon_<id>.png` (48 x 48: the top level tower, base +
   idle weapon, cropped) and `tower_icon_skill.png` (skill book) for the tables of the wave summary window.
 - `tools/ui/make_guide_icons.py`: draws `sprites/ui/red_dot.png` and `sprites/ui/check_tick.png` (Guide red dot and tick).

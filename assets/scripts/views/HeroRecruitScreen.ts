@@ -19,7 +19,7 @@ import { openPopup } from './common/PopupTemplate';
 import { PrefabButton, PrefabUi } from './common/PrefabUi';
 import { COLORS, ScrollList, costRow, hex, mk, panel, sprite, text } from './common/UIKit';
 import { equipmentSlotNames, heroPromoteWindow, heroUpgradedWindow } from './HeroPromoteWindow';
-import { uiFrame } from './ForgeWindow';
+import { itemFrame, uiFrame } from './ForgeWindow';
 import { heroEquipWindow } from './HeroEquipWindow';
 import { templateButton } from './common/ButtonTemplate';
 import { deployTargetName } from './HeroDeploy';
@@ -313,11 +313,9 @@ export class HeroRecruitScreen {
                 const x = left + sw / 2 + i * (sw + 6);
                 const box = panel(list.content, x, y - sw / 2, sw, sw, '#1b1f3f', COLORS.accent, 230);
                 const it = worn[k];
-                if (it) {
-                    const f = uiFrame('equip_' + k);
-                    const set = ConfigMgr.equipSet(ConfigMgr.equipItem(it.id).set);
-                    if (f) { const sp = sprite(list.content, f, sw - 16, sw - 16, x, y - sw / 2 + 5); sp.color = hex(set.color); }
-                } else text(list.content, '+', 22, x, y - sw / 2 + 5, { color: COLORS.textDim, bold: true });
+                // The piece's picture, or the slot's default picture when nothing is worn.
+                const f = it ? itemFrame(it.id) : uiFrame('equip_' + k);
+                if (f) sprite(list.content, f, sw - 16, sw - 16, x, y - sw / 2 + 5);
                 text(list.content, names[i], 10, x, y - sw + 9, { color: '#e6e9f5', bold: true });
                 list.tap(box, () => this.openEquipment(heroId));
             });
