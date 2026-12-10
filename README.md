@@ -212,7 +212,8 @@ The `tools/` folder is outside the game assets.
 - `tools/research/badge_icon.py <src> <dst>`: a research icon with the Crystal of Life badge in its corner (Tier 4
   icons); `--crop x,y,w,h --pixel` for a frame of a pixel-art sheet.
 - `tools/buildings/make_building_sprites.py <project>`: the castle building animations from the user's sheets in
-  `art/buildings/` (`castle` / `farm` / `mine` / `lab` `_sheet_<level>.png`, 9 frames on a 3 x 3 grid): every frame
+  `art/buildings/` (`castle` / `farm` / `mine` / `lab` `_sheet_<level>.png` levels 1-3, `forge` / `warehouse`
+  `_sheet_1.png`, 9 frames on a 3 x 3 grid): every frame
   fitted in a 256 px square cell, one strip of 9 cells per level in `sprites/buildings/<name>_l<level>_anim.png`
   (same file names, so the metas stay; building.json sprite: cellW / cellH 256, 9 frames). Needs Pillow + NumPy.
 - `tools/towers/prepare_shield.py`: makes the Halo Spire shield sheets of `art/halo` (loop 10, collapse 8 frames,

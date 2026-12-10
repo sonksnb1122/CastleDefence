@@ -39,7 +39,12 @@ count them (`"outsideAwakening"`):
 later, at full HP) and, below it, *Halo Awakening* (every Halo Spire shield +40% of the wall max HP per level, 3 levels:
 +40 / +80 / +120%; icon to come, it uses the Halo Overload one), and in the effects branch *Rending Bolt* / *Storm Surge* (below the Piercing Bolt / Chain Lightning Mastery: the max HP share of the pierced enemies / jumps, 3 levels) and *Relentless Impact* (below Crushing Weight: more Heavy Impact max HP hits per enemy); icons to come, they use their parent ones. Their icons are the parent icons with a crystal badge (`tools/research/badge_icon.py`).
 
-**Endless row** (Research Lab Lv 3, at the bottom of the tree; research.json tier 5): *Masterwork Ammunition* (+5 base damage per level,
+**Tier 5 - Castle buildings** (Research Lab Lv 3, between tier 4 and the endless row; research.json tier 5, outside
+the Tower Awakening rules): in the economy branch, *Forge* and *Warehouse* (1 level each, no parent node, no icon yet:
+the node shows its label) unlock these castle buildings (`buildingUnlock:forge` / `buildingUnlock:warehouse`; cost
+800 gold + 1200 material + 1200 food, temporary).
+
+**Endless row** (Research Lab Lv 3, at the bottom of the tree; research.json tier 6): *Masterwork Ammunition* (+5 base damage per level,
 added before the % bonuses, under the Damage % node) and *Living Stone* (+5% wall HP per level, under the Wall HP % node) have no max level.
 
 **Tower Awakening** (Tower Effects, tier 3, 1 level, `"requiresAll"`): the last step of the tree, below a line of

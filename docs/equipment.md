@@ -47,11 +47,12 @@ Part of the [Castle Defense documentation](README.md).
 - Filters: All, the 6 kinds, By rarity. Sort: rarity (best first), kind, quantity. Total at the top.
 - Right: kind and type (Offensive, Defensive, Utility, Magic, Economy, Support), rarity, description, the attributes
   it can get with Awakening (design 6.3 values x the rarity's power; preview, `gemInfo` in equipment.json), the
-  towers / buildings it can be socketed in later (design 6.4 / 8), the quantity, and Use (opens the Forge).
+  towers / buildings it can be socketed in later (design 6.4 / 8), the quantity, and Use (opens the Forge; Use and
+  Fusion need a Forge built in the castle, v208).
 
 ## Hero equipment window (part 2)
 
-- Opened from the Hero screen ("Equipment" at the bottom right, next to "Forge") or from a 6-star hero's window
+- Opened from the Hero screen ("Equipment" at the bottom right) or from a 6-star hero's window
   ("Equipment..." under its 5 slots, or a tap on a slot). Prefab `popups/HeroEquip`, code `views/HeroEquipWindow.ts`.
 - Left: the 6-star heroes (small card, set with the most pieces, green from 3/5). Middle: the hero card with its
   5 slots (weapon, gloves, pendant left; armor, ring right) and the effects of the pieces worn ("Stats when deployed":
@@ -65,7 +66,7 @@ Part of the [Castle Defense documentation](README.md).
 
 ## Equipment Storage (part 2b)
 
-- Opened from the Hero screen ("Storage", bottom right, before "Forge" and "Equipment"). Prefab `popups/Storage`,
+- Opened from the Warehouse (castle building, v208: action "Storage"). Prefab `popups/Storage`,
   code `views/StorageWindow.ts`, like the user's reference picture.
 - Left: filters: All, the 5 slots, By set (the sets of one tower, or the production set), each with its count.
 - Middle: the crafted pieces in a 5-column grid. Frame in the set color, "E" badge on a worn piece, padlock on a
@@ -259,7 +260,7 @@ cost, Soul Fragments).
 
 ## Crafting
 
-- *Forge* button next to *Back* in the hero screen opens the crafting window (`prefabs/popups/Forge`,
+- The Forge (castle building, v208: action "Craft"; "Fusion" opens the Gemstone Fusion) opens the crafting window (`prefabs/popups/Forge`,
   `views/ForgeWindow.ts`), like the user's reference picture:
   - left: the 5 slot tabs;
   - middle: the 11 set chips grouped by tower (A / B), the set name with ◀ ▶, the 5 pieces of the set (owned count);

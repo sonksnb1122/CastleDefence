@@ -103,3 +103,5 @@ Destroying a building refunds 50% of its build cost.
 | **Farm** | 95 / 150 / 495 food | 5 per Base level | Build: 60 gold + 100 material |
 | **Lumber & Quarry** | 115 / 180 / 480 material | 5 per Base level | Build: 80 gold + 80 food |
 | **Research Lab** | nothing | 1 | Opens the research tree. Lab Lv 1 / 2 / 3 opens tier 1 / 2 / 3 of the tree (see [Research](research.md)). |
+| **Forge** | nothing (1 level) | 1 | Needs the *Forge* research (tier 5). Actions: Craft (hero equipment), Fusion (gems). Build: 2000 gold + 3000 material + 1500 food (temporary). |
+| **Warehouse** | nothing (1 level) | 1 | Needs the *Warehouse* research (tier 5). Action: Storage (Equipment Storage, and the Gemstone Storage from it). Build: 1500 gold + 2500 material + 1500 food (temporary). |

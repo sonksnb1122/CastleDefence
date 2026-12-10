@@ -237,12 +237,18 @@ export function gemStorageWindow(parent: Node, onSwitch?: () => void): GemStorag
                 a.node.setPosition(-b3 - 6, 0, 0);
                 // Legendary is the top rarity: no fusion window for it (only a message).
                 const top = !eq.nextRarity(rarity);
-                const f = templateButton(v.actionBar, L('STR_GF_BTN'), { width: b3, height: size.height, fontSize: 14, color: top ? COLORS.textDim : COLORS.button, name: 'FusionButton', onClick: () => {
+                // Fusion and crafting are done at the Forge (castle building, v208): without one, only a message.
+                const noForge = rm.countBuildings('forge') === 0;
+                const f = templateButton(v.actionBar, L('STR_GF_BTN'), { width: b3, height: size.height, fontSize: 14, color: top || noForge ? COLORS.textDim : COLORS.button, name: 'FusionButton', onClick: () => {
                     if (top) { toast(parent, L('STR_GF_MAX')); return; }
+                    if (noForge) { toast(parent, L('STR_NEED_FORGE')); return; }
                     gemFusionWindow(parent, { kind: gem, rarity }, () => rebuild());
                 } });
                 f.node.setPosition(0, 0, 0);
-                const u = templateButton(v.actionBar, L('STR_GS_USE_SHORT'), { width: b3, height: size.height, fontSize: 14, color: COLORS.buttonAlt, name: 'UseButton', onClick: () => { v.close(); forgeWindow(parent); } });
+                const u = templateButton(v.actionBar, L('STR_GS_USE_SHORT'), { width: b3, height: size.height, fontSize: 14, color: noForge ? COLORS.textDim : COLORS.buttonAlt, name: 'UseButton', onClick: () => {
+                    if (noForge) { toast(parent, L('STR_NEED_FORGE')); return; }
+                    v.close(); forgeWindow(parent);
+                } });
                 u.node.setPosition(b3 + 6, 0, 0);
             }
         }

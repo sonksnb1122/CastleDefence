@@ -60,6 +60,14 @@
     {
       "tier": 5,
       "labLevel": 3,
+      "name": "Tier 5 - Castle buildings (Research Lab Lv 3)",
+      "short": "T5",
+      "outsideAwakening": true,
+      "_doc": "Technologies that unlock a castle building (one level, no parent node). Not needed by the Tower Awakening."
+    },
+    {
+      "tier": 6,
+      "labLevel": 3,
       "name": "Endless - Research Lab Lv 3",
       "short": "END"
     }
@@ -108,7 +116,7 @@
       "label": "DMG∞",
       "description": "+5 tower base damage per level (added before the % bonuses). Endless.",
       "branch": "offense",
-      "tier": 5,
+      "tier": 6,
       "parent": "r_damage",
       "buffKey": "damageFlat",
       "valuePerLevel": 5,
@@ -708,7 +716,7 @@
       "label": "HP∞",
       "description": "+5% wall HP per level. Endless.",
       "branch": "wall",
-      "tier": 5,
+      "tier": 6,
       "parent": "r_wallhp",
       "buffKey": "wallHp",
       "valuePerLevel": 5,
@@ -2119,6 +2127,42 @@
         "core"
       ],
       "icon": "sprites/research/fxp_heavy_impact"
+    },
+    {
+      "id": "r_forge",
+      "name": "Forge",
+      "label": "FORGE",
+      "description": "Unlocks the Forge (one per castle): crafting of hero equipment and Gemstone Fusion.",
+      "branch": "economy",
+      "tier": 5,
+      "column": "r_gold_flat",
+      "buffKey": "buildingUnlock:forge",
+      "valuePerLevel": 1,
+      "maxLevel": 1,
+      "baseCost": {
+        "gold": 800,
+        "material": 1200,
+        "food": 1200
+      },
+      "costGrowth": 1
+    },
+    {
+      "id": "r_warehouse",
+      "name": "Warehouse",
+      "label": "STORE",
+      "description": "Unlocks the Warehouse (one per castle): the Equipment Storage and the Gemstone Storage.",
+      "branch": "economy",
+      "tier": 5,
+      "column": "r_killgold_flat",
+      "buffKey": "buildingUnlock:warehouse",
+      "valuePerLevel": 1,
+      "maxLevel": 1,
+      "baseCost": {
+        "gold": 800,
+        "material": 1200,
+        "food": 1200
+      },
+      "costGrowth": 1
     }
   ],
   "iconSize": 96,

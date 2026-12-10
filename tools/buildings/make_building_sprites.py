@@ -1,13 +1,13 @@
-"""Castle building animations (v207, the user's art).
+"""Castle building animations (v207-v208, the user's art).
 
 usage: python3 tools/buildings/make_building_sprites.py <project>
 
-Sources: art/buildings/<kind>_sheet_<level>.png (castle, farm, mine = Lumber & Quarry, lab = Research Lab; levels
-1-3): 9 frames on a 3 x 3 grid on a transparent background, row by row, every frame the same size. The frames are
+Sources: art/buildings/<kind>_sheet_<level>.png (castle, farm, mine = Lumber & Quarry, lab = Research Lab: levels
+1-3; forge, warehouse: level 1 only): 9 frames on a 3 x 3 grid on a transparent background, row by row, every frame the same size. The frames are
 found by the empty rows / columns between them (equal thirds when two frames touch), fitted in a square cell
 (CELL px, centered; the building's footprint is square) and written as one strip of 9 cells:
 assets/resources/sprites/buildings/<name>_l<level>_anim.png (the names used by building.json "sprite").
-The files keep their names, so their metas (made by Cocos) stay; building.json gives cellW / cellH / frames.
+Existing files keep their names, so their metas (made by Cocos) stay; building.json gives cellW / cellH / frames.
 """
 import os, sys
 import numpy as np
@@ -17,7 +17,9 @@ root = sys.argv[1] if len(sys.argv) > 1 else '.'
 src_dir = os.path.join(root, 'art/buildings')
 out_dir = os.path.join(root, 'assets/resources/sprites/buildings')
 CELL = 256
-NAMES = {'castle': 'castle', 'farm': 'farm', 'mine': 'lumber_quarry', 'lab': 'research'}
+# source kind -> (sprite name, levels)
+NAMES = {'castle': ('castle', 3), 'farm': ('farm', 3), 'mine': ('lumber_quarry', 3), 'lab': ('research', 3),
+         'forge': ('forge', 1), 'warehouse': ('warehouse', 1)}
 
 
 def runs(v):
@@ -56,8 +58,8 @@ def frames(path):
     return out
 
 
-for kind, name in NAMES.items():
-    for level in (1, 2, 3):
+for kind, (name, levels) in NAMES.items():
+    for level in range(1, levels + 1):
         fs = frames(os.path.join(src_dir, '%s_sheet_%d.png' % (kind, level)))
         assert len(fs) == 9, (kind, level, len(fs))
         w = max(f.width for f in fs); h = max(f.height for f in fs)

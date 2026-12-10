@@ -406,6 +406,16 @@
       "unit": ""
     },
     {
+      "key": "buildingUnlock:forge",
+      "name": "Forge unlocked",
+      "unit": ""
+    },
+    {
+      "key": "buildingUnlock:warehouse",
+      "name": "Warehouse unlocked",
+      "unit": ""
+    },
+    {
       "key": "wallDefPlus",
       "name": "Wall defense above the max",
       "unit": ""

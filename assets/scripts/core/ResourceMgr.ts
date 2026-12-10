@@ -194,6 +194,7 @@ export class ResourceMgr {
     production(b: BuildingSave) { return this.buildings.production(b); }
     buildingUpgradeCost(b: BuildingSave) { return this.buildings.upgradeCost(b); }
     buildBuilding(id: string, x: number, y: number) { return this.buildings.build(id, x, y); }
+    buildingLock(id: string) { return this.buildings.buildLock(id); }
     upgradeBuilding(uid: number) { return this.buildings.upgrade(uid); }
     moveBuilding(uid: number, x: number, y: number) { return this.buildings.move(uid, x, y); }
     destroyBuilding(uid: number) { return this.buildings.destroy(uid); }

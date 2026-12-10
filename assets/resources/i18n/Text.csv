@@ -751,6 +751,9 @@ STR_ERR_NEEDS_LAB,Needs Research Lab Lv {n},Cần Phòng nghiên cứu Cấp {n}
 STR_ERR_NEEDS_MAX,Needs {name} at max level,Cần {name} ở cấp tối đa
 STR_ERR_NEEDS_ALL,Needs every technology above the awakening line at max level ({n} left),Cần mọi công nghệ phía trên vạch Thức tỉnh ở cấp tối đa (còn {n})
 STR_ERR_RESEARCH_FIRST,"Research ""{name}"" first","Hãy nghiên cứu ""{name}"" trước"
+STR_BUILD_LOCKED,Locked,Chưa mở
+STR_BUILD_NEEDS_TECH,needs research,cần nghiên cứu
+STR_NEED_FORGE,Build a Forge first (castle),Hãy xây Lò rèn trước (trong thành)
 STR_ERR_NOT_ENOUGH_X,Not enough {name},Không đủ {name}
 STR_ERR_SAVE_NEWER,Save version {v} is newer than this game ({g}),Phiên bản file lưu {v} mới hơn game này ({g})
 STR_FL_GIFT,Gift from Death: -{n}% true damage,Món quà Tử thần: -{n}% sát thương chuẩn
@@ -1054,6 +1057,10 @@ building.buildings.material.name,Lumber & Quarry,Xưởng gỗ & Mỏ đá
 building.buildings.material.description,Produces raw material after each wave.,Sản xuất vật liệu thô sau mỗi đợt.
 building.buildings.research.name,Research Lab,Phòng nghiên cứu
 building.buildings.research.description,Unlocks technology research. Higher levels allow higher technology levels.,Mở khóa nghiên cứu công nghệ. Cấp càng cao thì công nghệ được nâng càng cao.
+building.buildings.forge.name,Forge,Lò rèn
+building.buildings.forge.description,Crafts hero equipment from Raw Gemstones and fuses gems. One level; needs research (Economy - tier 5).,Chế tạo trang bị hero từ đá thô và ghép đá. Chỉ có 1 cấp; cần nghiên cứu (Kinh tế - bậc 5).
+building.buildings.warehouse.name,Warehouse,Nhà kho
+building.buildings.warehouse.description,Keeps the Equipment Storage and the Gemstone Storage. One level; needs research (Economy - tier 5).,Chứa Kho trang bị và Kho gemstone. Chỉ có 1 cấp; cần nghiên cứu (Kinh tế - bậc 5).
 tower.towers.crossbow.name,Crossbow,Nỏ
 tower.towers.crossbow.description,"Fast physical single-target tower. Its explosion (red ring, the Crystal radius) deals no damage: Hunter's Mark and Grievous Wound that trigger on the target land on every enemy in it.","Tháp vật lý đơn mục tiêu, bắn nhanh. Vụ nổ của nó (vòng đỏ, bán kính bằng Pha lê) không gây sát thương: Dấu ấn Thợ săn và Vết thương Hiểm kích hoạt trên mục tiêu sẽ áp lên mọi quái trong vòng."
 tower.towers.crystal.name,Crystal,Pha lê
@@ -1198,6 +1205,8 @@ herobuff.extraBuffKeys.haloAura.name,Empowering Halo level,Cấp Hào quang Ti�
 herobuff.extraBuffKeys.haloMend.name,Mending Halo,Hào quang Hồi phục
 herobuff.extraBuffKeys.haloShield.name,"Warding Halo (shield HP and defense, % of the wall)","Hào quang Che chắn (HP và phòng thủ khiên, % của tường)"
 herobuff.extraBuffKeys.towerUnlock:ballista.name,Ballista unlocked,Mở khóa Nỏ Lớn
+herobuff.extraBuffKeys.buildingUnlock:forge.name,Forge unlocked,Mở khóa Lò rèn
+herobuff.extraBuffKeys.buildingUnlock:warehouse.name,Warehouse unlocked,Mở khóa Nhà kho
 herobuff.extraBuffKeys.wallDefPlus.name,Wall defense above the max,Phòng thủ tường vượt mức tối đa
 herobuff.extraBuffKeys.wallGuardian.name,Spirit of Guardian (wall DEF in %),Linh hồn Hộ vệ (DEF tường tính theo %)
 herobuff.extraBuffKeys.haloOverload.name,"Halo Overload (shield rises again after, s)","Halo Quá tải (khiên dựng lại sau, giây)"
@@ -1220,7 +1229,8 @@ research.tiers.0.name,Tier 1 - Research Lab Lv 1,Bậc 1 - Phòng nghiên cứu 
 research.tiers.1.name,Tier 2 - Research Lab Lv 2,Bậc 2 - Phòng nghiên cứu Cấp 2
 research.tiers.2.name,Tier 3 - Research Lab Lv 3,Bậc 3 - Phòng nghiên cứu Cấp 3
 research.tiers.3.name,Tier 4 - Crystal of Life (Research Lab Lv 3),Bậc 4 - Pha lê Sự sống (Phòng nghiên cứu Cấp 3)
-research.tiers.4.name,Endless - Research Lab Lv 3,Vô hạn - Phòng nghiên cứu Cấp 3
+research.tiers.4.name,Tier 5 - Castle buildings (Research Lab Lv 3),Bậc 5 - Công trình (Phòng nghiên cứu Cấp 3)
+research.tiers.5.name,Endless - Research Lab Lv 3,Vô hạn - Phòng nghiên cứu Cấp 3
 research.techs.r_dmg_flat.name,Hardened Tips,Mũi tên Tôi luyện
 research.techs.r_dmg_flat.description,+10 tower base damage per level,+10 sát thương gốc của tháp mỗi cấp
 research.techs.r_damage.name,Sharpened Ammunition,Đạn Mài sắc
@@ -1419,6 +1429,10 @@ research.techs.r_mdef_4.name,Spell Piercing IV,Xuyên phép IV
 research.techs.r_mdef_4.description,-10 enemy magic def per level,-10 phòng thủ phép của địch mỗi cấp
 research.techs.r_ballista.name,Ballista,Nỏ Lớn
 research.techs.r_ballista.description,"Unlocks the Ballista: 3 fixed slots behind the defense area (no tower slot used). Its bolts deal 100% of a mutant's max HP (6% of a boss's) as true damage, at any range; 3 / 6 / 9 shots per wave by level (upgrades cost Crystals of Life and Energy Cores).","Mở khóa Nỏ Lớn: 3 ô cố định sau khu vực phòng thủ (không tính vào số tháp). Mũi tên gây 100% HP tối đa của quái đột biến (6% với boss) dạng sát thương chuẩn, ở mọi tầm; 3 / 6 / 9 phát mỗi đợt theo cấp (nâng cấp tốn Pha lê Sự sống và Lõi Năng lượng)."
+research.techs.r_forge.name,Forge,Lò rèn
+research.techs.r_forge.description,Unlocks the Forge (one per castle): crafting of hero equipment and Gemstone Fusion.,Mở khóa Lò rèn (1 cái mỗi thành): chế tạo trang bị hero và ghép đá.
+research.techs.r_warehouse.name,Warehouse,Nhà kho
+research.techs.r_warehouse.description,Unlocks the Warehouse (one per castle): the Equipment Storage and the Gemstone Storage.,Mở khóa Nhà kho (1 cái mỗi thành): Kho trang bị và Kho gemstone.
 research.techs.r_walldef_2.name,Runic Plating,Ốp Cổ ngữ
 research.techs.r_walldef_2.description,"+2 wall physic & magic def per level, above the max 80 of Wall Plating (max 90)","+2 phòng thủ vật lý & phép của tường mỗi cấp, vượt mức 80 của Ốp tường (tối đa 90)"
 research.techs.r_halo_overload.name,Halo Overload,Halo Quá tải

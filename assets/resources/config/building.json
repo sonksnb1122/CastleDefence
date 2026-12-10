@@ -328,6 +328,79 @@
         }
       ],
       "footprint": 128
+    },
+    {
+      "id": "forge",
+      "name": "Forge",
+      "description": "Crafts hero equipment from Raw Gemstones and fuses gems. One level; needs research (Economy - tier 5).",
+      "fixed": false,
+      "buildable": true,
+      "color": "#d8743c",
+      "maxCountBase": 1,
+      "maxCountPerBaseLevel": 0,
+      "unlockKey": "buildingUnlock:forge",
+      "unlockTech": "r_forge",
+      "actions": [
+        "craft",
+        "fusion",
+        "move",
+        "destroy",
+        "info"
+      ],
+      "footprint": 128,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "gold": 2000,
+            "material": 3000,
+            "food": 1500
+          },
+          "sprite": {
+            "path": "sprites/buildings/forge_l1_anim",
+            "cellW": 256,
+            "cellH": 256,
+            "frames": 9,
+            "frameTime": 0.12
+          }
+        }
+      ]
+    },
+    {
+      "id": "warehouse",
+      "name": "Warehouse",
+      "description": "Keeps the Equipment Storage and the Gemstone Storage. One level; needs research (Economy - tier 5).",
+      "fixed": false,
+      "buildable": true,
+      "color": "#b0794a",
+      "maxCountBase": 1,
+      "maxCountPerBaseLevel": 0,
+      "unlockKey": "buildingUnlock:warehouse",
+      "unlockTech": "r_warehouse",
+      "actions": [
+        "storage",
+        "move",
+        "destroy",
+        "info"
+      ],
+      "footprint": 128,
+      "levels": [
+        {
+          "level": 1,
+          "cost": {
+            "gold": 1500,
+            "material": 2500,
+            "food": 1500
+          },
+          "sprite": {
+            "path": "sprites/buildings/warehouse_l1_anim",
+            "cellW": 256,
+            "cellH": 256,
+            "frames": 9,
+            "frameTime": 0.12
+          }
+        }
+      ]
     }
   ],
   "resourceIcons": {
@@ -353,7 +426,7 @@
     "act_target": "sprites/ui/icon_act_target",
     "act_recruit": "sprites/ui/icon_act_recruit",
     "act_trade": "sprites/ui/icon_act_trade",
-    "act_destroy": "sprites/ui/icon_act_destroy",
+    "act_destroy": "sprites/ui/icon_act_destroy", "act_craft": "sprites/ui/equip_weapon", "act_fusion": "sprites/ui/gem_raw", "act_storage": "sprites/ui/equip_chest",
     "act_research": "sprites/ui/icon_act_research",
     "learn_skill": "sprites/ui/icon_learn_skill",
     "star_up": "sprites/ui/icon_star_up"

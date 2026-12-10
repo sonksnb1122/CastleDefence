@@ -19,9 +19,8 @@ import { openPopup } from './common/PopupTemplate';
 import { PrefabButton, PrefabUi } from './common/PrefabUi';
 import { COLORS, ScrollList, costRow, hex, mk, panel, sprite, text } from './common/UIKit';
 import { equipmentSlotNames, heroPromoteWindow, heroUpgradedWindow } from './HeroPromoteWindow';
-import { forgeWindow, uiFrame } from './ForgeWindow';
+import { uiFrame } from './ForgeWindow';
 import { heroEquipWindow } from './HeroEquipWindow';
-import { storageWindow } from './StorageWindow';
 import { templateButton } from './common/ButtonTemplate';
 import { deployTargetName } from './HeroDeploy';
 
@@ -160,8 +159,8 @@ export class HeroRecruitScreen {
         this.ownedTitle = v.ownedTitle!;
         this.lockedTitle = v.lockedTitle!;
         new PrefabButton(v.backButton, () => G.main.goto('inCastle'));
-        // Equipment: Storage, Forge (crafting) and Equipment (hero equipment) at the bottom right, mirrored from Back,
-        // a little narrower than Back so the three stay right of the middle bar.
+        // Equipment (hero equipment) at the bottom right, mirrored from Back. Crafting and the storages are in their
+        // castle buildings (Forge, Warehouse; v208).
         if (v.backButton) {
             const bs = PrefabUi.size(v.backButton), bp = v.backButton.position, w = Math.min(bs.width, 106), gap = 2;
             const right = -bp.x + bs.width / 2;
@@ -170,8 +169,6 @@ export class HeroRecruitScreen {
                 b.node.setPosition(right - w / 2 - i * (w + gap), bp.y, 0);
             };
             add(0, L('STR_HE_BTN'), 'HeroEquipButton', () => this.openEquipment());
-            add(1, L('STR_FORGE_BTN'), 'ForgeButton', () => forgeWindow(this.root));
-            add(2, L('STR_ST_BTN'), 'StorageButton', () => storageWindow(this.root, () => this.rebuild()));
         }
         this.recruitBtn = new PrefabButton(v.recruitButton, () => this.recruit());
         this.costNode = v.recruitCost!;

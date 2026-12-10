@@ -20,6 +20,9 @@ import { heroBadge, openDeployPicker } from './HeroDeploy';
 import { Placement } from '../core/state/Placement';
 import { baseInfoPopup } from './BaseInfoWindow';
 import { buffListPopup } from './BuffListWindow';
+import { forgeWindow } from './ForgeWindow';
+import { gemFusionWindow } from './GemFusionWindow';
+import { storageWindow } from './StorageWindow';
 import { PrefabButton, PrefabUi } from './common/PrefabUi';
 import { COLORS, costRow, hex, mk, panel, sprite, text, toLocal } from './common/UIKit';
 
@@ -243,7 +246,8 @@ export class InCastleScreen {
         const b = this.rm.building(this.selectedUid);
         if (!b || this.placing) return;
         const def = ConfigMgr.buildingDef(b.id);
-        const labels: { [k: string]: string } = { upgrade: L('STR_UPGRADE'), move: L('STR_MOVE'), destroy: L('STR_DESTROY'), info: L('STR_INFO'), recruit: L('STR_RECRUIT'), trade: L('STR_MARKET'), research: L('STR_RESEARCH') };
+        const labels: { [k: string]: string } = { upgrade: L('STR_UPGRADE'), move: L('STR_MOVE'), destroy: L('STR_DESTROY'), info: L('STR_INFO'), recruit: L('STR_RECRUIT'), trade: L('STR_MARKET'), research: L('STR_RESEARCH'),
+            craft: L('STR_FORGE_BTN'), fusion: L('STR_GF_BTN'), storage: L('STR_ST_BTN') };
         const colors: { [k: string]: string } = { upgrade: COLORS.buttonOk, destroy: COLORS.buttonDanger };
         // 6-star heroes can be deployed in any building (the action shows once the player has one).
         const actions = (def.actions as string[]).concat(this.rm.heroes.sixStarHeroes().length > 0 ? ['hero'] : []);
@@ -371,6 +375,10 @@ export class InCastleScreen {
             case 'recruit': G.main.goto('heroes'); break;
             case 'trade': G.main.goto('trade'); break;
             case 'research': G.main.openOverlay('research'); break;
+            // Forge: crafting and Gemstone Fusion; Warehouse: the Equipment Storage (and the Gemstone Storage from it).
+            case 'craft': forgeWindow(this.root); break;
+            case 'fusion': gemFusionWindow(this.root, null); break;
+            case 'storage': storageWindow(this.root); break;
             case 'hero': openDeployPicker(this.root, 'building', uid, () => this.rebuild()); break;
         }
     }
@@ -483,22 +491,27 @@ export class InCastleScreen {
     /** Build popup (PopupTemplate): one row (prefabs/items/BuildRow) per buildable building. */
     private openBuildMenu() {
         const defs: any[] = ConfigMgr.building.buildings.filter((d: any) => d.buildable);
-        const h = 150 + defs.length * 70;
+        const step = 70, h = 150 + defs.length * step;
         const v = openPopup(this.root, { title: L('STR_BUILD'), width: 540, height: h, buttons: [{ text: L('STR_CLOSE'), width: 140 }] });
         const top = h / 2 - 62;
         defs.forEach((def, i) => {
             const count = this.rm.countBuildings(def.id), max = this.rm.maxBuildingCount(def.id);
             const cost = def.levels[0].cost;
             const r = PrefabUi.view('items/BuildRow', v.content, BuildRowView);
-            r.node.setPosition(0, top - 30 - i * 70, 0);
+            r.node.setPosition(0, top - 30 - i * step, 0);
             const sp = def.levels[0].sprite;
             const frames = sp ? Assets.frames(sp.path, sp.cellW, sp.cellH) : [];
             if (frames.length > 0) r.icon!.spriteFrame = frames[0];
             else r.icon!.color = hex(def.color || '#888888');
-            r.title!.string = `${def.name}  (${count}/${max})`;
+            // Forge / Warehouse: research first (the title and the button say so; the button stays off).
+            const lock = this.rm.buildingLock(def.id);
+            r.title!.string = `${def.name}  (${count}/${max})` + (lock ? '  · ' + L('STR_BUILD_NEEDS_TECH') : '');
             costRow(r.cost, cost, 0, 0, { size: 18, fontSize: 13 });
-            const btn = slotButton(r.buildButton, L('STR_BUILD'), { color: COLORS.buttonOk, fontSize: 16, onClick: () => { v.close(); this.selectedUid = 0; this.startPlacing(def.id, 0); } });
-            btn.setEnabled(count < max && this.rm.canAfford(cost));
+            const btn = slotButton(r.buildButton, lock ? L('STR_BUILD_LOCKED') : L('STR_BUILD'), { color: lock ? COLORS.textDim : COLORS.buttonOk, fontSize: 16, onClick: () => {
+                if (lock) { toast(this.root, lock); return; }
+                v.close(); this.selectedUid = 0; this.startPlacing(def.id, 0);
+            } });
+            btn.setEnabled(!lock && count < max && this.rm.canAfford(cost));
         });
     }
 

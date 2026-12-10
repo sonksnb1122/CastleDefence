@@ -66,12 +66,22 @@ export class BuildingService {
         return out;
     }
 
+    /** A building that needs research first (building.json "unlockKey" / "unlockTech", e.g. Forge): why, or null. */
+    buildLock(id: string): string | null {
+        const def = ConfigMgr.buildingDef(id);
+        if (!def || !def.unlockKey || this.rm.buff(def.unlockKey) > 0) return null;
+        const t = def.unlockTech ? ConfigMgr.techDef(def.unlockTech) : null;
+        return L('STR_ERR_RESEARCH_FIRST', { name: t ? t.name : def.name });
+    }
+
     /** Each mutating operation returns null on success or a reason string. */
     build(id: string, x: number, y: number): string | null {
         const rm = this.rm;
         const def = ConfigMgr.buildingDef(id);
         if (!rm.isPreparation) return L('STR_NO_BUILD_IN_COMBAT');
         if (!def || !def.buildable) return L('STR_ERR_CANNOT_BUILD');
+        const lock = this.buildLock(id);
+        if (lock) return lock;
         if (this.count(id) >= this.maxCount(id)) return L('STR_ERR_BUILD_LIMIT', { name: def.name });
         if (!this.canPlace(id, x, y)) return L('STR_ERR_INVALID_POS');
         const cost = def.levels[0].cost;
