@@ -121,13 +121,16 @@ export class ResearchService {
         const eqd = this.rm.equipment.researchDiscount();
         const discount = Math.min(90, this.rm.buff('researchCostReduce') + eqd.cost);
         const keys: string[] | null = Array.isArray(t.growthKeys) ? t.growthKeys : null;
+        const endless = ResearchService.isEndless(t);
         const out: Cost = {};
         for (const k in t.baseCost) {
             const growth = !keys || keys.indexOf(k) >= 0 ? Math.pow(t.costGrowth, lv) : 1;
             // Energy Cores and Crystals of Life (special research) are never discounted, except Energy Cores by the
             // production set (Prosperity Engine).
             const d = k === 'core' ? eqd.core : k === 'crystal' || k === 'soul' ? 0 : discount;
-            out[k] = Math.ceil(t.baseCost[k] * growth * (1 - d / 100));
+            // Endless technologies: every resource -"endlessCut" % (production pieces in the Research Lab).
+            const e = endless ? Math.min(90, eqd.endless) : 0;
+            out[k] = Math.ceil(t.baseCost[k] * growth * (1 - d / 100) * (1 - e / 100));
         }
         return out;
     }

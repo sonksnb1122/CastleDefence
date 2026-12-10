@@ -24,7 +24,8 @@ const SORTS = ['set', 'slot', 'rarity', 'new'];
  */
 export function statLines(description: string): Array<{ label: string; value: string }> {
     return description.split(/(?<=\.)\s+/).map(s => s.trim().replace(/\.$/, '')).filter(s => s).map(s => {
-        const m = /(^|\s)([+\-−]\s?\d+(?:[.,]\d+)?\s?%?)(?=\s|$|[,;)])/.exec(s);
+        // A signed value (+20%, -8%) or a multiplier (x1.5).
+        const m = /(^|\s)([+\-−]\s?\d+(?:[.,]\d+)?\s?%?|x\d+(?:[.,]\d+)?)(?=\s|$|[,;)])/.exec(s);
         if (!m) return { label: s, value: '' };
         const label = (s.slice(0, m.index) + m[1] + s.slice(m.index + m[0].length)).replace(/\s+/g, ' ').replace(/\s([,;:)])/g, '$1').replace(/:$/, '').trim();
         return { label, value: m[2].replace(/\s/g, '') };

@@ -152,6 +152,9 @@ export class ResourceMgr {
                 this.data.spoilsPending = false;
             }
             this.wall.regenAfterWave();
+            // Equipment "soulChance" (production pieces at the Base): 1 Soul Fragment at that chance.
+            const soul = this.equipment.buildingStat('base', 'soulChance');
+            if (soul > 0 && Math.random() * 100 < soul) gained.soul = (gained.soul || 0) + 1;
         }
         this.data.highestWave = Math.max(this.data.highestWave, wave);
         this.data.currentWave = wave + 1;

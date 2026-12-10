@@ -16,6 +16,8 @@ Part of the [Castle Defense documentation](README.md).
 | 4 | Production set bonuses (Farm, Lumber & Quarry, Base, Research Lab) | done (v198) |
 | 5a | Gemstone Awakening | done (v199) |
 | 5d | Fusion (2 raw -> 1 raw of the next rarity) | done (v202) |
+| 6a | New item stats (*Equipment_Set_Proposal*, 55 pieces, one value per rarity) | done (v205) |
+| 6b | New set bonuses of the proposal + rarity needed to activate them (rule H) | next |
 | 5b | Sockets in towers | later |
 | 5c | Sockets in buildings | later |
 | 5e | Resonance (3 gems of a family in a tower) | later |
@@ -78,49 +80,91 @@ Part of the [Castle Defense documentation](README.md).
   cannot be dismantled; only between waves. The lock is saved (`items[].locked`).
 - Placeholder pictures `sprites/ui/equip_lock` and `equip_chest` (`tools/ui/make_equipment_icons.py`).
 
-## Equipment stats in combat (part 3a)
+## Equipment stats (v205, *Equipment_Set_Proposal*)
 
-Rules (user decisions v194):
+Rules:
 - A piece works only where its hero is deployed and only when the place suits it: a tower of the piece's target
   (crossbow pieces in a Crossbow, ...); the production pieces in any castle building (`EquipmentService.suits`).
   The hero's own buffs stay kingdom-wide.
-- Equipment % stats are added to the research / hero % buffs of the same kind ("cộng chung").
-- Towers have no HP (enemies only attack the wall), so the stats about tower HP / damage taken / healing / shields
-  work on the wall and the Halo instead. These wall stats count for the whole castle, summed over every deployed
-  hero (`wallStat`). Damage taken by the wall from equipment goes down to -60% at most (`combat.wallTakenMin`).
-- Numbers of the rules: `equipment.json` "combat" (armored defense 15, knockback 30 px / 0.2 s, refund 20%, wave Barrier
-  Block 1-3).
-- v195 (user review): the stats below were changed; "later" = placeholder until towers can get debuffs.
+- Rule G: every stat has one value per rarity, Common / Uncommon / Rare / Epic / Legendary (`stats[].values`). Item
+  texts use `{0}`, `{1}` for the values; the Forge shows the range (lowest-highest) before crafting.
+- Rule A: keys ending in `Mul` are multipliers ("x1.2"): they multiply each other and the stat, apart from the
+  research / hero % buffs (attack speed, Halo pulse speed, mending, production, effect damage). The other keys add up.
+- Towers have no HP (enemies only attack the wall): the Armor pieces work on the wall for the whole castle, summed
+  over every deployed hero (`wallStat`). Damage taken by the wall from equipment goes down to -60% at most.
+- Production pieces: at the Base they give the crafting cost cut and the Soul Fragment chance; at the Research Lab
+  the endless research cost cut (every resource of the endless technologies); in the other buildings (Farm, Lumber
+  & Quarry) the production multiplier.
+- Numbers of the rules: `equipment.json` "combat" (knockback 50 px, center 50 px, boss Armor Break 6 s, bolt path
+  24 px, resistance cut 5 s). Where each stat works in the code: `combat/EquipCombat.ts`.
+- Choices made where the proposal was open (to confirm): "Arcane: slow effect" = the Crystal's Frost Explosion slow;
+  "right half of the explosion" = the side away from the wall; the Ballista bolt "on the way" = enemies between the
+  tower and its target on the bolt line (Sentinel pendant: their resistance -67% for the rest of their life, only
+  from the Ballista whose hero wears it); Master Builder craft discount cuts every cost part (gems too, rounded up).
+  The Hunter gloves rule "crit over 100% becomes final damage reduction ignored" belongs to the 5/5 set bonus (6b).
+- v205b (user): every value by rarity for Focus Takedown, Siege attack speed, knockback (chance and distance), the
+  Restoration ring (timed mending during a wave instead of after it); the Control ring and the Protector pendant
+  keep one value for all rarities. Item texts in the Forge show the range, "x1.05 -> x1.3".
 
-| Stat | What it does in the game |
-|---|---|
-| attackSpeed, critRate, attackRange, splashRadius | the tower's attack speed / crit chance / max range / explosion radius (+%) |
-| projectileSpeed | speed of its projectiles |
-| acquisitionRange | max attack range +x% (like attackRange) |
-| targetAcquisition / targetSwitch | later: at the start of a wave, removes 1 random debuff from the tower (no effect yet) |
-| killAttackSpeed | a kill by this tower: +x% attack speed for 3 s, 3 stacks at most |
-| damageVsElite / damageVsBoss / damageVsArmored / damageVsFar | +x% damage on mutants and bosses / bosses / physical defense >= 15 / enemies in the outer half of the range |
-| armorPen | ignores x% of the enemy defense; on the Ballista (true damage): +x% damage on armored enemies |
-| impactDamage / splashDamage | +x% on the enemy hit directly / on the others of the explosion |
-| effectDamage, effectRadius, effectDuration, debuffDuration | special effects: chain damage and bleed / burn damage, chain jump ranges, status duration |
-| effectCooldown, energyGen | ignore x% of the enemy effect resistance (resistance x (1 - x%)) |
-| cooldownRefund | after a special effect, x% chance to cut 20% of the wait before the next shot |
-| knockback, knockbackDistance | x% chance per enemy hit (not bosses) to push it back 30 px; +x% distance |
-| groupHitCooldown | an explosion on 3+ enemies cuts x% of the wait before the next shot |
-| towerHp | wall max HP +x% |
-| towerDamageTaken, buildingDamageTaken | wall damage taken -x% |
-| knockbackResist | wall damage from enemies touching it -x% |
-| effectResist, towerDebuffDuration | wall damage from ranged enemies -x% |
-| healing, healOverTime | Halo wall mending rate +x% (mendPct x (1 + x%)); healOverTime value 10 (was 1) |
-| healPulse, shieldCooldown | Halo pulse frequency +x% / interval -x% (its attack speed) |
-| shield, auraRadius | Halo shield HP +x%, halo radius +x% |
-| shieldDuration | at the start of a wave: 1-3 Barrier Block charges at random (per Halo Spire with this piece) |
-| productionSpeed, resourceYield | production of the building +x% (added to its production buffs); in the Research Lab: research cost -x% |
-| buildSpeed | later: debuffs taken -x% (enemies that debuff towers come later; no effect yet) |
-| storage | Equipment Storage capacity +x% (100 -> 115) |
+| Item | Stat keys | Effect (Common -> Legendary) |
+|---|---|---|
+| crossbow_hunter_weapon | markPower | Hunter's Mark placed by this tower: +5% -> +30% per stack. |
+| crossbow_hunter_armor | towerHp | Wall max HP +1% -> +10%. |
+| crossbow_hunter_gloves | critRate | Crit chance +5% -> +30%. |
+| crossbow_hunter_ring | attackSpeedMul | Attack speed x1.05 -> x1.3 (separate multiplier). |
+| crossbow_hunter_pendant | focusMul | Focus Takedown of this tower x1.5 -> x4. |
+| crossbow_rapid_weapon | pierceTargets | Piercing Bolt: +1 -> +5 targets. |
+| crossbow_rapid_armor | rangedTaken | Wall damage taken from ranged enemies -2% -> -12%. |
+| crossbow_rapid_gloves | attackSpeedMul | Attack speed x1.1 -> x1.4 (separate multiplier). |
+| crossbow_rapid_ring | pierceHpMul | Piercing Bolt max HP damage of this tower x1.5 -> x3. |
+| crossbow_rapid_pendant | hemoRadius, hemoMul | Hemorrhage from enemies killed by this tower: radius +20% -> +70%, damage x1.1 -> x1.4. |
+| crystal_amplifier_weapon | effectDamageMul | Effect damage of this tower x1.1 -> x1.5 (max HP damage of Rupture, Storm and Chain Lightning included). |
+| crystal_amplifier_armor | towerHp | Wall max HP +1% -> +10%. |
+| crystal_amplifier_gloves | splashRadius | Explosion radius +5% -> +30%. |
+| crystal_amplifier_ring | arcaneStacks | Arcane Vulnerability: +1 -> +3 max stacks. |
+| crystal_amplifier_pendant | slowPower | Frost Explosion slow +5% -> +50%; its slow ignores the status resistance. |
+| crystal_conduit_weapon | chainBounces | Chain Lightning +1 -> +5 jumps. |
+| crystal_conduit_armor | rangedTaken | Wall damage taken from ranged enemies -2% -> -12%. |
+| crystal_conduit_gloves | attackSpeedMul | Attack speed x1.05 -> x1.3 (separate multiplier). |
+| crystal_conduit_ring | chainRange | Chain Lightning jump range +5% -> +30%. |
+| crystal_conduit_pendant | chainDamage | Chain Lightning damage +20% -> +70% (once, for the whole chain). |
+| catapult_siege_weapon | heavyMul | Heavy Impact max HP damage of this tower x1.1 -> x1.6. |
+| catapult_siege_armor | towerHp | Wall max HP +1% -> +10%. |
+| catapult_siege_gloves | centerHpPct | Enemies within 50 px of the impact center take 0.5% -> 3% of their max HP more. |
+| catapult_siege_ring | heavyHits | Heavy Impact: +1 -> +4 max HP hits per enemy. |
+| catapult_siege_pendant | attackSpeedMul | Attack speed x1.05 -> x1.3 (separate multiplier). |
+| catapult_control_weapon | knockback, knockbackPx | Knockback: 10% -> 35% chance to push the enemies of the right half of the explosion 50 px -> 100 px (not bosses). |
+| catapult_control_armor | meleeTaken | Wall damage taken from melee enemies -3% -> -15%. |
+| catapult_control_gloves | stunTime | Shockwave stun +0.2 s -> +0.7 s. |
+| catapult_control_ring | firstResist | Shockwave and Armor Break of this tower ignore the first-stack resistance. |
+| catapult_control_pendant | stunImmuneHpPct | Hits on stun-immune enemies: +1% -> +5% of their max HP. |
+| halo_restoration_weapon | attackSpeedMul | Pulse speed x1.1 -> x1.5 (separate multiplier). |
+| halo_restoration_armor | towerHp | Wall max HP +2% -> +12%. |
+| halo_restoration_gloves | mendFewer | Wall mending needs 1 -> 5 fewer activations (1 at least). |
+| halo_restoration_ring | timedMend, timedMendEvery | During a wave: mends 3% -> 12% of the wall max HP every 60 s -> 40 s. |
+| halo_restoration_pendant | healMul | Wall mending x1.05 -> x1.3. |
+| halo_protector_weapon | shield | Shield HP +10% -> +50%. |
+| halo_protector_armor | towerHp | Wall max HP +2% -> +12%. |
+| halo_protector_gloves | healMul | Wall mending x1.05 -> x1.3. |
+| halo_protector_ring | haloDefIgnore | Empowering Halo of this spire: the towers it buffs ignore 5 -> 30 physical and magic DEF. |
+| halo_protector_pendant | shieldRebuild | The shield rises 1 more time after it breaks (at the next pulse). |
+| ballista_piercer_weapon | bossHpPct | Max HP damage on bosses: 6% -> 6.5% -> 9%. |
+| ballista_piercer_armor | towerHp | Wall max HP +1% -> +10%. |
+| ballista_piercer_gloves | attackSpeedMul | Attack speed x1.05 -> x1.3 (separate multiplier). |
+| ballista_piercer_ring | bossShieldCut | Hits on bosses: their shield -10% -> -50% (or the next shield they raise). |
+| ballista_piercer_pendant | bossArmorBreak | Hits on bosses: Armor Break -5 -> -30 DEF for 6 s. |
+| ballista_sentinel_weapon | pathHits | The bolt also hits 1 -> 3 enemies on its way to the target. |
+| ballista_sentinel_armor | towerHp | Wall max HP +1% -> +10%. |
+| ballista_sentinel_gloves | attackSpeedMul | Attack speed x1.1 -> x1.4 (separate multiplier). |
+| ballista_sentinel_ring | killReload | Kill by a bolt: 5% -> 30% chance to reload at once. |
+| ballista_sentinel_pendant | pathResistCut | Normal enemies on the way of the bolt: status resistance -67% for the rest of their life. |
+| production_builder_weapon | craftCostCut, prodMul | Base: crafting cost -3% -> -25%. Other buildings: production x1.5 -> x4. |
+| production_builder_armor | towerDamageTaken | Wall damage taken -1% -> -10%. |
+| production_builder_gloves | endlessCut, prodMul | Research Lab: endless research cost -2% -> -10%. Other buildings: production x1.5 -> x4. |
+| production_builder_ring | endlessCut, prodMul | Research Lab: endless research cost -1% -> -7%. Other buildings: production x2 -> x5. |
+| production_builder_pendant | soulChance, prodMul | Base: 30% -> 70% chance per wave to get 1 Soul Fragment. Other buildings: production x1.5 -> x4. |
 
-The item descriptions in equipment.json / Text.csv say what each piece really does. The deploy window lists the
-pieces that work at that place.
+The deploy window lists the pieces that work at that place.
 
 ## Set bonuses in combat (part 3b)
 
@@ -156,13 +200,15 @@ Lab). Research is bought at once and has no energy, so the Research Lab parts of
 | Farm, Lumber & Quarry, Base | production +12% (added to the production %, `BuildingService.equipProductionPct`) | each wave 10% chance: that building produces 50% more ("Golden Age" message after the wave) |
 | Research Lab | research cost -10%, Energy Core cost -5% (cores have no other discount) | research cost -5% more |
 
-The pieces at the Research Lab: Production speed and Resource yield lower the research cost by their %.
+The pieces themselves (v205): see *Equipment stats* above (production multiplier, endless research cost, crafting
+cost, Soul Fragments).
 
 ## Equipment rarity (v201)
 
 - Every crafted piece has a rarity (Common, Uncommon, Rare, Epic, Legendary; `items[].rarity`, older pieces are
-  Common). Its stats are the item stats + 15 / 35 / 65 / 100 / 150 % (`equipment.json` itemRarity.bonus); the texts
-  (storage, hero window, deploy window) show the values of its rarity (`EquipmentService.itemStats` / `itemText`).
+  Common). The rarity picks the value of each stat (v205, rule G; it was +15 / 35 / 65 / 100 / 150 % of one value
+  before); the texts (storage, hero window, deploy window) show the values of its rarity (`EquipmentService.itemStats`
+  / `itemText`).
 - Crafting: the player chooses the Raw Gemstones (no auto fill). In the Forge, a tap on a gem tile opens a mini
   storage of that kind (one cell per rarity with what is left; tap = use one, tap a chosen gem = take it back).
   The share of each rarity among all the chosen gems is the chance of the piece to get it (70% Epic gems -> 70%

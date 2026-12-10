@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_doc": "Hero equipment (design v2 from the user). 11 sets (2 per tower + 1 production set) x 5 slots. Crafted from Raw Gemstones (gems), material and gold. Part 1: data, crafting and inventory only; the stats (stats key / value) and set bonuses do not act in combat yet (part 3). target: the tower type the set is for (production = Farm, Lumber & Quarry, Research Lab). Item ids: <set>_<slot>.",
+  "_doc": "Hero equipment (design v2 from the user). 11 sets (2 per tower + 1 production set) x 5 slots. Crafted from Raw Gemstones (gems), material and gold. Item stats (v205, Equipment_Set_Proposal): one value per rarity (stats[].values, Common..Legendary); the description shows them with {0}, {1} (stat order). Keys ending in 'Mul' are multipliers (x, multiplied with each other and apart from the research / hero buffs, rule A); the other keys are summed. target: the tower type the set is for (production = every castle building). Item ids: <set>_<slot>.",
   "slots": [
     "weapon",
     "armor",
@@ -100,23 +100,22 @@
     "production_builder": {"productionPct": 12, "goldenChance": 10, "goldenPct": 50, "labCostPct": 10, "labCorePct": 5, "labCostPct5": 5}
   },
   "combat": {
-    "_doc": "Equipment stats in combat (part 3a). armoredDef: an enemy with at least this physical defense is 'armored' (damageVsArmored). knockbackPx / knockbackTime: push of a Catapult knockback (knockback = chance % per enemy hit, bosses never; knockbackDistance = +% distance). refundPct: cooldownRefund cuts this % of the tower's attack wait. waveBarrier [min, max]: Barrier Block charges at the start of a wave from a Halo Spire whose hero wears a shieldDuration piece. wallTakenMin: the wall damage taken can go down by at most this % from equipment.",
-    "armoredDef": 15,
-    "knockbackPx": 30,
+    "_doc": "Equipment stats in combat (v205; where each stat works: EquipCombat.ts). knockbackTime: time of the Catapult knockback push (its distance: the item's knockbackPx). centerPx: radius around the impact center of centerHpPct. bossBreakTime: Armor Break of bossArmorBreak (s). boltPathWidth: width of the Ballista bolt path (pathHits, pathResistCut); wallTakenMin: the wall damage taken can go down by at most this % from equipment.",
     "knockbackTime": 0.2,
-    "refundPct": 20,
-    "waveBarrier": [1, 3],
+    "centerPx": 50,
+    "bossBreakTime": 6,
+    "boltPathWidth": 24,
     "wallTakenMin": 60
   },
   "storage": {
-    "_doc": "Equipment Storage: capacity = most pieces kept in the storage (pieces worn by a hero do not count; crafting stops when full), raised by the 'storage' stat (+%) of the production pieces where their hero is deployed; dismantleRefund = % of the crafting cost given back when a piece is dismantled (Raw Gemstones and resources, never gold).",
+    "_doc": "Equipment Storage: capacity = most pieces kept in the storage (pieces worn by a hero do not count; crafting stops when full); dismantleRefund = % of the crafting cost given back when a piece is dismantled (Raw Gemstones and resources, never gold).",
     "capacity": 100,
     "dismantleRefund": 50
   },
   "_docGems": "Gemstones (v196). gemRarities: Common..Legendary (design 7.1): cell colors color / color2 (gradient), attributes and power (% of the affix values) after Awakening, drop weights of a mutant / boss gem. gemInfo per kind: type, description, affixes (design 6.3: value at Common, {v} = value x power %; shown as a preview until Awakening is made), towers / buildings where it can be socketed later (design 6.4 / 8). Raw Gemstones are kept by kind and rarity (data.gems[kind][rarity]); crafting pays the lowest rarity first.",
   "gemRarities": [{"id": "common", "name": "Common", "color": "#e6e9f0", "color2": "#7d8598", "attributes": 1, "power": 100, "mutantWeight": 60, "bossWeight": 30}, {"id": "uncommon", "name": "Uncommon", "color": "#8ff07e", "color2": "#2f8f3a", "attributes": 1, "power": 125, "mutantWeight": 25, "bossWeight": 30}, {"id": "rare", "name": "Rare", "color": "#7cc4ff", "color2": "#2a5fc0", "attributes": 2, "power": 150, "mutantWeight": 10, "bossWeight": 22}, {"id": "epic", "name": "Epic", "color": "#d39cff", "color2": "#6a2fb0", "attributes": 2, "power": 175, "mutantWeight": 4, "bossWeight": 13}, {"id": "legendary", "name": "Legendary", "color": "#ffc76b", "color2": "#d0601c", "attributes": 3, "power": 200, "mutantWeight": 1, "bossWeight": 5}],
   "gemInfo": {"ruby": {"type": "Offensive", "description": "A gemstone of immense power, embodying the will of destruction.", "affixes": [{"name": "Bloodlust", "text": "Damage +{v}%", "value": 8, "towers": ["crossbow", "crystal", "catapult", "halo", "ballista"]}, {"name": "Precision", "text": "Critical chance +{v}%", "value": 5, "towers": ["crossbow", "ballista"]}, {"name": "Execution", "text": "Damage +{v}% on enemies under 25% HP", "value": 15, "towers": ["crossbow", "ballista"]}, {"name": "Rampage", "text": "Attack speed +{v}%", "value": 8, "towers": ["crossbow", "crystal", "catapult", "halo", "ballista"]}], "towers": ["crossbow", "crystal", "catapult", "ballista"], "buildings": ["base"]}, "sapphire": {"type": "Defensive", "description": "A cold, unyielding stone that hardens whatever it touches.", "affixes": [{"name": "Fortitude", "text": "Tower HP +{v}%", "value": 15, "towers": ["crossbow", "crystal", "catapult", "halo", "ballista"]}, {"name": "Reinforcement", "text": "Armor +{v}%", "value": 20, "towers": ["crossbow", "crystal", "catapult", "halo", "ballista"]}, {"name": "Resilience", "text": "Crowd control time -{v}%", "value": 25, "towers": ["crossbow", "crystal", "catapult", "halo", "ballista"]}, {"name": "Aegis", "text": "Damage taken -{v}%", "value": 5, "towers": ["crossbow", "crystal", "catapult", "halo", "ballista"]}], "towers": ["crossbow", "catapult", "halo", "ballista"], "buildings": ["base"]}, "emerald": {"type": "Utility", "description": "A living stone that quickens every mechanism around it.", "affixes": [{"name": "Swiftness", "text": "Projectile speed +{v}%", "value": 15, "towers": ["crossbow", "crystal", "ballista"]}, {"name": "Precision Gear", "text": "Attack range +{v}%", "value": 8, "towers": ["crossbow", "halo", "ballista"]}, {"name": "Efficiency", "text": "Attack cooldown -{v}%", "value": 5, "towers": ["crossbow", "crystal", "catapult", "halo", "ballista"]}, {"name": "Persistence", "text": "Debuff duration +{v}%", "value": 15, "towers": ["crossbow", "crystal", "catapult"]}], "towers": ["crossbow", "crystal", "ballista"], "buildings": ["farm", "material"]}, "amethyst": {"type": "Magic", "description": "A stone humming with arcane power, amplifying every spell.", "affixes": [{"name": "Amplification", "text": "Effect damage +{v}%", "value": 12, "towers": ["crystal", "catapult"]}, {"name": "Resonance", "text": "Effect radius +{v}%", "value": 10, "towers": ["crystal", "catapult"]}, {"name": "Arcane Flow", "text": "Effect cooldown -{v}%", "value": 8, "towers": ["crystal", "halo"]}, {"name": "Overcharge", "text": "Effect chance +{v}%", "value": 5, "towers": ["crystal", "catapult"]}], "towers": ["crystal", "catapult", "halo"], "buildings": ["research"]}, "topaz": {"type": "Economy", "description": "A golden stone that draws wealth to its keeper.", "affixes": [{"name": "Fortune", "text": "Gold from enemies +{v}%", "value": 5, "towers": ["crossbow", "crystal", "catapult", "halo", "ballista"]}, {"name": "Bounty", "text": "{v}% chance of extra gold per kill", "value": 3, "towers": ["crossbow", "crystal", "catapult", "halo", "ballista"]}, {"name": "Scavenger", "text": "Material drop chance +{v}%", "value": 10, "towers": ["crossbow", "crystal", "catapult", "halo", "ballista"]}], "towers": [], "buildings": ["farm", "material"]}, "aquamarine": {"type": "Support", "description": "A calm stone of the deep sea that protects and restores.", "affixes": [{"name": "Vitality", "text": "Healing +{v}%", "value": 15, "towers": ["halo"]}, {"name": "Protection", "text": "Shield +{v}%", "value": 15, "towers": ["halo"]}, {"name": "Inspiration", "text": "Buff duration +{v}%", "value": 20, "towers": ["halo"]}, {"name": "Harmony", "text": "Aura radius +{v}%", "value": 12, "towers": ["halo"]}], "towers": ["halo"], "buildings": ["farm", "material", "research"]}},
-  "itemRarity": {"_doc": "Equipment rarity (v201, user design): a crafted piece gets a rarity (the gemRarities ids); its stats are the item stats + bonus % of them (Common 15, Uncommon 35, Rare 65, Epic 100, Legendary 150). The rarity is rolled from the Raw Gemstones chosen for the crafting: the share of each rarity among them is its chance (70% Epic gems -> 70% Epic). Older pieces without a rarity are Common.", "bonus": {"common": 15, "uncommon": 35, "rare": 65, "epic": 100, "legendary": 150}},
+  "itemRarity": {"_doc": "Equipment rarity (v201, user design): a crafted piece gets a rarity (the gemRarities ids), rolled from the Raw Gemstones chosen for the crafting: the share of each rarity among them is its chance (70% Epic gems -> 70% Epic). Older pieces without a rarity are Common. v205 (rule G): the rarity picks the stat values (items stats[].values); the old bonus % of the item stats is gone."},
   "gemAwakening": {"_doc": "Gemstone Awakening (part 5a, design 7.2, temporary numbers): cost per rarity of turning 1 Raw Gemstone into an awakened gem. The gem gets gemRarities.attributes affixes of its kind (gemInfo affixes): the first one (main) always, the others at random without repeat; values = affix value x rarity power %. Awakened gems are single pieces (data.gemItems), raw gems stack by kind + rarity.", "costs": {"common": {"core": 10, "crystal": 2, "soul": 1, "gold": 100}, "uncommon": {"core": 20, "crystal": 5, "soul": 2, "gold": 300}, "rare": {"core": 40, "crystal": 10, "soul": 5, "gold": 800}, "epic": {"core": 80, "crystal": 20, "soul": 10, "gold": 2000}, "legendary": {"core": 150, "crystal": 40, "soul": 20, "gold": 5000}}},
   "gemFusion": {"_doc": "Gemstone Fusion (part 5d, the user's reference picture: 2 gems, not 3 as in design 9.1). Only Raw Gemstones (not awakened; user decision): 2 raw gems of the same kind and rarity -> 1 raw gem of the next rarity. Cost by the result's rarity (temporary numbers).", "costs": {"uncommon": {"gold": 500}, "rare": {"gold": 1500, "crystal": 2}, "epic": {"gold": 4000, "crystal": 5}, "legendary": {"gold": 10000, "crystal": 10}}},
   "gemDrop": {
@@ -377,11 +376,11 @@
       "slot": "weapon",
       "set": "crossbow_hunter",
       "target": "crossbow",
-      "description": "Projectile speed +20%.",
+      "description": "Hunter's Mark placed by this tower: +{0}% per stack.",
       "stats": [
         {
-          "key": "projectileSpeed",
-          "value": 20
+          "key": "markPower",
+          "values": [5, 10, 15, 20, 30]
         }
       ],
       "cost": {
@@ -401,11 +400,11 @@
       "slot": "armor",
       "set": "crossbow_hunter",
       "target": "crossbow",
-      "description": "Wall damage taken -8%.",
+      "description": "Wall max HP +{0}%.",
       "stats": [
         {
-          "key": "towerDamageTaken",
-          "value": -8
+          "key": "towerHp",
+          "values": [1, 2, 4, 6, 10]
         }
       ],
       "cost": {
@@ -425,11 +424,11 @@
       "slot": "gloves",
       "set": "crossbow_hunter",
       "target": "crossbow",
-      "description": "At wave start: removes 1 random debuff from the tower (tower debuffs come later).",
+      "description": "Crit chance +{0}%.",
       "stats": [
         {
-          "key": "targetAcquisition",
-          "value": -15
+          "key": "critRate",
+          "values": [5, 10, 15, 20, 30]
         }
       ],
       "cost": {
@@ -449,11 +448,11 @@
       "slot": "ring",
       "set": "crossbow_hunter",
       "target": "crossbow",
-      "description": "Max attack range +12%.",
+      "description": "Attack speed x{0} (separate multiplier).",
       "stats": [
         {
-          "key": "acquisitionRange",
-          "value": 12
+          "key": "attackSpeedMul",
+          "values": [1.05, 1.1, 1.15, 1.2, 1.3]
         }
       ],
       "cost": {
@@ -473,11 +472,11 @@
       "slot": "pendant",
       "set": "crossbow_hunter",
       "target": "crossbow",
-      "description": "Damage +8% against elites and bosses.",
+      "description": "Focus Takedown of this tower x{0}.",
       "stats": [
         {
-          "key": "damageVsElite",
-          "value": 8
+          "key": "focusMul",
+          "values": [1.5, 2, 2.5, 3, 4]
         }
       ],
       "cost": {
@@ -497,11 +496,11 @@
       "slot": "weapon",
       "set": "crossbow_rapid",
       "target": "crossbow",
-      "description": "Attack speed +8%.",
+      "description": "Piercing Bolt: +{0} targets.",
       "stats": [
         {
-          "key": "attackSpeed",
-          "value": 8
+          "key": "pierceTargets",
+          "values": [1, 2, 3, 4, 5]
         }
       ],
       "cost": {
@@ -521,11 +520,11 @@
       "slot": "armor",
       "set": "crossbow_rapid",
       "target": "crossbow",
-      "description": "Damage taken by the wall from ranged enemies -15%.",
+      "description": "Wall damage taken from ranged enemies -{0}%.",
       "stats": [
         {
-          "key": "towerDebuffDuration",
-          "value": -15
+          "key": "rangedTaken",
+          "values": [-2, -4, -6, -9, -12]
         }
       ],
       "cost": {
@@ -545,11 +544,11 @@
       "slot": "gloves",
       "set": "crossbow_rapid",
       "target": "crossbow",
-      "description": "At wave start: removes 1 random debuff from the tower (tower debuffs come later).",
+      "description": "Attack speed x{0} (separate multiplier).",
       "stats": [
         {
-          "key": "targetSwitch",
-          "value": -25
+          "key": "attackSpeedMul",
+          "values": [1.1, 1.15, 1.2, 1.3, 1.4]
         }
       ],
       "cost": {
@@ -569,11 +568,11 @@
       "slot": "ring",
       "set": "crossbow_rapid",
       "target": "crossbow",
-      "description": "Crit chance +4%.",
+      "description": "Piercing Bolt max HP damage of this tower x{0}.",
       "stats": [
         {
-          "key": "critRate",
-          "value": 4
+          "key": "pierceHpMul",
+          "values": [1.5, 1.8, 2.1, 2.5, 3]
         }
       ],
       "cost": {
@@ -593,11 +592,15 @@
       "slot": "pendant",
       "set": "crossbow_rapid",
       "target": "crossbow",
-      "description": "On kill: attack speed +3% for 3 s (3 stacks at most).",
+      "description": "Hemorrhage from enemies killed by this tower: radius +{0}%, damage x{1}.",
       "stats": [
         {
-          "key": "killAttackSpeed",
-          "value": 3
+          "key": "hemoRadius",
+          "values": [20, 30, 40, 50, 70]
+        },
+        {
+          "key": "hemoMul",
+          "values": [1.1, 1.15, 1.2, 1.3, 1.4]
         }
       ],
       "cost": {
@@ -617,11 +620,11 @@
       "slot": "weapon",
       "set": "crystal_amplifier",
       "target": "crystal",
-      "description": "Effect damage +12%.",
+      "description": "Effect damage of this tower x{0} (max HP damage of Rupture, Storm and Chain Lightning included).",
       "stats": [
         {
-          "key": "effectDamage",
-          "value": 12
+          "key": "effectDamageMul",
+          "values": [1.1, 1.15, 1.25, 1.35, 1.5]
         }
       ],
       "cost": {
@@ -641,11 +644,11 @@
       "slot": "armor",
       "set": "crystal_amplifier",
       "target": "crystal",
-      "description": "Damage taken by the wall from ranged enemies -15%.",
+      "description": "Wall max HP +{0}%.",
       "stats": [
         {
-          "key": "effectResist",
-          "value": 15
+          "key": "towerHp",
+          "values": [1, 2, 4, 6, 10]
         }
       ],
       "cost": {
@@ -665,11 +668,11 @@
       "slot": "gloves",
       "set": "crystal_amplifier",
       "target": "crystal",
-      "description": "Effect radius +10%.",
+      "description": "Explosion radius +{0}%.",
       "stats": [
         {
-          "key": "effectRadius",
-          "value": 10
+          "key": "splashRadius",
+          "values": [5, 10, 15, 20, 30]
         }
       ],
       "cost": {
@@ -689,11 +692,11 @@
       "slot": "ring",
       "set": "crystal_amplifier",
       "target": "crystal",
-      "description": "Effect damage +6%.",
+      "description": "Arcane Vulnerability: +{0} max stacks.",
       "stats": [
         {
-          "key": "effectDamage",
-          "value": 6
+          "key": "arcaneStacks",
+          "values": [1, 1, 2, 2, 3]
         }
       ],
       "cost": {
@@ -713,11 +716,11 @@
       "slot": "pendant",
       "set": "crystal_amplifier",
       "target": "crystal",
-      "description": "Effect duration +15%.",
+      "description": "Frost Explosion slow +{0}%; its slow ignores the status resistance.",
       "stats": [
         {
-          "key": "effectDuration",
-          "value": 15
+          "key": "slowPower",
+          "values": [5, 10, 20, 30, 50]
         }
       ],
       "cost": {
@@ -737,11 +740,11 @@
       "slot": "weapon",
       "set": "crystal_conduit",
       "target": "crystal",
-      "description": "Projectile speed +15%.",
+      "description": "Chain Lightning +{0} jumps.",
       "stats": [
         {
-          "key": "projectileSpeed",
-          "value": 15
+          "key": "chainBounces",
+          "values": [1, 2, 2, 4, 5]
         }
       ],
       "cost": {
@@ -761,11 +764,11 @@
       "slot": "armor",
       "set": "crystal_conduit",
       "target": "crystal",
-      "description": "Ignores 8% of the enemy effect resistance.",
+      "description": "Wall damage taken from ranged enemies -{0}%.",
       "stats": [
         {
-          "key": "effectCooldown",
-          "value": -8
+          "key": "rangedTaken",
+          "values": [-2, -4, -6, -9, -12]
         }
       ],
       "cost": {
@@ -785,11 +788,11 @@
       "slot": "gloves",
       "set": "crystal_conduit",
       "target": "crystal",
-      "description": "Projectile speed +10%.",
+      "description": "Attack speed x{0} (separate multiplier).",
       "stats": [
         {
-          "key": "projectileSpeed",
-          "value": 10
+          "key": "attackSpeedMul",
+          "values": [1.05, 1.1, 1.15, 1.2, 1.3]
         }
       ],
       "cost": {
@@ -809,11 +812,11 @@
       "slot": "ring",
       "set": "crystal_conduit",
       "target": "crystal",
-      "description": "Ignores 15% of the enemy effect resistance.",
+      "description": "Chain Lightning jump range +{0}%.",
       "stats": [
         {
-          "key": "energyGen",
-          "value": 15
+          "key": "chainRange",
+          "values": [5, 10, 15, 20, 30]
         }
       ],
       "cost": {
@@ -833,11 +836,11 @@
       "slot": "pendant",
       "set": "crystal_conduit",
       "target": "crystal",
-      "description": "After a special effect: 8% chance to cut the wait before the next shot by 20%.",
+      "description": "Chain Lightning damage +{0}% (once, for the whole chain).",
       "stats": [
         {
-          "key": "cooldownRefund",
-          "value": 8
+          "key": "chainDamage",
+          "values": [20, 30, 40, 50, 70]
         }
       ],
       "cost": {
@@ -857,11 +860,11 @@
       "slot": "weapon",
       "set": "catapult_siege",
       "target": "catapult",
-      "description": "Splash radius +15%.",
+      "description": "Heavy Impact max HP damage of this tower x{0}.",
       "stats": [
         {
-          "key": "splashRadius",
-          "value": 15
+          "key": "heavyMul",
+          "values": [1.1, 1.2, 1.3, 1.4, 1.6]
         }
       ],
       "cost": {
@@ -881,11 +884,11 @@
       "slot": "armor",
       "set": "catapult_siege",
       "target": "catapult",
-      "description": "Wall max HP +15%.",
+      "description": "Wall max HP +{0}%.",
       "stats": [
         {
           "key": "towerHp",
-          "value": 15
+          "values": [1, 2, 4, 6, 10]
         }
       ],
       "cost": {
@@ -905,11 +908,11 @@
       "slot": "gloves",
       "set": "catapult_siege",
       "target": "catapult",
-      "description": "Impact damage +10%.",
+      "description": "Enemies within 50 px of the impact center take {0}% of their max HP more.",
       "stats": [
         {
-          "key": "impactDamage",
-          "value": 10
+          "key": "centerHpPct",
+          "values": [0.5, 1, 1.5, 2, 3]
         }
       ],
       "cost": {
@@ -929,11 +932,11 @@
       "slot": "ring",
       "set": "catapult_siege",
       "target": "catapult",
-      "description": "Damage +8% against elites.",
+      "description": "Heavy Impact: +{0} max HP hits per enemy.",
       "stats": [
         {
-          "key": "damageVsElite",
-          "value": 8
+          "key": "heavyHits",
+          "values": [1, 2, 2, 3, 4]
         }
       ],
       "cost": {
@@ -953,11 +956,11 @@
       "slot": "pendant",
       "set": "catapult_siege",
       "target": "catapult",
-      "description": "Splash damage +10%.",
+      "description": "Attack speed x{0} (separate multiplier).",
       "stats": [
         {
-          "key": "splashDamage",
-          "value": 10
+          "key": "attackSpeedMul",
+          "values": [1.05, 1.1, 1.15, 1.2, 1.3]
         }
       ],
       "cost": {
@@ -977,11 +980,15 @@
       "slot": "weapon",
       "set": "catapult_control",
       "target": "catapult",
-      "description": "Knockback chance +15% (enemies hit, not bosses).",
+      "description": "Knockback: {0}% chance to push the enemies of the right half of the explosion {1} px (not bosses).",
       "stats": [
         {
           "key": "knockback",
-          "value": 15
+          "values": [10, 15, 20, 25, 35]
+        },
+        {
+          "key": "knockbackPx",
+          "values": [50, 60, 70, 80, 100]
         }
       ],
       "cost": {
@@ -1001,11 +1008,11 @@
       "slot": "armor",
       "set": "catapult_control",
       "target": "catapult",
-      "description": "Damage taken by the wall from enemies touching it -30%.",
+      "description": "Wall damage taken from melee enemies -{0}%.",
       "stats": [
         {
-          "key": "knockbackResist",
-          "value": 30
+          "key": "meleeTaken",
+          "values": [-3, -5, -8, -11, -15]
         }
       ],
       "cost": {
@@ -1025,11 +1032,11 @@
       "slot": "gloves",
       "set": "catapult_control",
       "target": "catapult",
-      "description": "Duration of its status effects +15%.",
+      "description": "Shockwave stun +{0} s.",
       "stats": [
         {
-          "key": "debuffDuration",
-          "value": 15
+          "key": "stunTime",
+          "values": [0.2, 0.3, 0.4, 0.5, 0.7]
         }
       ],
       "cost": {
@@ -1049,11 +1056,11 @@
       "slot": "ring",
       "set": "catapult_control",
       "target": "catapult",
-      "description": "Knockback distance +15%.",
+      "description": "Shockwave and Armor Break of this tower ignore the first-stack resistance.",
       "stats": [
         {
-          "key": "knockbackDistance",
-          "value": 15
+          "key": "firstResist",
+          "values": [1, 1, 1, 1, 1]
         }
       ],
       "cost": {
@@ -1073,11 +1080,11 @@
       "slot": "pendant",
       "set": "catapult_control",
       "target": "catapult",
-      "description": "Hitting 3+ enemies: wait before the next shot -5%.",
+      "description": "Hits on stun-immune enemies: +{0}% of their max HP.",
       "stats": [
         {
-          "key": "groupHitCooldown",
-          "value": -5
+          "key": "stunImmuneHpPct",
+          "values": [1, 2, 3, 4, 5]
         }
       ],
       "cost": {
@@ -1097,11 +1104,11 @@
       "slot": "weapon",
       "set": "halo_restoration",
       "target": "halo",
-      "description": "Wall mending rate +15%.",
+      "description": "Pulse speed x{0} (separate multiplier).",
       "stats": [
         {
-          "key": "healing",
-          "value": 15
+          "key": "attackSpeedMul",
+          "values": [1.1, 1.15, 1.2, 1.3, 1.5]
         }
       ],
       "cost": {
@@ -1121,11 +1128,11 @@
       "slot": "armor",
       "set": "halo_restoration",
       "target": "halo",
-      "description": "Wall max HP +15%.",
+      "description": "Wall max HP +{0}%.",
       "stats": [
         {
           "key": "towerHp",
-          "value": 15
+          "values": [2, 4, 6, 9, 12]
         }
       ],
       "cost": {
@@ -1145,11 +1152,11 @@
       "slot": "gloves",
       "set": "halo_restoration",
       "target": "halo",
-      "description": "Halo pulse frequency +10%.",
+      "description": "Wall mending needs {0} fewer activations (1 at least).",
       "stats": [
         {
-          "key": "healPulse",
-          "value": 10
+          "key": "mendFewer",
+          "values": [1, 2, 3, 4, 5]
         }
       ],
       "cost": {
@@ -1169,11 +1176,15 @@
       "slot": "ring",
       "set": "halo_restoration",
       "target": "halo",
-      "description": "Wall mending rate +8%.",
+      "description": "During a wave: mends {0}% of the wall max HP every {1} s.",
       "stats": [
         {
-          "key": "healing",
-          "value": 8
+          "key": "timedMend",
+          "values": [3, 5, 7, 9, 12]
+        },
+        {
+          "key": "timedMendEvery",
+          "values": [60, 55, 50, 45, 40]
         }
       ],
       "cost": {
@@ -1193,11 +1204,11 @@
       "slot": "pendant",
       "set": "halo_restoration",
       "target": "halo",
-      "description": "Wall mending rate +10%.",
+      "description": "Wall mending x{0}.",
       "stats": [
         {
-          "key": "healOverTime",
-          "value": 10
+          "key": "healMul",
+          "values": [1.05, 1.1, 1.15, 1.2, 1.3]
         }
       ],
       "cost": {
@@ -1217,11 +1228,11 @@
       "slot": "weapon",
       "set": "halo_protector",
       "target": "halo",
-      "description": "Halo shield HP +15%.",
+      "description": "Shield HP +{0}%.",
       "stats": [
         {
           "key": "shield",
-          "value": 15
+          "values": [10, 20, 30, 40, 50]
         }
       ],
       "cost": {
@@ -1241,11 +1252,11 @@
       "slot": "armor",
       "set": "halo_protector",
       "target": "halo",
-      "description": "Wall damage taken -8%.",
+      "description": "Wall max HP +{0}%.",
       "stats": [
         {
-          "key": "towerDamageTaken",
-          "value": -8
+          "key": "towerHp",
+          "values": [2, 4, 6, 9, 12]
         }
       ],
       "cost": {
@@ -1265,11 +1276,11 @@
       "slot": "gloves",
       "set": "halo_protector",
       "target": "halo",
-      "description": "At wave start: 1-3 Barrier Block charges at random.",
+      "description": "Wall mending x{0}.",
       "stats": [
         {
-          "key": "shieldDuration",
-          "value": 15
+          "key": "healMul",
+          "values": [1.05, 1.1, 1.15, 1.2, 1.3]
         }
       ],
       "cost": {
@@ -1289,11 +1300,11 @@
       "slot": "ring",
       "set": "halo_protector",
       "target": "halo",
-      "description": "Halo pulse interval -8%.",
+      "description": "Empowering Halo of this spire: the towers it buffs ignore {0} physical and magic DEF.",
       "stats": [
         {
-          "key": "shieldCooldown",
-          "value": -8
+          "key": "haloDefIgnore",
+          "values": [5, 10, 15, 20, 30]
         }
       ],
       "cost": {
@@ -1313,11 +1324,11 @@
       "slot": "pendant",
       "set": "halo_protector",
       "target": "halo",
-      "description": "Support aura radius +10%.",
+      "description": "The shield rises {0} more time after it breaks (at the next pulse).",
       "stats": [
         {
-          "key": "auraRadius",
-          "value": 10
+          "key": "shieldRebuild",
+          "values": [1, 1, 1, 1, 1]
         }
       ],
       "cost": {
@@ -1337,11 +1348,11 @@
       "slot": "weapon",
       "set": "ballista_piercer",
       "target": "ballista",
-      "description": "Damage +12% against armored targets.",
+      "description": "Max HP damage on bosses: 6% -> {0}%.",
       "stats": [
         {
-          "key": "damageVsArmored",
-          "value": 12
+          "key": "bossHpPct",
+          "values": [6.5, 7, 7.5, 8, 9]
         }
       ],
       "cost": {
@@ -1361,11 +1372,11 @@
       "slot": "armor",
       "set": "ballista_piercer",
       "target": "ballista",
-      "description": "Wall damage taken -8%.",
+      "description": "Wall max HP +{0}%.",
       "stats": [
         {
-          "key": "towerDamageTaken",
-          "value": -8
+          "key": "towerHp",
+          "values": [1, 2, 4, 6, 10]
         }
       ],
       "cost": {
@@ -1385,11 +1396,11 @@
       "slot": "gloves",
       "set": "ballista_piercer",
       "target": "ballista",
-      "description": "Projectile speed +15%.",
+      "description": "Attack speed x{0} (separate multiplier).",
       "stats": [
         {
-          "key": "projectileSpeed",
-          "value": 15
+          "key": "attackSpeedMul",
+          "values": [1.05, 1.1, 1.15, 1.2, 1.3]
         }
       ],
       "cost": {
@@ -1409,11 +1420,11 @@
       "slot": "ring",
       "set": "ballista_piercer",
       "target": "ballista",
-      "description": "Armor penetration +10%.",
+      "description": "Hits on bosses: their shield -{0}% (or the next shield they raise).",
       "stats": [
         {
-          "key": "armorPen",
-          "value": 10
+          "key": "bossShieldCut",
+          "values": [10, 20, 30, 40, 50]
         }
       ],
       "cost": {
@@ -1433,11 +1444,11 @@
       "slot": "pendant",
       "set": "ballista_piercer",
       "target": "ballista",
-      "description": "Damage +10% against bosses.",
+      "description": "Hits on bosses: Armor Break -{0} DEF for 6 s.",
       "stats": [
         {
-          "key": "damageVsBoss",
-          "value": 10
+          "key": "bossArmorBreak",
+          "values": [5, 10, 15, 20, 30]
         }
       ],
       "cost": {
@@ -1457,11 +1468,11 @@
       "slot": "weapon",
       "set": "ballista_sentinel",
       "target": "ballista",
-      "description": "Attack range +12%.",
+      "description": "The bolt also hits {0} enemies on its way to the target.",
       "stats": [
         {
-          "key": "attackRange",
-          "value": 12
+          "key": "pathHits",
+          "values": [1, 1, 2, 2, 3]
         }
       ],
       "cost": {
@@ -1481,11 +1492,11 @@
       "slot": "armor",
       "set": "ballista_sentinel",
       "target": "ballista",
-      "description": "Wall max HP +12%.",
+      "description": "Wall max HP +{0}%.",
       "stats": [
         {
           "key": "towerHp",
-          "value": 12
+          "values": [1, 2, 4, 6, 10]
         }
       ],
       "cost": {
@@ -1505,11 +1516,11 @@
       "slot": "gloves",
       "set": "ballista_sentinel",
       "target": "ballista",
-      "description": "Max attack range +15%.",
+      "description": "Attack speed x{0} (separate multiplier).",
       "stats": [
         {
-          "key": "acquisitionRange",
-          "value": 15
+          "key": "attackSpeedMul",
+          "values": [1.1, 1.15, 1.2, 1.3, 1.4]
         }
       ],
       "cost": {
@@ -1529,11 +1540,11 @@
       "slot": "ring",
       "set": "ballista_sentinel",
       "target": "ballista",
-      "description": "Projectile speed +12%.",
+      "description": "Kill by a bolt: {0}% chance to reload at once.",
       "stats": [
         {
-          "key": "projectileSpeed",
-          "value": 12
+          "key": "killReload",
+          "values": [5, 10, 15, 20, 30]
         }
       ],
       "cost": {
@@ -1553,11 +1564,11 @@
       "slot": "pendant",
       "set": "ballista_sentinel",
       "target": "ballista",
-      "description": "Damage +8% against far targets.",
+      "description": "Normal enemies on the way of the bolt: status resistance -{0}% for the rest of their life.",
       "stats": [
         {
-          "key": "damageVsFar",
-          "value": 8
+          "key": "pathResistCut",
+          "values": [67, 67, 67, 67, 67]
         }
       ],
       "cost": {
@@ -1577,11 +1588,15 @@
       "slot": "weapon",
       "set": "production_builder",
       "target": "production",
-      "description": "Debuffs taken -8% (enemies that debuff towers come later).",
+      "description": "Base: crafting cost -{0}%. Other buildings: production x{1}.",
       "stats": [
         {
-          "key": "buildSpeed",
-          "value": 8
+          "key": "craftCostCut",
+          "values": [3, 5, 10, 17, 25]
+        },
+        {
+          "key": "prodMul",
+          "values": [1.5, 2, 2.5, 3, 4]
         }
       ],
       "cost": {
@@ -1601,11 +1616,11 @@
       "slot": "armor",
       "set": "production_builder",
       "target": "production",
-      "description": "Wall damage taken -10%.",
+      "description": "Wall damage taken -{0}%.",
       "stats": [
         {
-          "key": "buildingDamageTaken",
-          "value": -10
+          "key": "towerDamageTaken",
+          "values": [-1, -2, -4, -6, -10]
         }
       ],
       "cost": {
@@ -1625,11 +1640,15 @@
       "slot": "gloves",
       "set": "production_builder",
       "target": "production",
-      "description": "Production speed +10% (Research Lab: research cost -10%).",
+      "description": "Research Lab: endless research cost -{0}%. Other buildings: production x{1}.",
       "stats": [
         {
-          "key": "productionSpeed",
-          "value": 10
+          "key": "endlessCut",
+          "values": [2, 4, 6, 8, 10]
+        },
+        {
+          "key": "prodMul",
+          "values": [1.5, 2, 2.5, 3, 4]
         }
       ],
       "cost": {
@@ -1649,11 +1668,15 @@
       "slot": "ring",
       "set": "production_builder",
       "target": "production",
-      "description": "Resource yield +5% (Research Lab: research cost -5%).",
+      "description": "Research Lab: endless research cost -{0}%. Other buildings: production x{1}.",
       "stats": [
         {
-          "key": "resourceYield",
-          "value": 5
+          "key": "endlessCut",
+          "values": [1, 2, 3, 5, 7]
+        },
+        {
+          "key": "prodMul",
+          "values": [2, 2.5, 3, 4, 5]
         }
       ],
       "cost": {
@@ -1673,11 +1696,15 @@
       "slot": "pendant",
       "set": "production_builder",
       "target": "production",
-      "description": "Equipment Storage capacity +15%.",
+      "description": "Base: {0}% chance per wave to get 1 Soul Fragment. Other buildings: production x{1}.",
       "stats": [
         {
-          "key": "storage",
-          "value": 15
+          "key": "soulChance",
+          "values": [30, 40, 50, 60, 70]
+        },
+        {
+          "key": "prodMul",
+          "values": [1.5, 2, 2.5, 3, 4]
         }
       ],
       "cost": {

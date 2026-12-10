@@ -7,7 +7,8 @@ import type { ResourceMgr } from '../ResourceMgr';
  * Hero equipment (equipment.json, user design v2): Raw Gemstones, crafting, the storage (lock, dismantle), wearing.
  * A crafting cost mixes Raw Gemstones (data.gems) and resources (material, gold). The stats of the pieces work
  * where their hero is deployed when the place suits them (placeStats); the wall stats work for the whole castle
- * (wallStat). Set bonuses come in part 3b.
+ * (wallStat). Item stats have one value per rarity (v205); keys ending in "Mul" are multipliers (multiplied, not
+ * summed). Set bonuses: SetBonuses (combat) and setTier.
  */
 /** A gem chosen in a window: an awakened gem (uid) or a raw stack (kind + rarity). */
 export interface GemRef { uid?: number; kind?: string; rarity?: string; }
@@ -21,7 +22,15 @@ export class EquipmentService {
     private statData: any = null;
 
     /** Stat keys that work on the wall (whole castle) instead of the tower they are deployed in. */
-    static readonly WALL_STATS = ['towerHp', 'towerDamageTaken', 'buildingDamageTaken', 'knockbackResist', 'effectResist', 'towerDebuffDuration'];
+    static readonly WALL_STATS = ['towerHp', 'towerDamageTaken', 'rangedTaken', 'meleeTaken'];
+
+    /** A multiplier stat ("x1.2"): pieces multiply it (1 when absent) instead of adding it. */
+    static isMul(key: string): boolean { return /Mul$/.test(key); }
+
+    /** Add a stat value to a stat table (a multiplier multiplies). */
+    static addStat(out: { [stat: string]: number }, key: string, value: number) {
+        out[key] = EquipmentService.isMul(key) ? (out[key] || 1) * value : (out[key] || 0) + value;
+    }
 
     /** Does a piece of this target ("crossbow", "halo", "production", ...) work in this tower / building? */
     suits(target: string, kind: 'tower' | 'building', uid: number): boolean {
@@ -48,7 +57,7 @@ export class EquipmentService {
             for (const k in w) {
                 const it = w[k], d = it ? ConfigMgr.equipItem(it.id) : null;
                 if (!d || !this.suits(d.target, kind, uid)) continue;
-                for (const s of this.itemStats(it!)) out[s.key] = (out[s.key] || 0) + s.value;
+                for (const s of this.itemStats(it!)) EquipmentService.addStat(out, s.key, s.value);
             }
         }
         this.statCache[key] = out;
@@ -83,19 +92,42 @@ export class EquipmentService {
 
     /**
      * Research Lab with a production hero (research is bought at once and has no energy): research cost -% from
-     * the pieces (productionSpeed + resourceYield), Prosperity Engine (3/5: labCostPct, and labCorePct on Energy
-     * Cores) and Golden Age (5/5: labCostPct5 more). The best Research Lab counts.
+     * Prosperity Engine (3/5: labCostPct, and labCorePct on Energy Cores) and Golden Age (5/5: labCostPct5 more);
+     * `endless`: cost -% of the endless technologies (every resource) from the pieces ("endlessCut"). The best
+     * Research Lab counts.
      */
-    researchDiscount(): { cost: number; core: number } {
-        let best = { cost: 0, core: 0 };
+    researchDiscount(): { cost: number; core: number; endless: number } {
+        let best = { cost: 0, core: 0, endless: 0 };
         for (const b of this.rm.data.buildings) {
             if (b.id !== 'research') continue;
             const q = this.placeStats('building', b.uid), tier = this.setTier('building', b.uid, 'production_builder'), r = this.setRule('production_builder');
-            const cost = (q.productionSpeed || 0) + (q.resourceYield || 0) + (tier >= 3 ? r.labCostPct || 10 : 0) + (tier >= 5 ? r.labCostPct5 || 5 : 0);
+            const cost = (tier >= 3 ? r.labCostPct || 10 : 0) + (tier >= 5 ? r.labCostPct5 || 5 : 0);
             const core = tier >= 3 ? r.labCorePct || 5 : 0;
-            if (cost + core > best.cost + best.core) best = { cost, core };
+            if (cost + core > best.cost + best.core) best = { cost, core, endless: best.endless };
+            best.endless = Math.max(best.endless, q.endlessCut || 0);
         }
         return best;
+    }
+
+    /**
+     * A stat of the pieces worn at the castle buildings of one kind (production set): "base" (craftCostCut,
+     * soulChance), or the production multiplier of a building (buildingProdMul).
+     */
+    buildingStat(buildingId: string, key: string): number {
+        let v = EquipmentService.isMul(key) ? 1 : 0;
+        for (const b of this.rm.data.buildings) {
+            if (b.id !== buildingId) continue;
+            const q = this.placeStats('building', b.uid)[key];
+            if (q !== undefined) v = EquipmentService.isMul(key) ? v * q : v + q;
+        }
+        return v;
+    }
+
+    /** Production multiplier of a building from its hero's pieces ("prodMul"; not the Base, not the Research Lab). */
+    buildingProdMul(uid: number): number {
+        const b = this.rm.data.buildings.find(x => x.uid === uid);
+        if (!b || b.id === 'base' || b.id === 'research') return 1;
+        return this.placeStats('building', uid).prodMul || 1;
     }
 
     /** Bonus tier of a set at a place: 5 (5/5 and 3/5 bonuses), 3 (3/5 bonus) or 0. */
@@ -116,14 +148,14 @@ export class EquipmentService {
     }
 
     /**
-     * Multiplier of a wall hit from equipment: towerDamageTaken + buildingDamageTaken for every hit, knockbackResist
-     * (as less damage) for enemies touching the wall, effectResist + towerDebuffDuration for ranged hits. The
-     * reduction stops at equipment.json combat.wallTakenMin %.
+     * Multiplier of a wall hit from equipment: towerDamageTaken for every hit, rangedTaken for ranged hits,
+     * meleeTaken for the enemies touching the wall (negative values = less damage). The reduction stops at
+     * equipment.json combat.wallTakenMin %.
      */
     wallTakenMul(kind: string): number {
-        let pct = this.wallStat('towerDamageTaken') + this.wallStat('buildingDamageTaken');
-        if (kind === 'ranged' || kind === 'bossRanged') pct -= this.wallStat('effectResist') - this.wallStat('towerDebuffDuration');
-        else pct -= this.wallStat('knockbackResist');
+        let pct = this.wallStat('towerDamageTaken');
+        if (kind === 'ranged' || kind === 'bossRanged') pct += this.wallStat('rangedTaken');
+        else pct += this.wallStat('meleeTaken');
         const min = (ConfigMgr.equipment.combat && ConfigMgr.equipment.combat.wallTakenMin) || 60;
         return Math.max(1 - min / 100, 1 + pct / 100);
     }
@@ -271,11 +303,22 @@ export class EquipmentService {
     /** Is k a Raw Gemstone (and not a resource) in a crafting cost? */
     isGem(k: string): boolean { return this.gemKinds.indexOf(k) >= 0; }
 
-    /** Have / need of every part of an item's crafting cost. */
+    /**
+     * Crafting cost of an item: equipment.json cost - "craftCostCut" % of the production pieces worn at the Base
+     * (every part, gems too, rounded up).
+     */
+    itemCost(itemId: string): Cost {
+        const it = ConfigMgr.equipItem(itemId), out: Cost = {};
+        if (!it) return out;
+        const cut = Math.min(90, this.buildingStat('base', 'craftCostCut'));
+        for (const k in it.cost) out[k] = cut > 0 ? Math.ceil(it.cost[k] * (1 - cut / 100) - 1e-9) : it.cost[k];
+        return out;
+    }
+
+    /** Have / need of every part of an item's crafting cost (itemCost). */
     costParts(itemId: string): Array<{ key: string; need: number; have: number }> {
-        const it = ConfigMgr.equipItem(itemId);
-        if (!it) return [];
-        return Object.keys(it.cost).map(k => ({ key: k, need: it.cost[k], have: this.isGem(k) ? this.gem(k) : Math.floor(this.rm.get(k)) }));
+        const c = this.itemCost(itemId);
+        return Object.keys(c).map(k => ({ key: k, need: c[k], have: this.isGem(k) ? this.gem(k) : Math.floor(this.rm.get(k)) }));
     }
 
     canCraft(itemId: string): boolean { return this.costParts(itemId).every(p => p.have >= p.need); }
@@ -287,26 +330,44 @@ export class EquipmentService {
     /** Rarity of a piece (older pieces: Common). */
     itemRarity(it: EquipItem): string { return it.rarity || 'common'; }
 
-    /** Bonus % of a rarity on the item stats (equipment.json itemRarity.bonus: 15 / 35 / 65 / 100 / 150). */
-    rarityBonus(rarity: string): number { const r = ConfigMgr.equipment.itemRarity; return (r && r.bonus && r.bonus[rarity]) || 0; }
+    /** Value of an item stat at a rarity (stats[].values, one per rarity; an old single "value" for all). */
+    statValue(s: any, rarity: string): number {
+        if (Array.isArray(s.values)) { const i = Math.max(0, this.rarities.indexOf(rarity)); return s.values[Math.min(i, s.values.length - 1)]; }
+        return s.value || 0;
+    }
 
-    /** Stats of a piece: the item stats + its rarity bonus % (rounded to 0.1). */
+    /** Stats of a piece at its rarity (rule G, v205). */
     itemStats(it: EquipItem): Array<{ key: string; value: number }> {
-        const d = ConfigMgr.equipItem(it.id), k = 1 + this.rarityBonus(this.itemRarity(it)) / 100;
-        return d ? (d.stats as any[]).map(s => ({ key: s.key, value: Math.round(s.value * k * 10) / 10 })) : [];
+        const d = ConfigMgr.equipItem(it.id), r = this.itemRarity(it);
+        return d ? (d.stats as any[]).map(s => ({ key: s.key, value: this.statValue(s, r) })) : [];
+    }
+
+    /** A stat value in a text: no sign (the text has it), at most 2 decimals. */
+    static fmtStat(v: number): string { return String(Math.round(Math.abs(v) * 100) / 100); }
+
+    /**
+     * Effect text of an item before it is crafted (the Forge, the docs): every value from Common to Legendary with
+     * its sign and unit, "x1.05 -> x1.3", "+5% -> +30%", "50 -> 100 px".
+     */
+    itemRangeText(itemId: string): string {
+        const d = ConfigMgr.equipItem(itemId);
+        if (!d) return '';
+        return (d.description as string).replace(/([+\-x]?)\{(\d+)\}(%| s\b| px\b)?/g, (m, pre, i, unit) => {
+            const s = d.stats[+i];
+            if (!s) return m;
+            const vs: number[] = Array.isArray(s.values) ? s.values : [s.value || 0];
+            const one = (v: number) => (pre || '') + EquipmentService.fmtStat(v) + (unit || '');
+            const lo = one(vs[0]), hi = one(vs[vs.length - 1]);
+            return lo === hi ? lo : lo + ' -> ' + hi;
+        });
     }
 
     /** Effect text of a piece: the item description with its stat values of this rarity. */
     itemText(it: EquipItem | { id: string; rarity?: string }): string {
         const d = ConfigMgr.equipItem(it.id);
         if (!d) return '';
-        let text: string = d.description;
         const st = this.itemStats(it as EquipItem);
-        (d.stats as any[]).forEach((s, i) => {
-            const v = Math.abs(s.value), nv = Math.abs(st[i].value);
-            if (v !== nv) text = text.replace(new RegExp('(^|[^\\d.])' + String(v).replace('.', '\\.') + '(?![\\d.])'), '$1' + nv);
-        });
-        return text;
+        return (d.description as string).replace(/\{(\d+)\}/g, (m, i) => st[+i] ? EquipmentService.fmtStat(st[+i].value) : m);
     }
 
     /**
@@ -314,11 +375,10 @@ export class EquipmentService {
      * The Forge makes the player choose (no auto fill).
      */
     autoPicks(itemId: string): { [kind: string]: { [rarity: string]: number } } {
-        const it = ConfigMgr.equipItem(itemId), out: { [kind: string]: { [rarity: string]: number } } = {};
-        if (!it) return out;
-        for (const k in it.cost) {
+        const cost = this.itemCost(itemId), out: { [kind: string]: { [rarity: string]: number } } = {};
+        for (const k in cost) {
             if (!this.isGem(k)) continue;
-            let need = it.cost[k];
+            let need = cost[k];
             out[k] = {};
             for (const r of this.rarities) { const take = Math.min(need, this.gemAt(k, r)); if (take > 0) { out[k][r] = take; need -= take; } }
         }
@@ -336,14 +396,14 @@ export class EquipmentService {
 
     /** Why these gems cannot pay the item (wrong count for a kind, not owned), or null. */
     picksBlock(itemId: string, picks: { [kind: string]: { [rarity: string]: number } }): string | null {
-        const it = ConfigMgr.equipItem(itemId);
+        const it = ConfigMgr.equipItem(itemId), cost = this.itemCost(itemId);
         if (!it) return L('STR_ERR_NO_TARGET');
-        for (const k in it.cost) {
+        for (const k in cost) {
             if (!this.isGem(k)) continue;
             const p = picks[k] || {};
             let sum = 0;
             for (const r in p) { if (p[r] > this.gemAt(k, r) || p[r] < 0) return L('STR_NOT_ENOUGH'); sum += p[r]; }
-            if (sum !== it.cost[k]) return L('STR_FORGE_PICK_GEMS');
+            if (sum !== cost[k]) return L('STR_FORGE_PICK_GEMS');
         }
         return null;
     }
@@ -369,7 +429,8 @@ export class EquipmentService {
         const ch = this.rarityChances(p);
         for (const c of ch) { x -= c.pct; rarity = c.rarity; if (x < 0) break; }
         const res: Cost = {};
-        for (const k in it.cost) if (!this.isGem(k)) res[k] = it.cost[k];
+        const cost = this.itemCost(itemId);
+        for (const k in cost) if (!this.isGem(k)) res[k] = cost[k];
         for (const k in p) for (const r in p[k]) if (p[k][r] > 0) this.addGems({ [k]: -p[k][r] }, r);
         const d = this.rm.data;
         if (!d.items) d.items = [];
@@ -408,13 +469,10 @@ export class EquipmentService {
     addDrop(list: Array<{ kind: string; rarity: string }>) { for (const g of list) this.addGems({ [g.kind]: 1 }, g.rarity); }
 
     // ------------------------------------------------------------------ storage
-    /**
-     * Most pieces kept (equipment.json storage.capacity, 100), + the "storage" stat (%) of the production pieces
-     * worn by heroes deployed in castle buildings.
-     */
+    /** Most pieces kept (equipment.json storage.capacity, 100). */
     get capacity(): number {
-        const s = ConfigMgr.equipment.storage, base = (s && s.capacity) || 100;
-        return Math.floor(base * (1 + this.wallStat('storage') / 100) + 1e-6);
+        const s = ConfigMgr.equipment.storage;
+        return (s && s.capacity) || 100;
     }
 
     /** Pieces in the storage: the ones no hero wears (worn pieces take no room). */

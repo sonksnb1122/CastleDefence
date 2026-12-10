@@ -127,6 +127,11 @@ export class Enemy {
     shieldHp = 0;
     shieldMax = 0;
     shieldTime = 0;
+    /** Equipment "bossShieldCut" (Ballista): % taken off the next spell shield this enemy raises. */
+    shieldCutNext = 0;
+    /** Equipment "pathResistCut" (Ballista): % of the status resistance removed, and its seconds left. */
+    resistCut = 0;
+    resistCutTime = 0;
     private shieldSprite: Sprite | null = null;
     private shieldAnim: SpriteAnim | null = null;
     private shieldCollapsing = false;
@@ -197,6 +202,7 @@ export class Enemy {
         this.spellCasts = (def.spells || []).map(() => 0);
         this.spellMax = (def.spells || []).map((_: any, i: number) => (stats.spellMax && stats.spellMax[i] !== undefined) ? stats.spellMax[i] : Infinity);
         this.shieldHp = 0; this.shieldMax = 0; this.shieldTime = 0; this.shieldCollapsing = false;
+        this.shieldCutNext = 0; this.resistCut = 0; this.resistCutTime = 0;
         if (this.shieldSprite) this.shieldSprite.node.active = false;
         this.hastePct = 0; this.hasteTime = 0;
         const scale = (def.scale || 1) * stats.scale;
@@ -272,6 +278,7 @@ export class Enemy {
         let resist = (this.def.statusEffectResistance && this.def.statusEffectResistance[def.type]) || 0;
         if (this.waveResist.types.indexOf(def.type) >= 0) resist += this.waveResist.value;
         if (pen > 0) resist *= Math.max(0, 1 - pen / 100);
+        if (this.resistCutTime > 0) resist *= Math.max(0, 1 - this.resistCut / 100);
         return Math.random() * 100 < Math.min(95, resist);
     }
 
@@ -639,6 +646,7 @@ export class Enemy {
 
     /** A spell shield (CombatManager.bossSpell): absorbs `hp` damage for `time` s. */
     raiseShield(hp: number, time: number, loop: any, collapse: any) {
+        if (this.shieldCutNext > 0) { hp *= 1 - this.shieldCutNext / 100; this.shieldCutNext = 0; }
         this.shieldHp = this.shieldMax = Math.max(1, Math.round(hp));
         this.shieldTime = time;
         this.shieldCollapsing = false;
@@ -684,7 +692,14 @@ export class Enemy {
         this.shieldAnim!.play(frames, c.frameTime || 0.07, false);
     }
 
+    /** Equipment "pathResistCut": status resistance -pct % for `time` s (Infinity: for good; the stronger cut stays). */
+    cutResist(pct: number, time: number) {
+        if (this.resistCutTime <= 0 || pct >= this.resistCut) this.resistCut = pct;
+        this.resistCutTime = Math.max(this.resistCutTime, time);
+    }
+
     private updateShield(dt: number) {
+        if (this.resistCutTime > 0) this.resistCutTime -= dt;
         if (this.shieldTime > 0) { this.shieldTime -= dt; if (this.shieldTime <= 0 && this.shieldHp > 0) this.breakShield(); }
         if (!this.shieldSprite || !this.shieldSprite.node.active) return;
         const ended = this.shieldAnim!.update(dt);

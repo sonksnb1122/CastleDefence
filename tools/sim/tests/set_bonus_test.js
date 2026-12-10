@@ -43,9 +43,6 @@ let passed = 0;
 const ok = (c, m) => { assert(c, m); passed++; };
 Math.random = (() => { let s = 7; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })();
 const eq = rm.equipment, hs = rm.heroes;
-// The pieces made here have no rarity (Common): its bonus is set to 0 so the checks use the item values
-// (the rarity bonus is checked in the harness equip_test).
-ConfigMgr.equipment.itemRarity.bonus = Object.assign({}, ConfigMgr.equipment.itemRarity.bonus, { common: 0 });
 cm.wave = 1; cm.active = false;
 ConfigMgr.waves.wallHitCap = null; ConfigMgr.waves.blessing = null;
 // The wave must stay active while ticking (a field without enemies ends it): a still enemy far away.
@@ -163,10 +160,11 @@ cm.active = true; cm.elapsed = 0;
   const u = unit('catapult'); const e0 = u.stats().explosion;
   deploy(H[0], 'catapult_siege', 3, 'catapult');
   const rb = rm.buff('explosionRange', 'catapult');
-  ok(Math.abs(u.stats().explosion / e0 - (1 + (rb + 30) / 100) / (1 + rb / 100)) < 1e-6, 'Crater Maker: area +15% (+15% of the weapon) (' + e0 + ' -> ' + u.stats().explosion + ')');
+  ok(Math.abs(u.stats().explosion / e0 - (1 + (rb + 15) / 100) / (1 + rb / 100)) < 1e-6, 'Crater Maker: area +15% (' + e0 + ' -> ' + u.stats().explosion + ')');
   clearField(); const c = enemy(600, 300), edge = enemy(670, 300);
-  cm.explode(shotOf(u, { explosionRange: 80, isAoe: true }), 600, 300, c, null);
-  ok(lost(c) === 120 && lost(edge) === 100, 'center (35% of the radius) +10% (+10% impact of the gloves) (' + lost(c) + ', ' + lost(edge) + ')');
+  // eq {}: the item stats (gloves: max HP damage at the center) are left out, only the set bonus is checked.
+  cm.explode(shotOf(u, { explosionRange: 80, isAoe: true, eq: {} }), 600, 300, c, null);
+  ok(lost(c) === 110 && lost(edge) === 100, 'center (35% of the radius) +10% (' + lost(c) + ', ' + lost(edge) + ')');
   deploy(H[0], 'catapult_siege', 5, 'catapult');
   clearField(); const d = enemy(600, 300);
   cm.explode(shotOf(u, { explosionRange: 80, isAoe: true }), 600, 300, d, null);
@@ -203,14 +201,16 @@ cm.active = true; cm.elapsed = 0;
   cm.explode(bs(), a.x, a.y, a, null); ok(!a.statuses.some(s => s.def.id === 'set_breach'), 'no Breach for 3 s');
   cm.elapsed += 3.1; cm.explode(bs(), a.x, a.y, a, null); ok(a.statuses.some(s => s.def.id === 'set_breach'), 'Breach again after 3 s');
   const s = deploy(H[0], 'ballista_sentinel', 3, 'ballista');
+  // Only the set bonus: the item stats (the weapon's bolt hits the enemies on its way) are left out.
+  const bsSet = bs; const bs2 = () => Object.assign(bsSet(), { eq: {} });
   clearField(); const near = enemy(s.cx + 20, s.cy), far = enemy(s.cx + s.stats().range * 0.9, s.cy);
-  const bn = cm.ballistaDamage(bs(), near), bf = cm.ballistaDamage(bs(), far);
-  cm.explode(bs(), near.x, near.y, near, null); cm.explode(bs(), far.x, far.y, far, null);
+  const bn = cm.ballistaDamage(bs2(), near), bf = cm.ballistaDamage(bs2(), far);
+  cm.explode(bs2(), near.x, near.y, near, null); cm.explode(bs2(), far.x, far.y, far, null);
   ok(lost(near) === bn && Math.abs(lost(far) - Math.floor(bf * 1.15)) <= 1, 'Farshot Discipline: outer half +15% (' + lost(near) + ', ' + lost(far) + ')');
   deploy(H[0], 'ballista_sentinel', 5, 'ballista');
   clearField(); const f2 = enemy(s.cx + s.stats().range * 0.9, s.cy);
-  const base = Math.floor(cm.ballistaDamage(bs(), f2) * 1.15);
-  forceRandom(0.01); cm.explode(bs(), f2.x, f2.y, f2, null); restore();
+  const base = Math.floor(cm.ballistaDamage(bs2(), f2) * 1.15);
+  forceRandom(0.01); cm.explode(bs2(), f2.x, f2.y, f2, null); restore();
   ok(Math.abs(lost(f2) - base - Math.floor(base * 0.3)) <= 2, "Horizon's Judgment: extra 30% hit (" + lost(f2) + ')');
   hs.undeploy(H[0]);
 }
@@ -219,15 +219,17 @@ cm.active = true; cm.elapsed = 0;
 {
   clearField();
   const h = deploy(H[1], 'halo_restoration', 3, 'halo');
+  // Activations before the next mending (the gloves' "mendFewer" makes it sooner).
+  const nextMend = t => { const ev = Math.max(1, (t.lv.mendEvery || 1) - (t.eq().mendFewer || 0)); t.haloCount = ev - 1; };
   const max = rm.wallMaxHp();
   rm.data.wallHp = max * 0.8; ok(cm.sets.mendPct(h) === 0, 'Renewed Grace: not above 40%');
   rm.data.wallHp = max * 0.3; ok(cm.sets.mendPct(h) === 20, 'under 40%: +20% mending');
-  h.haloCount = (h.lv.mendEvery || 1) - 1; const w0 = rm.data.wallHp; cm.emitHalo(h);
-  ok(Math.abs(rm.data.wallHp - w0 - (max - w0) * h.lv.mendPct / 100 * 1.35) < 1e-6 && cm.sets.shields.length === 0, 'mending +20% (+15% of the weapon), no shield at 3/5');
+  nextMend(h); const w0 = rm.data.wallHp; cm.emitHalo(h);
+  ok(Math.abs(rm.data.wallHp - w0 - (max - w0) * h.lv.mendPct / 100 * 1.2) < 1e-6 && cm.sets.shields.length === 0, 'mending +20%, no shield at 3/5');
   deploy(H[1], 'halo_restoration', 5, 'halo');
-  rm.data.wallHp = max * 0.3; h.haloCount = (h.lv.mendEvery || 1) - 1; cm.emitHalo(h);
+  rm.data.wallHp = max * 0.3; nextMend(h); cm.emitHalo(h);
   ok(cm.sets.shields.length === 1 && cm.sets.shields[0].hp === Math.floor(max * 0.05), 'Miracle of Renewal: shield 5% of the wall');
-  h.haloCount = (h.lv.mendEvery || 1) - 1; cm.emitHalo(h); ok(cm.sets.shields.length === 1, 'once per 10 s');
+  nextMend(h); cm.emitHalo(h); ok(cm.sets.shields.length === 1, 'once per 10 s');
   const hp = rm.data.wallHp; ok(cm.sets.absorb(10) === 0 && rm.data.wallHp === hp, 'the shield absorbs wall damage');
   quiet(130); ok(cm.sets.shields.length === 0, 'it lasts 4 s');
   // Protector.
@@ -252,11 +254,12 @@ cm.active = true; cm.elapsed = 0;
   const items = ConfigMgr.equipSet('production_builder').items;   // weapon, armor, gloves, ring, pendant
   const put = (n, uid) => { hs.undeploy(H[0]); wear(H[0], items.slice(0, n)); ok(hs.deploy(H[0], 'building', uid) === null, 'deploy in ' + uid); };
   const lvFood = ConfigMgr.buildingLevel('farm', 1).production.food + rm.buff('foodProductionFlat'), pb = rm.buff('foodProduction');
-  put(2, 9501); ok(rm.production(farm).food === Math.floor(lvFood * (1 + pb / 100)), 'weapon + armor: no production');
-  put(3, 9501); ok(rm.production(farm).food === Math.floor(lvFood * (1 + (pb + 10 + 12) / 100)), 'Prosperity Engine: +12% (+10% gloves)');
+  // The pieces' production multipliers (weapon, gloves, ring, pendant: "prodMul", Common) multiply the production.
+  put(2, 9501); ok(rm.production(farm).food === Math.floor(lvFood * (1 + pb / 100) * 1.5), 'weapon + armor: no set bonus (weapon x1.5)');
+  put(3, 9501); ok(rm.production(farm).food === Math.floor(lvFood * (1 + (pb + 12) / 100) * 2.25), 'Prosperity Engine: +12% (x1.5 x1.5 pieces)');
   put(5, 9501);
   const p5 = rm.production(farm).food;
-  ok(p5 === Math.floor(lvFood * (1 + (pb + 15 + 12) / 100)), '5 pieces: +27%');
+  ok(p5 === Math.floor(lvFood * (1 + (pb + 12) / 100) * 6.75), '5 pieces: +12%, x6.75');
   forceRandom(0.05); const w = rm.data.lastRewardedWave + 1; const g = rm.completeWave(w); restore();
   ok(rm.goldenAge.indexOf('farm') >= 0, 'Golden Age rolled (10%)');
   const others = rm.data.buildings.filter(b => b !== farm).reduce((n, b) => n + (rm.production(b).food || 0), 0);
@@ -266,13 +269,14 @@ cm.active = true; cm.elapsed = 0;
   rm.data.state = 'Preparation';
   // Research Lab: cost -% (pieces + set), Energy Cores -5% at 3/5.
   hs.undeploy(H[0]);
-  const techG = ConfigMgr.research.techs.find(t => t.baseCost.gold && !t.baseCost.core), techC = ConfigMgr.research.techs.find(t => t.baseCost.core);
+  // Finite technologies (the pieces' "endlessCut" is for the endless ones: equipment_test).
+  const techG = ConfigMgr.research.techs.find(t => t.maxLevel && t.baseCost.gold && !t.baseCost.core), techC = ConfigMgr.research.techs.find(t => t.maxLevel && t.baseCost.core);
   const g0 = rm.research.cost(techG.id).gold, c0 = rm.research.cost(techC.id).core, d0 = Math.min(90, rm.buff('researchCostReduce'));
   put(3, 9502);
-  ok(eq.researchDiscount().cost === 20 && eq.researchDiscount().core === 5, 'Lab 3/5: cost -20% (gloves 10 + set 10), cores -5%');
-  ok(rm.research.cost(techG.id).gold === Math.ceil(g0 / (1 - d0 / 100) * (1 - (d0 + 20) / 100) - 1e-6) || Math.abs(rm.research.cost(techG.id).gold - g0 * (1 - (d0 + 20) / 100) / (1 - d0 / 100)) <= 1, 'research gold cost -20% (' + g0 + ' -> ' + rm.research.cost(techG.id).gold + ')');
+  ok(eq.researchDiscount().cost === 10 && eq.researchDiscount().core === 5, 'Lab 3/5: cost -10% (set), cores -5%');
+  ok(Math.abs(rm.research.cost(techG.id).gold - g0 * (1 - (d0 + 10) / 100) / (1 - d0 / 100)) <= 1, 'research gold cost -10% (' + g0 + ' -> ' + rm.research.cost(techG.id).gold + ')');
   ok(Math.abs(rm.research.cost(techC.id).core - c0 * 0.95) <= 1, 'Energy Core cost -5% (' + c0 + ' -> ' + rm.research.cost(techC.id).core + ')');
-  put(5, 9502); ok(eq.researchDiscount().cost === 30, 'Lab 5/5: -30% (gloves 10, ring 5, set 10 + 5)');
+  put(5, 9502); ok(eq.researchDiscount().cost === 15, 'Lab 5/5: -15% (set 10 + 5)');
   hs.undeploy(H[0]); ok(eq.researchDiscount().cost === 0, 'nothing without the hero');
 }
 cm.active = false;

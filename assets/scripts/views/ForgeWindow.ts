@@ -187,8 +187,16 @@ export function forgeWindow(parent: Node): ForgeView {
         if (v.itemTag) { v.itemTag.string = setTargetName(s.target) + ' · ' + slotName(slot); v.itemTag.color = hex(s.color); }
         if (v.itemSet) v.itemSet.string = L('STR_FORGE_SET', { name: s.name });
         if (v.owned) v.owned.string = L('STR_FORGE_OWNED', { n: eq.owned(itemId).length });
-        // Base effect (the piece's rarity adds 15% to 150% to its value: said in the chance line).
-        if (v.effect) v.effect.string = it.description;
+        // Effect with the range of every value (Common-Legendary): the crafted rarity picks one.
+        if (v.effect) {
+            v.effect.string = eq.itemRangeText(it.id);
+            // A long effect (3 lines with the ranges) gets a smaller font so it stays above the set bonus title.
+            const fx = v.effect as any;
+            if (!fx._size0) { fx._size0 = v.effect.fontSize; fx._line0 = v.effect.lineHeight; }
+            const long = v.effect.string.length > 88;
+            v.effect.fontSize = long ? Math.min(fx._size0, 12) : fx._size0;
+            v.effect.lineHeight = long ? Math.min(fx._line0, 14) : fx._line0;
+        }
         if (v.bonusTitle) v.bonusTitle.string = L('STR_FORGE_BONUS').toUpperCase();
         if (v.bonus) {
             v.bonus.string = '3/5 ' + s.bonus3.name + ': ' + s.bonus3.text + '\n5/5 ' + s.bonus5.name + ': ' + s.bonus5.text;

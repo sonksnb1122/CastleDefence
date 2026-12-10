@@ -7,6 +7,7 @@ import { G } from '../core/Globals';
 import { passiveParams } from './EffectScaling';
 import type { Enemy } from './Enemy';
 import type { CombatManager } from './CombatManager';
+import type { TowerUnit } from './TowerUnit';
 
 /**
  * What happens when a tower shot lands: the explosion, the special effects of the towers (effects.json:
@@ -36,11 +37,49 @@ export class EffectService {
         // Set bonuses of the Ballista (Farshot Discipline, Execution Breach, Breach Protocol, Horizon's Judgment).
         const t0 = this.cm.demo ? null : this.cm.towerByUid(shot.towerUid), tw = t0 && typeof t0.setTier === 'function' ? t0 : null;
         const pct = tw ? this.cm.sets.ballistaPct(shot, tw, primary!) : 0;
+        // Equipment on bosses (before the hit, so a shield cut lets more damage through): bossShieldCut, bossArmorBreak.
+        const q = shot.eq || null;
+        if (q && primary!.boss) this.bossEquip(q, primary!, shot.towerUid);
         const amount = Math.max(1, Math.floor(this.cm.ballistaDamage(shot, primary!) * (1 + pct / 100)));
         this.cm.applyDamage(primary!, { amount, crit: false, dodged: false });
         if (tw) this.cm.sets.afterBallista(shot, tw, primary!, amount);
+        if (q && tw && (q.pathHits || q.pathResistCut)) this.boltPath(shot, tw, primary!, q);
         this.cm.ctxTrue = false;
         this.cm.ctxTowerUid = 0;
+    }
+
+    /**
+     * Equipment of a Ballista hit on a boss: "bossShieldCut" % of its spell shield is removed (or of the next one
+     * it raises), "bossArmorBreak" puts an Armor Break of that much DEF for combat.bossBreakTime s.
+     */
+    bossEquip(q: { [stat: string]: number }, e: Enemy, uid: number) {
+        if (q.bossShieldCut > 0) {
+            if (e.shieldHp > 0) e.shieldHp = Math.max(1, Math.floor(e.shieldHp * (1 - q.bossShieldCut / 100)));
+            else e.shieldCutNext = Math.max(e.shieldCutNext, q.bossShieldCut);
+        }
+        if (q.bossArmorBreak > 0) {
+            const base = ConfigMgr.statusDef('armor_break');
+            if (base) this.applyStatusFromTower(e, Object.assign({}, base, { value: q.bossArmorBreak, duration: EquipCombat.cfg().bossBreakTime || 6 }), uid);
+        }
+    }
+
+    /**
+     * Ballista equipment on the enemies between the tower and its target (Piercing Bolt path, combat.boltPathWidth):
+     * the first "pathHits" take the bolt damage too; the normal ones (not bosses) lose "pathResistCut" % of their
+     * status resistance for the rest of their life.
+     */
+    boltPath(shot: ShotInfo, tw: TowerUnit, target: Enemy, q: { [stat: string]: number }) {
+        const c = EquipCombat.cfg();
+        const d2 = (e: Enemy) => (e.x - tw.cx) * (e.x - tw.cx) + (e.y - tw.cy) * (e.y - tw.cy);
+        const far = d2(target);
+        const path = this.cm.piercePath(tw, target.x, target.y, c.boltPathWidth || 24, [target]).filter(e => e.alive && d2(e) < far);
+        if (q.pathResistCut > 0) for (const e of path) if (!e.boss) e.cutResist(q.pathResistCut, Infinity);
+        let n = q.pathHits || 0;
+        for (const e of path) {
+            if (n-- <= 0) break;
+            if (!e.alive) continue;
+            this.cm.applyDamage(e, { amount: Math.max(1, Math.floor(this.cm.ballistaDamage(shot, e))), crit: false, dodged: false });
+        }
     }
 
     /**
@@ -68,8 +107,6 @@ export class EffectService {
         this.cm.ctxTower = shot.towerId;
         this.cm.ctxTowerUid = shot.towerUid;
         const q = shot.eq || null;
-        // Equipment impact / splash damage: the enemy hit directly vs the others of the explosion.
-        this.cm.ctxPrimary = q && (q.impactDamage || q.splashDamage) ? primary : null;
         // Crater Maker (catapult_siege 3/5): the center of the impact (centerShare % of the radius) takes centerPct % more.
         const setsOn = !!tower && !this.cm.demo && typeof tower.setTier === 'function';
         if (setsOn && tower!.setTier('catapult_siege') >= 3) {
@@ -106,11 +143,12 @@ export class EffectService {
             this.cm.applyDamage(e, this.cm.computeDamage(shot, e, 1, bonus));
             this.cm.ctxFlat.length = 0;
             this.skyHunterHit(shot, e);
+            if (q) this.hitEquip(shot, q, e, x, y);
             if (!e.alive) continue;
-            // Equipment "knockback": chance % to push the enemy back (not bosses), "knockbackDistance" +% distance.
-            if (kb > 0 && !e.boss && Math.random() * 100 < kb) {
-                const c = EquipCombat.cfg();
-                e.push((c.knockbackPx || 30) * (1 + (q!.knockbackDistance || 0) / 100), 0, c.knockbackTime || 0.2);
+            // Equipment "knockback": chance % to push the enemies of the right half of the explosion (away from
+            // the wall) "knockbackPx" px (not bosses).
+            if (kb > 0 && !e.boss && e.x >= x && Math.random() * 100 < kb) {
+                e.push(q!.knockbackPx || 50, 0, EquipCombat.cfg().knockbackTime || 0.2);
             }
             // Post-damage effects: status effects on the enemies that were hit.
             const procs = this.cm.rollStatuses(shot, e, statusCount, chance, ready, hitDamage);
@@ -174,7 +212,7 @@ export class EffectService {
                 if (ef.hpPct > 0 && next.alive) this.cm.hitAsEffect(next, Math.max(1, Math.floor(next.maxHp * ef.hpPct * k / 100 * this.cm.percentHpMul(next))), ef.id + '_hp', L('STR_ST_MAXHP', { name: ef.name }), shot.towerId, false);
                 if (storm > 0 && next.alive) {
                     const stacks = next.stacksOf('arcane_mark');
-                    if (stacks > 0) this.cm.hitAsEffect(next, Math.max(1, Math.floor(next.maxHp * storm * stacks / 100 * this.cm.percentHpMul(next))), 'arcane_storm', L('STR_ST_STORM'), shot.towerId, false);
+                    if (stacks > 0) this.cm.hitAsEffect(next, Math.max(1, Math.floor(next.maxHp * storm * stacks / 100 * (q ? q.effectDamageMul || 1 : 1) * this.cm.percentHpMul(next))), 'arcane_storm', L('STR_ST_STORM'), shot.towerId, false);
                 }
                 this.cm.ctxEffect = null;
                 if (!next.alive) continue;
@@ -191,22 +229,29 @@ export class EffectService {
             if (st && jumped) st.trigger(ef.id, ef.name, shot.towerId, true);
             if (jumped) procced = true;
         }
-        if (q && tower) {
-            // Equipment "groupHitCooldown": an explosion on 3+ enemies cuts the wait before the next shot.
-            if (q.groupHitCooldown && hit.length >= 3) tower.cutCooldown(-q.groupHitCooldown);
-            // Equipment "cooldownRefund": chance % after a special effect to cut combat.refundPct % of that wait.
-            if (q.cooldownRefund && procced && Math.random() * 100 < q.cooldownRefund) tower.cutCooldown(EquipCombat.cfg().refundPct || 20);
-        }
         if (setsOn) this.cm.sets.afterExplode(shot, tower!, x, y, hit, procced);
         this.cm.ctxTower = '';
         this.cm.ctxTowerUid = 0;
-        this.cm.ctxPrimary = null;
         this.cm.ctxCenter = null;
         if (!this.cm.demo) {
             // Catapult stones crash down (explode), the other towers have their own hit sound.
             if (shot.towerId === 'catapult') G.main.playSfx('explode');
             else G.main.playSfx('hit_' + shot.towerId, shot.isAoe ? 'explode' : 'hit');
         }
+    }
+
+    /**
+     * Equipment max HP damage of one explosion hit: "centerHpPct" on the enemies within combat.centerPx px of the
+     * impact center, "stunImmuneHpPct" on the enemies immune to stun (1/3 on bosses, like the other max HP shares).
+     */
+    hitEquip(shot: ShotInfo, q: { [stat: string]: number }, e: Enemy, x: number, y: number) {
+        if (!e.alive) return;
+        const c = EquipCombat.cfg(), r = c.centerPx || 50;
+        let pct = 0;
+        if (q.centerHpPct > 0 && (e.x - x) * (e.x - x) + (e.y - y) * (e.y - y) <= r * r) pct += q.centerHpPct;
+        if (pct > 0) this.cm.hitAsEffect(e, Math.max(1, Math.floor(e.maxHp * pct / 100 * this.cm.percentHpMul(e))), 'eq_center', L('STR_ST_EQ_CENTER'), shot.towerId, false);
+        if (q.stunImmuneHpPct > 0 && e.alive && e.isImmune('stun'))
+            this.cm.hitAsEffect(e, Math.max(1, Math.floor(e.maxHp * q.stunImmuneHpPct / 100 * this.cm.percentHpMul(e))), 'eq_stun_immune', L('STR_ST_EQ_STUN_IMMUNE'), shot.towerId, false);
     }
 
     /**
@@ -317,11 +362,11 @@ export class EffectService {
         if (!def) return 'resisted';
         const src = this.cm.towerByUid(sourceUid);
         const srcId = src ? src.save.id : '';
-        // Equipment of the tower's hero: "effectCooldown" (-x) and "energyGen" (+x) ignore x % of the enemy's effect
-        // resistance (the effects have no cooldown and the towers no energy).
+        // Equipment of the tower's hero: its slow ignores the resistance with "slowPower", its Stun and Armor Break
+        // with "firstResist" (the first stack cannot be resisted). + Sustained Resonance / Infinite Circuit (crystal_conduit set).
         const q = src && typeof src.eq === 'function' ? src.eq() : null;
-        // + Sustained Resonance / Infinite Circuit (crystal_conduit set).
-        const pen = (q ? Math.max(0, (q.energyGen || 0) - (q.effectCooldown || 0)) : 0) + (src && typeof src.setTier === 'function' && !this.cm.demo ? this.cm.sets.resistPen(src) : 0);
+        const full = !!q && ((q.slowPower > 0 && def.type === 'slow') || (q.firstResist > 0 && (def.type === 'stun' || def.type === 'armorBreak')));
+        const pen = full ? 100 : (src && typeof src.setTier === 'function' && !this.cm.demo ? this.cm.sets.resistPen(src) : 0);
         if (e.isImmune(def.type)) {
             // Stun immunity: a stunning hit that lands during the immunity deals a share of the max HP instead (effects.json "immuneHit").
             if (def.immuneHit && def.immuneHit.maxHpPct > 0 && !e.resists(def, pen)) { // the hit must still beat the resistance
@@ -362,7 +407,9 @@ export class EffectService {
         if (full && full.currentHpPct) out.push({ key: 'hunter_full', name: L('STR_ST_MARK_FULL'), amount: this.cm.capPercentHp(e.hp * full.currentHpPct / 100 * this.cm.percentHpMul(e), hit, shot.towerId) });
         if (shot.towerId === 'crossbow' && this.cm.hasPassive('p_open_season')) {
             const stacks = e.stacksOf('hunter_mark');
-            if (stacks > 0) out.push({ key: 'focus_takedown', name: L('STR_ST_FOCUS'), amount: e.maxHp * (passiveParams('p_open_season').maxHpPct || 1) * stacks / 100 * this.cm.percentHpMul(e) });
+            // Equipment "focusMul" of the shot's tower multiplies it.
+            const mul = shot.eq ? shot.eq.focusMul || 1 : 1;
+            if (stacks > 0) out.push({ key: 'focus_takedown', name: L('STR_ST_FOCUS'), amount: e.maxHp * (passiveParams('p_open_season').maxHpPct || 1) * stacks / 100 * mul * this.cm.percentHpMul(e) });
         }
         return out;
     }

@@ -16,7 +16,6 @@ import { SpriteAnim } from './SpriteAnim';
 import { ITowerHost, TowerUnit } from './TowerUnit';
 import { SpawnEntry, WaveMgr, WavePlan } from './WaveMgr';
 import { WaveStats } from './WaveStats';
-import { EquipCombat } from './EquipCombat';
 import { SetBonuses } from './SetBonuses';
 import { ISkillHost, SkillManager } from './SkillManager';
 import { passiveParams } from './EffectScaling';
@@ -76,10 +75,8 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
 
     // Who is dealing the damage that applyDamage is about to apply (wave statistics).
     ctxTower = '';
-    /** Uid of the tower whose hit is being applied (kills for equipment "killAttackSpeed"), 0 otherwise. */
+    /** Uid of the tower whose hit is being applied (its kills: TowerUnit.onKill, Hemorrhage / Rupture equipment), 0 otherwise. */
     ctxTowerUid = 0;
-    /** The enemy a projectile hit directly while its explosion is applied (equipment impact / splash damage). */
-    ctxPrimary: Enemy | null = null;
     /** Center of the impact being applied (set bonus Crater Maker): radius and extra damage %. */
     ctxCenter: { x: number; y: number; r: number; pct: number } | null = null;
     /** The whole hit belongs to this effect (chain jump, Bleed burst, stun-immune hit). */
@@ -164,8 +161,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
     // ------------------------------------------------------------------ wave control
     startWave(wave: number) {
         this.shieldRaised.clear();   // every Halo Spire raises one shield per wave
-        this.overloadAt.clear(); this.overloadUsed.clear();
-        for (const t of this.towers) t.killStacks.length = 0;
+        this.overloadAt.clear(); this.overloadUsed.clear(); this.rebuilt.clear(); this.mendTimers.clear();
         this.sets.reset();
         for (const t of this.towers) if (t.isBallista) t.resetShots();
         this.wave = wave;
@@ -180,7 +176,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         this.gameOver = false;
         this.focus = null;
         this.active = true;
-        this.barrierCharges = this.waveBarrier();
+        this.barrierCharges = 0;
         this.lastStandTime = 0;
         this.bulwarkTime = 0;
         this.stats.reset(wave, this.towers.map(t => ({ id: t.save.id, name: (t.def && t.def.name) || t.save.id })));
@@ -261,6 +257,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
             this.elapsed += dt;
             this.stats.time += dt;
             if (this.overloadAt.size) this.updateOverload();
+            if (!this.demo) this.updateTimedMend(dt);
             while (this.queue.length > 0 && this.queue[0].time <= this.elapsed) this.spawn(this.queue.shift()!);
         }
 
@@ -314,7 +311,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         for (const sh of this.enemyShots) all.push(sh.f.node);
         this.enemyShots.length = 0;
         for (const h of this.shields.map(x => x.f).concat(this.haloPool.drain())) all.push(h.node);
-        this.shields.length = 0; this.shieldRaised.clear(); this.overloadAt.clear(); this.overloadUsed.clear();
+        this.shields.length = 0; this.shieldRaised.clear(); this.overloadAt.clear(); this.overloadUsed.clear(); this.rebuilt.clear();
         for (const sh of this.shapes) if (!sh.line) { if (sh.ring) all.push(sh.ring.node); if (sh.disc) all.push(sh.disc.node); }
         for (const sp of this.ringPool.drain().concat(this.discPool.drain())) all.push(sp.node);
         this.shapes.length = 0; this.shapesShown = false;
@@ -411,7 +408,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
     computeDamage(shot: ShotInfo, e: Enemy, baseMul = 1, flatBonus = 0): DamageResult { return this.damage.computeDamage(shot, e, baseMul, flatBonus); }
 
     /** 1 - EffectiveDefense / 100, where EffectiveDefense = def * 2 - reductions (not clamped). */
-    defenseMultiplier(e: Enemy, type: DamageType, pen = 0): number { return this.damage.defenseMultiplier(e, type, pen); }
+    defenseMultiplier(e: Enemy, type: DamageType, pen = 0, ignore = 0): number { return this.damage.defenseMultiplier(e, type, pen, ignore); }
 
     /** Steps 10-12: apply to HP, check death, pay the reward once. */
     applyDamage(e: Enemy, res: DamageResult) { return this.damage.applyDamage(e, res); }
@@ -450,8 +447,9 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         e.rewarded = true;
         if (!this.demo) this.stats.kills++;
         // Equipment "killAttackSpeed" of the tower whose hit killed it.
-        if (this.ctxTowerUid) { const t = this.towerByUid(this.ctxTowerUid); if (t && typeof t.onKill === 'function') { t.onKill(); this.sets.onKill(t); } }
-        if (!this.demo) this.onKillPassives(e);
+        const killer = this.ctxTowerUid ? this.towerByUid(this.ctxTowerUid) : null;
+        if (killer && typeof killer.onKill === 'function') { killer.onKill(); this.sets.onKill(killer); }
+        if (!this.demo) this.onKillPassives(e, killer && typeof killer.eq === 'function' ? killer.eq() : null);
         const gold = this.demo ? e.goldReward : this.rm.killGold(e.goldReward) + (!e.boss && this.hasPassive('p_treasure_hunter') ? (passiveParams('p_treasure_hunter').gold || 1) : 0);
         this.float('+' + gold, e.x + 8, e.y - 6, '#f2c14e', 15, true, 'gold');
         if (this.demo) return;
@@ -507,14 +505,15 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
     }
 
     /** Passives that act when an enemy dies: Arcane Rupture and Hemorrhage (bursts), Treasure Hunter and Spoils of War (bosses). */
-    onKillPassives(e: Enemy) {
+    /** `q`: equipment of the killing tower (Rupture x effectDamageMul; Hemorrhage +hemoRadius % radius, x hemoMul). */
+    onKillPassives(e: Enemy, q: { [stat: string]: number } | null = null) {
         if (this.hasPassive('p_arcane_rupture')) {
             // Arcane Rupture: an enemy dying with Arcane Vulnerability stacks bursts: (pctPerStack x stacks) % of the
             // max HP to every enemy within `range` px (1/3 on bosses, no other limit), Crystal damage.
             const m = e.deathStatuses.find(x => x.def.id === 'arcane_mark' && x.stacks > 0);
             if (m) {
                 const p = passiveParams('p_arcane_rupture');
-                const range = p.range || 150, pct = (p.pctPerStack || 4) * m.stacks;
+                const range = p.range || 150, pct = (p.pctPerStack || 4) * m.stacks * (q ? q.effectDamageMul || 1 : 1);
                 this.ringFxAt(e.x, e.y, range, '#b48cff');
                 for (const o of this.enemies.slice()) {
                     if (o === e || !o.alive || (o.x - e.x) * (o.x - e.x) + (o.y - e.y) * (o.y - e.y) > range * range) continue;
@@ -528,7 +527,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
             const w = e.deathStatuses.find(x => x.def.type === 'bleed' && x.stacks > 0);
             if (w) {
                 const p = passiveParams('p_hemorrhage');
-                const range = p.range || 150, pct = (p.pctPerStack || 7) * w.stacks;
+                const range = (p.range || 150) * (1 + (q ? q.hemoRadius || 0 : 0) / 100), pct = (p.pctPerStack || 7) * w.stacks * (q ? q.hemoMul || 1 : 1);
                 this.ringFxAt(e.x, e.y, range, '#ff5a5a');
                 for (const o of this.enemies.slice()) {
                     if (o === e || !o.alive || (o.x - e.x) * (o.x - e.x) + (o.y - e.y) * (o.y - e.y) > range * range) continue;
@@ -822,19 +821,6 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         return this.haloLayer;
     }
 
-    /**
-     * Equipment "shieldDuration" (Halo pieces): at the start of a wave, every Halo Spire whose hero wears it gives
-     * a random number of Barrier Block charges (equipment.json combat.waveBarrier [min, max], 1-3).
-     */
-    waveBarrier(): number {
-        if (this.demo) return 0;
-        const [lo, hi] = EquipCombat.cfg().waveBarrier || [1, 3];
-        let n = 0;
-        for (const t of this.towers) if (t.isHalo && (t.eq().shieldDuration || 0) !== 0) n += lo + Math.floor(Math.random() * (hi - lo + 1));
-        if (n > 0) this.float(L('STR_FL_EQ_BARRIER', { n }), this.wallRightX + 60, 470, '#9fe8ff', 18, true);
-        return n;
-    }
-
     haloActive(): boolean { return this.active && this.enemies.some(e => e.alive); }
 
     /**
@@ -899,14 +885,15 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
         }
         if (this.demo) return;
         t.haloCount++;
-        const every = t.lv.mendEvery || 0;
+        // Equipment "mendFewer": the wall is mended that many activations sooner (every 1 at least).
+        const every = t.lv.mendEvery > 0 ? Math.max(1, t.lv.mendEvery - (t.eq().mendFewer || 0)) : 0;
         if (every > 0 && this.buff('haloMend') > 0 && t.haloCount % every === 0) {
             const max = this.rm.wallMaxHp();
             const lost = max - this.rm.data.wallHp;
-            // Equipment of the spire's hero: "healing" and "healOverTime" raise the mending rate (+x % of mendPct);
-            // Renewed Grace (halo_restoration 3/5) too when the wall is low.
+            // Equipment of the spire's hero: "healMul" multiplies the mending; Renewed Grace (halo_restoration 3/5)
+            // raises it when the wall is low.
             const q = t.eq(), setPct = this.sets.mendPct(t), wasLow = setPct > 0;
-            const heal = lost * (t.lv.mendPct || 0) / 100 * (1 + ((q.healing || 0) + (q.healOverTime || 0) + setPct) / 100);
+            const heal = lost * (t.lv.mendPct || 0) / 100 * (1 + setPct / 100) * (q.healMul || 1);
             if (heal > 0) {
                 this.rm.data.wallHp = Math.min(max, this.rm.data.wallHp + heal);
                 this.rm.notify();
@@ -941,8 +928,40 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
             sh.t.flashHalo();
             this.float('-' + amount, tipX, s.y + 14, '#8fd8ff', 15, true);
             if (!this.demo) this.stats.trigger('halo_block', L('STR_ST_HALO_BLOCK'), 'halo');
-            if (sh.hp <= 0) { sh.hp = 0; sh.state = 'collapse'; this.playShield(sh, 'collapse'); this.startOverload(sh.t); }
+            if (sh.hp <= 0) { sh.hp = 0; sh.state = 'collapse'; this.playShield(sh, 'collapse'); this.startOverload(sh.t); this.rebuildShield(sh.t); }
         }
+    }
+
+    /** Seconds of each Halo Spire toward its next equipment "timedMend" (reset every wave). */
+    mendTimers = new Map<TowerUnit, number>();
+
+    /** Equipment "timedMend" / "timedMendEvery" (Halo pieces): during a wave, mends % of the wall max HP every n s. */
+    updateTimedMend(dt: number) {
+        for (const t of this.towers) {
+            if (!t.isHalo) continue;
+            const q = t.eq(), every = q.timedMendEvery || 0;
+            if (!(q.timedMend > 0) || every <= 0) continue;
+            const v = (this.mendTimers.get(t) || 0) + dt;
+            if (v < every) { this.mendTimers.set(t, v); continue; }
+            this.mendTimers.set(t, v - every);
+            const max = this.rm.wallMaxHp(), heal = Math.min(max - this.rm.data.wallHp, max * q.timedMend / 100);
+            if (heal <= 0) continue;
+            this.rm.data.wallHp += heal;
+            this.rm.notify();
+            this.float('+' + Math.max(1, Math.round(heal)), this.wallRightX + 6, t.cy, '#6ad66a', 16, true);
+        }
+    }
+
+    /** Shields raised again this wave by equipment "shieldRebuild", per spire. */
+    rebuilt = new Map<TowerUnit, number>();
+
+    /** Equipment "shieldRebuild": a broken shield may rise again (full HP) at the spire's next activation, that many times per wave. */
+    rebuildShield(t: TowerUnit) {
+        if (this.demo) return;
+        const n = this.rebuilt.get(t) || 0;
+        if (n >= (t.eq().shieldRebuild || 0)) return;
+        this.rebuilt.set(t, n + 1);
+        this.shieldRaised.delete(t);
     }
 
     /** Halo Overload (Crystal of Life research, "haloOverload" = delay in s): spires whose broken shield rises again. */
@@ -995,7 +1014,7 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
      * spire is never buffed by another one (no stacking), so 4 Lv 3 spires buff 32 different towers.
      */
     assignHalos() {
-        for (const t of this.towers) { t.halo.damagePct = 0; t.halo.attackSpeedPct = 0; t.halo.from = 0; }
+        for (const t of this.towers) { t.halo.damagePct = 0; t.halo.attackSpeedPct = 0; t.halo.from = 0; t.halo.defIgnore = 0; }
         const level = this.buff('haloAura');
         if (level <= 0) return;
         const others = this.towers.filter(t => !t.isHalo && !t.isBallista);
@@ -1012,6 +1031,8 @@ export class CombatManager implements IEnemyHost, ITowerHost, ISkillHost {
             if (n >= (h.lv.buffTargets || 0)) continue;
             const a = h.def.aura || {};
             t.halo.damagePct = (a.damagePctPerLevel || 0) * level; t.halo.attackSpeedPct = (a.attackSpeedPctPerLevel || 0) * level; t.halo.from = h.uid;
+            // Equipment "haloDefIgnore" of the spire's hero: the towers it buffs ignore that much DEF.
+            t.halo.defIgnore = this.demo ? 0 : h.eq().haloDefIgnore || 0;
             used.set(h.uid, n + 1);
         }
     }
